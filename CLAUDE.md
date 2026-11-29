@@ -1754,7 +1754,9 @@ write concurrent code here:
   are `copy-audit/GLOSSARY.md` on `claude/copy-audit`: plain titles first,
   the Church's names second, never a bare "1962"; the parts of the Mass
   named in English from `MissalOrderData`'s map, the day's rank as Great
-  Feast / Feast / Lesser Feast / Weekday through `DayRank`, and a colour
+  Feast / Feast / Lesser Feast / Weekday through `DayRank` (a Sunday of
+  the season, Advent, Lent or after Pentecost, is Sunday whatever its
+  class; Easter, Pentecost and Trinity Sunday keep their feast), and a colour
   as "green vestments") — the 1962 propers for any day, reached from Today's
   Prayer on home, Explore, the Chapel's Liturgy tile and the Pray tray
   (and on a given day through `.missalDay(Date)`), as one scroll surface
