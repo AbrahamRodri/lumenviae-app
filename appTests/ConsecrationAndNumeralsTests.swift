@@ -132,6 +132,32 @@ struct DayRankTests {
         #expect(DayRank.plainLabel(rank: 4, title: "Feria", season: "Silent night") == "Weekday")
         #expect(DayRank.plainLabel(rank: 3, title: "Feria", season: "Hebdomada Quadragesimæ") == "Lenten Weekday")
     }
+
+    /// A Sunday of the season says Sunday, whatever its class (the first
+    /// Sunday of Advent read "Great Feast"); a feast named for its Sunday
+    /// keeps its rank, and a weekday is unchanged. The Missal's English
+    /// and the breviary's Latin alike.
+    @Test func aSundayOfTheSeasonIsASunday() {
+        #expect(DayRank.plainLabel(rank: 1, title: "I Sunday of Advent") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 1, title: "III Sunday of Lent") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 1, title: "Palm Sunday") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 2, title: "XIX Sunday after Pentecost") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 2, title: "Sunday in the Octave of Christmas") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 1, title: "Dominica I Adventus") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 2, title: "Dominica XIX Post Pentecosten") == "Sunday")
+        #expect(DayRank.plainLabel(rank: 1, title: "Dominica in Albis in Octava Paschæ") == "Sunday")
+
+        #expect(DayRank.plainLabel(rank: 1, title: "Trinity Sunday") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Easter Sunday") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Pentecost Sunday") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Dominica Resurrectionis") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Dominica Pentecostes") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Festum Sanctissimæ Trinitatis") == "Great Feast")
+        #expect(DayRank.plainLabel(rank: 1, title: "Christ the King") == "Great Feast")
+
+        #expect(DayRank.plainLabel(rank: 3, title: "Feria of Advent") == "Advent Weekday")
+        #expect(DayRank.plainLabel(rank: 3, title: "St. Francis Xavier") == "Lesser Feast")
+    }
 }
 
 @MainActor

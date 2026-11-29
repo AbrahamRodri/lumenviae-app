@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "rank.sunday" : {
+      "comment" : "The day's rank in plain words, on the Mass and the Hours of Prayer and Home's Today's Prayer row: a Sunday of the season (Advent, Lent, after Pentecost…), in place of a feast's rank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domingo"
+          }
+        }
+      }
+    },
     "novena.missing" : {
       "comment" : "Novena page: shown when the novena is missing, as one taken out of the app",
       "extractionState" : "manual",

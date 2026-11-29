@@ -99,6 +99,13 @@ nonisolated enum DayRank {
         if isWeekday(title) {
             return weekday(in: words)
         }
+        // A Sunday of the season is a Sunday, whatever its class: the
+        // first Sunday of Advent once read "Great Feast". A feast that
+        // takes a Sunday keeps its own rank (Easter, Pentecost, Trinity
+        // Sunday; Christ the King and the Holy Family name no Sunday).
+        if isSeasonSunday(title) {
+            return String(localized: "rank.sunday", defaultValue: "Sunday", comment: "The day's rank in plain words, on the Mass and the Hours of Prayer and Home's Today's Prayer row: a Sunday of the season (Advent, Lent, after Pentecost…), in place of a feast's rank")
+        }
         guard let rank, (1...4).contains(rank) else { return nil }
         switch rank {
         case 1: return String(localized: "Great Feast", comment: "The day's rank in plain words, on the Mass and the Hours of Prayer and Home's Today's Prayer row: a first-class feast")
@@ -133,6 +140,19 @@ nonisolated enum DayRank {
     static func isSunday(_ title: String?) -> Bool {
         let t = (title ?? "").lowercased()
         return t.contains("sunday") || t.hasPrefix("dominica")
+    }
+
+    /// A Sunday of the season by its title: a Sunday that is not a feast
+    /// of its own. Easter, Pentecost and Trinity Sunday are feasts named
+    /// for their Sunday, in the Missal's English and the breviary's Latin
+    /// ("Dominica Resurrectionis", "Dominica Pentecostes", "Sanctissimæ
+    /// Trinitatis"); a Sunday after Pentecost ("post Pentecosten") is not.
+    static func isSeasonSunday(_ title: String?) -> Bool {
+        guard isSunday(title) else { return false }
+        let t = SearchText.fold(title ?? "")
+        let feasts = ["easter sunday", "pentecost sunday", "trinity", "trinitat",
+                      "dominica resurrectionis", "dominica pentecostes"]
+        return !feasts.contains { t.contains($0) }
     }
 
     private static func weekday(in words: String) -> String {
