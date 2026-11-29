@@ -57,7 +57,7 @@ extension APIClientTests {
          {"id": "2026-10-04", "title": "Nineteenth Sunday after Pentecost", "rank": 2, "colors": ["g"], "commemorations": []}]
         """) }
         let days = try await missal.fetchCalendar(year: 2026)
-        #expect(days.map(\.rankLabel) == ["Lenten Weekday", "Feast"])
+        #expect(days.map(\.rankLabel) == ["Lenten Weekday", "Sunday"], "a Sunday of the season is a Sunday, not a feast")
         #expect(StubProtocol.requests.first?.url?.path.hasSuffix("/calendar/2026") == true)
     }
 
