@@ -68,7 +68,7 @@ struct CanonicalHourClockTests {
     }
 
     @Test func theScribesCloseIsInEnglish() {
-        #expect(CanonicalHour.lauds.explicit == "END OF DAWN PRAYER")
+        #expect(CanonicalHour.lauds.explicit == "END OF LAUDS")
         for hour in CanonicalHour.allCases {
             #expect(!hour.explicit.contains("EXPLICI"))
         }
@@ -80,6 +80,8 @@ struct CanonicalHourClockTests {
         #expect(!names.contains("Morning Prayer"))
         #expect(!names.contains("Night Prayer"))
         #expect(Set(names).count == names.count)
+        // The Church's names alone, never an English one beside them
+        #expect(names == ["Matins", "Lauds", "Prime", "Terce", "Sext", "Nones", "Vespers", "Compline"])
     }
 }
 

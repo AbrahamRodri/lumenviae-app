@@ -197,7 +197,7 @@ struct TodaysPrayerRowTests {
         #expect(TodaysPrayerRow.office(.sext).fact == "NOW · UNTIL TWO")
         #expect(TodaysPrayerRow.office(.compline).fact == "NOW · UNTIL MIDNIGHT")
         #expect(TodaysPrayerRow.office(.matins).fact == "NOW · UNTIL FIVE")
-        #expect(TodaysPrayerRow.office(.terce).subtitle == "Mid-Morning Prayer (Terce)")
+        #expect(TodaysPrayerRow.office(.terce).subtitle == "Terce")
         // Millet's Angelus, the Prayer Book's own painting for the day's prayers
         #expect(TodaysPrayerRow.office(.terce).painting == "topic_daily_prayers")
     }

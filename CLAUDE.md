@@ -320,8 +320,7 @@ at noon leaves the evening's to pray); the Mass hangs the Mass
 at Bolsena, its line the feast's name (`TodayInChurch.title`; "Prayers
 and readings for today" until the propers arrive) and its fact the rank
 and colour beside a small silk (LESSER FEAST · WHITE); the Office hangs
-Millet's Angelus, its line the hour it is ("Mid-Morning Prayer
-(Terce)") and its fact NOW · UNTIL NOON beside the lit dot
+Millet's Angelus, its line the hour it is ("Terce") and its fact NOW · UNTIL NOON beside the lit dot
 (`CanonicalHour.clockWord`, which the Office's landing reads too). The two
 liturgy paintings are the Prayer Book's topics' (`PrayerBookPainting.
 topic(id:)`). The feast
@@ -619,9 +618,8 @@ the missal's proper — no more than five words, and never ending on a
 word that leaves it hanging (`TodayInChurch.incipit(of:words:)`, "The
 mouth of the just", not "The mouth of the"; the Latin three-word form
 is kept for `appTests/ChapelLiturgyTests.swift`) — and HOURS OF PRAYER by
-the hour it is now in plain words over its Church name
-(`CanonicalHour.plainName` over `label`: "Evening Prayer" over
-"Vespers, the hour now"), from `CanonicalClock` — the
+the hour it is now by its Church name
+(`CanonicalHour.plainName`: "Vespers" over "The hour now"), from `CanonicalClock` — the
 board said the next
 hour, but the Office opens on the present one; until the propers are
 known the leaf names "The Mass of the Day" and the Mass row "Prayers
@@ -777,7 +775,7 @@ Eastertide — and the focus block's gold act names the prayer without
 repeating the title over it (the three forms' act is PRAY THE ROSARY
 or CONTINUE THE ROSARY, the consecration's GO TO DAY 14), so every act
 fits its button on one line at `.xLarge`. Words another area owns are
-read from it, never written again here: the hours' plain names
+read from it, never written again here: the hours' names
 (`CanonicalHour.plainName`), the rank (`rankLabel`), the vestment
 (`MissalVestment.plainName`) and the day (`TodayInChurch`) are the
 liturgy's; when each of the book's three orders is said
@@ -1803,7 +1801,7 @@ write concurrent code here:
   side-by-side bilingual layout (side-by-side forces Both), a
   text size slider for the liturgical books (15–21pt, `missalTextScale`,
   which the citations and the Office's hours follow too), posture
-  cues, a Sung Mass toggle (the High Mass), and Contents: "Whole Mass" (default)
+  cues, a High Mass switch (off, the Low Mass; never "Sung" or "Spoken", Abraham, 1 Dec 2026), and Contents: "Whole Mass" (default)
   lays the **entire Ordinary** through the propers — Asperges (sung Sunday
   Mass) through the Last Gospel and the Leonine prayers — with the
   variable parts computed per day as best the data allows: Gloria falls
@@ -1850,10 +1848,11 @@ write concurrent code here:
   more than 30 back are pruned.
 - **Divine Office** — titled "Hours of Prayer" in the app, with "The
   Divine Office" its secondary name and one line saying what it is; each
-  hour by `CanonicalHour.plainName` (Night Vigil, Dawn Prayer, Early
-  Morning Prayer, Mid-Morning Prayer, Midday Prayer, Mid-Afternoon
-  Prayer, Evening Prayer, Bedtime Prayer — never "Morning Prayer" or
-  "Night Prayer", which are the Prayer Book's), the Church's name (`label`) small beneath — the pre-Vatican-II Breviarium Romanum (1960 rubrics,
+  hour by its Church name alone (`CanonicalHour.plainName`, which reads
+  `label`: Matins, Lauds, Prime, Terce, Sext, Nones, Vespers, Compline;
+  Abraham, 1 Dec 2026: "just the latin for the divine office leave out
+  the english". English names — Dawn Prayer, Evening Prayer, Bedtime
+  Prayer — once stood over the Church's, and must not come back) — the pre-Vatican-II Breviarium Romanum (1960 rubrics,
   the 1962 books), reached from the Hours of Prayer row of Today's Prayer,
   Explore, the Chapel's Liturgy tile and the Pray tray. Served by our own API's `/office/*` endpoints
   (`GET /office/:date`, `/office/:date/:hour`, `/office/calendar/:year/:month`,
@@ -1877,7 +1876,7 @@ write concurrent code here:
   under the bar and dissolving into the page, with the bar's veil
   (`toolbarBackground(.hidden)`, the order pages' `barVeil`); over its
   foot NOW · UNTIL NOON (`CanonicalHour.lapses`, "until noon", the
-  words Home's row builds from `clockWord`), the hour's plain name, its Church name small,
+  words Home's row builds from `clockWord`), the hour's Church name,
   and the page's one gold act, PRAY at the inline size and content
   width. Then the day's feast and its rank and vestment, then the eight.
   It once opened on a sentence explaining the Divine Office, set the hour
@@ -1888,18 +1887,16 @@ write concurrent code here:
 
   **Each hour hangs a painting of its own** (`PrayerBookPainting.office`
   in `OfficeReaderComponents.swift`), the scene its hour remembers, no
-  two neighbours alike (`OfficeHoursTests`): Night Vigil Gethsemane,
-  Dawn Prayer the Resurrection, Early Morning Prayer the Song of the
-  Lark, Mid-Morning Prayer Pentecost (the third hour, Acts 2:15), Midday
-  Prayer the Crucifixion, Mid-Afternoon Prayer the Descent from the
-  Cross, Evening Prayer the Visitation (the Magnificat), Bedtime Prayer
+  two neighbours alike (`OfficeHoursTests`): Matins Gethsemane,
+  Lauds the Resurrection, Prime the Song of the Lark, Terce Pentecost
+  (the third hour, Acts 2:15), Sext the Crucifixion, Nones the Descent
+  from the Cross, Vespers the Visitation (the Magnificat), Compline
   the Presentation (the Nunc Dimittis).
 
   Beneath it the eight stand in three groups — the night and the dawn,
   through the day (the little hours), evening and night — each strung on one strand of
   gold, each bead in its hour's own `skyColor`, so the strand runs dark
-  through bright and back to dark over the day. A row is the plain name
-  over the Church name, NOW on the present one; the time of day it once
+  through bright and back to dark over the day. A row is the hour's Church name, NOW on the present one; the time of day it once
   added beside the Church name repeated the name and the heading.
   The bar carries Back, the book's name, and **`ph-calendar-dots` as the
   only day-switching control** — an earlier draft's
@@ -1977,7 +1974,7 @@ write concurrent code here:
   they pair line for line). The versal opens the hour's first words
   **only when they are words** — an hour beginning "℣. Deus in
   adiutórium" would otherwise gild the versicle mark. The leaf closes
-  on the scribe's `explicit`, said in English ("END OF DAWN PRAYER";
+  on the scribe's `explicit`, said in English ("END OF LAUDS";
   it was "EXPLICIUNT LAUDES"), never on
   "Benedicamus Domino", which the Conclusio prints three lines above.
 
@@ -2384,7 +2381,7 @@ write concurrent code here:
   `latinName` the Latin), their seasons plain dates ("Pentecost to
   Advent", "Advent to February 2"). Centuries are numbers ("13th
   century"); the hours of the Office are named as the Office names them
-  ("the Church's Bedtime Prayer (Compline)"); "Benediction" is
+  ("Compline"); "Benediction" is
   explained in place; the Missal and the Breviary are "The Mass" and
   "The Hours of Prayer"; done is PRAYED, never OFFERED, though "offer"
   stays where it means offering the day to God; the ribbon's words are

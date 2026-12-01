@@ -371,12 +371,12 @@ struct TodaysPrayerRow: Equatable {
             painting: painting.asset,
             focal: painting.focal,
             name: String(localized: "Hours of Prayer", comment: "Home, Today's Prayer: name of the row opening the Divine Office"),
-            subtitle: "\(hour.plainName) (\(hour.label))",
+            subtitle: hour.plainName,
             fact: String(localized: "NOW · \(until)", comment: "Home, Today's Prayer: small capitals, the hour of the Office now, then when it ends (a phrase like until noon), like NOW · UNTIL NOON").uppercased(),
             mark: .litHour,
             spoken: String(
-                localized: "Hours of Prayer, \(hour.plainName), \(hour.label), the hour now, \(until)",
-                comment: "VoiceOver for the Hours of Prayer row: the hour's plain name, its Church name, then when it ends (a phrase like until noon)"
+                localized: "Hours of Prayer, \(hour.plainName), the hour now, \(until)",
+                comment: "VoiceOver for the Hours of Prayer row: the hour's name (like Vespers), then when it ends (a phrase like until noon)"
             )
         )
     }

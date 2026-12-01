@@ -139,9 +139,9 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     struct Hour: Codable, Equatable, Sendable {
         /// The clock hour it begins at
         var beginsAt: Int
-        /// "Evening Prayer"
-        var name: String
         /// "Vespers"
+        var name: String
+        /// "Vespers" too: no longer shown, kept so a stored snapshot decodes
         var churchName: String
         var painting: String
         var firstLine: String

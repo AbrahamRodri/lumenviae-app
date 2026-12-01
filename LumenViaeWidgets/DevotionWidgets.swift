@@ -250,16 +250,16 @@ struct HoursOfPrayerView: View {
     var body: some View {
         Group {
             if let hour = entry.snapshot?.hour(at: entry.date), let labels = entry.snapshot?.labels {
-                // The hour by its plain name, the Church's beside NOW, as the app names it
+                // The hour by its Church name under NOW, as the app names it
                 switch family {
                 case .systemMedium:
                     ZStack(alignment: .topLeading) {
                         HalfPainting(name: hour.painting)
                         BesidePainting {
-                            // The small one's label on one line: NOW · SEXT (design)
+                            // NOW over the hour's name, which is the Church's own
                             HStack(spacing: 6) {
                                 LumenMark().frame(width: 15, height: 22)
-                                Kicker(text: "\(labels.now) · \(hour.churchName)")
+                                Kicker(text: labels.now)
                             }
                             Spacer(minLength: 0)
                             Title(text: hour.name, size: 23)
@@ -271,7 +271,7 @@ struct HoursOfPrayerView: View {
                         FullPainting(name: hour.painting, strongFade: true)
                         VStack(alignment: .leading, spacing: 0) {
                             // The label and the name alone, low over the fade
-                            Kicker(text: "\(labels.now) · \(hour.churchName)")
+                            Kicker(text: labels.now)
                             Title(text: hour.name).padding(.top, 5)
                         }
                         .padding(16)

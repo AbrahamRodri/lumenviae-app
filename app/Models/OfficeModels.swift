@@ -34,36 +34,25 @@ nonisolated enum CanonicalHour: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The hour said plainly, the way the app titles it: "Dawn Prayer",
-    /// "Evening Prayer". The Church's name (`label`) stands beside or
-    /// beneath it, smaller. Deliberately never "Morning Prayer" or
-    /// "Night Prayer", which would be taken for the Prayer Book's own
-    /// Morning Prayers and Night Prayers.
-    var plainName: String {
-        switch self {
-        case .matins: return String(localized: "Night Vigil", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .lauds: return String(localized: "Dawn Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .prime: return String(localized: "Early Morning Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .terce: return String(localized: "Mid-Morning Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .sext: return String(localized: "Midday Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .nones: return String(localized: "Mid-Afternoon Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .vespers: return String(localized: "Evening Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        case .compline: return String(localized: "Bedtime Prayer", comment: "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app")
-        }
-    }
+    /// The hour as the app titles it: its Church name alone, "Lauds",
+    /// "Vespers" (Abraham, 1 Dec 2026: "just the latin for the divine
+    /// office leave out the english"). It once read "Dawn Prayer" and
+    /// "Evening Prayer" with the Church's name small beneath; no English
+    /// name stands beside it any more.
+    var plainName: String { label }
 
-    /// The Church's name for the hour, kept as the secondary line under
-    /// `plainName` so a reader can match it in a printed breviary
+    /// The Church's name for the hour, the one the app shows (`plainName`
+    /// reads it)
     var label: String {
         switch self {
-        case .matins: return String(localized: "Matins", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .lauds: return String(localized: "Lauds", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .prime: return String(localized: "Prime", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .terce: return String(localized: "Terce", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .sext: return String(localized: "Sext", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .nones: return String(localized: "Nones", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .vespers: return String(localized: "Vespers", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
-        case .compline: return String(localized: "Compline", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name")
+        case .matins: return String(localized: "Matins", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .lauds: return String(localized: "Lauds", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .prime: return String(localized: "Prime", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .terce: return String(localized: "Terce", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .sext: return String(localized: "Sext", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .nones: return String(localized: "Nones", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .vespers: return String(localized: "Vespers", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
+        case .compline: return String(localized: "Compline", comment: "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app")
         }
     }
 

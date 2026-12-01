@@ -2290,8 +2290,8 @@ struct ChapelLiturgyTile: View {
                 kicker: String(localized: "Hours of Prayer", comment: "Chapel, Today in the Church tile: small kicker beside the Divine Office row (shown in capitals, may take two lines)"),
                 title: hour.plainName,
                 line: String(
-                    localized: "\(hour.label), the hour now",
-                    comment: "Chapel, Today in the Church tile: the Church name of the hour of the Office now (like Vespers), then that it is the present hour"
+                    localized: "The hour now",
+                    comment: "Chapel, Today in the Church tile: under the hour of the Office now (like Vespers), that it is the present hour"
                 ),
                 route: .office,
                 divided: false
@@ -2426,7 +2426,7 @@ struct ChapelLiturgyTile: View {
         }
         .accessibilityLabel(
             route == .office
-                ? Text("Hours of Prayer: \(title), \(hour.label), the hour now", comment: "VoiceOver, Chapel Today in the Church tile at half width: the Office door, the hour's plain name and its Church name")
+                ? Text("Hours of Prayer: \(title), the hour now", comment: "VoiceOver, Chapel Today in the Church tile at half width: the Office door and the hour's name (like Vespers)")
                 : Text(title)
         )
     }
