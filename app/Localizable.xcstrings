@@ -1131,18 +1131,12 @@
         }
       }
     },
-    "%@, %@, the prayer for now" : {
+    "%@, the prayer for now" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, the prayer for now"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, la oración de ahora"
+            "value" : "%@, la oración de ahora"
           }
         }
       }
@@ -1585,13 +1579,13 @@
         }
       }
     },
-    "%@, the hour now" : {
-      "comment" : "Chapel, Today in the Church tile: the Church name of the hour of the Office now (like Vespers), then that it is the present hour",
+    "The hour now" : {
+      "comment" : "Chapel, Today in the Church tile: under the hour of the Office now (like Vespers), that it is the present hour",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, la hora actual"
+            "value" : "La hora actual"
           }
         }
       }
@@ -5021,8 +5015,8 @@
         }
       }
     },
-    "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to the spoken Mass" : {
-      "comment" : "The Mass's text options sheet (the Aa button): line under the Sung Mass switch",
+    "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to Low Mass" : {
+      "comment" : "The Mass's text options sheet (the Aa button): line under the High Mass switch",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -6127,17 +6121,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver al reproductor"
-          }
-        }
-      }
-    },
-    "Bedtime Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración antes de dormir"
           }
         }
       }
@@ -7797,7 +7780,7 @@
       }
     },
     "Compline" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -8529,17 +8512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azul marino oscuro, sereno y sencillo"
-          }
-        }
-      }
-    },
-    "Dawn Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración del alba"
           }
         }
       }
@@ -9417,17 +9389,6 @@
         }
       }
     },
-    "Early Morning Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de primera hora"
-          }
-        }
-      }
-    },
     "Easter is not one day. Keep it with a decade." : {
       "comment" : "Daily prayer reminder notification in the Easter season: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {
@@ -9774,17 +9735,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarde"
-          }
-        }
-      }
-    },
-    "Evening Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de la tarde"
           }
         }
       }
@@ -11858,36 +11808,30 @@
         }
       }
     },
-    "Hours of Prayer, %@, %@, the hour now, %@" : {
-      "comment" : "VoiceOver for the Hours of Prayer row: the hour's plain name, its Church name, then when it ends (a phrase like until noon)",
+    "Hours of Prayer, %@, the hour now, %@" : {
+      "comment" : "VoiceOver for the Hours of Prayer row: the hour's name (like Vespers), then when it ends (a phrase like until noon)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hours of Prayer, %1$@, %2$@, the hour now, %3$@"
+            "value" : "Hours of Prayer, %1$@, the hour now, %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horas de oración, %1$@, %2$@, la hora actual, %3$@"
+            "value" : "Horas de oración, %1$@, la hora actual, %2$@"
           }
         }
       }
     },
-    "Hours of Prayer: %@, %@, the hour now" : {
-      "comment" : "VoiceOver, Chapel Today in the Church tile at half width: the Office door, the hour's plain name and its Church name",
+    "Hours of Prayer: %@, the hour now" : {
+      "comment" : "VoiceOver, Chapel Today in the Church tile at half width: the Office door and the hour's name (like Vespers)",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hours of Prayer: %1$@, %2$@, the hour now"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horas de oración: %1$@, %2$@, la hora actual"
+            "value" : "Horas de oración: %@, la hora actual"
           }
         }
       }
@@ -13090,7 +13034,7 @@
       }
     },
     "Lauds" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14205,7 +14149,7 @@
       }
     },
     "Matins" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14364,39 +14308,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Memorare"
-          }
-        }
-      }
-    },
-    "Mid-Afternoon Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de media tarde"
-          }
-        }
-      }
-    },
-    "Mid-Morning Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de media mañana"
-          }
-        }
-      }
-    },
-    "Midday Prayer" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración del mediodía"
           }
         }
       }
@@ -15410,17 +15321,6 @@
         }
       }
     },
-    "Night Vigil" : {
-      "comment" : "Hours of Prayer (the Divine Office): an hour of prayer's plain name, the app's title for it; never 'Morning Prayer' or 'Night Prayer', which are other prayers in the app",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigilia nocturna"
-          }
-        }
-      }
-    },
     "Nine days in a row. Once you begin, each day shows its date here." : {
       "comment" : "Novena page, not begun: under THE NINE DAYS and their nine dashes",
       "localizations" : {
@@ -15711,7 +15611,7 @@
       }
     },
     "Nones" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18961,7 +18861,7 @@
       }
     },
     "Prime" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21179,7 +21079,7 @@
       }
     },
     "Sext" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -22539,13 +22439,13 @@
         }
       }
     },
-    "Sung Mass" : {
-      "comment" : "The Mass's text options sheet (the Aa button): switch for the sung (High) Mass",
+    "High Mass" : {
+      "comment" : "The Mass's text options sheet (the Aa button): switch for the High Mass; off, the page is the Low Mass",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Misa cantada"
+            "value" : "Misa solemne"
           }
         }
       }
@@ -23206,7 +23106,7 @@
       }
     },
     "Terce" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27418,7 +27318,7 @@
       }
     },
     "Vespers" : {
-      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, shown small under its plain name",
+      "comment" : "Hours of Prayer: the Church's traditional English name for an hour of the Divine Office, the hour's only name in the app",
       "localizations" : {
         "es" : {
           "stringUnit" : {

@@ -404,7 +404,7 @@ struct OfficeHourView: View {
             // little to fit between the buttons rather than be cut
             .minimumScaleFactor(0.7)
             .frame(maxWidth: 210)
-            .accessibilityLabel("\(hour.plainName), \(hour.label)")
+            .accessibilityLabel(hour.plainName)
             .allowsHitTesting(false)
             .accessibilityAddTraits(.isHeader)
     }

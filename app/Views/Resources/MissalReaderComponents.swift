@@ -358,8 +358,8 @@ struct MissalReadingSheet: View {
                     )
 
                     toggleRow(
-                        title: String(localized: "Sung Mass", comment: "The Mass's text options sheet (the Aa button): switch for the sung (High) Mass"),
-                        detail: String(localized: "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to the spoken Mass", comment: "The Mass's text options sheet (the Aa button): line under the Sung Mass switch"),
+                        title: String(localized: "High Mass", comment: "The Mass's text options sheet (the Aa button): switch for the High Mass; off, the page is the Low Mass"),
+                        detail: String(localized: "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to Low Mass", comment: "The Mass's text options sheet (the Aa button): line under the High Mass switch"),
                         isOn: $settings.missalHighMass
                     )
                 }

@@ -269,11 +269,6 @@ struct DivineOfficeView: View {
                 .contentTransition(.opacity)
                 .accessibilityAddTraits(.isHeader)
 
-            Text(hour.label)
-                .font(AppFonts.readingItalicFont(14.5))
-                .foregroundColor(AppColors.cream.opacity(0.55))
-                .contentTransition(.opacity)
-
             GoldCTAButton(title: String(localized: "Pray", comment: "Hours of Prayer landing: the gold act that opens the hour of prayer it is now"), prominence: .inline, glyph: .play, fullWidth: false) {
                 openHour = hour
             }
@@ -421,17 +416,10 @@ struct DivineOfficeView: View {
             HStack(spacing: 16) {
                 bead(for: hour, lit: isPresent)
 
-                // The name over its Church name: when it is said is the
-                // name itself and the heading above it
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hour.plainName)
-                        .font(AppFonts.headlineFont(16.5))
-                        .foregroundColor(AppColors.cream.opacity(0.9))
-
-                    Text(hour.label)
-                        .font(AppFonts.italicFont(12.5))
-                        .foregroundColor(AppColors.textSecondary)
-                }
+                // The hour by its Church name alone
+                Text(hour.plainName)
+                    .font(AppFonts.headlineFont(16.5))
+                    .foregroundColor(AppColors.cream.opacity(0.9))
 
                 Spacer(minLength: 8)
 
@@ -451,8 +439,8 @@ struct DivineOfficeView: View {
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel(isPresent
-            ? Text("\(hour.plainName), \(hour.label), the prayer for now")
-            : Text("\(hour.plainName), \(hour.label)"))
+            ? Text("\(hour.plainName), the prayer for now")
+            : Text(hour.plainName))
     }
 
     /// The hour's place in the day, said as a colour, punching a hole in

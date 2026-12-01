@@ -36,7 +36,7 @@ enum LitHourMark {
 
 extension CanonicalHour {
 
-    /// "End of Dawn Prayer" — the close under a finished hour, where a
+    /// "End of Lauds" — the close under a finished hour, where a
     /// scribe wrote "Expliciunt Laudes". Said in English: the Latin
     /// close stood in the chrome with nothing to say what it meant.
     var explicit: String {
@@ -68,13 +68,13 @@ extension PrayerBookPainting {
     /// and the landing over the hour now: the scene its hour of the day
     /// remembers. No two hours side by side share one.
     ///
-    /// Night Vigil keeps watch in Gethsemane; Dawn Prayer is the
-    /// Resurrection at first light; Early Morning Prayer the Song of the
-    /// Lark, the day taken up at sunrise; Mid-Morning Prayer Pentecost,
-    /// which came at the third hour (Acts 2:15); Midday Prayer the
-    /// Crucifixion, at the sixth; Mid-Afternoon Prayer the Descent from
-    /// the Cross, after the ninth; Evening Prayer the Visitation, whose
-    /// Magnificat it sings; Bedtime Prayer the Presentation, whose Nunc
+    /// Matins keeps watch in Gethsemane; Lauds is the
+    /// Resurrection at first light; Prime the Song of the
+    /// Lark, the day taken up at sunrise; Terce Pentecost,
+    /// which came at the third hour (Acts 2:15); Sext the
+    /// Crucifixion, at the sixth; Nones the Descent from
+    /// the Cross, after the ninth; Vespers the Visitation, whose
+    /// Magnificat it sings; Compline the Presentation, whose Nunc
     /// Dimittis closes the day.
     static func office(_ hour: CanonicalHour) -> PrayerBookPainting {
         switch hour {
