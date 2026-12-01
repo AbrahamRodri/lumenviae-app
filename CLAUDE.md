@@ -1974,7 +1974,7 @@ write concurrent code here:
   they pair line for line). The versal opens the hour's first words
   **only when they are words** — an hour beginning "℣. Deus in
   adiutórium" would otherwise gild the versicle mark. The leaf closes
-  on the scribe's `explicit`, said in English ("END OF DAWN PRAYER";
+  on the scribe's `explicit`, said in English ("END OF LAUDS";
   it was "EXPLICIUNT LAUDES"), never on
   "Benedicamus Domino", which the Conclusio prints three lines above.
 
