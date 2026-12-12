@@ -230,6 +230,10 @@ struct SpokenRosaryScriptTests {
             // The Prayer Book's recordings are fetched on their own; a
             // spoken Rosary plays the Rosary's, never the book's
             return false
+        case .reading:
+            // Nor does it play the Consecration's readings, which the
+            // day's page asks for
+            return false
         }
     }
 
