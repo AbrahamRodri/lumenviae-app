@@ -169,7 +169,8 @@
   the Office and the Rosary left off. `WidgetSnapshot+App.swift` builds
   it; `WidgetSnapshotStore` writes it into the App Group's container
   (`group.com.lumenviae.app`) when it changes, with each painting it
-  names copied beside it at 900 px (`paintings/<name>.jpg`; the asset
+  names copied beside it at 900 px (`paintings/<name>.jpg`, made again
+  when the server's picture changes; the asset
   catalog is never shared with the extension), and asks WidgetKit to
   redraw; `ContentView` refreshes it on the scene's phase, the resume,
   the novenas, a prayer finished and a change of tab. The extension has

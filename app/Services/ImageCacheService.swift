@@ -27,15 +27,13 @@ final class ImageCacheService: @unchecked Sendable {
 
     // MARK: - Image Names
 
-    /// All mystery images used in the app: every per-mystery image from
-    /// Constants plus the Seven Sorrows category card.
+    /// All mystery images used in the app: every mystery's painting and
+    /// every category's card
     private let mysteryCardImages: [String] = Array(Set(
-        Constants.joyfulMysteryImages
-            + Constants.sorrowfulMysteryImages
-            + Constants.gloriousMysteryImages
-            + Constants.luminousMysteryImages
-            + Constants.sevenSorrowsMysteryImages
-            + ["seven_sorrows_pieta"]
+        MysteryCategory.allCases.flatMap { category in
+            (0..<7).compactMap { Constants.mysteryImageURL(category: category.rawValue, index: $0) }
+                + [category.cardImageName]
+        }
     ))
 
     // MARK: - Preloading
@@ -49,7 +47,7 @@ final class ImageCacheService: @unchecked Sendable {
         await withTaskGroup(of: (String, UIImage?).self) { group in
             for imageName in mysteryCardImages {
                 group.addTask {
-                    guard let uiImage = UIImage(named: imageName) else {
+                    guard let uiImage = PaintingSource.image(named: imageName) else {
                         return (imageName, nil)
                     }
                     // Force decompression by rendering into a graphics context
@@ -82,7 +80,7 @@ final class ImageCacheService: @unchecked Sendable {
         // kept: it can be replaced while the app runs
         if UserPhotoStore.isPhoto(name) { return UserPhotoStore.image(named: name) }
         // Fallback: load and cache if not preloaded
-        if let uiImage = UIImage(named: name) {
+        if let uiImage = PaintingSource.image(named: name) {
             cache[name] = uiImage
             return uiImage
         }

@@ -89,6 +89,14 @@ GENERATORS = [
         skip_reason=None if API_LIBRARY else "no API checkout with priv/library beside this one (LUMEN_VIAE_API_DIR)",
     ),
     Generator(
+        "bundled-paintings",
+        inputs=["Tools/BundledPaintings", "app/Assets.xcassets/*.imageset", "app/Data/BundledPaintings.swift"],
+        outputs=["app/Data/BundledPaintings.swift"],
+        steps=[["python3", "Tools/BundledPaintings/generate.py"]],
+        regenerate="python3 Tools/BundledPaintings/generate.py",
+        note="the digest of every painting the app carries, which says whether the server's is another",
+    ),
+    Generator(
         "true-devotion",
         inputs=["Tools/TrueDevotion/build_book.py", "Tools/TrueDevotion/verify_book.py",
                 "Tools/TrueDevotion/chapters", "app/Resources/TrueDevotionBook.json",

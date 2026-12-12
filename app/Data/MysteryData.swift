@@ -2,16 +2,18 @@
 //  MysteryData.swift
 //  Lumen Viae
 //
-//  Static mystery data - these never change, so no API call needed.
+//  The mysteries as the app carries them, with the server's wording laid
+//  over them where it has sent some.
 //
 
 import Foundation
 
 /// Local data source for all Rosary mysteries including the Seven Sorrows.
 ///
-/// The mystery names, scripture references, and descriptions are unchanging
-/// Catholic tradition. Storing them locally provides instant access without
-/// network latency.
+/// The names, references, descriptions and fruits are carried here, so they
+/// are there at once and with no signal. The console's Mysteries page can
+/// reword them: `LibraryContent.mysteries`, the server's copy kept on the
+/// phone, is read once at launch and laid over these by key.
 enum MysteryData {
 
     // MARK: - All Mysteries
@@ -30,9 +32,31 @@ enum MysteryData {
         all[category] ?? []
     }
 
+    /// The server's words over the app's, one mystery at a time; what it
+    /// does not send, or sends empty, stays the app's
+    static func laidOver(
+        _ own: [Mystery], server: [String: RosaryMysteriesDocument.Entry] = LibraryContent.mysteries
+    ) -> [Mystery] {
+        own.map { mystery in
+            guard let entry = server["\(mystery.category)_\(mystery.order)"] else { return mystery }
+            return Mystery(
+                id: mystery.id,
+                name: said(entry.name) ?? mystery.storedName,
+                category: mystery.category,
+                order: mystery.order,
+                description: said(entry.description) ?? mystery.description,
+                scriptureReference: said(entry.scriptureReference) ?? mystery.scriptureReference
+            )
+        }
+    }
+
+    private static func said(_ text: String?) -> String? {
+        text.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     // MARK: - Joyful Mysteries
 
-    static let joyful: [Mystery] = [
+    static let joyful: [Mystery] = laidOver([
         Mystery(
             id: 1,
             name: "The Annunciation",
@@ -73,11 +97,11 @@ enum MysteryData {
             description: "The child Jesus is found teaching in the Temple after three days.",
             scriptureReference: "Luke 2:41-52"
         )
-    ]
+    ])
 
     // MARK: - Sorrowful Mysteries
 
-    static let sorrowful: [Mystery] = [
+    static let sorrowful: [Mystery] = laidOver([
         Mystery(
             id: 6,
             name: "The Agony in the Garden",
@@ -118,11 +142,11 @@ enum MysteryData {
             description: "Jesus is nailed to the cross and dies for the salvation of mankind.",
             scriptureReference: "John 19:18-30"
         )
-    ]
+    ])
 
     // MARK: - Glorious Mysteries
 
-    static let glorious: [Mystery] = [
+    static let glorious: [Mystery] = laidOver([
         Mystery(
             id: 11,
             name: "The Resurrection",
@@ -163,11 +187,11 @@ enum MysteryData {
             description: "Mary is crowned Queen of Heaven and Earth.",
             scriptureReference: "Revelation 12:1"
         )
-    ]
+    ])
 
     // MARK: - Luminous Mysteries
 
-    static let luminous: [Mystery] = [
+    static let luminous: [Mystery] = laidOver([
         Mystery(
             id: 16,
             name: "The Baptism in the Jordan",
@@ -208,11 +232,11 @@ enum MysteryData {
             description: "Jesus institutes the Eucharist at the Last Supper.",
             scriptureReference: "Matthew 26:26-28"
         )
-    ]
+    ])
 
     // MARK: - Seven Sorrows of Mary
 
-    static let sevenSorrows: [Mystery] = [
+    static let sevenSorrows: [Mystery] = laidOver([
         Mystery(
             id: 21,
             name: "The Prophecy of Simeon",
@@ -269,7 +293,7 @@ enum MysteryData {
             description: "Mary watches as Jesus is laid in the tomb.",
             scriptureReference: "John 19:40-42"
         )
-    ]
+    ])
 
     // MARK: - Fruits of the Mysteries
 
@@ -278,10 +302,11 @@ enum MysteryData {
     /// with each sorrow in the devotion. In Spanish when the app speaks
     /// Spanish (`SpanishContent`).
     static let traditionalFruits: [String: String] = englishFruits.reduce(into: [:]) { fruits, entry in
-        fruits[entry.key] = SpanishContent.fruit(entry.value, key: entry.key)
+        let english = said(LibraryContent.mysteries[entry.key]?.fruit) ?? entry.value
+        fruits[entry.key] = SpanishContent.fruit(english, key: entry.key)
     }
 
-    /// The same, in English
+    /// The app's own, in English
     static let englishFruits: [String: String] = [
         // Joyful
         "joyful_1": "Humility",

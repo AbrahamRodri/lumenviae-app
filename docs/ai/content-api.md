@@ -5,7 +5,7 @@
 
 ## Content Requirements
 
-> **Note:** Meditation sets and their narration are managed in the web app and served by the API; everything under "Bundled in the app" above ships in the app. The Prayer Book's words and the chant library are the server's, with a starting copy in the app, and the chants' recordings and scores are fetched to the phone.
+> **Note:** Meditation sets and their narration are managed in the web app and served by the API; everything under "Bundled in the app" above ships in the app. The Prayer Book's words and the chant library are the server's, with a starting copy in the app, the chants' recordings and scores are fetched to the phone, and the server's changes to the paintings and the mysteries are laid over the app's own (`docs/ai/technical-notes.md`).
 
 ### Meditation Content Structure (from API)
 - **Sets:** five meditations each (seven for the Seven Sorrows), in all
@@ -16,7 +16,7 @@
 
 ### API Endpoints (as implemented in `APIService`)
 ```
-GET /mysteries[?category=]              # Implemented but unused — mysteries are bundled
+GET /mysteries[?category=]              # Implemented but unused — the mysteries come from /v2/rosary-content
 GET /meditation-sets?category=:category # [MeditationSetSummary] for a category
 GET /meditation-sets/:id                # Full MeditationSet with meditations + audio_expires_at
 GET /meditations/:id/audio[?voice=]     # Freshly signed narration URL + voice + expires_at
@@ -25,6 +25,8 @@ GET /rosary/audio[?voice=][&include=]   # Recorded prayers: the spoken Rosary's 
 POST /completions                       # { meditation_set_id, prayed_aloud } — a finished set's Rosary
 GET /v2/prayer-book                     # JSON:API; bare: version, updated_at; ?fields[prayer_book]=…,prayers,chapters
 GET /v2/chant-library                   # JSON:API; bare: version, updated_at; ?fields[chant_library]=…,groups,chants
+GET /v2/paintings                       # JSON:API; bare: version, updated_at; ?fields[painting_library]=…,paintings,assignments
+GET /v2/rosary-content                  # JSON:API; bare: version, updated_at; ?fields[rosary_content]=…,mysteries
 ```
 **The completion is the app's one write, and it is not nothing.** When a
 meditation set's Rosary is finished, `recordCompletion` posts the set id

@@ -189,7 +189,9 @@ struct PrayerOrderView: View {
     /// where the Prayers page's shortcut cuts her at the shoulders.
     static func painting(of order: PrayerOrder, on date: Date) -> PrayerBookPainting {
         let painting = PrayerBookPainting.order(order, on: date)
-        guard order.id == PrayerBook.nightOrderID else { return painting }
+        guard order.id == PrayerBook.nightOrderID, painting.asset == "hour_night",
+            PaintingLibrary.current.file(for: painting.asset) == nil
+        else { return painting }
         return PrayerBookPainting(
             asset: painting.asset,
             fallback: painting.fallback,

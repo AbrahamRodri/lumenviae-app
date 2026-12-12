@@ -115,6 +115,7 @@ reports `skipped (no cache)` and does not fail the run.
 | `prayer-book` | `Tools/PrayerBook/prayer_book.json` | yes |
 | `library-seed` | `app/Resources/Library/*.json` against the API checkout's `priv/library` (`LibrarySeed/seed.py --check`); skipped when no API checkout is beside this one | yes |
 | `chants` | `Chants/chants.json` and `ChantLines/*.json` against the app's copy of the library, `app/Resources/Library/chant_library.json` (`generate.py --check`) | yes |
+| `bundled-paintings` | `app/Data/BundledPaintings.swift` against the paintings in `Assets.xcassets` | yes |
 | `true-devotion` | `app/Resources/TrueDevotionBook.json`, `Tools/TrueDevotion/VERIFICATION.md` | yes |
 | `icons` | the `lv-*` imagesets `draw.py` writes | yes |
 | `scriptural-rosary` | `app/Data/ScripturalRosaryData.swift`, `scriptural_rosary.json` | only with `Tools/ScripturalRosary/cache/` |
@@ -161,6 +162,7 @@ have drifted apart.
 | `ChantLines/lines.py` | `ChantLines/src/<id>.txt`, the recordings | `ChantLines/<id>.json` | Times each line of a chant. See `ChantLines/README.md`. |
 | `PrayerBook/export.py` | `app/Resources/Library/prayer_book.json`, the Rosary's prayer ids | `PrayerBook/prayer_book.json` | The server records the Prayer Book from this file. Copy it to the server's `priv/rosary_audio/`. `--check` reports a stale file. |
 | `ScripturalRosary/generate.py` | the curated references in the script, the Douay-Rheims API | `app/Data/ScripturalRosaryData.swift`, `scriptural_rosary.json` | `--check`. The server reads the JSON. |
+| `BundledPaintings/generate.py` | the paintings in `app/Assets.xcassets` | `app/Data/BundledPaintings.swift` | The digest of each, so the app never fetches a painting it carries. Run it when a painting is added or replaced. |
 | `TrueDevotion/build_book.py`, `verify_book.py` | `TrueDevotion/chapters/*.txt` | `app/Resources/TrueDevotionBook.json`, `VERIFICATION.md` | See `TrueDevotion/README.md`. Append paragraphs and never insert them, because readers' marks are keyed by index. |
 | `IconAudit/draw.py` | the drawings in the script | `app/Assets.xcassets/Icons/lv-*` | `make_sheet.py` renders the contact sheet. |
 | `ContentSourcing/` | `sources.py` | paintings, chant candidates, `MANIFEST.md`, `app/Data/SourcesAndCredits.swift` | Fetches and verifies licences (`fetch.py`), renders the manifest (`build_manifest.py`) and the Sources & Credits page's list (`build_credits.py`). See `MANIFEST.md`. Needs Pillow. |

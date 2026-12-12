@@ -144,20 +144,15 @@ extension ChantLibraryDocument: LibraryDocument {
             if chant.score.contains(where: { !Self.isFile(url: $0.url, sha256: $0.sha256) }) {
                 return "\(chant.id) has a score page with no file"
             }
-            guard Self.isHTTPS(chant.sourceURL) else { return "\(chant.id) has no source page" }
+            guard LibraryContent.isHTTPS(chant.sourceURL) else { return "\(chant.id) has no source page" }
         }
         return nil
     }
 
     /// A file the app may fetch: an https URL and a SHA-256 in hex
     nonisolated static func isFile(url: String?, sha256: String) -> Bool {
-        guard let url, isHTTPS(url) else { return false }
+        guard let url, LibraryContent.isHTTPS(url) else { return false }
         return sha256.count == 64 && sha256.allSatisfy { $0.isHexDigit && !$0.isUppercase }
-    }
-
-    nonisolated static func isHTTPS(_ string: String) -> Bool {
-        guard let url = URL(string: string) else { return false }
-        return url.scheme == "https" && url.host?.isEmpty == false
     }
 }
 
@@ -262,6 +257,21 @@ nonisolated enum LibraryContent {
     /// `chant_library.es.json`
     static let chantLibrarySpanishStore = LibraryDocumentStore<ChantLibraryTranslations>(name: "chant_library.es")
 
+    /// The paintings' changes and the mysteries, which the app ships no
+    /// copy of: what it carries in its catalog and in `MysteryData` is the
+    /// copy, and these are laid over it (`PaintingLibrary`)
+    static let paintingStore = LibraryDocumentStore<PaintingLibraryDocument>(
+        name: "paintings", seedURL: nil, cacheURL: directory.appendingPathComponent("paintings.json"))
+    static let mysteriesStore = LibraryDocumentStore<RosaryMysteriesDocument>(
+        name: "mysteries", seedURL: nil, cacheURL: directory.appendingPathComponent("mysteries.json"))
+
+    /// The server's mysteries as this launch reads them, by key
+    /// ("joyful_1"): empty in the tests, and until the server has sent some
+    static let mysteries: [String: RosaryMysteriesDocument.Entry] = {
+        guard !hostsTests else { return [:] }
+        return mysteriesStore.current()?.byKey ?? [:]
+    }()
+
     /// Whether the app was launched to host the unit tests, which read
     /// the shipped copies alone: never what a simulator kept from the
     /// server
@@ -332,6 +342,11 @@ nonisolated enum LibraryContent {
         return formatter.date(from: string)
     }
 
+    static func isHTTPS(_ string: String) -> Bool {
+        guard let url = URL(string: string) else { return false }
+        return url.scheme == "https" && url.host?.isEmpty == false
+    }
+
     static func excludeFromBackup(_ url: URL) {
         var url = url
         var values = URLResourceValues()
@@ -350,7 +365,8 @@ nonisolated enum LibraryContent {
 @MainActor
 final class LibraryContentSync {
 
-    static let shared = LibraryContentSync()
+    static let shared = LibraryContentSync(
+        paintingStore: LibraryContent.paintingStore, mysteriesStore: LibraryContent.mysteriesStore)
 
     private let session: URLSession
     private let baseURL: String
@@ -361,11 +377,17 @@ final class LibraryContentSync {
     private let consecrationSpanishStore: LibraryDocumentStore<ConsecrationTranslations>
     private let chantLibrarySpanishStore: LibraryDocumentStore<ChantLibraryTranslations>
     private let spanish: Bool
+    private let paintingStore: LibraryDocumentStore<PaintingLibraryDocument>?
+    private let mysteriesStore: LibraryDocumentStore<RosaryMysteriesDocument>?
     private var running: Task<Void, Never>?
 
     /// Told of a newer chant library kept, so its files can be fetched
     /// before the next launch reads it
     var onChantLibraryKept: ((ChantLibraryDocument) -> Void)?
+
+    /// Told that the paintings or the mysteries changed, so new pictures
+    /// can be fetched before the next launch shows them
+    var onPaintingsKept: (() -> Void)?
 
     static let checkedKey = "libraryContent.lastChecked"
     static let interval: TimeInterval = 24 * 60 * 60
@@ -381,7 +403,9 @@ final class LibraryContentSync {
             LibraryContent.consecrationSpanishStore,
         chantLibrarySpanishStore: LibraryDocumentStore<ChantLibraryTranslations> =
             LibraryContent.chantLibrarySpanishStore,
-        spanish: Bool = SpanishContent.isActive
+        spanish: Bool = SpanishContent.isActive,
+        paintingStore: LibraryDocumentStore<PaintingLibraryDocument>? = nil,
+        mysteriesStore: LibraryDocumentStore<RosaryMysteriesDocument>? = nil
     ) {
         if let session {
             self.session = session
@@ -399,6 +423,8 @@ final class LibraryContentSync {
         self.consecrationSpanishStore = consecrationSpanishStore
         self.chantLibrarySpanishStore = chantLibrarySpanishStore
         self.spanish = spanish
+        self.paintingStore = paintingStore
+        self.mysteriesStore = mysteriesStore
     }
 
     /// At launch (`force`), or on coming back once a day has passed
@@ -454,13 +480,36 @@ final class LibraryContentSync {
                 chantLibrarySpanishStore, path: "chant-library", type: "chant_library",
                 fields: "version,updated_at,translations", lang: "es")
         }
+        await refreshPaintings()
         if allAnswered { defaults.set(now, forKey: Self.checkedKey) }
+    }
+
+    /// The paintings and the mysteries. What the app carries stands in for
+    /// either, so a server without them never holds back the day's check.
+    /// Their dates are not compared: a painting taken down or a choice
+    /// undone changes the version and leaves no later date.
+    private func refreshPaintings() async {
+        var changed = false
+        if let paintingStore {
+            let kept = try? await refresh(
+                paintingStore, path: "paintings", type: "painting_library",
+                fields: "version,updated_at,paintings,assignments", comparesDates: false)
+            changed = kept != nil
+        }
+        if let mysteriesStore {
+            let kept = try? await refresh(
+                mysteriesStore, path: "rosary-content", type: "rosary_content",
+                fields: "version,updated_at,mysteries", comparesDates: false)
+            changed = changed || kept != nil
+        }
+        if changed { onPaintingsKept?() }
     }
 
     /// The newer document kept, or nil when the phone's copy is current
     @discardableResult
     func refresh<Document: LibraryDocument>(
-        _ store: LibraryDocumentStore<Document>, path: String, type: String, fields: String, lang: String? = nil
+        _ store: LibraryDocumentStore<Document>, path: String, type: String, fields: String, lang: String? = nil,
+        comparesDates: Bool = true
     ) async throws -> Document? {
         let language = lang.map { [URLQueryItem(name: "lang", value: $0)] } ?? []
         var bareComponents = URLComponents(string: "\(baseURL)/v2/\(path)")
@@ -475,7 +524,7 @@ final class LibraryContentSync {
         guard defaults.string(forKey: refusedKey) != version else { return nil }
         // A server copy no newer than the phone's (an app update shipped a
         // later one) is not fetched: it would never be read
-        if let theirs = bare.updatedAt.flatMap(LibraryContent.date(from:)),
+        if comparesDates, let theirs = bare.updatedAt.flatMap(LibraryContent.date(from:)),
            let ours = onPhone.updatedAt.flatMap(LibraryContent.date(from:)),
            theirs <= ours {
             return nil

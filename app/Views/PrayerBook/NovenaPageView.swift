@@ -1058,9 +1058,7 @@ struct NovenaPlate: View {
     let novena: PrayerBookDocument.Novena
 
     var body: some View {
-        let painting =
-            novena.painting.map { PrayerBookPainting.chosen($0, caption: novena.title) }
-            ?? PrayerBookPainting.prayer(novena.prayerID)
+        let painting = PrayerBookPainting.novena(novena)
         CachedAssetImage(painting.resolvedAsset, focal: painting.focal)
             .frame(width: 128, height: 196)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -1154,8 +1152,7 @@ struct NovenaShelfCard: View {
     private static let paintingWidth: CGFloat = 112
 
     var body: some View {
-        let painting = novena.painting.map { PrayerBookPainting.chosen($0, caption: novena.title) }
-            ?? PrayerBookPainting.prayer(novena.prayerID)
+        let painting = PrayerBookPainting.novena(novena)
         Button(action: open) {
             HStack(spacing: 0) {
                 GeometryReader { proxy in

@@ -63,6 +63,7 @@ struct ChantThumbnail: View {
     }
 
     static func focalPoint(for name: String) -> UnitPoint {
+        if let changed = PaintingLibrary.current.focal(ofChanged: name) { return changed }
         guard let point = ChantLibraryData.focalPoints[name] else { return .center }
         return UnitPoint(x: point.x, y: point.y)
     }

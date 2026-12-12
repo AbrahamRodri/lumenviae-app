@@ -109,7 +109,9 @@ Building needs Xcode 26.
   progress. UserDefaults keeps settings, favourites and the resume snapshot.
   Application Support keeps offline content and caches.
 - Meditation sets, narration, the Prayer Book's words and the chant catalog
-  come from the server (`https://www.lumenviae.org/api`). The journal, streaks
+  come from the server (`https://www.lumenviae.org/api`), and so do changes to
+  the paintings and the mysteries. Draw a painting by name through
+  `PaintingSource` or the views built on it, never `UIImage(named:)`. The journal, streaks
   and reading places never leave the device.
 
 ## Key rules

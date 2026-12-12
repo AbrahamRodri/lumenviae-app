@@ -77,6 +77,10 @@ extension PrayerBookPainting {
     /// Magnificat it sings; Compline the Presentation, whose Nunc
     /// Dimittis closes the day.
     static func office(_ hour: CanonicalHour) -> PrayerBookPainting {
+        own(hour).placed("hour:\(hour.rawValue)")
+    }
+
+    private static func own(_ hour: CanonicalHour) -> PrayerBookPainting {
         switch hour {
         case .matins:
             return PrayerBookPainting(asset: "sorrowful_agony", focal: UnitPoint(x: 0.5, y: 0.3), caption: "The Agony in the Garden")

@@ -1204,7 +1204,7 @@ final class AudioService {
         }
         let artwork = MPMediaItemArtwork(boundsSize: Self.artworkBounds) { _ in
             // A name the catalog lacks falls back rather than draw nothing
-            UIImage(named: asset) ?? UIImage(named: Self.fallbackArtworkAsset) ?? UIImage()
+            PaintingSource.image(named: asset) ?? UIImage(named: Self.fallbackArtworkAsset) ?? UIImage()
         }
         cachedArtwork = (asset, artwork)
         return artwork
