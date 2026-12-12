@@ -10,6 +10,43 @@ entries are written in the imperative and carry a commit reference, and a
 change that was made and then undone inside the same release is not listed
 at all — only the net difference from the version before it.
 
+## 4.5 - Unreleased
+
+The 33-day Consecration read aloud, and Advent in the Prayers tab.
+
+### Added
+
+- Let each reading of the 33-day Consecration be heard, read in the
+  male voice (#233)
+- Show Advent under This Season on the Prayers tab, and open the wreath's
+  collects and the O Antiphons at the current day's part (#205, #207, #208)
+
+### Changed
+
+- Name the Hours of Prayer by their Latin names alone, and the Missal's
+  sung Mass High Mass (#232)
+- Find the Rosary first when searching for it, and give the best match
+  the room its words need (#223, #229, #230)
+- Set the small labels on Home, Prayers and the Rosary player at
+  12 points (#212, #213)
+- Credit the printed editions and their licences in Sources & Credits,
+  in Spanish too (#210, #222)
+
+### Removed
+
+- Take out the Undoer of Knots novena and the photograph of St. Carlo
+  Acutis, whose copyright does not allow them here (#215, #216)
+
+### Fixed
+
+- Fit the whole Hail Mary on the Rosary player at the default text
+  size, and never slice a line of a longer prayer (#223, #224, #225, #226)
+- Call a Sunday of the season a Sunday, not a Great Feast (#231)
+- Show the mysteries' painting and say that more meditations need a
+  connection when the phone is offline (#209, #217)
+- Print the small rubrics inside a line of the Hours in red (#206)
+- Leave a novena that is no longer in the app off the widget (#219)
+
 ## 4.3 - Unreleased
 
 Fixes after 4.2: the Rosary's words, more natural Spanish, and the
