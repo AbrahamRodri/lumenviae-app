@@ -14,6 +14,9 @@
 //    verses/…                    model is a new name, so an old copy is
 //                                a file the manifest no longer names,
 //                                never one that has to be checked
+//    book/…                      the Prayer Book's, when it is prayed aloud
+//    consecration/…              a Consecration reading, the first time
+//                                its play is pressed on its day
 //
 //  OfflineContent is already excluded from iCloud backup, and removing
 //  the offline library removes this with it; the pack simply fetches
@@ -46,6 +49,8 @@ final class RosaryAudioPack {
         case verse(String, Int)
         /// One of the Prayer Book's prayers, by its id
         case book(String)
+        /// One of the Consecration's readings: its day and its place in it
+        case reading(day: Int, order: Int)
 
         /// Nil for a meditation, which is the set's narration, not the pack's
         init?(segment: SpokenSegment) {
@@ -64,6 +69,7 @@ final class RosaryAudioPack {
             case .announcement: return "announcements"
             case .verse: return "verses"
             case .book: return "book"
+            case .reading: return "consecration"
             }
         }
     }
@@ -313,6 +319,7 @@ final class RosaryAudioPack {
             || (fetched.announcements == nil && saved.announcements != nil)
             || (fetched.verses == nil && saved.verses != nil)
             || (fetched.book == nil && saved.book != nil)
+            || (fetched.consecration == nil && saved.consecration != nil)
         let expiresAt: String?
         if keepsSaved {
             switch (saved.expiry, fetched.expiry) {
@@ -329,7 +336,8 @@ final class RosaryAudioPack {
             prayers: fetched.prayers ?? saved.prayers,
             announcements: fetched.announcements ?? saved.announcements,
             verses: fetched.verses ?? saved.verses,
-            book: fetched.book ?? saved.book
+            book: fetched.book ?? saved.book,
+            consecration: fetched.consecration ?? saved.consecration
         )
     }
 
@@ -352,8 +360,8 @@ final class RosaryAudioPack {
     /// recordings, a saved manifest in which none of them is timed is
     /// fetched again: once, for a server that times them, and on each
     /// Rosary begun online for a voice it has not timed yet, at the cost
-    /// of one request. The Prayer Book's recordings are never timed and
-    /// never ask for this.
+    /// of one request. The Prayer Book's recordings and the Consecration's
+    /// readings are never timed and never ask for this.
     static func answers(
         _ saved: RosaryAudioManifest,
         kinds: [String],
@@ -363,7 +371,12 @@ final class RosaryAudioPack {
         guard covers(saved, kinds: kinds), !linksExpiring(saved, now: now),
               clips.allSatisfy({ clip($0, in: saved) != nil })
         else { return false }
-        let rosaryClips = clips.filter { if case .book = $0 { return false } else { return true } }
+        let rosaryClips = clips.filter {
+            switch $0 {
+            case .book, .reading: return false
+            default: return true
+            }
+        }
         guard !rosaryClips.isEmpty else { return true }
         return rosaryClips.contains { clip($0, in: saved)?.lines?.isEmpty == false }
     }
@@ -376,6 +389,7 @@ final class RosaryAudioPack {
             case "announcements": return manifest.announcements != nil
             case "verses": return manifest.verses != nil
             case "book": return manifest.book != nil
+            case "consecration": return manifest.consecration != nil
             default: return false
             }
         }
@@ -455,6 +469,8 @@ final class RosaryAudioPack {
             case "announcements": namedByKind[kind] = Set((manifest.announcements ?? [:]).values.map(\.file))
             case "verses": namedByKind[kind] = Set((manifest.verses ?? [:]).values.flatMap { $0.map(\.file) })
             case "book": namedByKind[kind] = Set((manifest.book ?? [:]).values.map(\.file))
+            case "consecration":
+                namedByKind[kind] = Set((manifest.consecration ?? [:]).values.flatMap { $0.map(\.file) })
             default: continue
             }
         }
@@ -514,6 +530,8 @@ final class RosaryAudioPack {
             return verses[number - 1]
         case .book(let prayerId):
             return manifest.book?[prayerId]
+        case .reading(let day, let order):
+            return manifest.consecration?[String(day)]?.first { $0.order == order }
         }
     }
 

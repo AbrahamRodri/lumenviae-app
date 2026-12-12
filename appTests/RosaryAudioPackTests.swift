@@ -116,6 +116,56 @@ struct RosaryAudioPackTests {
         #expect(onDisk(root) == kept)
     }
 
+    // MARK: - The Consecration's readings
+
+    /// `include=consecration` serves each day's readings as a list under
+    /// the day's number; a reading is found by its day and order, and a
+    /// saved manifest that holds it answers with no round trip
+    @Test func consecrationReadingsAreFoundByDayAndOrder() throws {
+        let json = """
+        {"voice":"female","version":"v1","expires_at":"\(liveExpiry)",
+         "consecration":{"12":[
+           {"order":1,"title":"Luke 13:1-5","file":"day_12_1-aaaaaaaaaa.mp3","audio_url":"https://example.com/1.mp3","lines":null},
+           {"order":2,"title":"Imitation of Christ","file":"day_12_2-bbbbbbbbbb.mp3","audio_url":"https://example.com/2.mp3","lines":null}
+         ]}}
+        """
+        let manifest = try JSONDecoder().decode(RosaryAudioManifest.self, from: Data(json.utf8))
+        #expect(manifest.consecration?["12"]?.map(\.order) == [1, 2])
+        #expect(manifest.prayers == nil)
+
+        let second: RosaryAudioPack.ClipID = .reading(day: 12, order: 2)
+        #expect(second.kind == "consecration")
+        #expect(RosaryAudioPack.answers(manifest, kinds: ["consecration"], clips: [second], now: now))
+        #expect(
+            !RosaryAudioPack.answers(manifest, kinds: ["consecration"], clips: [.reading(day: 13, order: 1)], now: now),
+            "a day the manifest does not hold is fetched"
+        )
+        #expect(
+            !RosaryAudioPack.answers(manifest, kinds: ["prayers"], clips: [.prayer("hail_mary")], now: now),
+            "a manifest of readings alone does not answer for the Rosary"
+        )
+    }
+
+    /// Fetching the readings keeps the prayers saved before them
+    @Test func fetchingTheReadingsKeepsThePrayers() async {
+        let (pack, root) = pack()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let readings = RosaryAudioManifest(
+            voice: "test_voice",
+            version: "1",
+            expiresAt: nil,
+            prayers: nil,
+            announcements: nil,
+            verses: nil,
+            consecration: ["1": [RosaryAudioClip(file: "day_01_1-1.mp3", audioUrl: "https://example.com/r.mp3", text: nil, reference: nil, order: 1)]]
+        )
+        await pack.save(manifest("1"))
+        let merged = await pack.keepMerged(readings)
+        #expect(merged.prayers != nil, "the prayers kept")
+        #expect(merged.consecration?["1"]?.first?.order == 1, "the readings added")
+    }
+
     // MARK: - A saved manifest from before the timings
 
     private let now = Date(timeIntervalSince1970: 2_000_000_000)

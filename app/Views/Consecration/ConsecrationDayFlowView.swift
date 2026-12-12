@@ -88,6 +88,10 @@ struct ConsecrationDayFlowView: View {
     /// the player.
     @State private var audioClaim: AudioClaim?
 
+    /// What the claim loaded last (`StepAudio.id`), so a chant left in
+    /// the player is never taken for the reading now on the page
+    @State private var loadedAudioID: String?
+
     /// The pace the day's chants are sung at: as the cantor sang them, as
     /// the Chant Library first plays them. A Rosary read at 1.5× has not
     /// thereby chosen a speed for sung Latin, so the pace is borrowed, and
@@ -407,6 +411,38 @@ struct ConsecrationDayFlowView: View {
         audioClaim?.pause()
     }
 
+    /// What a step of the day can play: a prayer's chant, or a reading's
+    /// recording in the male voice (the server's `consecration` kind)
+    private struct StepAudio {
+        /// Which recording, so the claim's item is known for this step's
+        let id: String
+        let title: String
+        let isReading: Bool
+        /// A prayer's chant, which also gives the transport its length
+        /// before it has loaded
+        let chant: Chant?
+        /// A reading's day and order in the spoken pack
+        let readingClip: RosaryAudioPack.ClipID?
+    }
+
+    /// The current step's recording, if it has one
+    private var currentStepAudio: StepAudio? {
+        switch currentStep {
+        case .prayer:
+            guard let prayer = currentPrayer, let chant = chant(for: prayer) else { return nil }
+            return StepAudio(id: "chant:\(prayer.id)", title: prayer.title, isReading: false, chant: chant, readingClip: nil)
+        case .reading(let index):
+            guard let reading = reading(at: index) else { return nil }
+            return StepAudio(
+                id: "reading:\(dayNumber):\(reading.order)",
+                title: reading.title,
+                isReading: true,
+                chant: nil,
+                readingClip: .reading(day: dayNumber, order: reading.order)
+            )
+        }
+    }
+
     /// Sounding, or loading to begin when it arrives
     private var chantGoesOn: Bool {
         audioClaim?.isPlaying == true || (isLoadingChant && chantStartsWhenLoaded)
@@ -419,24 +455,28 @@ struct ConsecrationDayFlowView: View {
         ChantCatalog.chants(forPrayer: prayer.id).first
     }
 
-    private var currentChant: Chant? {
-        currentPrayer.flatMap(chant(for:))
-    }
-
     /// Whether the shared player is still sounding the chant this day
     /// loaded: its claim holds the player, and the item is the one it
     /// loaded. The Chant Library sings some of the same recordings; by
     /// file and load generation, as this was once decided, the day and the
     /// library both held a recording they shared, and closing one silenced
     /// the other.
-    private var ownsAudio: Bool { audioClaim?.holdsItem ?? false }
+    private var ownsAudio: Bool {
+        guard let claim = audioClaim, claim.holdsItem else { return false }
+        return loadedAudioID == currentStepAudio?.id
+    }
 
     private func loadAudioIfAvailable(thenPlay: Bool = false) {
         // A step with no chant takes nothing: the Lock Screen stays with
         // whatever holds it. It once took the arrows here anyway, over
         // audio it never loaded. The day's own claim from a step before
         // keeps its arrows, so the day can still be stepped from there.
-        guard let prayer = currentPrayer, let chant = chant(for: prayer), let url = chant.audioURL else {
+        //
+        // A reading is fetched only when its play is pressed: loaded
+        // ahead, every day opened on a phone would download its readings.
+        guard let audio = currentStepAudio,
+              audio.chant?.audioURL != nil || (audio.isReading && thenPlay)
+        else {
             if let claim = audioClaim, claim.isCurrent { attachChantNavigation(to: claim) }
             return
         }
@@ -449,7 +489,7 @@ struct ConsecrationDayFlowView: View {
         if let held = audioClaim, held.isCurrent {
             claim = held
         } else {
-            guard let taken = audio.claim(.consecration, rate: Self.chantRate, ifIdle: !thenPlay) else { return }
+            guard let taken = self.audio.claim(.consecration, rate: Self.chantRate, ifIdle: !thenPlay) else { return }
             claim = taken
             audioClaim = taken
         }
@@ -468,9 +508,21 @@ struct ConsecrationDayFlowView: View {
         let serial = chantLoadSerial
         audioLoadTask = Task {
             defer { if chantLoadSerial == serial { isLoadingChant = false } }
+            let url: URL
+            if let chantURL = audio.chant?.audioURL {
+                url = chantURL
+            } else if let clip = audio.readingClip, let file = await readingFile(clip) {
+                url = file
+            } else {
+                guard !Task.isCancelled, currentStepAudio?.id == audio.id else { return }
+                audioError = Self.failureNote(for: audio)
+                return
+            }
+            guard !Task.isCancelled, currentStepAudio?.id == audio.id, claim.isCurrent else { return }
+            loadedAudioID = audio.id
             let ready = await claim.load(
                 url,
-                title: prayer.title,
+                title: audio.title,
                 subtitle: lockScreenSubtitle,
                 artworkAssetName: dayArtworkAsset,
                 album: phase == .consecrationDay
@@ -482,17 +534,72 @@ struct ConsecrationDayFlowView: View {
             )
             // Another step, or another flow took the player meanwhile:
             // nothing to say
-            guard !Task.isCancelled, currentPrayer?.id == prayer.id, claim.isCurrent else { return }
+            guard !Task.isCancelled, currentStepAudio?.id == audio.id, claim.isCurrent else { return }
             guard ready || claim.holdsItem else {
                 // The prayer reads perfectly well without the chant — say
                 // so once, quietly, rather than leaving a dead transport.
-                audioError = String(
-                    localized: "The chant couldn't be played. The prayer is here to pray.",
-                    comment: "Consecration day page: quiet note when the prayer's sung recording fails to play; the words are still on the page"
-                )
+                audioError = Self.failureNote(for: audio)
                 return
             }
             if chantStartsWhenLoaded { claim.play() }
+        }
+    }
+
+    /// A reading's recording on the phone, fetched the first time it is
+    /// played and kept with the spoken Rosary's, in the chosen voice's
+    /// folder (every voice is given the male voice's readings)
+    private func readingFile(_ clip: RosaryAudioPack.ClipID) async -> URL? {
+        let prepared = try? await RosaryAudioPack.shared.prepare(
+            voice: NarrationVoiceCatalog.shared.chosenSlug,
+            clips: [clip]
+        )
+        return prepared?.files[clip]
+    }
+
+    /// Said once, quietly, when a step's recording will not play: the
+    /// words are still on the page
+    private static func failureNote(for audio: StepAudio) -> String {
+        audio.isReading
+            ? String(
+                localized: "The reading couldn't be played. It is here to read.",
+                comment: "Consecration day page: quiet note when a reading's recording cannot be fetched or played; the text is still on the page"
+            )
+            : String(
+                localized: "The chant couldn't be played. The prayer is here to pray.",
+                comment: "Consecration day page: quiet note when the prayer's sung recording fails to play; the words are still on the page"
+            )
+    }
+
+    /// The reading's own transport: the chant's, with no sheet music and
+    /// no singers to credit
+    private func readingPlayer() -> some View {
+        let loaded = ownsAudio ? (audioClaim?.duration ?? 0) : 0
+        return VStack(spacing: 6) {
+            ChantTransportBar(
+                isPlaying: ownsAudio && audioClaim?.isPlaying == true,
+                isLoading: isLoadingChant,
+                currentTime: ownsAudio ? (audioClaim?.currentTime ?? 0) : 0,
+                duration: loaded,
+                errorMessage: audioError ?? (ownsAudio ? audioClaim?.errorMessage : nil),
+                isReady: ownsAudio,
+                subject: .reading,
+                onToggle: {
+                    if chantGoesOn && ownsAudio { pauseChant() } else { playChant() }
+                },
+                onSeek: { audioClaim?.seek(to: $0) }
+            )
+
+            if SpanishContent.isActive {
+                Text(String(
+                    localized: "The voice reads it in English.",
+                    comment: "Shown only in Spanish, under a consecration reading's play control: its recording is in English"
+                ))
+                .font(AppFonts.readingItalicFont(12))
+                .foregroundColor(AppColors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 4)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -506,6 +613,7 @@ struct ConsecrationDayFlowView: View {
                 duration: loaded > 0 ? loaded : chant.duration,
                 errorMessage: audioError ?? audioClaim?.errorMessage,
                 isReady: ownsAudio,
+                subject: .chant,
                 onToggle: {
                     // A player another flow took back is loaded afresh,
                     // then played, rather than toggled on someone else
@@ -584,7 +692,7 @@ struct ConsecrationDayFlowView: View {
     /// True once the chant's transport has scrolled above the page and
     /// the prayer actually has one to reach.
     private var showsMiniTransport: Bool {
-        transportScrolledAway && currentChant != nil
+        transportScrolledAway && currentStepAudio != nil
     }
 
     private var miniTransportButton: some View {
@@ -603,7 +711,15 @@ struct ConsecrationDayFlowView: View {
             .contentShape(Circle())
         }
         .buttonStyle(GoldCTAButtonStyle())
-        .accessibilityLabel(audioClaim?.isPlaying == true ? Text("Pause the chant") : Text("Play the chant"))
+        .accessibilityLabel(miniTransportLabel)
+    }
+
+    private var miniTransportLabel: Text {
+        let playing = audioClaim?.isPlaying == true
+        if currentStepAudio?.isReading == true {
+            return playing ? Text("Pause the reading") : Text("Play the reading")
+        }
+        return playing ? Text("Pause the chant") : Text("Play the chant")
     }
 
     // MARK: - Step Content
@@ -698,6 +814,20 @@ struct ConsecrationDayFlowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 26)
                 .padding(.bottom, 14)
+
+                // Heard as well as read: the male voice's recording of
+                // this reading, played through the day's own claim
+                readingPlayer()
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: TransportOffsetKey.self,
+                                value: proxy.frame(in: .named("dayFlow")).maxY
+                            )
+                        }
+                    )
 
                 ReadingText(
                     text: reading.text,
@@ -885,8 +1015,12 @@ private struct ChantTransportBar: View {
     let duration: Double
     let errorMessage: String?
     let isReady: Bool
+    /// What it plays, for VoiceOver: a prayer's chant or a reading
+    var subject: Subject = .chant
     let onToggle: () -> Void
     let onSeek: (Double) -> Void
+
+    enum Subject { case chant, reading }
 
     /// Where the thumb is while a drag is in progress, so the playhead
     /// doesn't fight the time observer under the user's finger
@@ -914,7 +1048,8 @@ private struct ChantTransportBar: View {
                     HStack {
                         Text(Self.time(displayedTime))
                         Spacer()
-                        Text(Self.time(duration))
+                        // A reading not yet loaded has no length to show
+                        Text(verbatim: duration > 0 ? Self.time(duration) : "")
                     }
                     .font(AppFonts.labelFont(9))
                     .tracking(1.5)
@@ -983,7 +1118,7 @@ private struct ChantTransportBar: View {
         }
         .frame(height: 20)
         .accessibilityElement()
-        .accessibilityLabel("Chant position")
+        .accessibilityLabel(subject == .reading ? Text("Reading position") : Text("Chant position"))
         .accessibilityValue("\(Self.time(displayedTime)) of \(Self.time(duration))")
         .accessibilityAdjustableAction { direction in
             guard canScrub else { return }
@@ -1017,7 +1152,16 @@ private struct ChantTransportBar: View {
         }
         .buttonStyle(GoldCTAButtonStyle())
         .disabled(isLoading)
-        .accessibilityLabel(isLoading ? Text("Loading the chant") : (isPlaying ? Text("Pause the chant") : Text("Play the chant")))
+        .accessibilityLabel(playLabel)
+    }
+
+    private var playLabel: Text {
+        switch subject {
+        case .chant:
+            return isLoading ? Text("Loading the chant") : (isPlaying ? Text("Pause the chant") : Text("Play the chant"))
+        case .reading:
+            return isLoading ? Text("Loading the reading") : (isPlaying ? Text("Pause the reading") : Text("Play the reading"))
+        }
     }
 
     private static func time(_ seconds: Double) -> String {
