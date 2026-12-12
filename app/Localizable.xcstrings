@@ -7055,6 +7055,16 @@
         }
       }
     },
+    "Reading position" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición de la lectura"
+          }
+        }
+      }
+    },
     "Chant · %@" : {
       "comment" : "Lock Screen: the line under a chant's title, the word Chant then its setting, like simple melody",
       "localizations" : {
@@ -13565,6 +13575,16 @@
       }
     },
     "Loading the reading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando la lectura"
+          }
+        }
+      }
+    },
+    "Loading the reading" : {
       "comment" : "VoiceOver, the reading's player: the play button while the recording loads",
       "localizations" : {
         "es" : {
@@ -17435,6 +17455,16 @@
       }
     },
     "Pause the reading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar la lectura"
+          }
+        }
+      }
+    },
+    "Pause the reading" : {
       "comment" : "VoiceOver, book reader: pauses the recording\nVoiceOver, the reading's player: pauses the recording",
       "localizations" : {
         "es" : {
@@ -17747,6 +17777,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproducir el canto"
+          }
+        }
+      }
+    },
+    "Play the reading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir la lectura"
           }
         }
       }
@@ -24669,6 +24709,17 @@
         }
       }
     },
+    "The reading couldn't be played. It is here to read." : {
+      "comment" : "Consecration day page: quiet note when a reading's recording cannot be fetched or played; the text is still on the page",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo reproducir la lectura. Está aquí para leerla."
+          }
+        }
+      }
+    },
     "The chime was made for Lumen Viae; the bell is a public domain recording." : {
       "comment" : "Settings, Reminder Sound sheet: the note at its foot",
       "localizations" : {
@@ -25760,6 +25811,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La voz lee la meditación en inglés."
+          }
+        }
+      }
+    },
+    "The voice reads it in English." : {
+      "comment" : "Shown only in Spanish, under a consecration reading's play control: its recording is in English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voz la lee en inglés."
           }
         }
       }

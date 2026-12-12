@@ -44,8 +44,14 @@ struct RosaryAudioManifest: Codable, Equatable {
     /// prayers the Rosary also says are `prayers`, recorded once.
     var book: [String: RosaryAudioClip]? = nil
 
+    /// The Consecration's readings, keyed by the day's number ("1" to
+    /// "34"), each day's in reading order. Served only when asked for
+    /// (`include=consecration`). Every voice is given the male voice's
+    /// recordings: only his were made.
+    var consecration: [String: [RosaryAudioClip]]? = nil
+
     enum CodingKeys: String, CodingKey {
-        case voice, version, prayers, announcements, verses, book
+        case voice, version, prayers, announcements, verses, book, consecration
         case expiresAt = "expires_at"
     }
 
@@ -74,8 +80,12 @@ struct RosaryAudioClip: Codable, Equatable {
     /// only by the simple Rosary (`SimpleRosary`), to light the words.
     var lines: [TimedLine]? = nil
 
+    /// A Consecration reading's place in its day, 1-based, as
+    /// `ConsecrationReading.order` counts it; nil for every other kind
+    var order: Int? = nil
+
     enum CodingKeys: String, CodingKey {
-        case file, text, reference, lines
+        case file, text, reference, lines, order
         case audioUrl = "audio_url"
     }
 }
@@ -91,5 +101,6 @@ extension RosaryAudioClip {
         text = try container.decodeIfPresent(String.self, forKey: .text)
         reference = try container.decodeIfPresent(String.self, forKey: .reference)
         lines = (try? container.decodeIfPresent([TimedLine].self, forKey: .lines)) ?? nil
+        order = (try? container.decodeIfPresent(Int.self, forKey: .order)) ?? nil
     }
 }

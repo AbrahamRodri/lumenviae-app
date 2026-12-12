@@ -1404,6 +1404,16 @@ write concurrent code here:
   BOOK / CONTINUE READING — never a percentage read, and never a Bible
   glyph, which named the wrong book.
 
+  **The readings are heard as well as read** (Dec 2026): each reading
+  step of a day (`ConsecrationDayFlowView`) carries the chant's
+  transport over its text, playing the male voice's recording
+  (`RosaryAudioPack.ClipID.reading`, the server's `consecration` kind,
+  `include=consecration`; every voice is given his, the only ones made).
+  A reading is fetched only when its play is pressed, then kept in the
+  pack's `consecration/` folder, and plays through the day's own claim at
+  1×, as a meditation is read. In Spanish a line under it says the voice
+  reads in English.
+
   **The introduction** (`ConsecrationOnboardingView`, the "Consecration
   intro" handoff for pages 2, 3 and 5) is five pages under one bar: a
   44pt round Back, five capsules (the page you are on drawn long), Skip
@@ -4004,7 +4014,7 @@ GET /meditation-sets?category=:category # [MeditationSetSummary] for a category
 GET /meditation-sets/:id                # Full MeditationSet with meditations + audio_expires_at
 GET /meditations/:id/audio[?voice=]     # Freshly signed narration URL + voice + expires_at
 GET /voices                             # [NarrationVoice], default first
-GET /rosary/audio[?voice=][&include=]   # Recorded prayers: the spoken Rosary's (prayers, announcements, verses) and the Prayer Book's (include=book)
+GET /rosary/audio[?voice=][&include=]   # Recorded prayers: the spoken Rosary's (prayers, announcements, verses), the Prayer Book's (include=book) and the Consecration's readings (include=consecration)
 POST /completions                       # { meditation_set_id, prayed_aloud } — a finished set's Rosary
 GET /v2/prayer-book                     # JSON:API; bare: version, updated_at; ?fields[prayer_book]=…,prayers,chapters
 GET /v2/chant-library                   # JSON:API; bare: version, updated_at; ?fields[chant_library]=…,groups,chants
