@@ -374,7 +374,8 @@ the app (`lv-*`), in the asset catalog, drawn through `AppIcon`.
 
 ## Documentation
 
-- [`CLAUDE.md`](CLAUDE.md) — working reference for AI assistants and contributors
+- [`CLAUDE.md`](CLAUDE.md) — working reference for AI assistants and contributors: the short version
+- [`docs/ai/`](docs/ai) — the rest of it, one file per subject
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed in each release
 - [`GUIDED_ROSARY_NOTES.md`](GUIDED_ROSARY_NOTES.md) — design notes for the guided and spoken Rosary modes
 - [`ROSARY_RESEARCH_NOTES.md`](ROSARY_RESEARCH_NOTES.md) — user research on Rosary apps and praying the Rosary

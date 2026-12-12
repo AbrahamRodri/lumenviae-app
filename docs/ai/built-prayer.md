@@ -1,0 +1,384 @@
+# Built: the prayer flow, audio, the Scriptural Rosary
+
+> Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file;
+> "above" and "below" may point to a section in another one.
+
+- **Core prayer flow** — day-based mysteries, the mysteries' page (the
+  Rosary's other two forms over the meditation sets: gallery or list, a
+  filter tray of API labels, pinned sets on top), the Rosary's own page
+  before prayer, one player for every form, completion screen, and a
+  resume card for an unfinished Rosary.
+
+  **The simple Rosary** (Abraham, Nov 2026: "Yes, only Rosary"). It was
+  the One Rosary beta behind a switch in Settings; the switch and the
+  Rosary it replaced (a strand to swipe or a decade at a time, chosen by
+  two pills called Audio and Counting, with `prayAloud` and `prayOnBeads`
+  behind them) are gone, and nothing in the app chooses between ways of
+  praying any more. Its pure rules are `Models/SimpleRosary.swift`
+  (`SimpleRosary`, `TimedLine`, `RosaryStop`) and the rail's
+  `Models/OneRosary.swift`; what the player draws is
+  `Components/OneRosaryViews.swift`. Both players draw it the same way:
+  `MysteryPrayerView` for a meditation set, `ScripturalRosaryPrayerView`
+  for the Scriptural Rosary and the Audio Rosary.
+
+  **Every prayer is said aloud from the moment PRAY is pressed**
+  (`SimpleRosary.praysAloud`), the voice moving the hand along the beads:
+  the opening prayers, each mystery's announcement and meditation, the
+  Our Father, the Hail Marys, the Glory Be, the closing prayers. The one
+  exception is a meditation set with no recording, which opens as text to
+  read (`SimpleRosary.opensAsText`, the reader below); the beads are then
+  moved by Back and Next.
+
+  - **The foot** is one row the same from the first Sign of the Cross to
+    the AMEN (`OneRosaryFooter`): Back, the voice's play and pause on an
+    outlined disc between them (`OneRosaryPlayDisc`; on a meditation heard
+    to its end it offers to hear it again), and Next, Back and Next
+    sharing one width (`wayWidth`) so the play stands at the centre. Back
+    and Next move a whole prayer, or a bead. On the last step AMEN, the
+    screen's one filled gold act, takes Next's place. Said aloud to its
+    last Amen, the Rosary finishes by itself a breath later (Abraham, 17
+    Nov 2026: "you shouldn't need to click the amen button it should just
+    finish"); a Rosary read as text, or stepped to its end by hand, is
+    finished by a tap on AMEN.
+  - **The pill at the top** (`RosaryStopsPill`) names the part of the
+    Rosary the hand is in, and opens `RosaryStopsSheet`, which goes to any
+    part: the opening prayers, a mystery (with its meditation, named with
+    the meditation's title where it differs), the closing prayers
+    (`RosaryStop`, seven mysteries in the chaplet). Each mystery's row
+    hangs a 44-point square of its painting (`Constants.mysteryImageURL`,
+    cut to its upper middle) beside its name alone; the opening and
+    closing prayers and a novena day's meditation have no picture, their
+    names aligned with the rest (Abraham's pick, 17 Nov 2026: "maybe
+    instead we have like a preview of the image and we don't need ... the
+    little subtitle"). Beside the pill, the speaker
+    (`SimpleRosaryMuteButton`): muted, the voice is silent and the Rosary
+    goes on at the recording's own pace, every recording still playing
+    under the mute (`SpokenRosaryPlayer.setMuted`), so the hand and the lit
+    words keep time.
+  - **The words** of the prayer being said stand in one column at one
+    size (`SimpleRosaryWords`, 15 to 22 points by the reader's Aa,
+    `SimpleRosary.wordsSize`): a long prayer and a short one are set alike,
+    the Creed scrolling where it must. Where the recording is timed, the
+    line being said is lit (`SimpleRosary.highlightedLine`), from the
+    server's real `lines` (`TimedLine`: a narration's from
+    `POST /api/v2/meditations/audio`, a prayer's from `/api/rosary/audio`
+    once served); a recording with no lines is never lit, since its pace
+    is never guessed. A lit line is kept near the top of the column
+    (`litLineAnchor`). A timed line can run 39 seconds and several lines
+    of text: it wraps and scrolls with the column, and is lit whole.
+  - **The rail** (`OneRosaryRailView`, built from `OneRosaryRail`) is the
+    whole Rosary as one string at the right edge: the cross at its foot,
+    the pendant, the medal, the decades, the medal again. Prayed beads run
+    below the hand, beads to come above, the place under the hand at the
+    window's middle in a plain halo. The beads near the hand take a tap
+    (`RosaryStrand.canTap`): any bead behind, and ahead only as far as the
+    next Our Father, so a tap never passes over a meditation unheard.
+    Nothing needs a tap; the voice and Next do it all. The first time a
+    bead can be tapped, a one-time line under the prayer says so
+    (`OneRosaryTapHint`). There is no swipe anywhere on the player.
+  - **Show words and beads** (`userSettings.rosaryShowsWordsAndBeads`, on
+    by default) is a switch in the player's Aa sheet: off, the prayer's
+    words and the rail stand down, and the pill and the mystery's name
+    stay, for someone who prays with the voice and the painting alone.
+    The same switch stands on a set's own page. Muting the voice turns
+    the words and beads back on, since the Rosary cannot be followed
+    without one or the other; turning them off never mutes.
+  - **A switch row carries no icon** (Abraham, 17 Nov 2026: "on case
+    case bases but gearing torwards no"): Show Words and Beads, Follow
+    the narration and the After the Rosary switches stand bare
+    (`ToggleRow.icon` is optional). Settings' own rows keep theirs, since
+    every Settings row has one; navigation rows and buttons keep theirs.
+  - **On a mystery's Our Father**, READ THE MEDITATION (`OneRosaryReadLink`,
+    with the meditation's title) opens it as text in `MeditationReaderView`
+    over the player, the voice going on beneath. The reader follows the
+    voice by its real timed lines alone, the paragraph holding the line
+    being said kept in view (`SimpleRosary.paragraph(of:in:)`, matching its
+    first words); untimed, it stays where the reader leaves it. A set read
+    as text opens on that same reader as the Rosary itself.
+  - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×
+    (`PlaybackSpeedChoice`, "Prayer Speed", in the playback sheet and the
+    Voice & speed sheet), and **a meditation is always read at 1×**: the
+    spoken Rosary borrows 1× for its meditation segments
+    (`SpokenRosaryPlayer.playsAtNaturalPace`, `setPace(for:)`) and gives
+    the prayers' speed back after, and a set's own narration claim borrows
+    1× too. Both sheets say so beneath the speeds ("Meditations are always
+    read at 1×.").
+  - **The opening and closing prayers** are said by the voice. A set read
+    as text begins and ends on the pendant unless Settings → The Rosary
+    skips them (`userSettings.showsOpeningPrayers`, `SilentPendant`): the
+    spoken script's own opening and closing segments
+    (`SpokenRosaryScript.build`), a prayer a step, the pendant drawn where
+    the painting stands.
+  - **The Seven Sorrows** pray on the same player: seven sorrows on the
+    pill and the rail, seven Hail Marys to a sorrow, a Glory Be with no
+    Fatima Prayer (`RosaryStrand.saysFatimaPrayer`).
+
+  **The beginner's path.** Someone who said in onboarding that they came
+  to learn the Rosary (the learning intention) begins, from Home's
+  card or the Pray button's Today's Rosary, on St. Alphonsus Liguori's meditations for the day's mysteries
+  with the helps on (`BeginnerRosaryView`, `SimpleRosary.beginnerSet`):
+  one plain line on each step saying what to pray and which bead the hand
+  is on (`RosaryHelps`, from the Guided Rosary's steps, never a toggle;
+  the chaplet has none). The set's own page says so over PRAY
+  (`RosaryConfirmPrompt`), with a plain way to say no, which opens the
+  day's mysteries' page and is remembered
+  (`userSettings.declinedBeginnerRosary`,
+  `SimpleRosary.offersBeginnerPath`): the path is not offered again.
+  Abraham, 5 Nov 2026: "the default for new is st alphonsus meditations
+  with the helps".
+
+  **The Rosary's own page has rows, not choices.** Every form is confirmed
+  on one page (`RosaryConfirmPage`): the painting dissolving into the
+  page, the name, then YOUR ROSARY TODAY as ruled rows — Mysteries (not
+  for a set, which belongs to its mysteries; "Joyful · today", to a sheet
+  of the five sets and the chaplet, where a tap chooses and closes) and
+  Voice & speed ("Male · 1×", to a sheet holding the voice, the prayers'
+  speed and, but for the chaplet, the prayers after the Rosary). The
+  Audio Rosary's audio is a plain row, "Every prayer aloud · pause
+  anytime". The Audio and Counting pills that stood on this page went
+  with the switch.
+
+  **A set's page is for choosing how to pray it** (Abraham, 17 Nov 2026:
+  "the main part of this page is ... to choose the settings and before
+  you pray"; design's option B). Under the name stands one italic line,
+  the book its meditations are from ("From …"), or, for a set with no
+  source, the opening sentence of its description when it is short
+  enough to stand there (`MeditationSetDetailViewModel.subtitle(from:)` —
+  its own splitter, since the system's sentence tokenizer ends sentences
+  at "St." and "Fulton J."). Then one card of settings
+  (`SetSettingsCard`): Voice and speed, Show words and beads (the
+  player's switch), and Save for offline as a switch ("Saving, 40
+  percent" while it saves, the "Some of it didn't download" line and Try
+  again under it on a failure; off removes the copy). The list of the
+  set's mysteries, its About and the painting credit left the page (the
+  credit stands on Sources); "Read the first meditation" is a quiet link
+  under PRAY (`RosaryConfirmFootLink`) that opens it in a sheet. No "Pray
+  with · Audio" row: the page decides nothing about audio. The page's pin went with the design: sets are
+  pinned on the shelf's tiles and rows. PRAY's foot turns solid faster
+  than `PrayFootScrim`, the long scrim these pages once stood on, which
+  now stands only in the Prayer Book's `PrayFootGround`: the ledger
+  scrolls under this foot, and at that scrim's pace its lines read
+  through beneath the button.
+
+  Resume keeps `(mysteryIndex, beadIndex)` (`InProgressPrayer.beadIndex`,
+  optional for older snapshots) and the spoken script's step, once the
+  hand has moved; opened and backed out of, the Rosary pins nothing. The
+  painting, its frost and its scrim are `PrayerPaintingStage`, shared by
+  both players.
+- **Audio** — narration for meditations, and chant from the Chant
+  Library (below).
+
+  **Narration comes in voices.** Each meditation carries `narrations`
+  (`[Narration]`: a voice slug and a presigned URL, the server's default
+  first) beside the legacy `audio_url`, which is the default voice's
+  URL. The voices themselves come from `GET /api/voices`
+  (`NarrationVoiceCatalog`, refreshed on foreground and kept in
+  UserDefaults, with the built-in pair as the first-launch list), and
+  the choice is `UserSettings.narrationVoiceSlug`, resolved through the
+  catalog: a retired voice with a successor moves to it when the settings
+  load (`NarrationVoice.successors`, the original male voice to the
+  `frederick` slug, still shown by its server name, Male),
+  and only a withdrawn voice with none falls back to the default. The player
+  reads the chosen voice at every load (`PrayerSessionViewModel.
+  audioSource`), plays the meditation's default when it lacks the
+  chosen one, refreshes links with `?voice=`, and reloads the mystery
+  under the hand when the choice changes mid-Rosary. Offline files are
+  `meditation_<id>_<voice>.mp3`; the library download saves one voice
+  (the chosen one) per meditation, and a copy in another voice is
+  played before silence when no link will.
+
+  **Who holds the player is a claim** (`Services/AudioClaim.swift`).
+  Every flow sounds through the one `AudioService`, and each used to
+  decide for itself whether the player was still its own — from the file
+  it loaded, the load generation it loaded under, and whether it held the
+  Lock Screen arrows — and was never told when it had been displaced. A
+  flow now asks `AudioService.claim(_:rate:ifIdle:onRevoked:)` for the
+  player. One claim holds it at a time: a new claim, or an older flow's
+  `loadAudio` or `setTrackNavigation`, ends the one before with notice
+  (`onRevoked`), and a claim takes off the arrows an older flow left,
+  which is how that flow learns it has lost the player
+  (`isTrackNavigationOwner`). The flow loads, plays, seeks and reads
+  through its claim, and once the item in the player is not the one it
+  loaded (`holdsItem`) every act is a no-op and every readout is at rest,
+  so no surface narrates or drives someone else's audio; two claims that
+  load the same recording are two loads, the second from its top. A load
+  whose claim ends while the recording is still arriving drops it rather
+  than leave it in the player for nobody. A speed the claim borrowed
+  (`AudioRatePolicy.borrowed`) comes back however the claim ends, unless
+  another flow has borrowed one since. `ifIdle` declines while the
+  player is in use (`AudioService.isInUse`): something playing, or a
+  recording a phone call has stopped, which the player takes up again
+  when the call ends. A recording paused by hand, still loading, or heard
+  to its end counts as idle. Counted as idle through a call, a chant the
+  library was singing was taken by a consecration day opened meanwhile,
+  and never came back. The end of an item, or its failure, is
+  told to the claim whose load put it in the player (`onFinish`,
+  `onFail`), and only while that claim still holds it — told to whoever
+  held the arrows, a chant's end once reached a flow that had taken them
+  without loading anything. `release()` stops the claim's own item, or
+  puts away the empty player its own `unload` left between steps, and
+  gives the audio session back; a claim already ended releases nothing.
+  Kept for the item alone, every consecration day whose chant was heard
+  ended on a reading with the Veni Creator still on the Lock Screen over
+  nothing, and the session held. The Chant Library, the consecration
+  day and a meditation set's narration hold claims. The spoken Rosary,
+  the reading shelf and the Prayer Book still use the older surface —
+  owner tokens for the arrows (`setTrackNavigation(owner:)`),
+  `setPlaybackRate(_:remember:borrower:)`, `currentURL` and
+  `loadGeneration` — which keeps working beside claims until each moves.
+  `appTests/AudioClaimTests.swift` covers how claims are given, ended
+  and released, and the seam with the older surface, on a service of its
+  own that keeps off the Lock Screen and the audio session
+  (`AudioService(integratesWithSystem: false, defaults:)`) — though
+  `play()` on it would still activate the session, so a test loads and
+  plays only where it needs the wish to play (a chant stopped by a call),
+  stopping in the same turn of the main actor, so nothing is heard.
+
+  **Every recording is on the Lock Screen** (Oct 2026): a title, a
+  second line, a picture and a moving scrubber, and play, pause and
+  the arrows doing what the screen's own controls do. Every flow keeps
+  a transport above the player's and hands it to the Lock Screen
+  (`onTransport`, on its claim or its arrows; a claim's answers even
+  before it has arrows), so a pause taken there, or headphones pulled
+  out, holds what the flow would have done next: the Rosary's next
+  mystery coming on by itself, the pray-along's next prayer after its
+  breath (play then goes on to it), a set of chants' silence, the
+  shelf's place written. The arrows stand where a flow steps tracks and
+  the ten-second skips where it has nowhere to step (a prayer opened
+  alone), and a set's silence cannot be scrubbed. A flow that names no painting,
+  or one the catalog lacks, gets `AudioService.fallbackArtworkAsset`;
+  a chant hangs its library painting, a prayer its pray-along painting,
+  a consecration day its period's. A set's silence is named for the
+  chant it leads to ("Next, after a pause"), never "Silence", and its
+  scrubber shows the whole silence at the clock's pace
+  (`NowPlayingTimeline`), not the five seconds looping under it. The
+  entry is cleared when the flow ends. What would be published, and
+  which controls stand, can be read off a service that keeps off the
+  system (`nowPlayingInfo`, `remoteCommandAvailability`,
+  `handleRemoteCommand`), which `appTests/LockScreenPlayerTests.swift`
+  does. The Angelus bell and the reminder sounds are sound effects and
+  stay off the Lock Screen.
+
+  **The prayers' speed is six steps** (`PlaybackSpeedChoice`, "Prayer
+  Speed", in the playback sheet and the Voice & speed sheet): 0.8×, 0.9×,
+  1×, 1.1×, 1.2× and 1.3× as capsules, the chosen one lit
+  (`PlaybackSpeedChoice.isChosen`, which lights the nearest step for a
+  speed stored between them). A tap sets the app's own speed
+  (`AudioService.appRate`, `setAppRate`), never a speed a chant or a book
+  borrowed, and the Voice & speed row on the Rosary's own page names the
+  same speed. A meditation is always read at 1×, whatever is chosen, and
+  both sheets say so beneath the steps (see The simple Rosary). A slider
+  of 0.7× to 1.7× in twentieths stood here until the simple Rosary
+  (Nov 2026).
+  `AudioService.resolvedRate` brings any speed into range and
+  onto the twentieths wherever one is read or set — it used to turn
+  anything off the preset list into 1× — and the remembered speed keeps
+  to 0.7×–1.7×, while a speed borrowed with `remember: false` (a book on
+  the Spiritual Reading shelf) may still reach the shelf's 2×. The Lock
+  Screen and CarPlay, which draw their speed control from a list, and
+  the shelf keep the presets (`supportedRates`); 2× chosen on the Lock
+  Screen during a Rosary plays at 1.7×; chosen there while a book or a
+  chant plays at a speed of its own, it is that flow's loan, never the
+  app's — taken as the app's, a LibriVox reading set the Rosary's pace,
+  and a book asked for at 2× played at 1.7×. The spoken Rosary's breaths
+  between prayers are wall-clock pauses and do not follow the speed:
+  a Hail Mary runs about 21 seconds at 0.7× and 8.6 at 1.7×, each with
+  its 0.9-second breath, which is a twentieth of the prayer at the one
+  end and a tenth at the other.
+- **Scriptural Rosary** — a verse of Scripture for every Hail Mary bead:
+  one of the Rosary's three forms (`Views/Scriptural/`). It was a Prayer
+  Experience toggle that grew a verse band on the meditation's player;
+  that put two readings on one screen. Then it became a devotion of its
+  own, with doors of its own on home, in Explore and in the tray, and
+  looked like a second Rosary beside the first. Now it stands where the
+  Rosary is chosen.
+
+  **Doors:** THE SCRIPTURAL ROSARY ("A Bible verse for every Hail
+  Mary") under OTHER WAYS TO PRAY on every
+  mysteries' page, opening its own page with those mysteries chosen;
+  the `PrayerShortcut.scripturalRosary` act — Pray tray ("Joyful
+  Mysteries · a verse for every bead"), quick tap, Daily Prayers, the
+  Chapel's focus — which goes straight to the day's mysteries the way
+  Today's Rosary does; "Pray the Scriptural Rosary" in In Scripture —
+  its gold button and each passage page's row — straight to prayer in
+  the set being read; How to Pray's Going Deeper tile; and typed search
+  in Explore, which opens the day's mysteries' page. The home card's
+  quiet line (THE SCRIPTURAL ROSARY · THE ROSARY ALOUD under PRAY WITH A
+  MEDITATION) and Explore's two banners are gone: home shows one act,
+  PRAY THE ROSARY, which opens the day's mysteries' page, where every
+  form stands together. The card over it is TODAY'S MYSTERIES over the
+  devotion's name — it once headlined the first of the five mysteries
+  with its passage, which made one decade the subject of a button that
+  prays all of them — and nothing stands between the title and the
+  button. (The Chapel's focus block says Pray the Rosary too, but its
+  act goes straight to a set's Rosary, where home's goes to the page.) A new install's tray has it third, under
+  Today's Rosary and Today's Mysteries (`UserSettings.defaultPrayTray`,
+  the "Rosary ways to pray" design's order), and a tray saved before it
+  existed is given it once, under Today's Rosary
+  (`userSettings.prayTrayOfferedScriptural`). An install keeps the tray
+  it has: with none saved, it saves the default at launch, or, if its
+  reader had finished the introduction before the change, the earlier
+  order, this act second and Today's Mysteries fourth. The
+  Chapel's rule counts it by name (`ScripturalRosaryViewModel.devotionName`,
+  which is what `PrayerSession.meditationType` records); it also counts
+  as the day's Rosary, since it is one.
+
+  **`ScripturalRosaryView`** is the Rosary's own page
+  (`RosaryConfirmPage`) for the Scriptural Rosary and the Audio
+  Rosary: A VERSE FOR EVERY BEAD / LISTEN AND PRAY ALONG over the
+  name and one
+  line, the chosen mysteries' painting crossfading as the Mysteries row
+  changes them (nothing remembered: tomorrow's page opens on tomorrow's
+  mysteries), the rows, and past them a ledger — About, The first
+  mystery (The first sorrow in the chaplet: the Scriptural Rosary's
+  first mystery and its first verse), From. The Mysteries row opens a
+  sheet of the five sets and the chaplet (`MysteriesChoiceSheet`,
+  "Choose the Mysteries", over a line saying what they are), the
+  chosen one lit and checked and today's
+  marked TODAY; when today's are the chosen ones, as they usually are,
+  the check takes the trailing edge and the line under the name says it
+  instead ("Today · Jesus' birth and childhood"). A tap chooses and closes. PRAY is
+  guarded against a second push (`isOpening`, cleared when the page
+  shows again), as the mysteries' page guards its sets, so a double tap
+  before the push covers the page cannot open the Rosary twice. `SetSection`
+  is shared with the set's page.
+
+  **`ScripturalRosaryPrayerView`** is the simple Rosary's player (see
+  The simple Rosary under Core prayer flow), the same as a set's: the
+  mystery's painting under a veil (`PrayerPaintingStage(style:
+  .veiled)`), the words in the column, the rail at the right edge, the
+  pill and the speaker at the head, Back, play and Next at the foot.
+  Every prayer is said aloud; the Scriptural Rosary's voice reads each
+  bead's verse before its Hail Mary, its citation beneath it and the
+  fruit on an Our Father (ASK FOR · HUMILITY, as In Scripture names it),
+  and the decade prayed reads the doxology and then, except in the
+  chaplet, the Fatima Prayer (`BeadReading.closingPrayer`). **The Audio
+  Rosary** is this screen (`SpokenForm.plain`), its column carrying the
+  prayer where the Scriptural Rosary's carries the verse, the pendant's
+  prayers included; a rubric line ("[Let us pray.]") is set as a
+  rubric, red and italic and out of its brackets, since the voice does
+  not say it. The form is named on its own page, the Lock Screen and the
+  ⋯ tray; there is no meditation and no reader.
+
+  On the last bead the cue gives way to AMEN; completion records locally
+  through `CompletedPrayer` (the completion screen takes that value now,
+  not a set) and never posts to the API. An interrupted one resumes from
+  Home's card (`InProgressPrayer.kind`), on its own screen, at its bead.
+  The screens name the form by `ScripturalRosaryViewModel.displayName` —
+  the header, the Lock Screen, a share, the resume card, the ⋯ tray and
+  the feedback form say The Audio Rosary (`holyRosaryName`, which
+  keeps its old symbol) — while `CompletedPrayer` records
+  `devotionName`, still "The Rosary Aloud" for this form (above, the
+  rule's vocabulary). Home's card names a snapshot by its kind, never
+  its stored name, so a card saved as "The Rosary Aloud" or "The Holy
+  Rosary" comes back as the Audio Rosary.
+
+  The 249 verses are **bundled** (`Data/ScripturalRosaryData.swift`,
+  keyed `"<category>_<order>"` like MysteryData's fruits) — prayer must
+  never need a signal. The file is GENERATED by
+  `Tools/ScripturalRosary/generate.py` from the Original Douay-Rheims
+  API (thedouayrheims.com, CC0): the curated verse references live in
+  the script; edit there and rerun, never hand-edit the Swift.
+  Narrative mysteries walk their Gospel scene; the Assumption and
+  Coronation use the liturgy's own typology (Canticles, Psalms, Judith,
+  Ecclesiasticus, the Apocalypse).

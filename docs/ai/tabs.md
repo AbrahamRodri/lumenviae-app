@@ -1,0 +1,241 @@
+# The tabs, home, and the doors between pages
+
+> Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file;
+> "above" and "below" may point to a section in another one.
+
+## App Tabs
+
+**The Chapel is archived** (Oct 2026, `ArchivedPages.chapel`): the bar
+shows **Chant** in its place, the Chant Library as a tab root
+(`ChantLibraryView(isTabRoot:)`, no Back, its foot clear of the bar;
+its glass opens the one search, pushed over the tab). `AppTab.barTabs` is the bar's list. While the switch is on,
+`switchTo(.chapel)`, the debug launch tab and the first-use tour's last
+tab stop open Chant, and a push of `.chantLibrary` turns to the tab, as
+the Prayer Book's doors do. The Chapel's view, tiles and saved layout
+are untouched; set the constant false and it is back in Chant's place.
+The Prayer Record and the Journal are reached from Settings → Devotion
+and Explore's search, and the Journal from the completion screen; the
+Daily Prayers row stands down in Settings, since only the Chapel reads
+the rule. The Chapel's doors described below are the ones it has when
+it is brought back.
+
+`AppTab` (in `Components/CustomTabBar.swift`) has seven cases, but the bar shows
+four — Progress is reached from the Chapel's flame tile and Library tile,
+Settings → Devotion and Explore's search instead, to keep the bar from
+crowding the raised Pray button, and the Journal, which gave its place to
+Prayers, from the Chapel's Journal and Library tiles, Explore's search,
+and the completion screen's Write a Reflection. **Neither is turned to as a
+tab any more:** both are pushed (`AppRoute.prayerRecord`, `.journal`) over
+the tab they were opened from, with the gold Back, and the tab bar stays up
+beneath them (`AppRoute.keepsTabBar`), so the Chapel tab stays lit; reached
+as tabs, they had no Back and no tab lit. `switchTo(.progress)` and
+`switchTo(.journal)` answer with the push. A tab tapped in the bar goes
+through `switchTo`, which clears the stack, so a tab tapped over either
+page opens its own page rather than turning beneath them.
+
+| Tab | In the bar | Purpose |
+|-----|-----------|---------|
+| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, Today's Prayer, the reading shelf, quote |
+| Consecration | Yes | The 33-day preparation for Marian consecration |
+| Prayers | Yes | The Prayer Book: six shortcuts, the order for this hour, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
+| Journal | No — pushed, via Settings | Reflections, searchable, stored on device |
+| Progress | No — pushed, via Settings | Streaks, milestones ahead, prayer history ("Prayer Record") |
+| Chant | Yes, while the Chapel is archived | The Chant Library (see The Chant Library below) |
+| Chapel | No — archived (`ArchivedPages.chapel`) | My Chapel — the user's arrangeable page (Settings and About live in the home masthead) |
+
+The **Pray** button raised over the bar runs the user's chosen quick act
+(today's Rosary by default), and **press-and-hold** opens a tray of their
+chosen devotions (`PrayShortcutTray`).
+
+**An unfinished Rosary is taken up, never begun again over.** The Pray
+button's tap, its tray, and the Chapel's focus and Today rows continue a
+Rosary of their act's form left off today where it stopped
+(`InProgressPrayer.isContinued(by:)`: a meditation set of any mysteries
+is Today's Rosary's, the chaplet's is Seven Sorrows', the Scriptural and
+Holy Rosaries are their own). They once began another, and its first
+save erased the place unasked. The tray's row says where ("Continue at
+the Third Joyful Mystery"); the Chapel's focus says "You stopped at
+the…" over CONTINUE THE ROSARY, and its Today row CONTINUE. "Today" is
+the prayer day (see The Prayer Day): a Rosary left at half past eleven
+is still taken up at half past twelve, and one left before the day
+turned at four is not (Home's card still offers it until it expires),
+and a Rosary of another form is left for Home's card. Every
+door, Home's card included, resumes through `AppRouter.resume`; if a
+meditation set cannot be loaded, the act begins as it always has.
+
+The home header is the wordmark framed by the app's chrome:
+**ph-faders → Settings** and **ph-info → About** together on the left,
+the search glass alone on the right. No flame — the streak lives in the Chapel's own Prayer Streak
+tile, which opens the Prayer Record (the whole tile is its door; Settings →
+Devotion is the other standing door to the Progress page, and Explore's
+search finds it as "Prayer Record"). The masthead is the **only** door
+to Settings and About — not the Chapel's day strip, which reads the
+liturgical day and carries only the journal's pencil, and not the Chapel's foot, which is the arrange
+control and the imprint, nothing else.
+
+**Today's Prayer** (`Components/TodaysPrayerSection.swift`) stands
+between the Rosary Mysteries grid and the reading shelf: a section
+heading in the home page's own voice ("Today's Prayer" in Cinzel 19,
+the date where the other sections keep their link), then four rows
+drawn as a list of routines (the "routine list" design, option B, Oct
+2026): the Consecration to Mary, **the hour's prayers** (the Prayer
+Book's order for the hour it is: Morning Prayers until eleven, the
+Angelus until eight, Night Prayers after), Today's Mass and the Hours
+of Prayer. The preparation and the hour's prayers stand first, as the
+user's own devotions; the Mass and the Office follow. It is named for
+the user's prayer and **not** "Today in the Church", because the
+consecration is a private devotion and not a liturgical observance;
+`TodayInChurch` (the observable) still supplies the day and is shared
+with the Chapel's day strip. Every row has the same parts, on the bare
+page with no card or fill: a 64pt painting cut square with a gold
+hairline edge, the name, a line saying what today holds (up to two
+lines, so the hour's sentence is read whole), and the row's live fact
+in small capitals beneath, then a chevron. What each
+says is `TodaysPrayerRow` (one builder per row, unit-tested): the
+consecration's painting is its period's own (`heroImageName`, the
+Coronation before it begins), its line the day's title, its fact DAY 12
+OF 33, THE DAY OF CONSECRATION, BEGIN, or BEGINS OCT 19 when chosen
+ahead; past its day with the act not made, READY TO CONSECRATE (never
+late), and once made, CONSECRATED TODAY with its seal for the rest of
+the day (the section keeps a record completed today as the row's); the
+hour's order hangs `PrayerBookPainting.hour`, its line
+`PrayerBook.daySummary`, its fact ON WAKING · AT NOON · AT 6 PM · AT
+BEDTIME (`PrayerBook.dayOrderMoment`) or PRAYED, the Angelus counted
+for its bell as on the Prayers page (`PrayerBook.isOfferedNow`: one said
+at noon leaves the evening's to pray); the Mass hangs the Mass
+at Bolsena, its line the feast's name (`TodayInChurch.title`; "Prayers
+and readings for today" until the propers arrive) and its fact the rank
+and colour beside a small silk (LESSER FEAST · WHITE); the Office hangs
+Millet's Angelus, its line the hour it is ("Terce") and its fact NOW · UNTIL NOON beside the lit dot
+(`CanonicalHour.clockWord`, which the Office's landing reads too). The two
+liturgy paintings are the Prayer Book's topics' (`PrayerBookPainting.
+topic(id:)`). The feast
+is named in the Mass row's line and not over the two rows. The fact
+stands where a routine app puts a duration: this app never estimates
+one. A gold seal rides on the painting's corner only where the app
+knows the prayer was prayed (today's day of the consecration, the
+hour's order prayed to its Amen); the Mass and the Office are never
+marked. VoiceOver hears each row as one sentence (`TodaysPrayerRow.
+spoken`: name, line, fact, "prayed today"). **No state in this section
+may shame the user**: no "0 days", no "missed", no empty track. True
+Devotion is reached from the reading shelf below, Explore and the
+Chapel's Library tile, not from here.
+
+The search glass (VoiceOver: "Explore", hinted "Search") pushes
+`AppRoute.explore` (`Views/Home/ExploreView.swift`), titled Explore in
+its bar: at rest it browses — one line saying what the page is
+("Everything in the app, and a search across it all.") over an epigraph
+(Mt 7:7), then ROSARY MYSTERIES, a line saying what the mysteries are
+("Scenes from the lives of Jesus and Mary, prayed with the Rosary.")
+over the five devotions as painted banners, each opening its mysteries'
+page, where the Rosary's three forms stand (the Scriptural Rosary and
+the Rosary Aloud once had banners of their own beneath the five, as
+though they were other devotions; typed search still finds both, and
+opens the day's mysteries' page, as it finds Pray the Rosary, which
+wins a tie so "rosary" and "rosario" name the Rosary itself first;
+the three hang today's mysteries' painting on the search's card, and
+any other door with no painting stands its glyph in an outlined window), and a quiet "New to the Rosary? · How to
+Pray" door under that (How to Pray was the fourth item of the index at
+the foot of the page, where a newcomer never reached it); then
+Prayers (the occasion orders as paintings with their names alone,
+most needed first, Before Mass leading), Chant (All 104 Chants, Songs
+to Mary, the Mass of the Angels and Sets of Chants, its link CHANT
+LIBRARY), Mass & Hours (Today's
+Mass | Hours of Prayer, each over its book's Church name, Daily Missal
+and Divine Office), Spiritual Reading (ALL BOOKS), and Learn More's
+ruled index — and typing searches mysteries, library doors, library readings,
+chants, the Prayer Book's orders and prayers, and meditation sets at once
+(a set by the label the shelf shows as well as the one the server
+stores, so "gospel" finds the Scriptural sets). **The two shelves take in what the reader uses**
+(`ExploreShelves`, `RecentShelf`): each thing prayed or sung lately
+takes one place, leading the shelf newest first under a small RECENT
+(the chant tiles' note reads Recent), and the least needed default
+gives way first, Before Mass last; the shelf never grows or repeats.
+The prayers are `PrayerBookStore.recent`, noted when the pray-along
+opens on an order or a single prayer (the day's three hours, and the
+Angelus or Queen of Heaven alone, are never kept); the chants, the two
+sung most recently (`ChantShelfStore.recent`), each with its setting
+where its titles do not say it. On the
+device only. The set index is fetched quietly for search but deliberately
+never listed on the browse page, and the field is deliberately not
+auto-focused: the page is a place first, a search second. The real
+search field lives on Explore, not on home.
+
+**There is one search** (`Models/AppSearch.swift`, drawn by
+`Views/Home/AppSearchResultsView.swift`; the "one app search" design,
+option E, Oct 2026). Explore's field, the Prayers page's glass and the
+Chant page's glass all open it; the two pages push
+`.search(from: .prayers)` and `.search(from: .chant)`, which is
+`ExploreView(origin:)` with the field focused on arrival (not again
+on coming back from a result), the system bar hidden
+and CANCEL beside the field as the way back, and one quiet line in
+place of the browse page before a word is typed. The field wears the
+gold outline the chant search had. It finds Rosary mysteries (a
+devotion, or one mystery by its name), the app's doors, readings,
+prayers (a topic, an order of prayer, by its day's name too, then the
+prayers, from `PrayerBook.topics(matching:)`, `searchOrders` and
+`search`), chants (by name, then by the prayer they sing and their sung
+words) and the meditation sets, everything but the sets bundled, so it
+works offline, and every match folded by the one fold, `SearchText.fold`
+(case, accents, æ and œ, and "coeli" read as "caeli", so Regina Coeli
+finds the Regina Cæli). The chants' names and sung lines, the largest
+part of what is searched, are folded once, not at each keystroke (the
+Prayer Book's index is prepared the same way); the page searches again
+only when the words or the meditation sets change. The
+kind of the page it was opened from leads: its hit whose name answers
+closest stands on top as a painted card (one button, "Best match: …"
+to VoiceOver) with PRAY (an outlined capsule) or the play disc and
+LISTEN beside it, and its section comes first, the other page's kind
+second; from Home no kind leads and the card is the closest name of
+any kind. A hit found only by its words or other names (the Daily
+Prayers topic for "angelus") is never the card. A section per kind
+follows, and chips under the field, one per kind with its count, the
+card's kind first and lit until the scroll moves, scroll to a section
+and light for the section at the top. They never filter, so
+there is no All. VoiceOver hears the kinds and counts once the reader
+pauses. Prayers and Chant each searched in place once, in two looks,
+the chant one with Try, Refine, scopes and filters; all of it went.
+
+**Pages push, tasks sheet.** Content destinations — the Missal, the
+Office, True Devotion, Spiritual Reading (the shelf, its books, their
+chapters), How to Pray, In Scripture, the Marian Library,
+Carlo Acutis, the Chant Library and a chant's page, Settings, Explore — are `AppRoute` cases that slide in
+from the right; each draws its own gold Back in its toolbar (so never
+apply `navigationBarHidden` to them). The exceptions are the pages
+whose chrome is their own: the Daily Missal and the Office's hour
+reader, whose collapsing headers carry their back button, and the two
+**chapter readers** (Spiritual Reading and True Devotion), which
+withdraw their chrome as the page moves and carry a floating
+`ReaderBackCapsule` instead. Their title pages — the shelf, a book
+page, True Devotion's own, the Office's ledger of hours — keep the
+system bar and the gold Back like everything else; only the reading
+surface hides it. Also drawing their own chrome (bar hidden, Back on
+the page): the mysteries' page and the Rosary's own page in its three forms
+(`RosaryConfirmPage`: a set's, the Scriptural Rosary's, the Holy
+Rosary's), the Guided Rosary, the Prayer Book's pray-along and its topic
+pages (`PrayerBookChapterView`, its Back over the painting), the one
+search opened from a page's glass (`.search(from:)`, whose CANCEL is
+its Back), and the prayer and completion screens. A page may hide the bar only if it draws its own Back in every
+branch. Not every push is an `AppRoute`: True Devotion's chapters are
+closure `NavigationLink`s, the Office's hours a
+`navigationDestination(item:)`, and the Missal's Ordo page a `navigationDestination(isPresented:)`.
+
+A page that hides the system bar hides the back-swipe with it, so it
+owes a way out from **every** branch it can draw, not just the loaded
+one. A spinner or an "unavailable" message with no Back is a screen
+only a force-quit leaves; both readers had one, and both now carry the
+capsule in those branches too. Sheets are for tasks, trays and short
+asides — the Pray tray, the editors, pickers, the journal editor, How
+you'll pray, the calendars, reading options, a chant's score, and
+About's three short texts; a destination with onward doors of its own
+is pushed.
+The tab bar lays its four labels out content-sized with even gaps (not
+equal cells), padded clear of the raised Pray medallion.
+The bar, and the chant player standing on it, ignore the keyboard's safe
+area (`ContentView`): with a keyboard up they stay at the foot of the
+glass, under it, and the pages keep no room for the player while it is
+up. Riding up with the keyboard, the bar and the Pray button covered
+whatever stood above it on every page with a field. Don't take the modifiers off.
+
+> Journal is **not** blocked on the API. Entries are a local SwiftData model
+> (`Models/JournalEntry.swift`); nothing is sent to the server.

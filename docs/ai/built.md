@@ -1,0 +1,200 @@
+# Built: the smaller features, and what is not built
+
+> Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file;
+> "above" and "below" may point to a section in another one.
+
+## Feature Status
+
+### Built
+
+- **Persistence** — SwiftData holds prayer sessions, journal entries,
+  consecration progress, and reading progress (True Devotion's and the
+  shelf's) — the five `@Model`s registered in `appApp`; UserDefaults holds
+  settings, favorites, the resume snapshot and small per-page marks
+  (lessons opened, St. Carlo's candle).
+- **Progress** — streaks, history, and milestones, reached from the
+  Chapel's Prayer Streak and Library tiles, Settings → Devotion, and
+  Explore's search, and pushed with the gold Back over the tab it was
+  opened from. Under the streak, MILESTONES AHEAD lists the next five of
+  `StreakMilestone.all` (`StreakMilestone.ahead(of:)`) — each its sign,
+  its days and the Church's name for them, and its blessing — the
+  nearest marked NEXT: what is to come, never what was missed; past the
+  last milestone the section stands down.
+- **Journal** — entries after a Rosary or consecration day, written
+  freely from the Journal page, or kept from a book as a note; searchable,
+  editable, and entirely on device. It has no place in the bar (Prayers
+  took it): its main door is the completion screen — THE ROSARY IS
+  OFFERED over Amen (THE SEVEN SORROWS ARE OFFERED for the chaplet;
+  its streak chip reads "12 DAYS IN A ROW" or "1 DAY SO FAR" beside
+  "12 ROSARIES PRAYED") —
+  which asks "What stayed with you in this prayer?" over WRITE A
+  REFLECTION, an outlined gold pill, and NOT NOW; once a reflection is
+  kept (an entry written since the screen came up, so one opened and
+  cancelled does not count) NOT NOW reads RETURN HOME, and both go home
+  whatever tab the prayer began on. The screen scrolls only when it must,
+  on a small phone at the largest text size on a milestone day. The page
+  itself is pushed (`AppRoute.journal`, with the gold Back) from the
+  Chapel's Journal tile and the Library tile's YOUR PAGES, and from
+  Explore's search, which finds it by name and does not list it in Learn
+  More, as Progress does. The page and every door to it say **Journal**
+  and wear `ph-book-open` (the Chapel's tile included); the things written in it stay reflections.
+- **33-day Consecration** — feast-day selection, per-day scripture and reading,
+  bilingual prayers, journal prompts, and a completion rite. The tab's day page
+  (`ConsecrationDayOverviewView`) is a column of gold-hairline cards. **Your
+  journey** is one of them: the road of the five periods across the top,
+  each segment as long as its days (the day of consecration given the
+  width of three) with the days kept filled in gold and today's period
+  marked beneath, then one period at a time — its name, its title, "Days
+  13–19 · 3 of 7 prayed", and its days seven to a row. It opens on the
+  period of the day being read; the others are a tap away on the road or
+  the arrows beside the name. It replaced five stacked rows on the bare
+  page, which crowded it. **The book behind this consecration** is Montfort's
+  own cloth (`BookCover` with `LibraryCatalog.trueDevotionDisplay`, the
+  ribbon once reading is under way), its title and author, and OPEN THE
+  BOOK / CONTINUE READING — never a percentage read, and never a Bible
+  glyph, which named the wrong book.
+
+  **The readings are heard as well as read** (Dec 2026): each reading
+  step of a day (`ConsecrationDayFlowView`) carries the chant's
+  transport over its text, playing the male voice's recording
+  (`RosaryAudioPack.ClipID.reading`, the server's `consecration` kind,
+  `include=consecration`; every voice is given his, the only ones made).
+  A reading is fetched only when its play is pressed, then kept in the
+  pack's `consecration/` folder, and plays through the day's own claim at
+  1×, as a meditation is read. In Spanish a line under it says the voice
+  reads in English.
+
+  **The introduction** (`ConsecrationOnboardingView`, the "Consecration
+  intro" handoff for pages 2, 3 and 5) is five pages under one bar: a
+  44pt round Back, five capsules (the page you are on drawn long), Skip
+  until the chooser. The tab bar steps aside while the introduction is
+  walked and stands on the page the tab opens on — the welcome for a
+  first visit, the chooser for a returning reader — since the welcome
+  has no Back and a reader who only looked in must still be able to
+  leave. Page 2 (THE DEVOTION) is the Annunciation from the top of the
+  glass, the bar in cream over it, and three numbered lines beneath;
+  page 3 (EACH DAY) previews Day 1 from the bundled plan — its title,
+  its prayers by their English names, its readings, the reflection — in
+  the order the day's page sets them, with "Miss a day?" under it (it
+  was page 4's). The handoff titled page 3 "About fifteen quiet minutes";
+  it says "The same three steps each day" instead, because the app gives
+  no estimate of time, and the second week adds a whole Rosary to every
+  day. The chooser (`ConsecrationDateSelectionView`, Abraham's pick,
+  option A, 16 Nov 2026, as revised that night) lists all nine feasts
+  in the order they come, scrolling under a fixed foot (no Show more,
+  which made rows appear), and **never moves them**: a tap lights the row where it
+  stands (the soonest chosen first). A row is the feast's name alone
+  and the day it is kept this year, SOONEST a small gold word under the
+  first row's date, never a pill beside the name; a moved feast (the
+  Annunciation in Holy Week) shows the day it is kept and says nothing
+  of its own. Over the act, two dates side by side (`FeastSpan`): YOU
+  BEGIN over "Saturday, January 9", a thin gold arrow, YOU CONSECRATE
+  over "Thursday, February 11", each on one line, stacked without the
+  arrow where they cannot stand side by side; the act is BEGIN ON
+  JANUARY 9 or BEGIN TODAY, and "Start at any day instead" beneath it.
+  No year on the page: every feast offered falls within the year ahead.
+  It once lifted the chosen feast into a card over the others, so the
+  list reshuffled at each tap, and stood a panel of dates, a countdown
+  and a note over the act; then a sentence over the act, an outlined
+  SOONEST badge and a line saying why the Annunciation moved ("looks
+  cluttered the text above the begin should not be two lines and the
+  soonest looks weirdly places and the moved from march 25 is also
+  clutter"). None of them should come back. Only a
+  preparation that can still begin on its Day 1 is offered
+  (`MarianFeastDay.upcomingPreparations`), so each runs its 33 days to
+  its feast; joining partway is "Start at any day instead". A start in
+  the future is **scheduled**: `ConsecrationProgress.hasBegun` is false
+  until Day 1, no day of it opens, and the tab shows
+  `ConsecrationScheduledView` — when the days begin, the feast they end
+  on, the book to read meanwhile, and Choose another feast, which is
+  why the chooser can say "You can choose another feast until Day 1
+  begins." The tab turns to Day 1 by itself at midnight or on coming
+  back to the app.
+- **Archived pages** (`Navigation/ArchivedPages.swift`, Oct 2026) — St.
+  Carlo Acutis, In Scripture, the Marian Library and the Devotion in
+  Summary are put away until they are polished. Their views, data and
+  routes stay; every door asks `ArchivedPages.hides` and stands down:
+  Explore's index and search (Learn More is left out while it would list
+  nothing), the Chapel's Library tile (its doors as one ruled list when a
+  section would hold one row; its half keeps three rows), How to Pray's
+  Going Deeper tiles, the readings on those pages' shelves, and any
+  reading's door or way home into them, with `AppRouter.push` refusing
+  them as a backstop. The True Devotion book stays. To bring a page
+  back, take its route out of `ArchivedPages.routes`. The pages are
+  still described below as built.
+- **Reminders** — daily notification at a chosen time and sound, with copy drawn
+  from the pool matching the user's stated intentions.
+- **Bundled meditation sets** — one per set of mysteries, compiled in
+  (`Data/BundledMeditationSets.swift`: the Gospel for the Joyful and the
+  Glorious in the Douay-Rheims, Emmerich's Dolorous Passion for the
+  Sorrowful, Liguori's reflections on the seven dolors for the Seven
+  Sorrows, and the Luminous set written for the app), on a mysteries'
+  page only when nothing else can stand there (no signal and nothing
+  downloaded): beside the server's they read as the same set twice
+  (Abraham, 17 Nov 2026: "if so just get rid of these"). They are served
+  under negative sentinel ids that `MeditationSetResolver` serves from the
+  binary and `recordCompletion` never posts, and the beginner's path and
+  a resumed Rosary still open them. Each is generated from its edition's text
+  verbatim; the sources are in `Tools/ContentSourcing/sources.py`.
+- **Offline** — user-initiated download of every set, its narration in the
+  chosen voice, its painting, and the spoken Rosary's and the Prayer Book's recordings for that
+  voice. A set saved from its own page takes the spoken prayers of its
+  mysteries too, every prayer after the Rosary included
+  (`OfflineContentService.spokenClips(for:)`): it once said "Saved on
+  this device" and then, said aloud, would not begin on a plane.
+  It fetches every chant's recording and score as well, on any network
+  (the chants otherwise come down by themselves on Wi-Fi; see The Prayer
+  Book's and the Chant Library's content).
+- **Personalization** — three themes, prayer language, text
+  size (app-wide, plus the missal's and the reading shelf's own); the Chapel
+  tab's arrange-in-place page (tile order, full/half widths, the tray, rule
+  of prayer) and the configurable Pray button (quick act +
+  press-and-hold tray), all stored in UserDefaults via `UserSettings`.
+  What brings the user to the Rosary is chosen in onboarding and Settings
+  → Devotion. (The app-icon picker is built but switched off; see
+  Settings.)
+- **Widgets** (`LumenViaeWidgets/`, the `LumenViaeWidgets` extension,
+  `com.lumenviae.app.widgets`; mission ios-widgets, Abraham's Yes on
+  design's frames 16 Nov 2026) — nine: Today's Mysteries, Continue Your
+  Rosary, Novena, Today in the Church, The Angelus, A Word for Today,
+  Prayer Record, Hours of Prayer and Consecration, on the Home Screen,
+  the Lock Screen and StandBy, each opening its page by a `lumenviae://`
+  link (see Links). **The widgets compute nothing and say nothing of
+  their own**: the app writes everything they show into
+  `WidgetSnapshot` (`Models/WidgetSnapshot.swift`, the one app file the
+  extension compiles, through the project's exception set), every word
+  already in the app's language, for today and the seven days after it
+  (`days`, each with its mysteries, quote, Angelus, feast, novenas,
+  record and consecration as that day finds them), the eight hours of
+  the Office and the Rosary left off. `WidgetSnapshot+App.swift` builds
+  it; `WidgetSnapshotStore` writes it into the App Group's container
+  (`group.com.lumenviae.app`) when it changes, with each painting it
+  names copied beside it at 900 px (`paintings/<name>.jpg`; the asset
+  catalog is never shared with the extension), and asks WidgetKit to
+  redraw; `ContentView` refreshes it on the scene's phase, the resume,
+  the novenas, a prayer finished and a change of tab. The extension has
+  no string catalog but its gallery names (`Widgets.xcstrings`) and
+  "Open Lumen Viae to begin", shown until the app has written one. Its
+  timeline turns at midnight, at four (the prayer day), at each
+  Angelus bell and the hour after, and at each hour of the Office. The
+  App Groups entitlement (`Config/app.entitlements`,
+  `Config/LumenViaeWidgets.entitlements`) needs the App ID and the
+  group in the developer account before any device or store build.
+
+### Not built yet
+
+- A Divine Office version/language setting (Monastic, Dominican, and the
+  other rubrical versions the API's `/office/versions` already serves) —
+  `OfficeAPIService.version`/`.language` are the seam, and
+  `OfficeCacheService`'s file names must gain the language
+- Auto-scroll *synced* to audio, word by word. Both readers follow
+  proportionally instead — the prayer reader and the Spiritual Reading
+  reader — because neither the narration nor LibriVox carries timings
+- Feast-day overrides on the schedule (seasonal Sundays are built)
+- Server-side sync of journal entries or progress. The journal, streaks,
+  history and reading places live only on the device; the one thing sent
+  is an anonymous completion when a meditation set's Rosary is finished
+  (`POST /completions`, see API Endpoints)
+- Per-meditation artwork (the API has set paintings only), and
+  `intentions` on a set for the picker's deferred "Find a set for what you
+  are praying for" row

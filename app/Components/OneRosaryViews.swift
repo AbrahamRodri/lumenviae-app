@@ -901,7 +901,7 @@ struct OneRosaryColumn<Words: View>: View {
 /// never as a button or a field.
 ///
 /// The words change whole: one view identified by what it shows,
-/// crossfading in its slot over the one leaving (CLAUDE.md, Motion).
+/// crossfading in its slot over the one leaving (docs/ai/design-system.md, Motion).
 /// Rolled a glyph at a time, a count caught mid-change read "? OF 7".
 struct OneRosaryStepLabel: View {
     let text: String

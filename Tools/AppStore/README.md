@@ -177,7 +177,7 @@ scene. The captures are kept in `<out>/raw/`.
 - **The App Store's What's New** is the text on the App Store page,
   set with `asc whats-new`. It lives in App Store Connect.
 - **The app's own What's New sheet** (`app/Views/WhatsNew/`, described in
-  CLAUDE.md under "What's New and the first-use tour") is shown inside the
+  `docs/ai/built-first-run.md`) is shown inside the
   app after an update. It appears only for a version that
   `WhatsNewRelease.all` lists, matching `MARKETING_VERSION` exactly. Add a
   `WhatsNewRelease` in the app's code for a version that should show one.

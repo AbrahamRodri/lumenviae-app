@@ -121,7 +121,7 @@ h1{{font:400 22px Cinzel;color:#E3BC5B;letter-spacing:.08em;margin:0 0 6px}}
 .big svg{{width:48px;height:48px;color:#E3BC5B}}
 </style></head><body>
 <h1>Today's Mysteries · two glyphs for the Pray tray's row</h1>
-<p class="lede">The row opens the day's mysteries' page, where the Rosary's forms are chosen. It wears <b>ph-book-open</b>, the same open book as the Spiritual Reading door and the Journal tab (CLAUDE.md lists it as a known clash). Each tray below is drawn at an iPhone's width, as <i>SheetRow</i> draws it: 16pt glyph in the app's gold at 60%, EB Garamond, the app's own spacing. The row in question is marked with a dashed outline.</p>
+<p class="lede">The row opens the day's mysteries' page, where the Rosary's forms are chosen. It wears <b>ph-book-open</b>, the same open book as the Spiritual Reading door and the Journal tab (docs/ai/design-system.md lists it as a known clash). Each tray below is drawn at an iPhone's width, as <i>SheetRow</i> draws it: 16pt glyph in the app's gold at 60%, EB Garamond, the app's own spacing. The row in question is marked with a dashed outline.</p>
 <div class="big"><div>{glyph('ph-book-open')}now</div><div>{glyph('lv-crown-of-thorns')}A (Tuesday)</div><div>{glyph('lv-star')}A (Monday)</div><div>{glyph('lv-triptych')}B</div></div>
 <div class="cols">{''.join(columns)}</div>
 <div class="week"><b style="color:#F6F1E4">A through the week (Traditional):</b>{strip}<span>· On Modern, Thursday takes the Jordan and Saturday the star; a Sunday follows the season, as the schedule does.</span></div>
