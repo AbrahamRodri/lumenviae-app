@@ -23,6 +23,8 @@ The 33-day Consecration read aloud, and Advent in the Prayers tab.
 
 ### Changed
 
+- Count every finished Rosary and eight other devotions, anonymously,
+  and say so in the Privacy Policy (#236)
 - Name the Hours of Prayer by their Latin names alone, and the Missal's
   sung Mass High Mass (#232)
 - Find the Rosary first when searching for it, and give the best match
