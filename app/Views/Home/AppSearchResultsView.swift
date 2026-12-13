@@ -50,7 +50,9 @@ struct AppSearchResultsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
-            if let best = results.best, filter == nil || filter == best.kind {
+            // With one kind chosen the card is its first row, so the list
+            // is as long as the chip's count says
+            if let best = results.best, filter == nil {
                 AppSearchBestCard(hit: best, date: date, open: { open(best) }, acted: opened)
             }
 
@@ -60,20 +62,25 @@ struct AppSearchResultsView: View {
         }
     }
 
+    /// Every kind found, or the one chosen, the card's hit leading its
+    /// own kind's list. A kind whose only hit is the card has no section
+    /// of its own, so it is made one when chosen.
     private var shownSections: [AppSearch.Section] {
         guard let filter else { return results.sections }
-        return results.sections.filter { $0.kind == filter }
+        var hits = results.sections.first { $0.kind == filter }?.hits ?? []
+        if let best = results.best, best.kind == filter { hits.insert(best, at: 0) }
+        return hits.isEmpty ? [] : [AppSearch.Section(kind: filter, hits: hits)]
     }
 
-    /// Every kind found, or the one chosen. With every kind shown, a kind
-    /// with more than a few shows a few and a See all; a search that
-    /// found one kind alone lists it whole.
+    /// With every kind shown, a kind with more than a few shows a few and
+    /// a See all with the chip's count; a search that found one kind alone,
+    /// or a kind chosen, lists it whole under its count.
     private func sectionView(_ section: AppSearch.Section) -> some View {
         let isOnlyKind = filter != nil || results.kinds.count == 1
         let limit = isOnlyKind ? Self.rowLimit : Self.previewLimit
         let total = results.count(of: section.kind)
         return VStack(alignment: .leading, spacing: 6) {
-            AppSearchSectionHeading(title: section.kind.title, count: total)
+            AppSearchSectionHeading(title: section.kind.title, count: filter != nil ? total : nil)
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(section.hits.prefix(limit)) { hit in
@@ -301,7 +308,8 @@ struct AppSearchBestCard: View {
                     Text(line)
                         .font(AppFonts.readingItalicFont(13.5))
                         .foregroundColor(AppColors.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -408,7 +416,7 @@ struct AppSearchBestCard: View {
         // The setting where neither title says it, as the rows beneath
         // say theirs: the two Salve Reginas are told apart
         case .chant(let chant):
-            return [chant.englishTitle, chant.settingMidLine, chant.durationLabel].compactMap { $0 }
+            return [chant.englishTitle, chant.settingMidLine].compactMap { $0 }
                 .joined(separator: " · ")
         case .mysteries(let category): return category.subtitle
         case .mystery: return nil

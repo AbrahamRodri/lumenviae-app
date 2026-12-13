@@ -120,44 +120,48 @@ struct ExploreView: View {
 
                     ScrollViewReader { proxy in
                         ScrollView(showsIndicators: false) {
-                            Color.clear.frame(height: 0).id(Self.topID)
-                            // Browsing and searching share one slot, so typing
-                            // the first letter crossfades the shelf into
-                            // results. Each keystroke after that redraws the
-                            // results at once: they once faded at every
-                            // letter, and the list swam while it was typed.
-                            ZStack(alignment: .top) {
-                                if !trimmedQuery.isEmpty {
-                                    resultsContent(results)
-                                        .transition(.opacity)
-                                } else if origin == .everywhere && !fieldFocused {
-                                    VStack(alignment: .leading, spacing: 28) {
-                                        browseContent
-                                    }
-                                    .transition(.opacity)
-                                } else {
-                                    AppSearchStart(
-                                        origin: origin,
-                                        recents: recents,
-                                        choose: { words in
-                                            query = words
-                                            fieldFocused = false
-                                            keepRecent(words)
-                                        },
-                                        clearRecents: {
-                                            recents = []
-                                            SearchRecents.save([])
+                            VStack(spacing: 0) {
+                                Color.clear.frame(height: 0).id(Self.topID)
+                                // Browsing and searching share one slot, so typing
+                                // the first letter crossfades the shelf into
+                                // results. Each keystroke after that redraws the
+                                // results at once: they once faded at every
+                                // letter, and the list swam while it was typed.
+                                ZStack(alignment: .top) {
+                                    if !trimmedQuery.isEmpty {
+                                        resultsContent(results)
+                                            .transition(.opacity)
+                                    } else if origin == .everywhere && !fieldFocused {
+                                        VStack(alignment: .leading, spacing: 28) {
+                                            browseContent
                                         }
-                                    )
-                                    .transition(.opacity)
+                                        .transition(.opacity)
+                                    } else {
+                                        AppSearchStart(
+                                            origin: origin,
+                                            recents: recents,
+                                            choose: { words in
+                                                query = words
+                                                fieldFocused = false
+                                                keepRecent(words)
+                                            },
+                                            clearRecents: {
+                                                recents = []
+                                                SearchRecents.save([])
+                                            }
+                                        )
+                                        .transition(.opacity)
+                                    }
                                 }
+                                .animation(Motion.crossfade, value: trimmedQuery.isEmpty)
+                                .animation(Motion.crossfade, value: fieldFocused)
+                                .animation(Motion.crossfade, value: isLoadingSets)
+                                .padding(.horizontal, 20)
+                                // Results start close under the chips, so more
+                                // of them stand over the keyboard
+                                .padding(.top, trimmedQuery.isEmpty ? 20 : 12)
+                                .padding(.bottom, 40)
                             }
-                            .animation(Motion.crossfade, value: trimmedQuery.isEmpty)
-                            .animation(Motion.crossfade, value: fieldFocused)
-                            .animation(Motion.crossfade, value: isLoadingSets)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 20)
-                            .padding(.bottom, 40)
                         }
                         .scrollDismissesKeyboard(.interactively)
                         .onChange(of: trimmedQuery) { _, _ in proxy.scrollTo(Self.topID, anchor: .top) }

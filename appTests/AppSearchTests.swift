@@ -355,6 +355,16 @@ struct AppSearchTests {
         for hit in all {
             #expect(AppSearch.closenessOfBest(hit, to: "m", on: one.date) >= .wordStart, "\(hit.id)")
         }
+        // One letter means no one thing: no card
+        #expect(one.best == nil)
+    }
+
+    @Test func bothMelodiesOfAChantStandThoughOneIsTheCard() {
+        // The simple Salve Regina on the card once took the solemn one,
+        // which shares its name, out of the list
+        let results = AppSearch.results(for: "salve", from: .chant)
+        let chants = ([results.best].compactMap { $0 } + results.sections.flatMap(\.hits)).filter { $0.kind == .chants }
+        #expect(chants.filter { $0.id.hasPrefix("chant:salve_regina") }.count >= 2)
     }
 
     // MARK: - Recent searches
