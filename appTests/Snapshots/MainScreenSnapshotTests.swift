@@ -88,7 +88,7 @@ struct MainScreenSnapshotTests {
         return ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
             VStack(spacing: 0) {
-                AppSearchChips(results: results, active: results.kinds.first) { _ in }
+                AppSearchChips(results: results, selected: nil) { _ in }
                     .padding(.top, 12)
                 ScrollView {
                     AppSearchResultsView(results: results, openPage: { _ in })
