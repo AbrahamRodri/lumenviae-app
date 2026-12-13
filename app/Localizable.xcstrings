@@ -20798,6 +20798,17 @@
         }
       }
     },
+    "Search prayers, chant and more" : {
+      "comment" : "Search field's placeholder, opened from Home or Explore; it stands beside a Cancel button, so keep it short",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar oraciones, cantos y más"
+          }
+        }
+      }
+    },
     "Search, starting with chant" : {
       "comment" : "Search field's placeholder, opened from the Chant tab: chants are listed first",
       "localizations" : {

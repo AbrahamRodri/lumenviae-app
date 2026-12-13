@@ -688,11 +688,17 @@ struct AppSearchStart: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 AppSearchSectionHeading(title: String(localized: "Try", comment: "Search, before a word is typed: heading over a few searches to try"))
-                ForEach(origin.suggestions, id: \.self) { words in
+                ForEach(suggestions, id: \.self) { words in
                     wordsRow(words, icon: "ph-magnifying-glass")
                 }
             }
         }
+    }
+
+    /// The suggestions not already standing under Recent
+    private var suggestions: [String] {
+        let recent = Set(recents.map(SearchText.fold))
+        return origin.suggestions.filter { !recent.contains(SearchText.fold($0)) }
     }
 
     private func wordsRow(_ words: String, icon: String) -> some View {
@@ -757,7 +763,8 @@ extension AppSearch.Origin {
     var prompt: String {
         switch self {
         case .everywhere:
-            return String(localized: "Search prayers, mysteries, books and chant", comment: "Search field's placeholder, opened from Home or Explore")
+            // Short enough to stand whole beside CANCEL
+            return String(localized: "Search prayers, chant and more", comment: "Search field's placeholder, opened from Home or Explore; it stands beside a Cancel button, so keep it short")
         case .prayers:
             return String(localized: "Search, starting with prayers", comment: "Search field's placeholder, opened from the Prayers tab: prayers are listed first")
         case .chant:

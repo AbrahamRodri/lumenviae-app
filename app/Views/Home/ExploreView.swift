@@ -174,7 +174,9 @@ struct ExploreView: View {
                     // cut off hard against it. At rest the page's own top
                     // padding and the 4 here keep its first line clear of
                     // the band.
-                    .topChromeFade(height: 24, inset: 4)
+                    // While searching the band is shallower, so it never
+                    // dims the card's edge or the first heading
+                    .topChromeFade(height: trimmedQuery.isEmpty ? 24 : 10, inset: 4)
                 }
                 .animation(Motion.crossfade, value: results.isEmpty)
             }
@@ -439,8 +441,14 @@ struct ExploreView: View {
         if origin != .everywhere {
             router.pop()
         } else {
-            query = ""
-            filter = nil
+            // At once: crossfaded, the results showed through between the
+            // browse page's cards for a moment
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                query = ""
+                filter = nil
+            }
         }
     }
 
