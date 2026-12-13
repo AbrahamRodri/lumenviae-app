@@ -552,7 +552,10 @@ struct TrueDevotionChapterReaderView: View {
     private func complete(_ id: String) {
         let wasCompleted = viewModel.isCompleted(id)
         viewModel.completeChapter(id)
-        if !wasCompleted { meter.noteChapterFinished() }
+        if !wasCompleted {
+            meter.noteChapterFinished()
+            PrayerReporter.shared.count(.readingChapterFinished)
+        }
     }
 
     // MARK: - Foot

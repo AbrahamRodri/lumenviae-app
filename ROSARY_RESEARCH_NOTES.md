@@ -478,8 +478,8 @@ short, plain statement in the app is a genuine differentiator:
 Only ship it if all four stay true.
 
 *Decision pending (24 Sept 2026): the fourth is not met as worded. The app posts each
-completed meditation-set Rosary (`meditation_set_id`, `prayed_aloud`) to
-`POST /api/completions` (`APIService.recordCompletion`); the server keeps a city, region and
+completed Rosary (its set, or its form and mysteries; `docs/ai/content-api.md`) to
+`POST /api/completions`; the server keeps a city, region and
 country looked up from the request's address, and the address truncated, with no account,
 device or install identifier (backend `docs/COMPLETION_ANALYTICS.md`). It also accepts a
 time zone and locale, which the app does not send. The in-app Privacy Policy

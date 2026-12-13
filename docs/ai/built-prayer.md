@@ -362,7 +362,7 @@
 
   On the last bead the cue gives way to AMEN; completion records locally
   through `CompletedPrayer` (the completion screen takes that value now,
-  not a set) and never posts to the API. An interrupted one resumes from
+  not a set) and tells the server its form and mysteries (`PrayerReporter`). An interrupted one resumes from
   Home's card (`InProgressPrayer.kind`), on its own screen, at its bead.
   The screens name the form by `ScripturalRosaryViewModel.displayName` —
   the header, the Lock Screen, a share, the resume card, the ⋯ tray and

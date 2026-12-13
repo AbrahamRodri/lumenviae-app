@@ -22,22 +22,60 @@ GET /meditation-sets/:id                # Full MeditationSet with meditations + 
 GET /meditations/:id/audio[?voice=]     # Freshly signed narration URL + voice + expires_at
 GET /voices                             # [NarrationVoice], default first
 GET /rosary/audio[?voice=][&include=]   # Recorded prayers: the spoken Rosary's (prayers, announcements, verses), the Prayer Book's (include=book) and the Consecration's readings (include=consecration)
-POST /completions                       # { meditation_set_id, prayed_aloud } — a finished set's Rosary
+POST /completions                       # a finished Rosary: { meditation_set_id } or { form, category }, with prayed_aloud, app_version
+POST /v2/events                         # JSON:API; one more of another devotion today: { event, app_version }
 GET /v2/prayer-book                     # JSON:API; bare: version, updated_at; ?fields[prayer_book]=…,prayers,chapters
 GET /v2/chant-library                   # JSON:API; bare: version, updated_at; ?fields[chant_library]=…,groups,chants
 GET /v2/paintings                       # JSON:API; bare: version, updated_at; ?fields[painting_library]=…,paintings,assignments
 GET /v2/rosary-content                  # JSON:API; bare: version, updated_at; ?fields[rosary_content]=…,mysteries
 ```
-**The completion is the app's one write, and it is not nothing.** When a
-meditation set's Rosary is finished, `recordCompletion` posts the set id
-and whether it was said aloud (`prayed_aloud`, true unless a set with no
-recording was read as text; the Privacy Policy says "whether it was said
-aloud"). The server stores it with the time, a
-city/region/country looked up from the request's IP through a third-party
-service, and the IP truncated to /24 — no account, device or install
-identifier (the backend's `docs/COMPLETION_ANALYTICS.md`). The Scriptural
-Rosary, the Audio Rosary and the Guided Rosary never post, and the
-Privacy Policy names all three. The privacy manifest
+**What the app reports, whole** (`Models/PrayerReport.swift`, sent by
+`Services/PrayerReporter.swift`). Two writes, each sent once as it happens,
+fire and forget: nothing waits on one, and one that fails is dropped, never
+retried or kept for later.
+
+*A finished Rosary*, `POST /completions`, for every Rosary, at its AMEN:
+
+| Prayed | Sent beside `prayed_aloud` and `app_version` |
+|---|---|
+| A server set's | `meditation_set_id` |
+| The Scriptural Rosary | `form: scriptural`, `category` |
+| The Audio Rosary (a novena day's too) | `form: no_meditation`, `category` |
+| The Guided Rosary | `form: guided`, `category`; never aloud |
+| The Seven Sorrows, any way without a server set | `form: seven_sorrows`, `category: seven_sorrows` |
+| One of the app's own sets (a negative id) | `form: meditation_set`, `category`. **The server refuses this today** (400: that form needs a set), so it is not counted until the server takes one without |
+
+`prayed_aloud` is true unless the Rosary was read as text (a set with no
+recording, or a voice that could not begin). The server stores it with the
+time, a city/region/country looked up from the request's IP through a
+third-party service, and the IP truncated to /24.
+
+*Another devotion*, `POST /v2/events`, which says that one was and never
+which; the server adds one to the day's count for the platform and the
+version, and keeps no time, place or address:
+
+| `DevotionEvent` | Sent when |
+|---|---|
+| `prayer_book_order_prayed` | an order's last Amen (`PrayAlongView.finish`) |
+| `prayer_book_prayer_prayed` | the Amen of a prayer opened alone, not each prayer of an order |
+| `novena_day_prayed` | the AMEN of a novena day's Rosary, beside the Rosary's own |
+| `consecration_day_completed` | a day completed the first time, not a reflection saved again |
+| `chant_played` | a chant begins to sound: chosen, or come to in a set; the same chant again and again in a set is one |
+| `missal_day_opened` | a day's Mass is on the page, once a day a visit |
+| `office_hour_opened` | an hour's text is on the page, once an hour a visit |
+| `reading_chapter_finished` | a chapter read to its end the first time (Spiritual Reading, True Devotion) |
+
+**Never reported:** the reader's own prayers and playlists (My Prayers), the
+journal, the streak, places in books.
+
+**Tests are not counted.** A debug, simulator, TestFlight or App Review
+build sends `x-lumenviae-test: 1` with both (`AppBuild.isTest`), which the
+server answers and does not count, and the unit tests' host sends nothing.
+An App Store build must never send the header: its prayers would go
+uncounted and nothing would say so.
+
+No account, device or install identifier goes with either (the backend's
+`docs/COMPLETION_ANALYTICS.md`). The privacy manifest
 (`PrivacyInfo.xcprivacy`: Product Interaction and Coarse Location, not
 linked, not tracking, for Analytics) and the in-app Privacy Policy
 (`PrivacyPolicySheet` in `Views/Account/AccountView.swift`, "What Reaches

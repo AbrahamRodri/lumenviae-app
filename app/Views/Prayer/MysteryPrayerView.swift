@@ -714,9 +714,7 @@ struct MysteryPrayerView: View {
         guard !hasFinished else { return }
         hasFinished = true
         PrayerResumeService.shared.clear()
-        Task {
-            try? await viewModel.recordCompletion()
-        }
+        viewModel.reportCompletion()
         router.navigateToCompletion(CompletedPrayer(
             category: meditationSet.mysteryCategory,
             devotionName: meditationSet.name,

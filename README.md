@@ -261,6 +261,7 @@ app that owns the meditation content, so it can change without an app release:
 | `GET /rosary/audio` | The spoken Rosary's and the Prayer Book's recordings for one voice |
 | `GET /office/…` | A day, an hour, or a month of the Divine Office |
 | `POST /completions` | An anonymous note that a Rosary was finished |
+| `POST /v2/events` | That another devotion was done, never which |
 | `GET /v2/prayer-book` | The Prayer Book's words: prayers and topics (JSON:API, by version) |
 | `GET /v2/chant-library` | The chant catalog: sections, chants, timed lines, file links |
 
@@ -340,9 +341,11 @@ deliberate visual change, run the tests with
 `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=failed` set, review the new PNGs and
 commit them.
 
-The API is public. The app's only write is the anonymous completion, sent when a
-Rosary prayed with meditations is finished; it carries the set and whether the
-whole Rosary was said aloud, and no identifier. A debug build can point the
+The API is public. The app writes two things, both anonymous: that a
+Rosary was finished (its meditation set, or its form and mysteries, whether it
+was said aloud, and the app's version), and that another devotion was done,
+never which. A debug, simulator or TestFlight build marks both as tests, and
+the server does not count them. A debug build can point the
 Lumen Viae API at another server with the `LUMEN_VIAE_API_BASE_URL` environment
 variable; the Office client does not read it and always calls production.
 

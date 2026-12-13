@@ -4,8 +4,8 @@
 //
 //  The app's three HTTP clients driven end to end against a stubbed
 //  network: the requests they send (paths, the voice and include
-//  queries, the Office's pinned rubrics, the completion's body — the
-//  app's one write, and only what the Privacy Policy says), and what
+//  queries, the Office's pinned rubrics, the reports' bodies — the
+//  app's two writes, and only what the Privacy Policy says), and what
 //  they make of the answers — the data envelope unwrapped, a status
 //  code deciding an error whatever the body says, the envelope's code
 //  carried, a dropped connection tried once more.
@@ -122,9 +122,11 @@ struct APIClientTests {
         #expect(StubProtocol.requests.first?.url?.query == nil)
     }
 
-    @Test func theCompletionSendsTheSetAndWhetherItWasSaidAloudAndNothingElse() async throws {
+    @Test func aSetsCompletionSendsTheSetWhetherItWasSaidAloudAndTheVersionAndNothingElse() async throws {
         StubProtocol.reset { _ in .init(status: 201, body: #"{"data": {"id": 9, "meditation_set_id": 12, "completed_at": "2026-10-04T12:00:00Z"}}"#) }
-        let response = try await api.recordCompletion(meditationSetId: 12, prayedAloud: true)
+        let set = try JSONDecoder().decode(
+            MeditationSet.self, from: Data(#"{"id": 12, "name": "Sheen", "category": "joyful", "meditations": []}"#.utf8))
+        let response = try await api.recordCompletion(CompletionRequest(set: set, prayedAloud: true, appVersion: "4.5"))
         #expect(response.meditationSetId == 12)
 
         let request = try #require(StubProtocol.requests.first)
@@ -132,9 +134,58 @@ struct APIClientTests {
         #expect(request.url?.path.hasSuffix("/api/completions") == true)
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
         let body = try #require(JSONSerialization.jsonObject(with: StubProtocol.bodies[0]) as? [String: Any])
-        #expect(Set(body.keys) == ["meditation_set_id", "prayed_aloud"], "no device, install or account identifier")
+        #expect(Set(body.keys) == ["meditation_set_id", "prayed_aloud", "app_version"], "no device, install or account identifier")
         #expect(body["meditation_set_id"] as? Int == 12)
         #expect(body["prayed_aloud"] as? Bool == true)
+        #expect(body["app_version"] as? String == "4.5")
+    }
+
+    @Test func aRosaryWithoutASetSendsItsFormAndMysteriesAndReadsAnAnswerWithNoSet() async throws {
+        StubProtocol.reset { _ in .init(status: 201, body: #"{"data": {"id": 9, "meditation_set_id": null, "completed_at": "2026-10-04T12:00:00Z"}}"#) }
+        let response = try await api.recordCompletion(
+            CompletionRequest(form: .scriptural, category: .joyful, prayedAloud: false, appVersion: "4.5"))
+        #expect(response.meditationSetId == nil)
+        let body = try #require(JSONSerialization.jsonObject(with: StubProtocol.bodies[0]) as? [String: Any])
+        #expect(Set(body.keys) == ["form", "category", "prayed_aloud", "app_version"])
+        #expect(body["form"] as? String == "scriptural")
+        #expect(body["category"] as? String == "joyful")
+    }
+
+    @Test func aDevotionSendsItsNameAndTheVersionAndNothingElse() async throws {
+        StubProtocol.reset { _ in .init(status: 201, body: "") }
+        try await api.countDevotion(.chantPlayed)
+
+        let request = try #require(StubProtocol.requests.first)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path.hasSuffix("/api/v2/events") == true)
+        #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/vnd.api+json")
+        let body = try #require(JSONSerialization.jsonObject(with: StubProtocol.bodies[0]) as? [String: Any])
+        #expect(Set(body.keys) == ["data"])
+        let data = try #require(body["data"] as? [String: Any])
+        #expect(Set(data.keys) == ["type", "attributes"])
+        #expect(data["type"] as? String == "event")
+        let attributes = try #require(data["attributes"] as? [String: Any])
+        #expect(Set(attributes.keys) == ["event", "app_version"])
+        #expect(attributes["event"] as? String == "chant_played")
+        #expect(attributes["app_version"] as? String == Bundle.main.appVersion)
+    }
+
+    @Test func aTestBuildsReportsSayTheyAreTestsAndTheAppStoresNeverDo() async throws {
+        for (isTest, header) in [(true, "1"), (false, nil)] as [(Bool, String?)] {
+            let api = APIService(session: StubProtocol.session, isTestBuild: { isTest })
+            StubProtocol.reset { _ in .init(status: 201, body: #"{"data": {"id": 9, "completed_at": ""}}"#) }
+            try await api.recordCompletion(CompletionRequest(form: .guided, category: .joyful, prayedAloud: false))
+            try await api.countDevotion(.missalDayOpened)
+            #expect(StubProtocol.requests.map { $0.value(forHTTPHeaderField: "x-lumenviae-test") } == [header, header])
+        }
+        #expect(await AppBuild.isTest(), "the tests' own build is one")
+    }
+
+    @Test func aReportThatCannotBeSentIsNotTriedAgain() async {
+        StubProtocol.reset { _ in .init(error: URLError(.networkConnectionLost)) }
+        try? await api.countDevotion(.chantPlayed)
+        _ = try? await api.recordCompletion(CompletionRequest(form: .guided, category: .joyful, prayedAloud: false))
+        #expect(StubProtocol.requests.count == 2)
     }
 
     @Test func theStatusDecidesAndTheEnvelopesCodeIsCarried() async {

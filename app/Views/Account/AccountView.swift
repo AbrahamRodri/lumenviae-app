@@ -1316,12 +1316,12 @@ struct PrivacyPolicySheet: View {
                 SheetHeader(
                     kicker: "Lumen Viae",
                     title: String(localized: "Privacy Policy", comment: "Privacy Policy: a heading, or the date the policy was last changed"),
-                    lead: String(localized: "Last updated: September 2026", comment: "Privacy Policy: a heading, or the date the policy was last changed")
+                    lead: String(localized: "Last updated: December 2026", comment: "Privacy Policy: a heading, or the date the policy was last changed")
                 )
 
                 // Keep in step with PrivacyInfo.xcprivacy and App Store
                 // Connect's App Privacy answers: what reaches us is
-                // APIService.recordCompletion, and nothing else.
+                // `PrayerReport`, and nothing else.
                 VStack(alignment: .leading, spacing: 28) {
                     InfoBlock(
                         title: String(localized: "What Stays on Your Phone", comment: "Privacy Policy: a heading, or the date the policy was last changed"),
@@ -1330,7 +1330,7 @@ struct PrivacyPolicySheet: View {
 
                     InfoBlock(
                         title: String(localized: "What Reaches Us", comment: "Privacy Policy: a heading, or the date the policy was last changed"),
-                        text: String(localized: "One short note, when you finish a Rosary prayed with meditations: which meditations they were, and whether it was said aloud. Our server keeps it with the time and an approximate city, region and country, looked up through ipapi.co from the address your phone connects from, and keeps that address only in a shortened form. No name, account or device identifier goes with it, so two Rosaries prayed on one phone look like two prayed by strangers. We use these notes only to learn which meditations are prayed, and roughly where. The Scriptural Rosary, the Audio Rosary and the guided Rosary send nothing, and nothing else reaches us unless you write to us.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
+                        text: String(localized: "Counts of what is prayed, and never who prayed it. When you finish a Rosary, the app sends one short note: which meditations they were, or else which form of the Rosary and which mysteries, whether it was said aloud, and the app's version. Our server keeps it with the time and an approximate city, region and country, looked up through ipapi.co from the address your phone connects from, and saves that address only in a shortened form.\n\nWhen you finish a prayer or an order of the Prayer Book, a day of a novena or of the Consecration, or a chapter of a book, when you play a chant, and when you open a day's Mass or one of the Hours of Prayer, the app says that one was, and its version, but never which. Our server adds one to that day's count, for the iPhone app and that version of it, and saves nothing else.\n\nNo name, account or device identifier goes with any of it, so two Rosaries prayed on one phone look like two prayed by strangers. We use the counts only to learn what is prayed, and roughly where. The prayers you write and the playlists you make are never reported, and nothing else reaches us unless you write to us.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
                     )
 
                     InfoBlock(

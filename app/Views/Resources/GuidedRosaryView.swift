@@ -52,6 +52,7 @@ struct GuidedRosaryView: View {
     @State private var priorSeconds = 0
 
     @State private var confirmingLeave = false
+    @State private var hasFinished = false
 
     /// Whether the step has been scrolled up from its top: the top edge's
     /// fade runs longer then, so a painting passes under it softly
@@ -368,8 +369,12 @@ struct GuidedRosaryView: View {
     }
 
     private func finish() {
+        // A second tap as the page is leaving is the same Amen
+        guard !hasFinished else { return }
+        hasFinished = true
         let seconds = prayedSeconds
         keptPlaceData = nil
+        PrayerReporter.shared.finished(CompletionRequest(form: .guided, category: category, prayedAloud: false))
         router.navigateToCompletion(CompletedPrayer(
             category: category,
             devotionName: GuidedRosary.devotionName,

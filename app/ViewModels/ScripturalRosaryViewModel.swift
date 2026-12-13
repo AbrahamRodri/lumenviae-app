@@ -843,6 +843,14 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     /// The last Amen has been said aloud; AMEN is waiting to be tapped
     var isSpokenFinished: Bool { spoken?.isFinished ?? false }
 
+    /// What the server is told when this Rosary is finished
+    var completion: CompletionRequest {
+        CompletionRequest(
+            form: isPlain ? .noMeditation : .scriptural,
+            category: category,
+            prayedAloud: isPrayingAloud && spokenFailure == nil)
+    }
+
     /// Begins the spoken Rosary again: after it could not begin, or in a
     /// newly chosen voice. It carries on playing only if it was — a
     /// Rosary paused before the change stays paused after it.

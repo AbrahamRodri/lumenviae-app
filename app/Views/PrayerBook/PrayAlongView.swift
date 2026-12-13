@@ -1202,12 +1202,17 @@ struct PrayAlongView: View {
     }
 
     private func finish() {
+        // A tap on AMEN as the voice ends it by itself is one Amen
+        guard !finished else { return }
         advanceTask?.cancel()
         advanceTask = nil
         turn.reset()
         voice.stop()
         if let orderID = launch.orderID {
             store.markOffered(orderID)
+        }
+        if let event = DevotionEvent(prayed: launch) {
+            PrayerReporter.shared.count(event)
         }
         if isAngelus, aloud { ringBell() }
         finished = true
