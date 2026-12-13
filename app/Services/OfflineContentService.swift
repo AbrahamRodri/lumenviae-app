@@ -372,6 +372,12 @@ final class OfflineContentService {
                 }
             }
 
+            // The paintings the server has changed since this version of
+            // the app. Best-effort: the app's own stand in for any not had.
+            _ = await PaintingAssetStore.shared.fetchAll { [weak self] done, total in
+                self?.state = .downloading(stage: "Paintings", completed: done, total: max(total, 1))
+            }
+
             // Stage 3 — audio: the narrations discovered above. (The
             // chants are bundled with the app and need no download.)
             // Its own monotonic counter; the denominator never moves.

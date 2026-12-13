@@ -39,6 +39,7 @@ app/
 │   ├── ChantPlayback         # ChantPlayer's pure values: a set unrolled, the line clock, turns, errors
 │   ├── ChantPracticeWords    # The words a chant is practised from, plain or cut to first letters
 │   ├── LibraryDocuments      # The server's Prayer Book and chant library documents, as decoded
+│   ├── PaintingLibrary       # The server's changes to the paintings and who hangs which, laid over the app's
 │   ├── SearchText            # The one fold (case, accents, æ and œ, coeli as caeli) every search reads by:
 │   │                         # the Prayer Book's, ChantCatalog's, ChantSearch's, AppSearch's and the Chapel's incipits
 │   └── StreakMilestone, MarianFeastDay, BilingualConsecrationPrayer
@@ -102,6 +103,7 @@ app/
 │                             # ReadingText (ReadingTypography, ReadingText, PrayerText)
 ├── Data/                     # Bundled content, not code-adjacent constants
 │   ├── ConsecrationData, BilingualConsecrationPrayers, BilingualPrayer
+│   ├── BundledPaintings      # GENERATED: the digest of every painting the app carries
 │   ├── MysteryData, TrueDevotionData/Prayers
 │   ├── BundledMeditationSets  # + the five bundled sets (JoyfulGospel…, SorrowfulEmmerich…,
 │   │                          #   GloriousGospel…, Luminous…, SevenSorrowsLiguori…MeditationData)
@@ -122,7 +124,8 @@ app/
 │   ├── AudioClaim            # Who holds the player: one claim at a time
 │   ├── ChantPlayer           # The Chant Library's hold on it, above the views
 │   ├── ChantAssetStore       # The chants' recordings and scores, fetched on Wi-Fi and kept
-│   ├── LibraryContent        # The Prayer Book's and the chant library's documents: seed, kept copy, sync
+│   ├── PaintingAssetStore    # The server's newer paintings, fetched on Wi-Fi and kept
+│   ├── LibraryContent        # The server's documents (Prayer Book, chants, paintings, mysteries): seed, kept copy, sync
 │   ├── SpokenRosaryPlayer    # The whole Rosary said aloud, above AudioService
 │   ├── RosaryAudioPack       # The spoken Rosary's recordings, fetched and kept
 │   ├── PrayerBookStore       # Ribbons, by heart, orders offered, aloud, the Angelus bell

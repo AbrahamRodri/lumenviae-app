@@ -68,6 +68,7 @@ struct appApp: App {
         LibraryContentSync.shared.onChantLibraryKept = { document in
             ChantAssetStore.shared.libraryKept(document)
         }
+        LibraryContentSync.shared.onPaintingsKept = { PaintingAssetStore.shared.syncInBackground() }
         // Before the introduction can finish: an install that had not
         // finished it by now is new, and this version is no news to it
         WhatsNewStore.shared.decideAtLaunch()
@@ -150,6 +151,8 @@ struct appApp: App {
                     // taking up whatever a run before could not finish
                     ChantAssetStore.shared.syncInBackground()
                     ChantAssetStore.shared.watchConnection()
+                    // The paintings the server has changed, the same way
+                    PaintingAssetStore.shared.syncInBackground()
                 }
             }
         }

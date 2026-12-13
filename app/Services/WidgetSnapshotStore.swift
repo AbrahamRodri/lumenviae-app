@@ -74,7 +74,9 @@ final class WidgetSnapshotStore {
             // In the app's language, as the novena's own page names it
             novenaInfo: { id in
                 NovenaDayContext.novena(id, spanish: SpanishContent.isActive, translations: LibraryContent.novenaSpanish)
-                    .map { WidgetSnapshot.NovenaInfo(name: $0.listTitle ?? $0.title, painting: $0.painting) }
+                    .map { WidgetSnapshot.NovenaInfo(
+                        name: $0.listTitle ?? $0.title,
+                        painting: PaintingLibrary.current.painting(for: "novena:\(id)") ?? $0.painting) }
             },
             prayerDays: PrayerHistoryService.prayerDays(of: sessions.map(\.completedAt)),
             consecration: TodaysPrayerRow.shownConsecration(among: consecrations, at: now),
@@ -82,16 +84,18 @@ final class WidgetSnapshotStore {
             now: now
         )
         generation += 1
-        guard snapshot != lastWritten else { return }
         let names = snapshot.paintingNames
+        let paintings = directory.appendingPathComponent(WidgetSnapshot.paintingsFolder)
+        guard snapshot != lastWritten || !Self.outdated(names, in: paintings).isEmpty else { return }
         let asked = generation
         // The paintings first, so a widget redrawn for the new snapshot
         // finds every painting it names; a refresh asked since writes instead
         Task.detached(priority: .utility) {
-            Self.copyPaintings(names, into: directory.appendingPathComponent(WidgetSnapshot.paintingsFolder))
+            Self.copyPaintings(names, into: paintings)
             await MainActor.run {
                 guard asked == self.generation else { return }
-                _ = self.write(snapshot)
+                // The same words over a new picture are drawn again too
+                if !self.write(snapshot) { self.reloadWidgets() }
             }
         }
     }
@@ -114,13 +118,43 @@ final class WidgetSnapshotStore {
     /// 364 points, three pixels each, and a painting is never drawn wider
     nonisolated static let paintingPixels: CGFloat = 900
 
-    /// Copies each painting `names` names that is not there yet, small
-    nonisolated static func copyPaintings(_ names: Set<String>, into folder: URL) {
+    /// Which picture each copied painting was made from: the server's file,
+    /// or nothing for the app's own
+    nonisolated private static func versionsFile(in folder: URL) -> URL {
+        folder.appendingPathComponent("versions.json")
+    }
+
+    nonisolated private static func versions(in folder: URL) -> [String: String] {
+        (try? Data(contentsOf: versionsFile(in: folder)))
+            .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+    }
+
+    /// The paintings copied from a picture the app no longer shows
+    nonisolated static func outdated(
+        _ names: Set<String>, in folder: URL, library: PaintingLibrary = .current
+    ) -> Set<String> {
+        let versions = versions(in: folder)
+        return names.filter { versions[$0] != library.file(for: $0)?.lastPathComponent }
+    }
+
+    /// Copies each painting `names` names that is not there yet, or is an
+    /// older picture, small
+    nonisolated static func copyPaintings(
+        _ names: Set<String>, into folder: URL, library: PaintingLibrary = .current
+    ) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let outdated = outdated(names, in: folder, library: library)
+        var versions = versions(in: folder)
+        defer {
+            if !outdated.isEmpty, let data = try? JSONEncoder().encode(versions) {
+                try? data.write(to: versionsFile(in: folder), options: .atomic)
+            }
+        }
         for name in names {
             let file = folder.appendingPathComponent("\(name).jpg")
-            guard !FileManager.default.fileExists(atPath: file.path),
-                  let image = UIImage(named: name) else { continue }
+            guard outdated.contains(name) || !FileManager.default.fileExists(atPath: file.path),
+                  let image = PaintingSource.image(named: name) else { continue }
+            versions[name] = library.file(for: name)?.lastPathComponent
             let scale = min(1, paintingPixels / max(image.size.width * image.scale, image.size.height * image.scale))
             let size = CGSize(
                 width: (image.size.width * image.scale * scale).rounded(),

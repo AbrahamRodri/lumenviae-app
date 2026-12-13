@@ -270,11 +270,14 @@ nonisolated enum UserPhotoStore {
 
 // MARK: - PaintingSource
 
-/// A painting by name: an asset of the catalog, or a photo the reader
-/// chose. Every view that draws a painting by its name reads it here.
+/// A painting by name: the server's newer picture where one is kept on
+/// the phone, else an asset of the catalog, or a photo the reader chose.
+/// Every view that draws a painting by its name reads it here.
 nonisolated enum PaintingSource {
     static func image(named name: String) -> UIImage? {
         if UserPhotoStore.isPhoto(name) { return UserPhotoStore.image(named: name) }
+        if let file = PaintingLibrary.current.file(for: name),
+           let image = UserPhotoStore.image(named: name, at: file) { return image }
         return UIImage(named: name)
     }
 
@@ -282,6 +285,6 @@ nonisolated enum PaintingSource {
         if UserPhotoStore.isPhoto(name) {
             return UserPhotoStore.url(for: name).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }
-        return UIImage(named: name) != nil
+        return PaintingLibrary.current.canShow(name)
     }
 }

@@ -275,7 +275,9 @@ extension ChantGroup {
         case "creed":     return "devotion_holy_trinity"
         case "canticles": return "joyful_visitation"
         case "litanies":  return "feast_all_saints"
-        default:          return ChantLibraryData.groupPaintings[id] ?? ChantSet.emptyPainting
+        default:
+            return PaintingLibrary.current.painting(for: "chant_group:\(id)")
+                ?? ChantLibraryData.groupPaintings[id] ?? ChantSet.emptyPainting
         }
     }
 

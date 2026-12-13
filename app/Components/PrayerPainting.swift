@@ -26,11 +26,12 @@ struct PrayerPainting: Equatable {
 
     var intrinsicSize: CGSize { uiImage.size }
 
-    /// A bundled painting, centred: the per-mystery paintings were
-    /// composed for the frame already, so the centre is their focal point.
+    /// A painting by name, centred: the per-mystery paintings the app
+    /// carries were composed for the frame already, so the centre is their
+    /// focal point. One the server has changed brings its own.
     static func bundled(_ assetName: String) -> PrayerPainting? {
         ImageCacheService.shared.image(named: assetName).map {
-            PrayerPainting(uiImage: $0, focal: .center)
+            PrayerPainting(uiImage: $0, focal: PaintingLibrary.current.focal(ofChanged: assetName) ?? .center)
         }
     }
 }

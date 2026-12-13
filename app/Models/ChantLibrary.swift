@@ -707,7 +707,9 @@ extension ChantCatalog {
     /// The painting a chant is shown with where a board hangs one: the
     /// antiphons of Our Lady, an occasion's chants
     static func painting(for chant: Chant) -> String {
-        ChantLibraryData.paintings[chant.id]
+        PaintingLibrary.current.painting(for: "chant:\(chant.id)")
+            ?? ChantLibraryData.paintings[chant.id]
+            ?? PaintingLibrary.current.painting(for: "chant_group:\(chant.groupID)")
             ?? ChantLibraryData.groupPaintings[chant.groupID]
             ?? "mary_sistine_madonna"
     }
@@ -726,7 +728,7 @@ extension ChantCatalog {
         if let known = subjectsPresent[subject] {
             present = known
         } else {
-            present = ImageCacheService.shared.image(named: subject) != nil
+            present = PaintingSource.exists(subject)
             subjectsPresent[subject] = present
         }
         if present { return subject }

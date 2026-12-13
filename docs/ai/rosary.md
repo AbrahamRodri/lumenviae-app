@@ -75,7 +75,9 @@ These are the app's own names (`Data/MysteryData.swift`). The server's
 The Baptism of Jesus, and the fourth to seventh Sorrows (Mary Meets Jesus
 on the Way to Calvary · Jesus Dies on the Cross · Mary Receives the Dead
 Body of Jesus in Her Arms · Jesus is Placed in the Tomb) — and a CSV import
-must match the **server's** names exactly.
+must match the **server's** names exactly. The console keeps the app's
+name beside its own, and the app takes a change to it from
+`GET /api/v2/rosary-content`.
 
 **Joyful Mysteries:**
 1. The Annunciation

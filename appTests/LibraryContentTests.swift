@@ -503,6 +503,34 @@ struct LibraryContentSyncTests {
         #expect(defaults.object(forKey: LibraryContentSync.checkedKey) as? Date == now)
     }
 
+    /// A painting taken down, or a choice undone, leaves no later date:
+    /// the version alone says the paintings changed
+    @Test func thePaintingsAreFetchedWheneverTheirVersionDiffers() async throws {
+        let directory = try temporaryDirectory()
+        let paintings = LibraryDocumentStore<PaintingLibraryDocument>(
+            name: "paintings", seedURL: nil, cacheURL: directory.appendingPathComponent("paintings.json"))
+        let mysteries = LibraryDocumentStore<RosaryMysteriesDocument>(
+            name: "mysteries", seedURL: nil, cacheURL: directory.appendingPathComponent("mysteries.json"))
+        let sync = LibraryContentSync(
+            session: LibraryStubProtocol.session, baseURL: "https://api.test/api", defaults: defaults(),
+            paintingStore: paintings, mysteriesStore: mysteries)
+        var told = 0
+        sync.onPaintingsKept = { told += 1 }
+        for (version, date) in [("a", "2026-12-13T00:00:00Z"), ("b", "2026-12-12T00:00:00Z")] {
+            let document = PaintingLibraryDocument(version: version, updatedAt: date, paintings: [], assignments: [])
+            let body = try jsonAPI("painting_library", document)
+            LibraryStubProtocol.reset { request in
+                request.url!.absoluteString.contains("/v2/paintings") ? .init(body: body) : .init(status: 404)
+            }
+            await sync.refresh()
+            #expect(paintings.kept?.version == version)
+        }
+        #expect(told == 2)
+        await sync.refresh()
+        #expect(told == 2, "nothing new, nobody told")
+        #expect(mysteries.kept == nil)
+    }
+
     private func waitForRequests(_ count: Int) async throws {
         for _ in 0..<100 where LibraryStubProtocol.requested.count < count {
             try await Task.sleep(for: .milliseconds(20))

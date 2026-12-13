@@ -63,7 +63,8 @@ struct Constants {
         "seven_sorrows_burial"
     ]
 
-    /// Get the local image asset name for a mystery by category and 0-based index
+    /// The painting of a mystery by category and 0-based index: the
+    /// server's choice for it where there is one, else the app's
     static func mysteryImageURL(category: String, index: Int) -> String? {
         let images: [String]
         switch category.lowercased() {
@@ -81,7 +82,8 @@ struct Constants {
             return nil
         }
         guard index >= 0 && index < images.count else { return nil }
-        return images[index]
+        return PaintingLibrary.current.painting(
+            ofMystery: "\(category.lowercased())_\(index + 1)", own: images[index])
     }
 
     // MARK: Ordinals

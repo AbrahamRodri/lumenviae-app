@@ -124,7 +124,7 @@ struct CarloAcutisView: View {
 
         return ZStack(alignment: .bottomLeading) {
             Group {
-                if UIImage(named: "carlo_acutis") != nil {
+                if PaintingSource.exists("carlo_acutis") {
                     CachedAssetImage("carlo_acutis", focal: UnitPoint(x: 0.5, y: 0.25))
                 } else {
                     StCarloIcon(size: width * 0.5)

@@ -36,7 +36,7 @@ struct PrayerBookPainting: Equatable {
         // A photo of the reader's is looked for every time: it can be
         // chosen and deleted while the app runs
         if UserPhotoStore.isPhoto(asset) { return PaintingSource.exists(asset) ? asset : fallback }
-        let found = UIImage(named: asset) == nil ? fallback : asset
+        let found = PaintingSource.exists(asset) ? asset : fallback
         Self.resolved[asset] = found
         return found
     }
@@ -52,6 +52,15 @@ struct PrayerBookPainting: Equatable {
         self.caption = caption
     }
 
+    /// This painting, or the server's choice for `subject`
+    /// (`prayer:memorare`, `topic:day`) with its framing and its name
+    func placed(_ subject: String) -> PrayerBookPainting {
+        let placed = PaintingLibrary.current.placed(subject, own: .init(name: asset, focal: focal, caption: caption))
+        return PrayerBookPainting(
+            asset: placed.name, fallback: placed.name == asset ? fallback : asset, focal: placed.focal,
+            caption: placed.caption)
+    }
+
     // MARK: The hours
 
     /// The painting over one of the day's three orders on `date`. In
@@ -64,18 +73,20 @@ struct PrayerBookPainting: Equatable {
             return PrayerBookPainting(
                 asset: "hour_morning",
                 fallback: "joyful_presentation",
-                caption: "The Presentation in the Temple"
-            )
+                caption: "The Song of the Lark"
+            ).placed("order:\(order.id)")
         case PrayerBook.nightOrderID:
             return PrayerBookPainting(
                 asset: "hour_night",
                 focal: UnitPoint(x: 0.5, y: 0.3),
                 caption: "The Penitent Magdalen"
-            )
+            ).placed("order:\(order.id)")
         default:
             return PrayerBook.isEastertide(date)
-                ? reginaCaeli
-                : PrayerBookPainting(asset: "joyful_annunciation", focal: UnitPoint(x: 0.5, y: 0.18), caption: "The Annunciation")
+                ? antiphon(.reginaCaeli)
+                : PrayerBookPainting(
+                    asset: "joyful_annunciation", focal: UnitPoint(x: 0.5, y: 0.18), caption: "The Annunciation"
+                ).placed("order:\(order.id)")
         }
     }
 
@@ -86,6 +97,10 @@ struct PrayerBookPainting: Equatable {
     /// Regina Cælorum, the risen Christ with His Mother for the Regina
     /// Cæli, and Our Lady crowned for the Salve Regina, the Queen it hails
     static func antiphon(_ antiphon: MarianAntiphon) -> PrayerBookPainting {
+        own(antiphon).placed("antiphon:\(antiphon.prayerID)")
+    }
+
+    private static func own(_ antiphon: MarianAntiphon) -> PrayerBookPainting {
         switch antiphon {
         case .almaRedemptoris:
             return PrayerBookPainting(asset: "joyful_nativity", focal: UnitPoint(x: 0.5, y: 0.35), caption: "The Nativity")
@@ -115,6 +130,15 @@ struct PrayerBookPainting: Equatable {
         )
     }
 
+    /// A novena's painting: the server's choice for it, else the one the
+    /// book names, else its twin prayer's
+    static func novena(_ novena: PrayerBookDocument.Novena) -> PrayerBookPainting {
+        if let choice = PaintingLibrary.current.painting(for: "novena:\(novena.id)") {
+            return chosen(choice, caption: novena.title).placed("novena:\(novena.id)")
+        }
+        return novena.painting.map { chosen($0, caption: novena.title) } ?? prayer(novena.prayerID)
+    }
+
     // MARK: The Prayers page
 
     /// The Saved shortcut's painting: Our Lady at prayer, over the
@@ -133,6 +157,10 @@ struct PrayerBookPainting: Equatable {
     /// Good Shepherd in time of trouble, Emmaus at table; else the
     /// order's hour
     static func order(_ order: PrayerOrder, on date: Date = Date()) -> PrayerBookPainting {
+        own(order)?.placed("order:\(order.id)") ?? hour(order, on: date)
+    }
+
+    private static func own(_ order: PrayerOrder) -> PrayerBookPainting? {
         switch order.id {
         case "before_mass", "after_mass":
             return PrayerBookPainting(
@@ -157,7 +185,7 @@ struct PrayerBookPainting: Equatable {
             return PrayerBookPainting(
                 asset: "prayer_supper_emmaus", focal: UnitPoint(x: 0.5, y: 0.35), caption: "The Supper at Emmaus")
         default:
-            return hour(order, on: date)
+            return nil
         }
     }
 
@@ -173,8 +201,9 @@ struct PrayerBookPainting: Equatable {
     /// A topic's painting by the topic's id ("mass", "day"), which Home's
     /// Today's Prayer hangs over the Mass and the Hours of Prayer too
     static func topic(id: String) -> PrayerBookPainting {
-        topics[id] ?? PrayerBookPainting(
+        (topics[id] ?? PrayerBookPainting(
             asset: "topic_first_prayers", focal: UnitPoint(x: 0.5, y: 0.3), caption: "St Anne teaching the Virgin")
+        ).placed("topic:\(id)")
     }
 
     private static let topics: [String: PrayerBookPainting] = [
@@ -207,9 +236,8 @@ struct PrayerBookPainting: Equatable {
             let mine = MyPrayersStore.shared.prayer(withPrayerID: prayerID)
             return mine?.art.map { chosen($0, caption: mine?.title ?? "") } ?? saved
         }
-        if let scene = scenes[prayerID] { return scene }
-        if let topic = PrayerBook.homeChapter(of: prayerID) { return self.topic(topic) }
-        return saved
+        let own = scenes[prayerID] ?? PrayerBook.homeChapter(of: prayerID).map { topic($0) } ?? saved
+        return own.placed("prayer:\(prayerID)")
     }
 
     /// Every prayer's scene: the mystery, saint or story it speaks of. A

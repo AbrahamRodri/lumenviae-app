@@ -54,6 +54,7 @@ struct NovenaPrayedView: View {
     /// The novena's own painting where the app has it, else the
     /// mysteries just prayed
     private var painting: String {
+        if let name = PaintingLibrary.current.painting(for: "novena:\(prayed.novenaID)") { return name }
         if let name = NovenaDayContext.novena(prayed.novenaID)?.painting, PaintingSource.exists(name) { return name }
         return completed.category?.cardImageName ?? "sorrowful_agony"
     }
@@ -62,8 +63,7 @@ struct NovenaPrayedView: View {
         GeometryReader { proxy in
             ZStack(alignment: .bottom) {
                 AppColors.background.ignoresSafeArea()
-                Image(painting)
-                    .resizable()
+                CachedAssetImage(painting)
                     .scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height * 0.68 + proxy.safeAreaInsets.top)
                     .clipped()

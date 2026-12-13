@@ -172,7 +172,18 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
     }
 
     /// Representative image asset name for this category (used on home screen cards)
-    var cardImageName: String {
+    var cardImageName: String { card.name }
+
+    /// Where the subject sits in the card painting, normalized to the
+    /// canvas: the server's framing, else the app's (`ownCardFocalPoint`)
+    var cardFocalPoint: UnitPoint { card.focal }
+
+    private var card: PaintingLibrary.Placed {
+        PaintingLibrary.current.placed(
+            "category:\(rawValue)", own: .init(name: ownCardImageName, focal: ownCardFocalPoint, caption: ""))
+    }
+
+    private var ownCardImageName: String {
         switch self {
         case .joyful:      return "joyful_annunciation"
         case .sorrowful:   return "sorrowful_agony"
@@ -193,7 +204,7 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
     /// in points, is what lets the same painting crop right on a 160pt
     /// card, a 260pt frontispiece and a 40pt thumbnail, and it is the rule
     /// API artwork arrives with, so bundled fallbacks obey the same one.
-    var cardFocalPoint: UnitPoint {
+    private var ownCardFocalPoint: UnitPoint {
         switch self {
         case .glorious:     return UnitPoint(x: 0.5, y: 0.22)
         case .sevenSorrows: return UnitPoint(x: 0.5, y: 0.30)
