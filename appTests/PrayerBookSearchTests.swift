@@ -43,7 +43,9 @@ struct PrayerBookSearchTests {
         let topicNames = PrayerBook.chapters.flatMap { [$0.title, $0.topic, $0.latinTitle] }
         let orderNames = PrayerBook.orders.flatMap { [$0.title, $0.latinTitle, $0.occasion] }
         let prefixes = prayerNames.map { String($0.prefix(4)) }
-        return typed + prayerNames + topicNames + orderNames + prefixes
+        // Each asked once: many prefixes are the same four letters
+        var asked: Set<String> = []
+        return (typed + prayerNames + topicNames + orderNames + prefixes).filter { asked.insert($0).inserted }
     }
 
     @Test func prayerSearchAnswersAsTheScanDid() {
@@ -214,7 +216,18 @@ private enum Reference {
             }
     }
 
+    /// Every text folded so far. The scans fold the whole book again for
+    /// each query, which was most of the time these tests took.
+    private static var foldedTexts: [String: String] = [:]
+
     private static func folded(_ text: String) -> String {
+        if let known = foldedTexts[text] { return known }
+        let folded = foldedAfresh(text)
+        foldedTexts[text] = folded
+        return folded
+    }
+
+    private static func foldedAfresh(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .replacingOccurrences(of: "æ", with: "ae")
             .replacingOccurrences(of: "Æ", with: "ae")
