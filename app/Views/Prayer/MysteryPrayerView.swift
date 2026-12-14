@@ -139,6 +139,9 @@ struct MysteryPrayerView: View {
             startAtBead: launch.startBead,
             priorSeconds: launch.priorSeconds
         ))
+        #if DEBUG
+        self._simpleReaderOpen = State(initialValue: AppRouter.launchesReader)
+        #endif
     }
 
     var body: some View {

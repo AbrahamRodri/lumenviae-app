@@ -180,6 +180,12 @@ struct ChantView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 .presentationBackground(AppColors.background)
         }
+        #if DEBUG
+        .task {
+            // The practice named at launch, for a screenshot (`AppRouter.launchRoute`)
+            if AppRouter.launchPracticeID == chantID { practicing = chant }
+        }
+        #endif
     }
 
     // MARK: - Chrome

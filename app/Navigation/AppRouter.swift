@@ -354,11 +354,45 @@ final class AppRouter {
             if case .meditationSelection(let category) = route { selectedCategory = category }
             path.append(route)
             routes = [route]
+        } else if let spec = AppRouter.launchSpec {
+            openLaunchSet(spec)
         }
         #endif
     }
 
     #if DEBUG
+    /// The page `LUMEN_VIAE_ROUTE` names, in its parts: `meditation`, `27`, `3`
+    private static var launchSpec: [String]? {
+        ProcessInfo.processInfo.environment["LUMEN_VIAE_ROUTE"]?.split(separator: ":").map(String.init)
+    }
+
+    /// Whether the launch asked for a meditation open as text: the player
+    /// begins with its reader up (`meditation:<set id>`)
+    static var launchesReader: Bool { launchSpec?.first == "meditation" }
+
+    /// The chant whose practice the launch asked for, opened over its page
+    /// (`chantPractice:<chant id>`)
+    static var launchPracticeID: String? {
+        guard let parts = launchSpec, parts.count > 1, parts[0] == "chantPractice" else { return nil }
+        return parts[1]
+    }
+
+    /// `meditationSet:<set id>` and `meditation:<set id>[:<mystery>]`: the
+    /// launch routes of a set the server holds, pushed once it has come
+    private func openLaunchSet(_ parts: [String]) {
+        guard parts.count > 1, ["meditationSet", "meditation"].contains(parts[0]), let id = Int(parts[1]) else { return }
+        Task { [weak self] in
+            guard let set = try? await MeditationSetResolver.resolve(id: id) else { return }
+            if parts[0] == "meditation" {
+                self?.navigateToPrayerSession(meditationSet: set, startAtIndex: parts.count > 2 ? Int(parts[2]) ?? 0 : 0)
+            } else if let category = set.mysteryCategory,
+                let summary = try? await APIService.shared.fetchMeditationSets(category: category).first(where: { $0.id == id })
+            {
+                self?.navigateToMeditationSetDetail(summary)
+            }
+        }
+    }
+
     /// Whether a `novena:` launch route has set its novena's state yet
     private static var novenaStateSet = false
 
@@ -372,8 +406,12 @@ final class AppRouter {
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `prayer:<category>[:<mystery>[:<bead>]]` (the category's bundled
     /// meditation set), `prayerOrder:<id>`, `devotionPrayer:<id>` (a prayer on the pray-along screen), `guidedRosary:<category>` and
-    /// `rosaryLesson:<n>`, and (read in `init`) `completion:<category>`, the
-    /// screen after a finished Rosary. Categories are `MysteryCategory` raw values.
+    /// `rosaryLesson:<n>`, `chantSet:<occasion id>` (a sung set's page, like
+    /// `sung_rosary`), `chantPractice:<chant id>` (learning a chant by heart,
+    /// over its page), and (read in `init`) `completion:<category>`, the
+    /// screen after a finished Rosary, `meditationSet:<set id>`, a server
+    /// set's own page, and `meditation:<set id>[:<mystery>]`, that set's
+    /// meditation open in the reader. Mysteries count from 0. Categories are `MysteryCategory` raw values.
     static func launchRoute(_ spec: String) -> (AppRoute, PrayerLaunch?)? {
         let parts = spec.split(separator: ":").map(String.init)
         guard let name = parts.first else { return nil }
@@ -455,6 +493,8 @@ final class AppRouter {
         case ("prayerOrder", _) where parts.count > 1: return (.prayerOrder(id: parts[1]), nil)
         case ("devotionPrayer", _) where parts.count > 1: return (.devotionPrayer(id: parts[1]), nil)
         case ("myPrayers", _): return (.myPrayers, nil)
+        case ("chantSet", _) where parts.count > 1: return (.chantSet(.occasion(parts[1])), nil)
+        case ("chantPractice", _) where parts.count > 1: return (.chant(id: parts[1]), nil)
         case ("rosaryLesson", _): return (.rosaryLesson(parts.count > 1 ? Int(parts[1]) ?? 0 : 0), nil)
         default: return nil
         }
