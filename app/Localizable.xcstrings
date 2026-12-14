@@ -4504,13 +4504,13 @@
         }
       }
     },
-    "A short reflection on the mystery, often with a prayer at the end. The words come from preachers and the Church's great teachers. Read it once, then keep it in mind through the ten Hail Marys.\n\nSt. Alphonsus Liguori · Venerable Fulton J. Sheen · St. John Henry Newman · St. Thomas Aquinas" : {
+    "A short reflection on the mystery, often with a prayer at the end. The words come from preachers and the Church's great teachers. Read it once, then keep it in mind through the ten Hail Marys.\n\nSt. Alphonsus Liguori · Blessed Fulton J. Sheen · St. John Henry Newman · St. Thomas Aquinas" : {
       "comment" : "Kinds of Meditation sheet, the Reflections card: what this kind of meditation is, then after a blank line some authors who wrote it (keep the names; the blank line stays)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una breve reflexión sobre el misterio, a menudo con una oración al final. Las palabras vienen de predicadores y de los grandes maestros de la Iglesia. Léela una vez y luego tenla presente durante las diez Ave Marías.\n\nSan Alfonso María de Ligorio · Venerable Fulton J. Sheen · San John Henry Newman · Santo Tomás de Aquino"
+            "value" : "Una breve reflexión sobre el misterio, a menudo con una oración al final. Las palabras vienen de predicadores y de los grandes maestros de la Iglesia. Léela una vez y luego tenla presente durante las diez Ave Marías.\n\nSan Alfonso María de Ligorio · Beato Fulton J. Sheen · San John Henry Newman · Santo Tomás de Aquino"
           }
         }
       }
