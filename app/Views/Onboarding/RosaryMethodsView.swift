@@ -52,7 +52,7 @@ struct RosaryMethodsView: View {
                 comment: "Kinds of Meditation sheet, the Reflections card: its headline, what praying with this kind is like"
             ),
             description: String(
-                localized: "A short reflection on the mystery, often with a prayer at the end. The words come from preachers and the Church's great teachers. Read it once, then keep it in mind through the ten Hail Marys.\n\nSt. Alphonsus Liguori · Venerable Fulton J. Sheen · St. John Henry Newman · St. Thomas Aquinas",
+                localized: "A short reflection on the mystery, often with a prayer at the end. The words come from preachers and the Church's great teachers. Read it once, then keep it in mind through the ten Hail Marys.\n\nSt. Alphonsus Liguori · Blessed Fulton J. Sheen · St. John Henry Newman · St. Thomas Aquinas",
                 comment: "Kinds of Meditation sheet, the Reflections card: what this kind of meditation is, then after a blank line some authors who wrote it (keep the names; the blank line stays)"
             )
         ),
