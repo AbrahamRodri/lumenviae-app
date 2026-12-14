@@ -441,5 +441,60 @@ sung_es = sung.replace("NOW SINGING", "CANTANDO AHORA").replace("Hail Mary, sung
 jobs.append(shot("e08", "feast_our_lady_of_the_rosary.jpg", "center 30%", "Cantado en latín", "Un Rosario", "cantado",
                  "Todas las oraciones del Rosario, cantadas", "r_es_08.jpg", False, bright=.6, size="auto 120%", under=ros, over=sung_es, css=sung_css))
 
+# ---- App Store creative assets (iOS 27): product page header, search results, universal ----
+def creative(name, W, H, sx, sy, sw, sh, words, labs, screen, guide=False):
+    """One lockup (card fan, headline, phone), the same proportions of the width on every asset, centred on Apple's safe area."""
+    kicker, l1, l2, sub = words
+    cx, cy = sx + sw/2, sy + sh/2
+    u = 0.0335*W/168                                   # headline 3.35% of the width
+    pw = 0.150*W; ph_h = pw*2.12
+    cw = 0.142*W; ch = cw*1.48; R = cw*2.6
+    off = 0.315*W                                      # fan and phone the same distance from the centre
+    fx, px = cx - off, cx + off
+    fy = cy - ch*0.47
+    fan = [("luminous_transfiguration.jpg", "50% 15%"), ("joyful_annunciation.jpg", "100% 26%"),
+           ("sorrowful_crucifixion.jpg", "50% 10%"), ("glorious_coronation.jpg", "50% 15%")]
+    cards = "".join(f'<div class="hc" style="transform:rotate({a}deg);background-image:url(a/{f[0]});background-position:{f[1]}"><span>{l}</span></div>'
+                    for f, l, a in zip(fan, labs, [-14.5, -4.9, 4.7, 14.3]))
+    # the painting full-bleed: the angels of the Nativity over the headline
+    bw = 1.18*W; bh = bw*1600/1054
+    by = cy - 0.150*bh                                 # the angels' band (15% down the painting) on the lockup's centre line
+    by = min(0, max(H - bh, by))
+    css = f"""
+.art{{position:absolute;left:{W-bw:.0f}px;top:{by:.0f}px;width:{bw:.0f}px;height:{bh:.0f}px;background:url(a/joyful_nativity.jpg) 0 0/100% 100%;filter:brightness(.55) saturate(.95)}}
+.veil{{position:absolute;inset:0;background:radial-gradient(ellipse {0.24*W:.0f}px {0.15*W:.0f}px at {cx:.0f}px {cy:.0f}px,rgba(5,5,9,.93) 0%,rgba(5,5,9,.78) 55%,rgba(5,5,9,0) 100%),
+ linear-gradient(180deg,rgba(5,5,9,.25),rgba(5,5,9,.05) 35%,rgba(5,5,9,.55))}}
+.t{{position:absolute;left:{cx-0.14*W:.0f}px;top:{cy-0.1*W:.0f}px;width:{0.28*W:.0f}px;height:{0.2*W:.0f}px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F6F1E4}}
+.sym{{width:{84*u:.0f}px;margin-bottom:{22*u:.0f}px;filter:drop-shadow(0 0 {30*u:.0f}px rgba(227,188,91,.5))}}
+.k{{display:inline-flex;align-items:center;gap:{26*u:.0f}px;font:400 {34*u:.0f}px Cinzel;letter-spacing:{11*u:.0f}px;color:#E3BC5B;padding-left:{11*u:.0f}px}}
+.k i{{display:block;width:{90*u:.0f}px;height:{max(2,2*u):.0f}px;background:linear-gradient(90deg,transparent,rgba(227,188,91,.8))}}
+.k i:last-child{{transform:scaleX(-1)}}
+h1{{margin-top:{20*u:.0f}px;font:500 {168*u:.0f}px/1.0 Garamond;letter-spacing:-1px;white-space:nowrap;text-shadow:0 4px 40px rgba(0,0,0,.8)}}
+h1 em{{display:block;font-style:italic;font-weight:400;background:linear-gradient(180deg,#F3D89A,#E3BC5B);-webkit-background-clip:text;color:transparent;padding:0 20px}}
+p.s{{margin-top:{24*u:.0f}px;font:400 {50*u:.0f}px/1.3 Garamond;color:#e4ddca;white-space:nowrap;text-shadow:0 2px 20px rgba(0,0,0,.9)}}
+.fan{{position:absolute;left:{fx:.0f}px;top:{fy+R:.0f}px;width:0;height:0}}
+.hc{{position:absolute;left:{-cw/2:.0f}px;top:{-R:.0f}px;width:{cw:.0f}px;height:{ch:.0f}px;transform-origin:50% {R:.0f}px;border-radius:{cw*.053:.0f}px;background-size:cover;
+ box-shadow:0 0 0 {cw*.004:.1f}px rgba(243,216,154,.9),0 0 0 {cw*.018:.1f}px rgba(10,10,21,.9),0 0 0 {cw*.022:.1f}px rgba(227,188,91,.5),0 {cw*.07:.0f}px {cw*.15:.0f}px rgba(0,0,0,.8);overflow:hidden}}
+.hc::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.6) 0%,rgba(5,5,9,0) 28%,rgba(5,5,9,0) 72%,rgba(5,5,9,.5))}}
+.hc span{{position:absolute;z-index:1;left:0;right:0;top:{cw*.075:.0f}px;text-align:center;font:400 {cw*.058:.0f}px Cinzel;letter-spacing:{cw*.016:.0f}px;color:#F3D89A;text-shadow:0 2px 12px #000}}
+.pp{{position:absolute;left:{px-pw/2:.0f}px;top:{cy-ph_h/2:.0f}px}}
+.pp .ph{{position:relative}}
+.g{{position:absolute;left:{sx}px;top:{sy}px;width:{sw}px;height:{sh}px;outline:{max(4,W/600):.0f}px dashed #ff3bd4;background:rgba(255,59,212,.06)}}
+"""
+    body = f"""<div class="art"></div><div class="veil"></div>
+<div class="fan">{cards}</div><div class="pp">{phone(screen, round(pw), False)}</div>
+<div class="t"><img class="sym" src="a/symbol-gold.svg"><div class="k"><i></i>{kicker}<i></i></div><h1>{l1}<em>{l2}</em></h1><p class="s">{sub}</p></div>
+{'<div class="g"></div>' if guide else ''}"""
+    return banner(name, W, H, css, body)
+
+CW = {"en": (("LUMEN VIAE", "The Holy Rosary,", "with the saints", "Their meditations on every mystery"), ["LUMINOUS", "JOYFUL", "SORROWFUL", "GLORIOUS"], "r_en_02_annunciation.jpg"),
+      "es": (("LUMEN VIAE", "El Santo Rosario,", "con los santos", "Sus meditaciones sobre cada misterio"), ["LUMINOSOS", "GOZOSOS", "DOLOROSOS", "GLORIOSOS"], "r_es_02_annunciation.jpg")}
+for lang, (w_, labs_, scr_) in CW.items():
+    for g in (False, True):
+        sfx = "-guide" if g else ""
+        jobs.append(creative(f"ca-header-{lang}{sfx}", 3840, 1646, 1097, 493, 1646, 661, w_, labs_, scr_, g))
+        jobs.append(creative(f"ca-search-{lang}{sfx}", 3840, 2560, 836, 765, 2168, 1030, w_, labs_, scr_, g))
+        jobs.append(creative(f"ca-universal-{lang}{sfx}", 5244, 2950, 1921, 660, 1402, 962, w_, labs_, scr_, g))
+
 json.dump(jobs, open(f"{OUT}/jobs.json", "w"))
 print(len(jobs), "pages")

@@ -994,6 +994,178 @@ def cmd_screenshots(args):
     done(client)
 
 
+# The app preview (the old set-based resources, as the screenshots use) and
+# the creative assets of iOS 27: the product page header and the search
+# results asset, which exist only in the App Asset Library.
+
+VIDEO_MIME = {".mp4": "video/mp4", ".m4v": "video/x-m4v", ".mov": "video/quicktime"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg"}
+CREATIVE_PLACEMENTS = {"header": "PRODUCT_PAGE_HEADER_ASSET", "search": "APP_STORE_SEARCH_RESULTS_ASSET"}
+
+
+def media_file(path, kinds):
+    f = pathlib.Path(path)
+    if not f.is_file():
+        raise Fail(f"{f} is not a file")
+    if f.suffix.lower() not in kinds:
+        raise Fail(f"{f.name}: expected one of {', '.join(sorted(kinds))}")
+    return f
+
+
+def poll_until(read, what, sleep=time.sleep, poll=UPLOAD_POLL_SECONDS, timeout=UPLOAD_TIMEOUT_SECONDS):
+    """read() returns (state, detail); COMPLETE-like states end it, FAILED stops it."""
+    waited = 0
+    while True:
+        state, detail = read()
+        if state in ("COMPLETE", "PREPARE_FOR_SUBMISSION", "APPROVED"):
+            print(f"  {what}: {state}")
+            return
+        if state == "FAILED":
+            raise Fail(f"Apple could not process {what}: {detail or 'FAILED'}")
+        if waited >= timeout:
+            raise Fail(f"{what} still {state} after {timeout}s")
+        sleep(poll)
+        waited += poll
+
+
+def cmd_preview(args):
+    f = media_file(args.file, VIDEO_MIME)
+    client = Client(dry_run=not args.confirm)
+    app = find_app(client)
+    version, _ = find_version(client, app["id"], args.version)
+    if state_of(version) not in EDITABLE_STATES:
+        print(f"note: {args.version} is {state_of(version)}; a preview changes only while the version is editable")
+    loc = version_localization(client, version["id"], args.locale)
+    sets = client.get_all(f"/v1/appStoreVersionLocalizations/{loc['id']}/appPreviewSets")
+    existing = next((s for s in sets if s["attributes"]["previewType"] == args.preview_type), None)
+    old = client.get_all(f"/v1/appPreviewSets/{existing['id']}/appPreviews") if existing else []
+    print(f"{args.preview_type} preview for {args.version} ({args.locale}): {len(old)} now, 1 new")
+    print(f"  {f.name}  {f.stat().st_size} bytes")
+    if existing:
+        set_id = existing["id"]
+    else:
+        print("create the preview set:")
+        made = client.write("POST", "/v1/appPreviewSets", {"data": {
+            "type": "appPreviewSets", "attributes": {"previewType": args.preview_type},
+            "relationships": {"appStoreVersionLocalization": {
+                "data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})
+        set_id = made["data"]["id"] if made else "<new set>"
+    print(f"reserve {f.name}:")
+    attributes = {"fileName": f.name, "fileSize": f.stat().st_size, "mimeType": VIDEO_MIME[f.suffix.lower()]}
+    if args.poster:
+        attributes["previewFrameTimeCode"] = args.poster
+    made = client.write("POST", "/v1/appPreviews", {"data": {
+        "type": "appPreviews", "attributes": attributes,
+        "relationships": {"appPreviewSet": {"data": {"type": "appPreviewSets", "id": set_id}}}}})
+    pid = made["data"]["id"] if made else f"<{f.name}>"
+    try:
+        operations = (made["data"]["attributes"].get("uploadOperations") or []) if made else []
+        print(f"  PUT {len(operations) or 'each'} part(s) to the upload URLs Apple returns")
+        if not client.dry_run:
+            put_parts(f, operations)
+        client.write("PATCH", f"/v1/appPreviews/{pid}", {"data": {
+            "type": "appPreviews", "id": pid,
+            "attributes": {"uploaded": True, "sourceFileChecksum": md5_of(f)}}})
+        print("wait for Apple to process it (assetDeliveryState COMPLETE)")
+        if not client.dry_run:
+            def read():
+                d = client.get(f"/v1/appPreviews/{pid}")["data"]["attributes"].get("assetDeliveryState") or {}
+                errors = "; ".join(e.get("description") or e.get("code", "") for e in d.get("errors") or [])
+                return d.get("state"), errors
+            poll_until(read, f.name)
+    except Fail:
+        if made and not client.dry_run:
+            print("the upload failed; delete the new preview, the old one stays:", file=sys.stderr)
+            try:
+                client.write("DELETE", f"/v1/appPreviews/{pid}")
+            except Fail as e:
+                print(f"  could not delete {pid}: {e}", file=sys.stderr)
+        raise
+    if old:
+        print("then delete the old preview(s):")
+        for o in old:
+            print(f"  ({o['attributes'].get('fileName')})")
+            client.write("DELETE", f"/v1/appPreviews/{o['id']}")
+    done(client)
+
+
+def cmd_creative_specs(args):
+    """Read-only: what the App Asset Library accepts for the creative placements."""
+    client = Client(dry_run=True)
+    ref = client.get("/v1/appAssetLibraryRefData")
+    data = ref.get("data")
+    attrs = (data[0] if isinstance(data, list) else data or {}).get("attributes", ref)
+    wanted = set(CREATIVE_PLACEMENTS.values()) | {"APP_PREVIEW"}
+    for kind in ("imageSpecs", "videoSpecs"):
+        for spec in attrs.get(kind) or []:
+            types = set(spec.get("compatiblePlacementTypes") or [])
+            if types & wanted or args.all:
+                print(kind, json.dumps(spec, sort_keys=True))
+    for key in ("placementTypes", "placementProfileGroups", "features"):
+        if key in attrs:
+            print(key, json.dumps(attrs[key], sort_keys=True)[:6000 if not args.all else None])
+
+
+def cmd_creative(args):
+    chosen = [(slot, media_file(path, set(VIDEO_MIME) | IMAGE_EXT))
+              for slot, path in (("header", args.header), ("search", args.search)) if path]
+    if not chosen:
+        raise Fail("give --header and/or --search")
+    client = Client(dry_run=not args.confirm)
+    app = find_app(client)
+    version, _ = find_version(client, app["id"], args.version)
+    if state_of(version) not in EDITABLE_STATES:
+        print(f"note: {args.version} is {state_of(version)}; a placement is made only while the version is editable")
+    loc = version_localization(client, version["id"], args.locale)
+    library = client.get(f"/v1/apps/{app['id']}/assetLibrary")["data"]["id"]
+    for slot, f in chosen:
+        placement_type = CREATIVE_PLACEMENTS[slot]
+        video = f.suffix.lower() in VIDEO_MIME
+        resource = "appAssetLibraryVideos" if video else "appAssetLibraryImages"
+        current = client.get_all(f"/v1/appStoreVersionLocalizations/{loc['id']}/placements",
+                                 **{"filter[placementType]": placement_type})
+        print(f"{placement_type} for {args.version} ({args.locale}): {len(current)} now, 1 new")
+        print(f"  {f.name}  {f.stat().st_size} bytes  ({'video' if video else 'image'})")
+        print(f"reserve {f.name} in the asset library:")
+        made = client.write("POST", f"/v1/{resource}", {"data": {
+            "type": resource,
+            "attributes": {"fileName": f.name, "fileSize": f.stat().st_size, "category": args.category,
+                           "referenceName": f"{f.stem} ({args.locale})"},
+            "relationships": {"assetLibrary": {"data": {"type": "appAssetLibraries", "id": library}}}}})
+        aid = made["data"]["id"] if made else f"<{f.name}>"
+        operations = (made["data"]["attributes"].get("uploadOperations") or []) if made else []
+        print(f"  {len(operations) or 'each'} part(s) to the upload URLs Apple returns")
+        try:
+            if not client.dry_run:
+                put_parts(f, operations)
+            client.write("PATCH", f"/v1/{resource}/{aid}", {"data": {
+                "type": resource, "id": aid, "attributes": {"uploaded": True}}})
+            print("wait for Apple to process it (state PREPARE_FOR_SUBMISSION)")
+            if not client.dry_run:
+                def read():
+                    a = client.get(f"/v1/{resource}/{aid}")["data"]["attributes"]
+                    return a.get("state"), json.dumps(a.get("stateDetails"))
+                poll_until(read, f.name)
+            if current:
+                print("take the placement there now off the version (its asset stays in the library):")
+                for c in current:
+                    client.write("DELETE", f"/v1/appAssetLibraryPlacements/{c['id']}")
+            print("place it on the version:")
+            client.write("POST", "/v1/appAssetLibraryPlacements", {"data": {
+                "type": "appAssetLibraryPlacements",
+                "attributes": {"placementType": placement_type, "placementGroup": args.group},
+                "relationships": {
+                    "video" if video else "image": {"data": {"type": resource, "id": aid}},
+                    "appStoreVersionLocalization": {
+                        "data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})
+        except Fail:
+            if made and not client.dry_run:
+                print(f"it failed; the asset {aid} may be left in the library unplaced "
+                      f"(delete it there, or with DELETE /v1/{resource}/{aid})", file=sys.stderr)
+            raise
+    done(client)
+
+
 REVIEW_STATES = ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES")
 
 
@@ -1111,6 +1283,27 @@ def main(argv=None):
     p.add_argument("version")
     p.add_argument("--dir", required=True)
     p.add_argument("--display-type", default="APP_IPHONE_67", choices=sorted(SCREENSHOT_SIZES))
+    p.add_argument("--locale", default=DEFAULT_LOCALE)
+
+    p = command("preview", cmd_preview,
+                "replace a version's app preview video for one language", writes=True)
+    p.add_argument("version")
+    p.add_argument("--file", required=True)
+    p.add_argument("--preview-type", default="IPHONE_67")
+    p.add_argument("--poster", help="the poster frame's timecode, as 00:00:03:00")
+    p.add_argument("--locale", default=DEFAULT_LOCALE)
+
+    p = command("creative-specs", cmd_creative_specs,
+                "what the App Asset Library accepts for the header, search results and preview (read-only)")
+    p.add_argument("--all", action="store_true")
+
+    p = command("creative", cmd_creative,
+                "put a product page header and/or search results asset (image or video) on a version", writes=True)
+    p.add_argument("version")
+    p.add_argument("--header")
+    p.add_argument("--search")
+    p.add_argument("--category", default="CREATIVE_ASSETS")
+    p.add_argument("--group", default="DEFAULT_PROFILE")
     p.add_argument("--locale", default=DEFAULT_LOCALE)
 
     p = command("cancel-review", cmd_cancel_review,

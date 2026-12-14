@@ -131,6 +131,16 @@ Tools/dev asc set-listing 4.1 ... --confirm
 Tools/AppStore/screenshots/capture.sh --out .build/screenshots
 Tools/dev asc screenshots 4.1 --dir .build/screenshots           # dry run
 Tools/dev asc screenshots 4.1 --dir .build/screenshots --confirm
+
+# The app preview video, one language at a time (the old one goes once the new is processed)
+Tools/dev asc preview 4.5 --file preview.mp4 --locale en-US            # dry run
+Tools/dev asc preview 4.5 --file preview.mp4 --locale en-US --confirm
+
+# The creative assets of iOS 27: the product page header and the search
+# results asset, an image or a video each, through the App Asset Library
+Tools/dev asc creative-specs                                             # read-only: sizes, groups, placement types
+Tools/dev asc creative 4.5 --header header.mp4 --search search.mp4 --locale en-US            # dry run
+Tools/dev asc creative 4.5 --header header.mp4 --search search.mp4 --locale en-US --confirm
 ```
 
 - The limits are checked before anything is sent: description 4000
