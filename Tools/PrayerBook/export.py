@@ -40,9 +40,18 @@ BOOK = ROOT / "app" / "Resources" / "Library" / "prayer_book.json"
 ROSARY = ROOT / "app" / "Data" / "RosaryPrayers.swift"
 OUT = pathlib.Path(__file__).resolve().parent / "prayer_book.json"
 
-# The consecration's English-only litany the book prints: the server has
-# never recorded it, and the export keeps to what it recorded
-NOT_RECORDED = {"litany_holy_ghost"}
+# Never exported, so the export stays a true list of what is recorded:
+# the consecration's English-only litany the book prints, which the server
+# has never recorded, and the prayers the server added that have no
+# recording and will get none made by us (the pray-along says so). The
+# same list is RecordingContractTests' `awaitingRecording`; change both.
+NOT_RECORDED = {
+    "litany_holy_ghost",
+    "st_bridget_twelve_years", "advent_wreath_collects", "immaculate_conception_novena",
+    "st_andrew_novena", "o_antiphons",
+    "holy_spirit_novena", "st_joseph_novena", "our_mother_of_perpetual_help_novena",
+    "our_lady_of_guadalupe_novena", "st_jude_novena", "st_therese_novena",
+}
 
 # Texts whose directions are the prayer: said aloud as guidance
 GUIDED = {
