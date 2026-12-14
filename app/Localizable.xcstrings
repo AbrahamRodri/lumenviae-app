@@ -20798,6 +20798,17 @@
         }
       }
     },
+    "Search prayers, chant and more" : {
+      "comment" : "Search field's placeholder, opened from Home or Explore; it stands beside a Cancel button, so keep it short",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar oraciones, cantos y más"
+          }
+        }
+      }
+    },
     "Search, starting with chant" : {
       "comment" : "Search field's placeholder, opened from the Chant tab: chants are listed first",
       "localizations" : {
@@ -30741,6 +30752,270 @@
     },
     "❝" : {
 
+    },
+    "All results" : {
+      "comment" : "VoiceOver, search: the chip that shows every kind of result",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los resultados"
+          }
+        }
+      }
+    },
+    "Shows only these" : {
+      "comment" : "VoiceOver hint, search: a chip that shows one kind of result",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra solo estos"
+          }
+        }
+      }
+    },
+    "See all %lld %@" : {
+      "comment" : "Search results: the link under a section's first few results that lists every one of that kind, like See all 62 prayers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver los %lld: %@"
+          }
+        }
+      }
+    },
+    "Clear recent searches" : {
+      "comment" : "VoiceOver, search: the button that forgets the recent searches",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar las búsquedas recientes"
+          }
+        }
+      }
+    },
+    "Try" : {
+      "comment" : "Search, before a word is typed: heading over a few searches to try",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba"
+          }
+        }
+      }
+    },
+    "Searches for these words" : {
+      "comment" : "VoiceOver hint, search: a recent search or a suggestion that searches when tapped",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca estas palabras"
+          }
+        }
+      }
+    },
+    "search.suggestion.rosary" : {
+      "comment" : "Search, a suggestion to try: finds Pray the Rosary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosary"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosario"
+          }
+        }
+      }
+    },
+    "search.suggestion.angelus" : {
+      "comment" : "Search, a suggestion to try: finds the Angelus",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angelus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ángelus"
+          }
+        }
+      }
+    },
+    "search.suggestion.memorare" : {
+      "comment" : "Search, a suggestion to try: finds the Memorare",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acordaos"
+          }
+        }
+      }
+    },
+    "search.suggestion.salve_regina" : {
+      "comment" : "Search, a suggestion to try: finds the chant and the prayer; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve Regina"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve Regina"
+          }
+        }
+      }
+    },
+    "search.suggestion.novena" : {
+      "comment" : "Search, a suggestion to try: finds every novena",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novena"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novena"
+          }
+        }
+      }
+    },
+    "search.suggestion.divine_mercy" : {
+      "comment" : "Search, a suggestion to try: finds the Divine Mercy prayers",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divine Mercy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divina Misericordia"
+          }
+        }
+      }
+    },
+    "search.suggestion.litany" : {
+      "comment" : "Search, a suggestion to try: finds every litany",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Litany"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letanía"
+          }
+        }
+      }
+    },
+    "search.suggestion.ave_maria" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ave Maria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ave Maria"
+          }
+        }
+      }
+    },
+    "search.suggestion.pange_lingua" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pange Lingua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pange Lingua"
+          }
+        }
+      }
+    },
+    "search.suggestion.te_deum" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te Deum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te Deum"
+          }
+        }
+      }
+    },
+    "search.suggestion.regina_caeli" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regina Caeli"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regina Caeli"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

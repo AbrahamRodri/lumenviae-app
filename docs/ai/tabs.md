@@ -168,9 +168,16 @@ Chant page's glass all open it; the two pages push
 `.search(from: .prayers)` and `.search(from: .chant)`, which is
 `ExploreView(origin:)` with the field focused on arrival (not again
 on coming back from a result), the system bar hidden
-and CANCEL beside the field as the way back, and one quiet line in
-place of the browse page before a word is typed. The field wears the
-gold outline the chant search had. It finds Rosary mysteries (a
+and CANCEL beside the field as the way back. From Explore the page
+becomes the same search once the field is touched: the bar slides away,
+CANCEL stands beside the field (it clears the words and brings the
+browse page back), so the search looks one way wherever it is opened.
+Before a word is typed it offers RECENT, the last six searches that led
+somewhere (a result opened, a card's act, or the keyboard's Search;
+`SearchRecents`, on the device only, with Clear), and TRY, five searches
+for the page's kind (`AppSearch.Origin.suggestions`, each tested to
+find something). The field wears the gold outline the chant search had.
+It finds Rosary mysteries (a
 devotion, or one mystery by its name), the app's doors, readings,
 prayers (a topic, an order of prayer, by its day's name too, then the
 prayers, from `PrayerBook.topics(matching:)`, `searchOrders` and
@@ -178,23 +185,31 @@ prayers, from `PrayerBook.topics(matching:)`, `searchOrders` and
 words) and the meditation sets, everything but the sets bundled, so it
 works offline, and every match folded by the one fold, `SearchText.fold`
 (case, accents, æ and œ, and "coeli" read as "caeli", so Regina Coeli
-finds the Regina Cæli). The chants' names and sung lines, the largest
-part of what is searched, are folded once, not at each keystroke (the
-Prayer Book's index is prepared the same way); the page searches again
-only when the words or the meditation sets change. The
-kind of the page it was opened from leads: its hit whose name answers
-closest stands on top as a painted card (one button, "Best match: …"
-to VoiceOver) with PRAY (an outlined capsule) or the play disc and
-LISTEN beside it, and its section comes first, the other page's kind
-second; from Home no kind leads and the card is the closest name of
-any kind. A hit found only by its words or other names (the Daily
-Prayers topic for "angelus") is never the card. A section per kind
-follows, and chips under the field, one per kind with its count, the
-card's kind first and lit until the scroll moves, scroll to a section
-and light for the section at the top. They never filter, so
-there is no All. VoiceOver hears the kinds and counts once the reader
-pauses. Prayers and Chant each searched in place once, in two looks,
-the chant one with Try, Refine, scopes and filters; all of it went.
+finds the Regina Cæli). One letter finds only names with a word that
+begins with it ("m" once listed some 150 things). The chants' names and
+sung lines, the largest part of what is searched, are folded once, not
+at each keystroke (the Prayer Book's index is prepared the same way);
+the page searches again only when the words or the meditation sets
+change, and redraws at once, without a fade at each letter. Within a
+kind the closest names stand first (`AppSearch.ranked`), and the kinds
+follow the one whose names answer closest (`relevanceOrdered`), the
+page's own kind still leading: "novena" once listed a page called
+Prayers, found by its other words, above every novena. The kind of the
+page it was opened from leads: its hit whose name answers closest
+stands on top as a row-sized painted card (one button, "Best match: …"
+to VoiceOver) with PRAY (an outlined capsule) or the play disc at its
+trailing edge, and the card's twin (the Angelus prayer under the
+Angelus order) is not listed again; from Home no kind leads and the
+card is the closest name of any kind. A hit found only by its words or
+other names (the Daily Prayers topic for "angelus") is never the card.
+With every kind shown, each section lists three under its heading and
+count, then See all N, so every kind is in sight over the keyboard;
+chips under the field, All and then one per kind with its count, show
+one kind alone, listed whole (to 60). VoiceOver hears the kinds and
+counts once the reader pauses. Prayers and Chant each searched in place
+once, in two looks, the chant one with Try, Refine, scopes and filters;
+all of it went. The chips only scrolled to a section until Dec 2026,
+and the card stood 140 points tall over the keyboard.
 
 **Pages push, tasks sheet.** Content destinations — the Missal, the
 Office, True Devotion, Spiritual Reading (the shelf, its books, their

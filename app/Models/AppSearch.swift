@@ -7,10 +7,11 @@
 //  was opened from (`AppSearch.Origin`), which decides the kind the
 //  results lead with.
 //
-//  The page it builds (the "one app search" design, option E, Oct 2026):
-//  the best match in the leading kind as one card, then a section per
-//  kind, the leading kind's first, the rest in Explore's order. The kind
-//  chips jump between those sections; they never filter.
+//  The page it builds (the "one app search" design, option E, Oct 2026,
+//  polished Dec 2026): the best match in the leading kind as one card,
+//  then a section per kind, the leading kind's first, the rest by how
+//  closely their names answer the words. Within a section the closest
+//  names stand first. The kind chips show one kind alone.
 //
 //  Everything here is found on the device. Prayers, chants, mysteries
 //  and readings are bundled, so a search in a chapel with no signal
@@ -169,20 +170,10 @@ enum AppSearch {
         /// prayer are drawn with
         var date = Date()
 
-        /// The best card's scroll id; a section's is its kind's raw value
-        static let bestScrollID = "best"
-
         /// Nothing searched for, or nothing found
         static let empty = Results(best: nil, sections: [])
 
         var isEmpty: Bool { best == nil && sections.isEmpty }
-
-        /// Where the page stands before it is scrolled: the card, else
-        /// the first section (`AppSearchResultsView`'s scroll ids)
-        var firstScrollID: String? {
-            if best != nil { return Self.bestScrollID }
-            return sections.first?.kind.rawValue
-        }
 
         /// The kinds that found something, in the page's order: the
         /// chips. The best match's kind stands first, as its card does,
@@ -235,6 +226,15 @@ enum AppSearch {
         found[.chants] = chantHits(needle)
         found[.meditations] = sets.filter { matches($0, needle: needle) }.map(Hit.meditationSet)
 
+        // One letter is the start of a word, not a search: "m" once listed
+        // every name with an m anywhere in it, some 150 things. Until a
+        // second letter, only names with a word beginning with it answer.
+        if needle.count == 1 {
+            found = found.mapValues { hits in
+                hits.filter { closenessOfBest($0, to: needle, on: date) >= .wordStart }
+            }
+        }
+
         return shape(found, needle: needle, origin: origin, on: date)
     }
 
@@ -269,12 +269,56 @@ enum AppSearch {
     static func shape(_ found: [Kind: [Hit]], needle: String, origin: Origin, on date: Date = Date()) -> Results {
         let order = sectionOrder(for: origin)
         let best = bestMatch(in: found, needle: needle, order: order, origin: origin, on: date)
+        let bestName = best.map { SearchText.fold($0.names(on: date).first ?? "") }
 
         let sections: [Section] = order.compactMap { kind in
-            let hits = (found[kind] ?? []).filter { $0.id != best?.id }
+            let hits = ranked(found[kind] ?? [], to: needle, on: date).filter { hit in
+                guard hit.id != best?.id else { return false }
+                // The card's twin: "angelus" found the Angelus as an order
+                // on the card and again as a prayer two rows down. Never a
+                // chant: two melodies share a name (the simple and the
+                // solemn Salve Regina) and both are wanted.
+                if let best, let bestName, hit.kind == best.kind, hit.kind != .chants,
+                   SearchText.fold(hit.names(on: date).first ?? "") == bestName {
+                    return false
+                }
+                return true
+            }
             return hits.isEmpty ? nil : Section(kind: kind, hits: hits)
         }
-        return Results(best: best, sections: sections, date: date)
+        return Results(best: best, sections: relevanceOrdered(sections, needle: needle, origin: origin, leading: best?.kind, on: date), date: date)
+    }
+
+    /// A kind's hits, the names that answer closest first and the kind's
+    /// own order kept within each closeness: "angelus" once listed the
+    /// Daily Prayers topic, found by its other words, above the Angelus.
+    static func ranked(_ hits: [Hit], to needle: String, on date: Date) -> [Hit] {
+        hits.enumerated()
+            .map { (offset: $0.offset, hit: $0.element, closeness: closenessOfBest($0.element, to: needle, on: date)) }
+            .sorted { $0.closeness != $1.closeness ? $0.closeness > $1.closeness : $0.offset < $1.offset }
+            .map(\.hit)
+    }
+
+    /// The sections, the one whose names answer closest first. The kind
+    /// the search was opened from still leads, and a tie keeps Explore's
+    /// order: "novena" once listed a page called Prayers, found by its
+    /// other words, above every novena, because Pages stand before
+    /// Prayers on Explore.
+    /// With no kind of its own, the card's kind leads, so the sections
+    /// follow the card and the chips.
+    static func relevanceOrdered(_ sections: [Section], needle: String, origin: Origin, leading: Kind? = nil, on date: Date) -> [Section] {
+        let lead = origin.leadingKind ?? leading
+        return sections.enumerated()
+            .map { entry -> (offset: Int, section: Section, closeness: Closeness) in
+                let closest = entry.element.hits.map { closenessOfBest($0, to: needle, on: date) }.max() ?? .none
+                return (entry.offset, entry.element, closest)
+            }
+            .sorted { a, b in
+                if (a.section.kind == lead) != (b.section.kind == lead) { return a.section.kind == lead }
+                if a.closeness != b.closeness { return a.closeness > b.closeness }
+                return a.offset < b.offset
+            }
+            .map(\.section)
     }
 
     /// The sections' order: the leading kind, then the other page's
@@ -332,6 +376,9 @@ enum AppSearch {
     static func bestMatch(
         in found: [Kind: [Hit]], needle: String, order: [Kind], origin: Origin, on date: Date = Date()
     ) -> Hit? {
+        // One letter is a word begun, and no thing meant: "m" gave a
+        // mystery's card
+        guard needle.count > 1 else { return nil }
         if let lead = origin.leadingKind, let closest = closest(in: found[lead] ?? [], to: needle, on: date) {
             return closest.isClear(for: needle) ? closest.hit : nil
         }
@@ -390,7 +437,7 @@ enum AppSearch {
         return best
     }
 
-    private static func closenessOfBest(_ hit: Hit, to needle: String, on date: Date) -> Closeness {
+    static func closenessOfBest(_ hit: Hit, to needle: String, on date: Date) -> Closeness {
         hit.names(on: date).map { closeness(of: $0, to: needle) }.max() ?? .none
     }
 

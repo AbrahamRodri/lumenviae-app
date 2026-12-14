@@ -47,9 +47,11 @@ struct ExploreView: View {
     /// back from a result must not bring the keyboard up over the list
     @State private var didFocusOnArrival = false
 
-    /// The result at the top of the scroll (`AppSearchResultsView`'s
-    /// scroll ids): a chip sets it to jump, and its kind is the chip lit
-    @State private var scrolledID: String?
+    /// The one kind shown, chosen on the chips; nil for All
+    @State private var filter: AppSearch.Kind?
+
+    /// The reader's recent searches (`SearchRecents`), newest first
+    @State private var recents = SearchRecents.load()
 
     /// What the words found, searched again only when the words or the
     /// meditation sets change: drawn from the body, the search ran over
@@ -86,6 +88,17 @@ struct ExploreView: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The reader is searching: the field is being typed in or holds
+    /// words. From Explore the page then becomes the search, as it is
+    /// when opened from a page's glass: the bar goes, CANCEL stands
+    /// beside the field, and the browse page gives way.
+    private var isSearching: Bool {
+        fieldFocused || !trimmedQuery.isEmpty
+    }
+
+    /// The scroll's top, where new words and a chosen chip put the page
+    private static let topID = "search.top"
+
     var body: some View {
         ZStack {
             AppColors.appGradient.ignoresSafeArea()
@@ -95,49 +108,75 @@ struct ExploreView: View {
                     searchHeader
 
                     // The kinds found stand under the field, out of the
-                    // scroll, so they are there to jump by wherever the
+                    // scroll, so they are there to choose wherever the
                     // page is read
                     if !trimmedQuery.isEmpty, !results.isEmpty {
-                        AppSearchChips(
-                            results: results,
-                            active: litKind
-                        ) { kind in
-                            withAnimation(Motion.ease(0.35)) {
-                                scrolledID = AppSearchResultsView.scrollID(of: kind, in: results)
-                            }
+                        AppSearchChips(results: results, selected: filter) { kind in
+                            filter = kind
                         }
-                        .padding(.top, 12)
+                        .padding(.top, 8)
                         .transition(.opacity)
                     }
 
-                    ScrollView(showsIndicators: false) {
-                        // Browsing and searching share one slot, so typing
-                        // the first letter crossfades the shelf into results
-                        // rather than cutting to them — and each keystroke
-                        // after that fades sections in and out in place
-                        ZStack(alignment: .top) {
-                            if trimmedQuery.isEmpty {
-                                restingContent
-                                    .transition(.opacity)
-                            } else {
-                                resultsContent(results)
-                                    .transition(.opacity)
+                    ScrollViewReader { proxy in
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 0) {
+                                Color.clear.frame(height: 0).id(Self.topID)
+                                // Browsing and searching share one slot, so typing
+                                // the first letter crossfades the shelf into
+                                // results. Each keystroke after that redraws the
+                                // results at once: they once faded at every
+                                // letter, and the list swam while it was typed.
+                                ZStack(alignment: .top) {
+                                    if !trimmedQuery.isEmpty {
+                                        resultsContent(results)
+                                            .transition(.opacity)
+                                    } else if origin == .everywhere && !fieldFocused {
+                                        VStack(alignment: .leading, spacing: 28) {
+                                            browseContent
+                                        }
+                                        .transition(.opacity)
+                                    } else {
+                                        AppSearchStart(
+                                            origin: origin,
+                                            recents: recents,
+                                            choose: { words in
+                                                query = words
+                                                fieldFocused = false
+                                                keepRecent(words)
+                                            },
+                                            clearRecents: {
+                                                recents = []
+                                                SearchRecents.save([])
+                                            }
+                                        )
+                                        .transition(.opacity)
+                                    }
+                                }
+                                .animation(Motion.crossfade, value: trimmedQuery.isEmpty)
+                                .animation(Motion.crossfade, value: fieldFocused)
+                                .animation(Motion.crossfade, value: isLoadingSets)
+                                .padding(.horizontal, 20)
+                                // Results start close under the chips, so more
+                                // of them stand over the keyboard
+                                .padding(.top, trimmedQuery.isEmpty ? 20 : 12)
+                                .padding(.bottom, 40)
                             }
                         }
-                        .animation(Motion.crossfade, value: trimmedQuery)
-                        .animation(Motion.crossfade, value: isLoadingSets)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 20)
-                        .padding(.bottom, 40)
+                        .scrollDismissesKeyboard(.interactively)
+                        .onChange(of: trimmedQuery) { _, _ in proxy.scrollTo(Self.topID, anchor: .top) }
+                        .onChange(of: filter) { _, _ in
+                            withAnimation(Motion.ease(0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
+                        }
                     }
-                    .scrollPosition(id: $scrolledID, anchor: .top)
-                    .scrollDismissesKeyboard(.interactively)
                     // The pictures dissolve as they pass under the field,
                     // as the Prayers page's do under its head, rather than
                     // cut off hard against it. At rest the page's own top
                     // padding and the 4 here keep its first line clear of
                     // the band.
-                    .topChromeFade(height: 24, inset: 4)
+                    // While searching the band is shallower, so it never
+                    // dims the card's edge or the first heading
+                    .topChromeFade(height: trimmedQuery.isEmpty ? 24 : 10, inset: 4)
                 }
                 .animation(Motion.crossfade, value: results.isEmpty)
             }
@@ -147,7 +186,8 @@ struct ExploreView: View {
         // name, like every other destination. Opened from a page's glass
         // it is that page's search: the field and CANCEL are the head,
         // and CANCEL is the way back.
-        .toolbar(origin == .everywhere ? .visible : .hidden, for: .navigationBar)
+        .toolbar(origin == .everywhere && !isSearching ? .visible : .hidden, for: .navigationBar)
+        .animation(Motion.ease(0.3), value: isSearching)
         .toolbar {
             if origin == .everywhere {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -216,28 +256,6 @@ struct ExploreView: View {
 
     // MARK: - Resting and results
 
-    /// Before a word is typed: Explore's directory from Home; opened from
-    /// a page's glass, one quiet line, since that page is its own
-    /// directory and is a Cancel away
-    @ViewBuilder
-    private var restingContent: some View {
-        if origin == .everywhere {
-            // The browse page is several sections; they keep their column
-            // inside the slot
-            VStack(alignment: .leading, spacing: 28) {
-                browseContent
-            }
-        } else {
-            Text("Search every prayer, chant, mystery and book in the app.")
-                .font(AppFonts.italicFont(15))
-                .foregroundColor(AppColors.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 50)
-                .padding(.horizontal, 20)
-        }
-    }
-
     // MARK: - Search header
 
     /// The field in the chant search's gold outline, brightening while
@@ -263,6 +281,7 @@ struct ExploreView: View {
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .focused($fieldFocused)
+                .onSubmit { keepRecent(trimmedQuery) }
                 .accessibilityLabel("Search")
 
                 if !query.isEmpty {
@@ -286,10 +305,9 @@ struct ExploreView: View {
             )
             .animation(Motion.crossfade, value: fieldFocused)
 
-            if origin != .everywhere {
+            if origin != .everywhere || isSearching {
                 Button {
-                    fieldFocused = false
-                    router.pop()
+                    cancel()
                 } label: {
                     Text("CANCEL")
                         .font(AppFonts.labelFont(10))
@@ -299,6 +317,7 @@ struct ExploreView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietGlyphButtonStyle())
+                .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .padding(.horizontal, 20)
@@ -407,20 +426,36 @@ struct ExploreView: View {
     /// Searched again in place (`keepingPlace`, the sets arriving), the
     /// page stays where it was unless the section it stood on is gone.
     private func search(keepingPlace: Bool = false) {
-        let wasEmpty = results.isEmpty
         results = AppSearch.results(for: trimmedQuery, from: origin, sets: sets, pages: searchPages)
-        let standing = AppSearchResultsView.kind(ofScrollID: scrolledID, in: results)
-        let stillThere = standing.map { results.kinds.contains($0) } ?? false
-        if !keepingPlace || wasEmpty || !stillThere {
-            scrolledID = results.firstScrollID
+        // New words show every kind again; the sets arriving keep the
+        // kind chosen while it still found something
+        if !keepingPlace || !(filter.map { results.kinds.contains($0) } ?? true) {
+            filter = nil
         }
     }
 
-    /// The chip lit: the kind at the top of the scroll, else the first
-    private var litKind: AppSearch.Kind? {
-        let kind = AppSearchResultsView.kind(ofScrollID: scrolledID, in: results)
-        if let kind, results.kinds.contains(kind) { return kind }
-        return results.kinds.first
+    /// CANCEL: from a page's glass, back to that page; on Explore, the
+    /// words cleared and the browse page again
+    private func cancel() {
+        fieldFocused = false
+        if origin != .everywhere {
+            router.pop()
+        } else {
+            // At once: crossfaded, the results showed through between the
+            // browse page's cards for a moment
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                query = ""
+                filter = nil
+            }
+        }
+    }
+
+    /// The words kept as a recent search: they led somewhere
+    private func keepRecent(_ words: String) {
+        recents = SearchRecents.adding(words, to: recents)
+        SearchRecents.save(recents)
     }
 
     /// The app's doors, as the search knows them: by name and words
@@ -490,7 +525,13 @@ struct ExploreView: View {
                     .transition(.opacity)
                 }
             } else {
-                AppSearchResultsView(results: results, openPage: openPage)
+                AppSearchResultsView(
+                    results: results,
+                    filter: filter,
+                    openPage: openPage,
+                    showAll: { kind in filter = kind },
+                    opened: { keepRecent(trimmedQuery) }
+                )
                 .transition(.opacity)
             }
         }

@@ -3,11 +3,12 @@
 //  Lumen Viae
 //
 //  What the one search found, drawn as the "one app search" design's
-//  option E (Oct 2026): the best match in the leading kind as a painted
-//  card with its own act (Pray or Listen), then a section per kind, the
-//  leading kind's first. `AppSearchChips` stands over the scroll under
-//  the field; a chip scrolls to its section and the chip of the section
-//  being read is lit. The chips never filter.
+//  option E (Oct 2026), polished in Dec 2026: the best match as a
+//  row-sized painted card with its own act (Pray or the play disc), then
+//  a section per kind, a few of each with See all. `AppSearchChips`
+//  stands over the scroll under the field: All, then a chip per kind
+//  that shows that kind alone. Before a word is typed, `AppSearchStart`
+//  offers the recent searches and a few to try.
 //
 //  The finding and the order are `AppSearch`'s; this file only draws.
 //
@@ -19,70 +20,112 @@ import SwiftUI
 struct AppSearchResultsView: View {
     let results: AppSearch.Results
 
-    /// The day the search was made for, whose names the orders go by
-    private var date: Date { results.date }
+    /// The one kind shown, chosen on the chips; nil shows every kind,
+    /// each a few rows deep
+    var filter: AppSearch.Kind? = nil
 
     /// What a found door of the app opens, by its `AppSearch.Page` id
     let openPage: (String) -> Void
 
+    /// A section's "See all", which chooses its kind on the chips
+    var showAll: (AppSearch.Kind) -> Void = { _ in }
+
+    /// Told when a result is opened, so the words are kept as a recent
+    /// search
+    var opened: () -> Void = {}
+
+    /// The day the search was made for, whose names the orders go by
+    private var date: Date { results.date }
+
     @Environment(AppRouter.self) private var router
 
-    /// How many of a kind are listed before the section says how many more
-    static let rowLimit = 12
+    /// How many of a kind stand under its heading when every kind is
+    /// shown: enough to see what each found, all of them on a phone's
+    /// first screen with the keyboard down. "mary" once put 62 prayers
+    /// behind the mysteries, a chip away.
+    static let previewLimit = 3
 
-    /// The best card's scroll id; a section's is its kind's raw value.
-    /// The page's scroll position is one of these, which is how a chip
-    /// jumps and how the chip of the section being read is lit.
-    static let bestID = AppSearch.Results.bestScrollID
-
-    /// The kind a scroll id stands for
-    static func kind(ofScrollID id: String?, in results: AppSearch.Results) -> AppSearch.Kind? {
-        guard let id else { return nil }
-        if id == bestID { return results.best?.kind }
-        return AppSearch.Kind(rawValue: id)
-    }
-
-    /// Where a chip scrolls to: the best card for its kind, else its section
-    static func scrollID(of kind: AppSearch.Kind, in results: AppSearch.Results) -> String {
-        results.best?.kind == kind ? bestID : kind.rawValue
-    }
+    /// How many of one kind are listed before the list says how many more
+    static let rowLimit = 60
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            if let best = results.best {
-                AppSearchBestCard(hit: best, date: date, open: { open(best) })
-                    .id(Self.bestID)
+        VStack(alignment: .leading, spacing: 26) {
+            // With one kind chosen the card is its first row, so the list
+            // is as long as the chip's count says
+            if let best = results.best, filter == nil {
+                AppSearchBestCard(hit: best, date: date, open: { open(best) }, acted: opened)
             }
 
-            ForEach(results.sections) { section in
+            ForEach(shownSections) { section in
                 sectionView(section)
-                    .id(section.kind.rawValue)
             }
         }
-        // The card and the sections are the scroll's targets
-        .scrollTargetLayout()
     }
 
+    /// Every kind found, or the one chosen, the card's hit leading its
+    /// own kind's list. A kind whose only hit is the card has no section
+    /// of its own, so it is made one when chosen.
+    private var shownSections: [AppSearch.Section] {
+        guard let filter else { return results.sections }
+        var hits = results.sections.first { $0.kind == filter }?.hits ?? []
+        if let best = results.best, best.kind == filter { hits.insert(best, at: 0) }
+        return hits.isEmpty ? [] : [AppSearch.Section(kind: filter, hits: hits)]
+    }
+
+    /// With every kind shown, a kind with more than a few shows a few and
+    /// a See all with the chip's count; a search that found one kind alone,
+    /// or a kind chosen, lists it whole under its count.
     private func sectionView(_ section: AppSearch.Section) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            AppSearchSectionHeading(title: section.kind.title)
+        let isOnlyKind = filter != nil || results.kinds.count == 1
+        let limit = isOnlyKind ? Self.rowLimit : Self.previewLimit
+        let total = results.count(of: section.kind)
+        return VStack(alignment: .leading, spacing: 6) {
+            AppSearchSectionHeading(title: section.kind.title, count: filter != nil ? total : nil)
 
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(section.hits.prefix(Self.rowLimit)) { hit in
+                ForEach(section.hits.prefix(limit)) { hit in
                     row(hit)
                 }
             }
 
-            if section.hits.count > Self.rowLimit {
-                Text("And \(section.hits.count - Self.rowLimit) more. Add a word to narrow the search.")
-                    .font(AppFonts.italicFont(13))
-                    .foregroundColor(AppColors.textSecondary)
-                    .padding(.top, 8)
+            if section.hits.count > limit {
+                if isOnlyKind {
+                    Text("And \(section.hits.count - limit) more. Add a word to narrow the search.")
+                        .font(AppFonts.italicFont(13))
+                        .foregroundColor(AppColors.textSecondary)
+                        .padding(.top, 8)
+                } else {
+                    seeAll(section.kind, total: total)
+                }
             }
         }
     }
 
-    // MARK: Rows
+    /// The row under a kind's few: every one of them, on its chip
+    private func seeAll(_ kind: AppSearch.Kind, total: Int) -> some View {
+        Button {
+            showAll(kind)
+        } label: {
+            HStack(spacing: 8) {
+                Text(
+                    String(
+                        localized: "See all \(total) \(kind.title.lowercased())",
+                        comment: "Search results: the link under a section's first few results that lists every one of that kind, like See all 62 prayers"
+                    )
+                )
+                .font(AppFonts.readingFont(15))
+                .foregroundColor(AppColors.gold)
+                Spacer(minLength: 8)
+                AppIcon("ph-caret-right", size: 11)
+                    .foregroundColor(AppColors.gold.opacity(0.8))
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+    }
+
+// MARK: Rows
 
     @ViewBuilder
     private func row(_ hit: AppSearch.Hit) -> some View {
@@ -131,6 +174,7 @@ struct AppSearchResultsView: View {
     // MARK: Opening
 
     private func open(_ hit: AppSearch.Hit) {
+        opened()
         switch hit {
         case .prayer(let prayer): router.push(.devotionPrayer(id: prayer.id))
         case .chant(let chant): router.push(.chant(id: chant.id))
@@ -180,40 +224,39 @@ struct AppSearchResultsView: View {
 
 // MARK: - The best match
 
-/// The one card above the sections: the painting at its leading edge,
+/// The one card above the sections, row-sized so the results under it
+/// stay in sight over the keyboard: the painting at its leading edge,
 /// what kind of thing it is, its name in the display face, a line, and
-/// its act — PRAY in an outlined capsule for a prayer or an order, the
-/// chant library's play disc with LISTEN for a chant. The card itself
-/// opens the thing's page; outlined, since the page's one filled gold
-/// act is nobody's here.
+/// its act at the trailing edge — PRAY in an outlined capsule for a
+/// prayer or an order, the chant library's play disc for a chant. The
+/// card itself opens the thing's page; outlined, since the page's one
+/// filled gold act is nobody's here. It once stood 140 points and more,
+/// its act on a row of its own, and left room for two results under it.
 struct AppSearchBestCard: View {
     let hit: AppSearch.Hit
     let date: Date
     let open: () -> Void
+    /// Told when the card's own act is used
+    let acted: () -> Void
 
     @Environment(AppRouter.self) private var router
     private var player = ChantPlayer.shared
 
-    init(hit: AppSearch.Hit, date: Date, open: @escaping () -> Void) {
+    /// The painting's side
+    static let pictureSide: CGFloat = 78
+
+    init(hit: AppSearch.Hit, date: Date, open: @escaping () -> Void, acted: @escaping () -> Void = {}) {
         self.hit = hit
         self.date = date
         self.open = open
-    }
-
-    /// Whether the card carries an act of its own beside the door
-    private var hasAct: Bool {
-        switch hit {
-        case .prayer, .order, .chant: return true
-        default: return false
-        }
+        self.acted = acted
     }
 
     /// The card is one door, its painting and words a single button
     /// VoiceOver reads as "Best match: …"; PRAY or the play disc stands
-    /// over its foot as a control of its own, in room the door keeps
-    /// for it
+    /// beside it as a control of its own
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
+        HStack(spacing: 0) {
             Button(action: open) { face }
                 .buttonStyle(SacredCardButtonStyle())
                 .accessibilityElement(children: .ignore)
@@ -226,29 +269,29 @@ struct AppSearchBestCard: View {
                 )
                 .accessibilityAddTraits(.isButton)
 
-            if hasAct {
-                act
-                    .padding(.leading, 118 + 14)
-                    .padding(.bottom, 12)
-            }
+            act
+                .padding(.trailing, 12)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
                 .allowsHitTesting(false)
         )
     }
 
     private var face: some View {
-        HStack(spacing: 0) {
-            // The text sets the card's height; the painting fills it
-            Color.clear
-                .frame(width: 118)
-                .overlay { picture }
-                .clipped()
+        HStack(spacing: 13) {
+            picture
+                .frame(width: Self.pictureSide, height: Self.pictureSide)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
+                )
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(kicker.uppercased())
                     .font(AppFonts.labelFont(9))
                     .tracking(1.8)
@@ -256,44 +299,30 @@ struct AppSearchBestCard: View {
                     .lineLimit(1)
 
                 Text(title)
-                    .font(AppFonts.titleFont(20))
+                    .font(AppFonts.titleFont(19))
                     .foregroundColor(AppColors.cream)
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let line {
                     Text(line)
-                        .font(AppFonts.readingItalicFont(14))
+                        .font(AppFonts.readingItalicFont(13.5))
                         .foregroundColor(AppColors.textSecondary)
+                        .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
-                // The act's room: it stands over this, outside the door
-                if hasAct {
-                    Color.clear.frame(height: 44)
-                        .padding(.top, 2)
-                }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(minHeight: 140)
-        // The words decide the height, never the room offered: a topic's
-        // card ("Prayers to Mary", 34 prayers) once stood some 350 points
-        // tall over the keyboard and hid every prayer found under it
-        .fixedSize(horizontal: false, vertical: true)
-        .background(AppColors.cardBackground)
-        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .padding(10)
+        .contentShape(Rectangle())
     }
 
     // MARK: Parts
 
-    /// The painting at the card's leading edge, from a copy made for the
-    /// height the words give the card
+    /// The painting, from a copy made for the card's square
     private var picture: some View {
-        GeometryReader { proxy in
-            picture(size: proxy.size)
-        }
+        picture(size: CGSize(width: Self.pictureSide, height: Self.pictureSide))
     }
 
     @ViewBuilder
@@ -326,21 +355,21 @@ struct AppSearchBestCard: View {
                     .fill(AppColors.background.opacity(0.6))
                     .overlay(Self.glyphWindow.strokeBorder(AppColors.gold.opacity(0.5), lineWidth: 0.8))
                     .overlay(
-                        AppIcon(icon, size: 25)
+                        AppIcon(icon, size: 19)
                             .foregroundColor(AppColors.gold)
                     )
-                    .frame(width: 56, height: 70)
+                    .frame(width: 40, height: 50)
             }
             .accessibilityHidden(true)
         }
     }
 
-    /// The window a glyph stands in: OtherWayRow's, at 1.4 times its size
+    /// The window a glyph stands in: OtherWayRow's shape
     private static let glyphWindow = UnevenRoundedRectangle(
-        topLeadingRadius: 28,
-        bottomLeadingRadius: 4,
-        bottomTrailingRadius: 4,
-        topTrailingRadius: 28
+        topLeadingRadius: 20,
+        bottomLeadingRadius: 3,
+        bottomTrailingRadius: 3,
+        topTrailingRadius: 20
     )
 
     private var icon: String {
@@ -387,7 +416,7 @@ struct AppSearchBestCard: View {
         // The setting where neither title says it, as the rows beneath
         // say theirs: the two Salve Reginas are told apart
         case .chant(let chant):
-            return [chant.englishTitle, chant.settingMidLine, chant.durationLabel].compactMap { $0 }
+            return [chant.englishTitle, chant.settingMidLine].compactMap { $0 }
                 .joined(separator: " · ")
         case .mysteries(let category): return category.subtitle
         case .mystery: return nil
@@ -401,33 +430,24 @@ struct AppSearchBestCard: View {
     private var act: some View {
         switch hit {
         case .prayer(let prayer):
-            prayButton { router.push(.prayAlong(.prayer(prayer))) }
+            prayButton {
+                acted()
+                router.push(.prayAlong(.prayer(prayer)))
+            }
         case .order(let order):
-            prayButton { router.push(.prayAlong(.order(order, on: date))) }
+            prayButton {
+                acted()
+                router.push(.prayAlong(.order(order, on: date)))
+            }
         case .chant(let chant):
-            HStack(spacing: 10) {
-                ChantPlayDisc(
-                    isPlaying: player.isPlaying(chant),
-                    isLoading: player.current.id == chant.id && player.isLoading,
-                    size: 34,
-                    label: chant.spokenNameAndSetting
-                ) {
-                    player.toggle(chant)
-                }
-                // The word is the disc's too: a tap on it plays, where it
-                // once fell on nothing. VoiceOver has the disc.
-                Button {
-                    player.toggle(chant)
-                } label: {
-                    Text(player.isPlaying(chant) ? "PAUSE" : "LISTEN")
-                        .font(AppFonts.labelFont(10))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(QuietGlyphButtonStyle())
-                .accessibilityHidden(true)
+            ChantPlayDisc(
+                isPlaying: player.isPlaying(chant),
+                isLoading: player.current.id == chant.id && player.isLoading,
+                size: 40,
+                label: chant.spokenNameAndSetting
+            ) {
+                acted()
+                player.toggle(chant)
             }
         default:
             EmptyView()
@@ -440,8 +460,8 @@ struct AppSearchBestCard: View {
                 .font(AppFonts.labelFont(10))
                 .tracking(2)
                 .foregroundColor(AppColors.gold)
-                .padding(.horizontal, 16)
-                .frame(height: 34)
+                .padding(.horizontal, 14)
+                .frame(height: 32)
                 .overlay(Capsule().strokeBorder(AppColors.gold, lineWidth: 1))
                 .frame(minHeight: 44)
                 .contentShape(Capsule())
@@ -453,19 +473,34 @@ struct AppSearchBestCard: View {
 
 // MARK: - The chips
 
-/// The kinds found, each with its count, under the field. A tap scrolls
-/// to that kind's section; the lit chip is the section being read. They
-/// never hide anything, so there is no All.
+/// The kinds found under the field: All, then each kind with its count.
+/// A chip shows that kind alone, every one of it; All shows a few of
+/// each. They once only scrolled to a section, and the reader could not
+/// tell where a list of one kind ended.
 struct AppSearchChips: View {
     let results: AppSearch.Results
-    let active: AppSearch.Kind?
-    let jump: (AppSearch.Kind) -> Void
+    /// The kind chosen, nil for All
+    let selected: AppSearch.Kind?
+    let select: (AppSearch.Kind?) -> Void
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                chip(
+                    title: String(localized: "All", comment: "Search results: the chip under the search field that shows every kind of result"),
+                    count: nil,
+                    spoken: String(localized: "All results", comment: "VoiceOver, search: the chip that shows every kind of result"),
+                    lit: selected == nil
+                ) { select(nil) }
+
                 ForEach(results.kinds) { kind in
-                    chip(kind)
+                    let count = results.count(of: kind)
+                    chip(
+                        title: kind.chipTitle,
+                        count: count,
+                        spoken: String(localized: "\(kind.title), \(count)", comment: "VoiceOver, search: a chip with a kind of result and how many were found, like Prayers, 4"),
+                        lit: selected == kind
+                    ) { select(kind) }
                 }
             }
             .padding(.horizontal, 20)
@@ -473,34 +508,32 @@ struct AppSearchChips: View {
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
-    private func chip(_ kind: AppSearch.Kind) -> some View {
-        let lit = kind == active
-        let count = results.count(of: kind)
-        return Button {
-            jump(kind)
-        } label: {
-            HStack(spacing: 6) {
-                Text(kind.chipTitle)
+    private func chip(title: String, count: Int?, spoken: String, lit: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(title)
                     .font(AppFonts.readingFont(15))
-                    .foregroundColor(lit ? AppColors.cream : AppColors.cream.opacity(0.8))
-                Text("\(count)")
-                    .font(AppFonts.labelFont(10))
-                    .foregroundColor(lit ? AppColors.gold : AppColors.textSecondary)
-                    .monospacedDigit()
+                    .foregroundColor(lit ? AppColors.background : AppColors.cream.opacity(0.85))
+                if let count {
+                    Text("\(count)")
+                        .font(AppFonts.labelFont(10))
+                        .foregroundColor(lit ? AppColors.background.opacity(0.75) : AppColors.textSecondary)
+                        .monospacedDigit()
+                }
             }
-            .padding(.horizontal, 13)
+            .padding(.horizontal, 12)
             .frame(height: 32)
-            .background(Capsule().fill(AppColors.gold.opacity(lit ? 0.12 : 0)))
+            .background(Capsule().fill(lit ? AppColors.gold : Color.clear))
             .overlay(
-                Capsule().strokeBorder(AppColors.gold.opacity(lit ? 0.9 : 0.22), lineWidth: lit ? 1 : AppLine.hairline)
+                Capsule().strokeBorder(AppColors.gold.opacity(lit ? 0 : 0.28), lineWidth: AppLine.hairline)
             )
             .frame(minHeight: 44)
             .contentShape(Capsule())
         }
         .buttonStyle(SacredCardButtonStyle())
         .animation(Motion.crossfade, value: lit)
-        .accessibilityLabel(Text("\(kind.title), \(count)", comment: "VoiceOver, search: a chip with a kind of result and how many were found, like Prayers, 4"))
-        .accessibilityHint("Scrolls to them")
+        .accessibilityLabel(spoken)
+        .accessibilityHint(String(localized: "Shows only these", comment: "VoiceOver hint, search: a chip that shows one kind of result"))
         .accessibilityAddTraits(lit ? .isSelected : [])
     }
 }
@@ -578,32 +611,160 @@ struct AppSearchPictureRow: View {
     }
 }
 
-/// A section's heading: its name in small gold capitals over a rule
+/// A section's heading: its name in small gold capitals and how many
+/// were found, over a rule
 struct AppSearchSectionHeading: View {
     let title: String
+    var count: Int? = nil
+    /// A small link at the trailing edge: its word, what VoiceOver says,
+    /// and what it does
+    var link: (title: String, spoken: String, action: () -> Void)? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title.uppercased())
-                .font(AppFonts.labelFont(10))
-                .tracking(2.5)
-                .foregroundColor(AppColors.gold.opacity(0.8))
+        VStack(alignment: .leading, spacing: link == nil ? 6 : 0) {
+            HStack(alignment: .center) {
+                Text(title.uppercased())
+                    .font(AppFonts.labelFont(10))
+                    .tracking(2.5)
+                    .foregroundColor(AppColors.gold.opacity(0.8))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if let count {
+                    Text("\(count)")
+                        .font(AppFonts.labelFont(10))
+                        .foregroundColor(AppColors.textSecondary)
+                        .monospacedDigit()
+                        .accessibilityHidden(true)
+                }
+                if let link {
+                    Button(action: link.action) {
+                        Text(link.title.uppercased())
+                            .font(AppFonts.labelFont(9))
+                            .tracking(1.8)
+                            .foregroundColor(AppColors.gold)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(QuietGlyphButtonStyle())
+                    .accessibilityLabel(link.spoken)
+                }
+            }
             Rectangle()
                 .fill(AppColors.gold.opacity(0.18))
                 .frame(height: AppLine.hairline)
         }
-        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - Before a word is typed
+
+/// What the search shows before a word is typed: the reader's recent
+/// searches, then a few to try, each a tap from being searched. Opened
+/// from a page's glass it once showed one line of text and nothing to
+/// tap.
+struct AppSearchStart: View {
+    let origin: AppSearch.Origin
+    let recents: [String]
+    let choose: (String) -> Void
+    let clearRecents: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            if !recents.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    AppSearchSectionHeading(
+                        title: String(localized: "Recent", comment: "Search, before a word is typed: heading over the reader's recent searches"),
+                        link: (
+                            String(localized: "Clear", comment: "Search, before a word is typed: the small link that forgets the recent searches"),
+                            String(localized: "Clear recent searches", comment: "VoiceOver, search: the button that forgets the recent searches"),
+                            clearRecents
+                        )
+                    )
+                    ForEach(recents, id: \.self) { words in
+                        wordsRow(words, icon: "ph-clock")
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                AppSearchSectionHeading(title: String(localized: "Try", comment: "Search, before a word is typed: heading over a few searches to try"))
+                ForEach(suggestions, id: \.self) { words in
+                    wordsRow(words, icon: "ph-magnifying-glass")
+                }
+            }
+        }
+    }
+
+    /// The suggestions not already standing under Recent
+    private var suggestions: [String] {
+        let recent = Set(recents.map(SearchText.fold))
+        return origin.suggestions.filter { !recent.contains(SearchText.fold($0)) }
+    }
+
+    private func wordsRow(_ words: String, icon: String) -> some View {
+        Button {
+            choose(words)
+        } label: {
+            HStack(spacing: 12) {
+                AppIcon(icon, size: 14)
+                    .foregroundColor(AppColors.gold.opacity(0.7))
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(words)
+                    .font(AppFonts.readingFont(17))
+                    .foregroundColor(AppColors.cream)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityHint(String(localized: "Searches for these words", comment: "VoiceOver hint, search: a recent search or a suggestion that searches when tapped"))
     }
 }
 
 // MARK: - The field's words
 
 extension AppSearch.Origin {
+    /// A few searches to try before a word is typed, the page's own kind
+    /// first: each finds something the app holds, bundled, so they answer
+    /// with no signal
+    var suggestions: [String] {
+        switch self {
+        case .everywhere:
+            return [
+                String(localized: "search.suggestion.rosary", defaultValue: "Rosary", comment: "Search, a suggestion to try: finds Pray the Rosary"),
+                String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),
+                String(localized: "search.suggestion.memorare", defaultValue: "Memorare", comment: "Search, a suggestion to try: finds the Memorare"),
+                String(localized: "search.suggestion.salve_regina", defaultValue: "Salve Regina", comment: "Search, a suggestion to try: finds the chant and the prayer; keep the Latin"),
+                String(localized: "search.suggestion.novena", defaultValue: "Novena", comment: "Search, a suggestion to try: finds every novena"),
+            ]
+        case .prayers:
+            return [
+                String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),
+                String(localized: "search.suggestion.memorare", defaultValue: "Memorare", comment: "Search, a suggestion to try: finds the Memorare"),
+                String(localized: "search.suggestion.divine_mercy", defaultValue: "Divine Mercy", comment: "Search, a suggestion to try: finds the Divine Mercy prayers"),
+                String(localized: "search.suggestion.litany", defaultValue: "Litany", comment: "Search, a suggestion to try: finds every litany"),
+                String(localized: "search.suggestion.novena", defaultValue: "Novena", comment: "Search, a suggestion to try: finds every novena"),
+            ]
+        case .chant:
+            return [
+                String(localized: "search.suggestion.salve_regina", defaultValue: "Salve Regina", comment: "Search, a suggestion to try: finds the chant and the prayer; keep the Latin"),
+                String(localized: "search.suggestion.ave_maria", defaultValue: "Ave Maria", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.pange_lingua", defaultValue: "Pange Lingua", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.te_deum", defaultValue: "Te Deum", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.regina_caeli", defaultValue: "Regina Caeli", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+            ]
+        }
+    }
+
     /// What the empty field says: where the search starts
     var prompt: String {
         switch self {
         case .everywhere:
-            return String(localized: "Search prayers, mysteries, books and chant", comment: "Search field's placeholder, opened from Home or Explore")
+            // Short enough to stand whole beside CANCEL
+            return String(localized: "Search prayers, chant and more", comment: "Search field's placeholder, opened from Home or Explore; it stands beside a Cancel button, so keep it short")
         case .prayers:
             return String(localized: "Search, starting with prayers", comment: "Search field's placeholder, opened from the Prayers tab: prayers are listed first")
         case .chant:
