@@ -390,6 +390,7 @@ final class PrayerSessionViewModel {
     // MARK: - Dependencies
 
     private let apiService: APIService
+    private let reporter: PrayerReporter
 
     /// Not private because the View may need to observe it
     let audioService: AudioService
@@ -447,8 +448,10 @@ final class PrayerSessionViewModel {
         priorSeconds: Int = 0,
         showsOpeningPrayers: Bool? = nil,
         apiService: APIService = .shared,
-        audioService: AudioService = .shared
+        audioService: AudioService = .shared,
+        reporter: PrayerReporter = .shared
     ) {
+        self.reporter = reporter
         self.showsOpeningPrayers = showsOpeningPrayers
         self.meditationSet = meditationSet
         self.apiService = apiService
@@ -1095,15 +1098,11 @@ final class PrayerSessionViewModel {
     /// Whether the completion has already been sent (guards double-taps)
     private var hasRecordedCompletion = false
 
-    /// Records the prayer completion to the API (best-effort, at most once).
-    @MainActor
-    func recordCompletion() async throws {
+    /// Tells the server this Rosary was finished, at most once
+    func reportCompletion() {
         guard !hasRecordedCompletion else { return }
         hasRecordedCompletion = true
-        // A bundled set is not one of the server's: there is nothing to
-        // count it against, and its sentinel ID would only be refused
-        guard meditationSet.id > 0 else { return }
-        try await apiService.recordCompletion(meditationSetId: meditationSet.id, prayedAloud: isPrayedAloud)
+        reporter.finished(CompletionRequest(set: meditationSet, prayedAloud: isPrayedAloud))
     }
 
     /// Stops any playing meditation audio and hands the audio session back

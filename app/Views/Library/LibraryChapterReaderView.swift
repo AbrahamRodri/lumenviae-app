@@ -811,6 +811,7 @@ struct LibraryChapterReaderView: View {
             bookID: bookID, chapterIndex: index, in: modelContext
         )
         meter.noteChapterFinished()
+        PrayerReporter.shared.count(.readingChapterFinished)
         refreshFinished()
     }
 

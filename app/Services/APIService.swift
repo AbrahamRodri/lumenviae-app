@@ -11,7 +11,8 @@
 //  - GET  /voices                 - The narration voices, default first
 //  - GET  /rosary/audio           - The spoken Rosary's clips, signed
 //                                   (?voice=slug, &include=kinds)
-//  - POST /completions            - Record prayer completion
+//  - POST /completions            - A finished Rosary
+//  - POST /v2/events              - One more of another devotion today
 //
 
 import Foundation
@@ -82,6 +83,7 @@ final class APIService {
         return "https://www.lumenviae.org/api"
     }()
     private let session: URLSession
+    private let isTestBuild: () async -> Bool
 
     private let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
@@ -101,7 +103,9 @@ final class APIService {
     /// The default session fails fast (15s) instead of URLSession's 60s —
     /// the API sleeps on Fly.io, and a hung cold start should surface as a
     /// retryable error, not a minute-long spinner.
-    init(session: URLSession? = nil) {
+    /// `isTestBuild` says whether what is reported is marked as a test.
+    init(session: URLSession? = nil, isTestBuild: @escaping () async -> Bool = AppBuild.isTest) {
+        self.isTestBuild = isTestBuild
         if let session {
             self.session = session
         } else {
@@ -238,19 +242,37 @@ final class APIService {
 
     // MARK: - Completions
 
-    /// Records a prayer completion to the server when the user finishes all 5 mysteries.
-    /// `prayedAloud` says whether the Rosary was said aloud by the spoken
-    /// Rosary rather than read as text (a set with no recording).
+    /// Tells the server a Rosary was finished, and how it was prayed
+    /// (`PrayerReporter`, the one caller). Sent once, never again.
     @discardableResult
-    func recordCompletion(meditationSetId: Int, prayedAloud: Bool = false) async throws -> CompletionResponse {
-        let urlString = "\(baseURL)/completions"
-
-        guard let url = URL(string: urlString) else {
+    func recordCompletion(_ completion: CompletionRequest) async throws -> CompletionResponse {
+        guard let url = URL(string: "\(baseURL)/completions") else {
             throw APIError.invalidURL
         }
 
-        let request = CompletionRequest(meditationSetId: meditationSetId, prayedAloud: prayedAloud)
-        return try await post(url: url, body: request, responseType: APIResponse<CompletionResponse>.self).data
+        let request = await markedIfTest(try postRequest(url: url, body: completion, mediaType: "application/json"))
+        return try await send(request, responseType: APIResponse<CompletionResponse>.self).data
+    }
+
+    /// Adds one to the server's count of a devotion for today, and says
+    /// nothing else about it. Sent once, never again.
+    func countDevotion(_ event: DevotionEvent) async throws {
+        guard let url = URL(string: "\(baseURL)/v2/events") else {
+            throw APIError.invalidURL
+        }
+
+        let request = try postRequest(
+            url: url, body: DevotionEventRequest(event), mediaType: "application/vnd.api+json")
+        _ = try await answer(to: await markedIfTest(request))
+    }
+
+    /// Says a test build's report is a test: the server answers it as any
+    /// other and counts nothing. An App Store build's never says so.
+    private func markedIfTest(_ request: URLRequest) async -> URLRequest {
+        guard await isTestBuild() else { return request }
+        var request = request
+        request.setValue("1", forHTTPHeaderField: "x-lumenviae-test")
+        return request
     }
 
     // MARK: - The Spoken Rosary
@@ -318,6 +340,16 @@ final class APIService {
     /// a POST can never disagree about what counts as a server error or how
     /// a decoding failure is reported.
     private func send<T: Codable>(_ request: URLRequest, responseType: T.Type) async throws -> T {
+        let data = try await answer(to: request)
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw APIError.decodingError(error)
+        }
+    }
+
+    /// The body of a successful answer, whatever is in it
+    private func answer(to request: URLRequest) async throws -> Data {
         do {
             let (data, response) = try await session.data(for: request)
 
@@ -334,11 +366,9 @@ final class APIService {
                 )
             }
 
-            return try decoder.decode(T.self, from: data)
+            return data
         } catch let error as APIError {
             throw error
-        } catch let error as DecodingError {
-            throw APIError.decodingError(error)
         } catch {
             throw APIError.networkError(error)
         }
@@ -349,14 +379,13 @@ final class APIService {
         try await send(URLRequest(url: url), responseType: responseType)
     }
 
-    /// Performs a POST request with a JSON body.
-    private func post<T: Codable, B: Encodable>(url: URL, body: B, responseType: T.Type) async throws -> T {
+    /// A POST with a JSON body
+    private func postRequest<B: Encodable>(url: URL, body: B, mediaType: String) throws -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(mediaType, forHTTPHeaderField: "Content-Type")
+        request.setValue(mediaType, forHTTPHeaderField: "Accept")
         request.httpBody = try encoder.encode(body)
-
-        return try await send(request, responseType: responseType)
+        return request
     }
 }

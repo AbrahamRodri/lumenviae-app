@@ -19,6 +19,11 @@ final class MissalViewModel {
     private let diskCache = MissalCacheService.shared
     private let calendar = Calendar.current
 
+    private let reporter: PrayerReporter
+
+    /// The days opened on this visit to the Missal, each counted once
+    @ObservationIgnored private var opened = CountedOnce<Date>()
+
     /// The coming week is stored to disk once per session
     private var hasPrefetched = false
 
@@ -48,8 +53,9 @@ final class MissalViewModel {
 
     /// `date` opens the missal on a day other than today — a feast named
     /// elsewhere in the app.
-    init(api: MissalAPIService = .shared, date: Date? = nil) {
+    init(api: MissalAPIService = .shared, date: Date? = nil, reporter: PrayerReporter = .shared) {
         self.api = api
+        self.reporter = reporter
         self.date = Calendar.current.startOfDay(for: date ?? .now)
     }
 
@@ -73,6 +79,17 @@ final class MissalViewModel {
 
     @MainActor
     func load() async {
+        let asked = date
+        await loadDay()
+        // Only a day whose texts are on the page, and only if the reader
+        // is still on it
+        if asked == date, !propers.isEmpty, opened.isFirst(asked) {
+            reporter.count(.missalDayOpened)
+        }
+    }
+
+    @MainActor
+    private func loadDay() async {
         if let cached = cache[date] {
             propers = cached
             errorMessage = nil

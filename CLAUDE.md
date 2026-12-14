@@ -112,7 +112,13 @@ Building needs Xcode 26.
   come from the server (`https://www.lumenviae.org/api`), and so do changes to
   the paintings and the mysteries. Draw a painting by name through
   `PaintingSource` or the views built on it, never `UIImage(named:)`. The journal, streaks
-  and reading places never leave the device.
+  and reading places never leave the device. What the app does report is an
+  anonymous note for every finished Rosary (its set, or its form and
+  mysteries; whether aloud; the app's version) and that one of eight other
+  devotions was done, never which (`PrayerReport`, sent once by
+  `PrayerReporter`). Debug, simulator and TestFlight builds mark theirs as
+  tests. Change what is sent only with the Privacy Policy, the privacy
+  manifest and `docs/ai/content-api.md` ("What the app reports, whole").
 
 ## Key rules
 

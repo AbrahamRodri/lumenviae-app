@@ -133,7 +133,7 @@
   downloaded): beside the server's they read as the same set twice
   (Abraham, 17 Nov 2026: "if so just get rid of these"). They are served
   under negative sentinel ids that `MeditationSetResolver` serves from the
-  binary and `recordCompletion` never posts, and the beginner's path and
+  binary and a completion never names (`CompletionRequest`), and the beginner's path and
   a resumed Rosary still open them. Each is generated from its edition's text
   verbatim; the sources are in `Tools/ContentSourcing/sources.py`.
 - **Offline** — user-initiated download of every set, its narration in the
@@ -193,9 +193,9 @@
   reader — because neither the narration nor LibriVox carries timings
 - Feast-day overrides on the schedule (seasonal Sundays are built)
 - Server-side sync of journal entries or progress. The journal, streaks,
-  history and reading places live only on the device; the one thing sent
-  is an anonymous completion when a meditation set's Rosary is finished
-  (`POST /completions`, see API Endpoints)
+  history and reading places live only on the device; what is sent is an
+  anonymous note that a Rosary was finished or another devotion done
+  (`docs/ai/content-api.md`, "What the app reports, whole")
 - Per-meditation artwork (the API has set paintings only), and
   `intentions` on a set for the picker's deferred "Find a set for what you
   are praying for" row

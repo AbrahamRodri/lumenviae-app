@@ -75,6 +75,10 @@ final class ChantPlayer {
     private var claim: AudioClaim?
 
     @ObservationIgnored private var loadCount = 0
+
+    /// The chant last counted as played. A set's ten Ave Marias one after
+    /// another are one playing of it.
+    @ObservationIgnored private var countedChantID: String?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
 
     private let audio = AudioService.shared
@@ -210,7 +214,9 @@ final class ChantPlayer {
             // started over the reader singing
             if turn.endsAt == nil { resumeTurn() } else { suspendTurn() }
         } else if ownsPlayback {
+            let wasPlaying = isPlaying
             claim?.togglePlayback()
+            if !wasPlaying { countIfNew() }
         } else {
             play(current)
         }
@@ -282,6 +288,7 @@ final class ChantPlayer {
     /// remembered one. A set under way is put down, and the lines go back
     /// to playing through: the reader chose another chant.
     func play(_ chant: Chant) {
+        countedChantID = nil
         dropQueue()
         lineEnd = .goOn
         load(chant)
@@ -369,10 +376,21 @@ final class ChantPlayer {
             }
             // A pause asked for on the way — headphones taken out as the
             // set's next chant arrived — is kept: the chant waits for play
-            if !paused, !self.pauseAskedWhileLoading { claim.play() }
+            if !paused, !self.pauseAskedWhileLoading {
+                claim.play()
+                self.countIfNew()
+            }
             self.pauseAskedWhileLoading = false
             self.startLineWatch()
         }
+    }
+
+    /// The chant has begun to sound: counted, unless it already was since
+    /// it was asked for. One that arrived held is counted when let go.
+    private func countIfNew() {
+        guard countedChantID != current.id else { return }
+        countedChantID = current.id
+        PrayerReporter.shared.count(.chantPlayed)
     }
 
     /// The Lock Screen's line under the title: the set and where it
@@ -466,6 +484,7 @@ final class ChantPlayer {
     /// Sings a set from `index`
     func play(_ queue: ChantQueue, from index: Int = 0) {
         guard !queue.entries.isEmpty else { return }
+        countedChantID = nil
         var queue = queue
         queue.index = min(max(0, index), queue.entries.count - 1)
         self.queue = queue
@@ -783,6 +802,7 @@ final class ChantPlayer {
             seek(toLine: index)
             if !claim.isPlaying { claim.play() }
         } else {
+            countedChantID = nil
             load(chant, startLine: index)
             lineEnd = end
         }
@@ -799,6 +819,7 @@ final class ChantPlayer {
         } else {
             // Loaded, but held still at the line, so the singer can answer
             // from its start when the reader's turn is over
+            countedChantID = nil
             load(chant, startLine: index, paused: true)
         }
         lineEnd = .stop
@@ -806,6 +827,7 @@ final class ChantPlayer {
             guard let self, self.ownsPlayback, let claim = self.claim else { return }
             self.seek(toLine: index)
             claim.play()
+            self.countIfNew()
         }
     }
 
@@ -838,6 +860,8 @@ final class ChantPlayer {
 
         // The clock carried forward from the player's last reading
         let playing = claim.isPlaying
+        // Let go from the Lock Screen, which nothing else here hears of
+        if playing { countIfNew() }
         let date = Date()
         clock.observe(claim.currentTime, playing: playing, at: date)
         let now = clock.time(at: date, rate: speed)

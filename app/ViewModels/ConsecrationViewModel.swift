@@ -64,7 +64,11 @@ final class ConsecrationViewModel {
 
     // MARK: - Initialization
 
-    init() {}
+    private let reporter: PrayerReporter
+
+    init(reporter: PrayerReporter = .shared) {
+        self.reporter = reporter
+    }
 
     // MARK: - Model Context
 
@@ -178,7 +182,9 @@ final class ConsecrationViewModel {
         // Save journal entry
         saveJournalEntry(journalEntry, for: dayNumber)
 
-        // Mark day as complete
+        // Mark day as complete. A reflection saved again on a day already
+        // kept is not another day.
+        if !progress.isDayCompleted(dayNumber) { reporter.count(.consecrationDayCompleted) }
         progress.completeDay(dayNumber)
 
         // Finishing Day 34 completes the consecration: surface it right

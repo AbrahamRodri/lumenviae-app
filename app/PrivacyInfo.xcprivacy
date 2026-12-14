@@ -6,15 +6,21 @@
 	     places and every preference stay on the device, and the app has
 	     no account and no advertising.
 
-	     One thing is collected: when a meditation set's Rosary is
-	     finished, APIService.recordCompletion posts the set's id and
-	     whether it was prayed aloud (POST /completions). The server keeps
-	     that with the time and a city, region and country looked up from
-	     the request's address, which it stores only truncated (the
-	     backend's docs/COMPLETION_ANALYTICS.md). No account, device or
-	     install identifier goes with it, so neither type is linked to the
-	     person. The Scriptural Rosary, the Audio Rosary and the Guided
-	     Rosary never post.
+	     Two things are collected (PrayerReport is the whole of them).
+	     When a Rosary is finished, POST /completions says the meditation
+	     set's id, or the form and the mysteries of one prayed without a
+	     set, whether it was prayed aloud, and the app's version. The
+	     server keeps that with the time and a city, region and country
+	     looked up from the request's address, which it stores only
+	     truncated (the backend's docs/COMPLETION_ANALYTICS.md). When one
+	     of eight other devotions is done (a prayer or an order of the
+	     Prayer Book, a novena or Consecration day, a chant, a day's Mass,
+	     an hour of the Office, a chapter of a book), POST /v2/events says
+	     that one was and the app's version, never which; the server adds
+	     one to the day's count and keeps no time, place or address. No
+	     account, device or install identifier goes with either, so
+	     neither type is linked to the person. Prayers and playlists the
+	     reader made are never reported.
 	     Keep this, the in-app Privacy Policy (PrivacyPolicySheet) and App
 	     Store Connect's App Privacy answers in step. -->
 	<key>NSPrivacyTracking</key>
@@ -24,7 +30,8 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
-			<!-- Which set was finished, and whether aloud. -->
+			<!-- Which Rosary was finished, how, and whether aloud; that
+			     another devotion was done. -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
@@ -39,7 +46,7 @@
 		<dict>
 			<!-- The city, region and country looked up from the request's
 			     address, and the address itself truncated to its /24
-			     (IPv4) or /48 (IPv6). Apple counts a stored address as
+			     (IPv4) or /48 (IPv6), for a finished Rosary alone. Apple counts a stored address as
 			     the data type it is used for. -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>

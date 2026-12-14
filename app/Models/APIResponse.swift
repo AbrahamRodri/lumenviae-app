@@ -68,24 +68,12 @@ struct APIErrorEnvelope: Decodable {
 
 // MARK: - Completion Types
 
-/// Request body for POST /api/completions, sent when the user
-/// completes a Rosary prayer session.
-struct CompletionRequest: Encodable {
-    let meditationSetId: Int
-
-    /// True when the Rosary was said aloud by the spoken Rosary
-    let prayedAloud: Bool
-
-    enum CodingKeys: String, CodingKey {
-        case meditationSetId = "meditation_set_id"
-        case prayedAloud = "prayed_aloud"
-    }
-}
-
 /// Response from POST /api/completions
 struct CompletionResponse: Codable {
     let id: Int
-    let meditationSetId: Int
+
+    /// Nil for a Rosary prayed without one of the server's sets
+    let meditationSetId: Int?
 
     /// ISO 8601 timestamp of when completion was recorded
     let completedAt: String

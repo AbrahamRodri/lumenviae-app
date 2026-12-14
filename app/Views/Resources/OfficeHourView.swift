@@ -64,6 +64,9 @@ struct OfficeHourView: View {
     @State private var sheet: OfficeSheet?
 
     @State private var office: OfficeHour?
+
+    /// The hours opened on this visit, each counted once
+    @State private var opened = CountedOnce<String>()
     @State private var isLoading = false
     @State private var loadFailed = false
 
@@ -732,9 +735,12 @@ struct OfficeHourView: View {
         isLoading = true
         loadFailed = false
 
+        let asked = reloadKey
+
         do {
             let fetched = try await viewModel.loadHour(hour)
             office = fetched
+            if asked == reloadKey, opened.isFirst(asked) { PrayerReporter.shared.count(.officeHourOpened) }
             readerSections = OfficeReaderSection.build(from: fetched.sections, language: fetched.language)
         } catch {
             loadFailed = true

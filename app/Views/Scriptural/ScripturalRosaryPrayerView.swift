@@ -435,11 +435,12 @@ struct ScripturalRosaryPrayerView: View {
         )
     }
 
-    /// Completed all mysteries — the record is local only; there is no
-    /// set on the server to credit.
+    /// Completed all mysteries: the server is told the form and the
+    /// mysteries, there being no set to name.
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
+        PrayerReporter.shared.finished(viewModel.completion)
         if let day = viewModel.novena {
             NovenaStore.shared.forgetKept(novenaID: day.novenaID)
         } else {
@@ -449,6 +450,7 @@ struct ScripturalRosaryPrayerView: View {
         var prayed: NovenaPrayed?
         if let day = viewModel.novena, let novena = NovenaDayContext.novena(day.novenaID) {
             NovenaStore.shared.markPrayed(day.dayNumber, of: novena)
+            PrayerReporter.shared.count(.novenaDayPrayed)
             prayed = NovenaPrayed(novenaID: day.novenaID, dayNumber: day.dayNumber, length: day.length)
         }
         router.navigateToCompletion(CompletedPrayer(

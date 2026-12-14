@@ -12955,13 +12955,13 @@
         }
       }
     },
-    "Last updated: September 2026" : {
+    "Last updated: December 2026" : {
       "comment" : "Privacy Policy: a heading, or the date the policy was last changed",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Última actualización: septiembre de 2026"
+            "value" : "Última actualización: diciembre de 2026"
           }
         }
       }
@@ -16384,13 +16384,13 @@
         }
       }
     },
-    "One short note, when you finish a Rosary prayed with meditations: which meditations they were, and whether it was said aloud. Our server keeps it with the time and an approximate city, region and country, looked up through ipapi.co from the address your phone connects from, and keeps that address only in a shortened form. No name, account or device identifier goes with it, so two Rosaries prayed on one phone look like two prayed by strangers. We use these notes only to learn which meditations are prayed, and roughly where. The Scriptural Rosary, the Audio Rosary and the guided Rosary send nothing, and nothing else reaches us unless you write to us." : {
+    "Counts of what is prayed, and never who prayed it. When you finish a Rosary, the app sends one short note: which meditations they were, or else which form of the Rosary and which mysteries, whether it was said aloud, and the app's version. Our server keeps it with the time and an approximate city, region and country, looked up through ipapi.co from the address your phone connects from, and saves that address only in a shortened form.\n\nWhen you finish a prayer or an order of the Prayer Book, a day of a novena or of the Consecration, or a chapter of a book, when you play a chant, and when you open a day's Mass or one of the Hours of Prayer, the app says that one was, and its version, but never which. Our server adds one to that day's count, for the iPhone app and that version of it, and saves nothing else.\n\nNo name, account or device identifier goes with any of it, so two Rosaries prayed on one phone look like two prayed by strangers. We use the counts only to learn what is prayed, and roughly where. The prayers you write and the playlists you make are never reported, and nothing else reaches us unless you write to us." : {
       "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una breve nota, cuando terminas un Rosario rezado con meditaciones: cuáles meditaciones fueron, y si se rezó en voz alta. Nuestro servidor la guarda con la hora y una ciudad, región y país aproximados, obtenidos mediante ipapi.co a partir de la dirección desde la que se conecta tu teléfono, y guarda esa dirección solo en forma abreviada. No va con ella ningún nombre, cuenta ni identificador del dispositivo, así que dos Rosarios rezados en un mismo teléfono parecen rezados por dos desconocidos. Usamos estas notas solo para saber qué meditaciones se rezan, y más o menos dónde. El Rosario bíblico, el Rosario en audio y el Rosario guiado no envían nada, y nada más nos llega a menos que nos escribas."
+            "value" : "Cuentas de lo que se reza, y nunca de quién lo rezó. Cuando terminas un Rosario, la app envía una breve nota: cuáles meditaciones fueron, o bien qué forma del Rosario y qué misterios, si se rezó en voz alta, y la versión de la app. Nuestro servidor la guarda con la hora y una ciudad, región y país aproximados, obtenidos mediante ipapi.co a partir de la dirección desde la que se conecta tu teléfono, y guarda esa dirección solo en forma abreviada.\n\nCuando terminas una oración o una serie de oraciones del devocionario, un día de una novena o de la Consagración, o un capítulo de un libro, cuando escuchas un canto, y cuando abres la Misa de un día o una de las Horas de oración, la app dice que fue uno de ellos, y su versión, pero nunca cuál. Nuestro servidor suma uno a la cuenta de ese día, para la app de iPhone y esa versión, y no guarda nada más.\n\nNo va con nada de esto ningún nombre, cuenta ni identificador del dispositivo, así que dos Rosarios rezados en un mismo teléfono parecen rezados por dos desconocidos. Usamos las cuentas solo para saber qué se reza, y más o menos dónde. Las oraciones que escribes y las listas que haces nunca se envían, y nada más nos llega a menos que nos escribas."
           }
         }
       }

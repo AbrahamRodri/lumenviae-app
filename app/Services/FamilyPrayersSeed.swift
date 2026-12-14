@@ -55,11 +55,7 @@ enum FamilyPrayersSeed {
         #if DEBUG
             return ProcessInfo.processInfo.arguments.contains("-seedFamilyPrayers")
         #else
-            guard let result = try? await AppTransaction.shared else { return false }
-            switch result {
-            case .verified(let transaction), .unverified(let transaction, _):
-                return transaction.environment == .sandbox
-            }
+            return await AppBuild.storeEnvironment() == .sandbox
         #endif
     }
 
