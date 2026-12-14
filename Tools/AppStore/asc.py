@@ -1066,11 +1066,18 @@ def cmd_preview(args):
         client.write("PATCH", f"/v1/appPreviews/{pid}", {"data": {
             "type": "appPreviews", "id": pid,
             "attributes": {"uploaded": True, "sourceFileChecksum": md5_of(f)}}})
-        print("wait for Apple to process it (assetDeliveryState COMPLETE)")
+        print("wait for Apple to process it (assetDeliveryState and videoDeliveryState COMPLETE)")
         if not client.dry_run:
             def read():
-                d = client.get(f"/v1/appPreviews/{pid}")["data"]["attributes"].get("assetDeliveryState") or {}
+                a = client.get(f"/v1/appPreviews/{pid}")["data"]["attributes"]
+                d = a.get("assetDeliveryState") or {}
                 errors = "; ".join(e.get("description") or e.get("code", "") for e in d.get("errors") or [])
+                # The file is delivered before Apple has converted the video: wait for both,
+                # so the old preview is not deleted while the new one cannot yet be shown.
+                v = a.get("videoDeliveryState") or {}
+                if d.get("state") == "COMPLETE" and v.get("state") not in (None, "COMPLETE"):
+                    errors = "; ".join(e.get("description") or e.get("code", "") for e in v.get("errors") or [])
+                    return ("FAILED" if v.get("state") == "FAILED" else v.get("state")), errors
                 return d.get("state"), errors
             poll_until(read, f.name)
     except Fail:
