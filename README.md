@@ -66,7 +66,7 @@ Meditation sets come from the Lumen Viae API, listed under *Meditations* on each
 mysteries' page as a gallery or a ruled list, filtered by label (Inside the
 Scene, Saints, Reflections, Gospel, and any others the server adds), and pinned
 to the top at will. Authors include St. Alphonsus Liguori, St. John Henry
-Newman, Bl. Anne Catherine Emmerich, Ven. Fulton J. Sheen, and others.
+Newman, Bl. Anne Catherine Emmerich, Bl. Fulton J. Sheen, and others.
 
 ### Consecration to Mary
 

@@ -214,11 +214,11 @@ enum RosaryQuotes {
         ),
         RosaryQuote(
             text: "The Rosary is the book of the blind, where souls see and there enact the greatest drama of love the world has ever known.",
-            author: "Ven. Fulton J. Sheen",
+            author: "Bl. Fulton J. Sheen",
             source: "The World's First Love",
             spanish: SpanishQuote(
                 text: "El Rosario es el libro de los ciegos, en el que las almas ven y viven el mayor drama de amor que el mundo haya conocido jamás.",
-                author: "Venerable Fulton J. Sheen",
+                author: "Beato Fulton J. Sheen",
                 source: "El primer amor del mundo",
                 aiTranslated: true
             ),
