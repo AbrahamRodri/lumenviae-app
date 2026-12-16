@@ -400,7 +400,7 @@ final class AppRouter {
     /// screenshots (`Tools/AppStore/screenshots`): `missal`, `office`,
     /// `howToPray`, `explore`, `search[:prayers|chant]` (the one search,
     /// with the words of `LUMEN_VIAE_SEARCH` typed in), `spiritualReading`, `allMysteries`,
-    /// `settings`, `about`,
+    /// `settings`, `about`, `myPrayers`, `myPlaylist` (the first playlist's page),
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
@@ -435,6 +435,12 @@ final class AppRouter {
         case ("allMysteries", _): return (.allMysteries, nil)
         case ("settings", _): return (.settings, nil)
         case ("about", _): return (.about, nil)
+        case ("myPrayers", _): return (.myPrayers, nil)
+        // `myPlaylist`, the reader's first playlist's page (the family's
+        // morning prayer, with `-seedFamilyPrayers`)
+        case ("myPlaylist", _):
+            guard let first = MyPrayersStore.shared.playlists.first else { return nil }
+            return (.myPlaylist(id: first.id), nil)
         case ("mysteries", let c?): return (.meditationSelection(category: c), nil)
         case ("scripturalRosary", let c?): return (.scripturalRosary(c), nil)
         case ("rosaryAloud", let c?): return (.rosaryAloud(c), nil)

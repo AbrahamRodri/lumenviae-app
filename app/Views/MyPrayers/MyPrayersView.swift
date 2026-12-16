@@ -61,8 +61,8 @@ struct MyPrayersView: View {
                 .accessibilityLabel("Add")
             }
         }
-        .sheet(isPresented: $newPlaylist) {
-            MyPlaylistEditor().myPrayersSheet()
+        .newPlaylistPrompt(isPresented: $newPlaylist) { playlist in
+            router.push(.myPlaylist(id: playlist.id))
         }
         .sheet(isPresented: $newPrayer) {
             MyPrayerEditor().myPrayersSheet()
@@ -266,49 +266,211 @@ struct MyPrayersInvite: View {
 
 // MARK: - The shelf on the Prayers tab
 
-/// My Prayers on the Prayers tab, under the shortcuts: the reader's
-/// playlists as wide cards with PRAY, SEE ALL to the page. Before there
-/// are any, one line and the way to make the first.
+/// My Prayers on the Prayers tab: the reader's playlists and the prayers
+/// they wrote side by side as covers, and a + that asks which to make.
+/// SEE ALL opens the page. Before there are any, one line and the +.
 struct MyPrayersShelf: View {
     @Environment(AppRouter.self) private var router
 
     private let store = MyPrayersStore.shared
 
+    @State private var choosing = false
     @State private var newPlaylist = false
+    @State private var newPrayer = false
+    @State private var editing: CustomPrayer?
+
+    private var isEmpty: Bool { store.playlists.isEmpty && store.prayers.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PrayersShelfHeading(title: String(
-                localized: "My Prayers",
-                comment: "Prayers tab: the heading over the shelf of the reader's own prayers and playlists"
-            )) {
-                router.push(.myPrayers)
-            }
-            if store.playlists.isEmpty {
+            PrayersShelfHeading(
+                title: String(
+                    localized: "My Prayers",
+                    comment: "Prayers tab: the heading over the shelf of the reader's own prayers and playlists"
+                ),
+                seeAll: isEmpty ? nil : { router.push(.myPrayers) }
+            )
+            if isEmpty {
                 MyPrayersInvite(
                     line: String(
-                        localized: "Make a playlist of the prayers you say together, with your own words and pictures.",
+                        localized: "Gather the prayers you say together, or write one of your own.",
                         comment: "Prayers tab, My Prayers shelf: the invitation shown while the reader has nothing of their own"
                     ),
                     action: String(
-                        localized: "NEW PLAYLIST",
-                        comment: "My Prayers page: the button that makes a new playlist, in small capitals"
+                        localized: "BEGIN",
+                        comment: "Prayers tab, My Prayers shelf: the button that makes the reader's first playlist or prayer, in small capitals"
                     )
-                ) { newPlaylist = true }
+                ) { choosing = true }
             } else {
-                VStack(spacing: 10) {
-                    ForEach(store.playlists.prefix(3)) { playlist in
-                        MyPlaylistCard(playlist: playlist) {
-                            router.push(.myPlaylist(id: playlist.id))
-                        } pray: {
-                            router.push(.prayAlong(.playlist(playlist)))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(store.playlists) { playlist in
+                            MyPrayersCover(
+                                painting: MyPlaylistView.painting(of: playlist),
+                                title: playlist.displayName,
+                                note: PrayerBookView.prayerCount(MyPrayersStore.shared.resolvedPrayers(of: playlist).count)
+                            ) {
+                                router.push(.myPlaylist(id: playlist.id))
+                            }
+                            .contextMenu {
+                                if !playlist.prayerIDs.isEmpty {
+                                    Button {
+                                        router.push(.prayAlong(.playlist(playlist)))
+                                    } label: {
+                                        Label("Pray", image: "ph-play-fill")
+                                    }
+                                }
+                            }
                         }
+                        ForEach(store.prayers) { prayer in
+                            MyPrayersCover(
+                                painting: .prayer(prayer.prayerID),
+                                title: prayer.bookPrayer.title,
+                                note: String(localized: "My own", comment: "Prayers tab, My Prayers shelf: the note under a prayer the reader wrote")
+                            ) {
+                                router.push(.devotionPrayer(id: prayer.prayerID))
+                            }
+                            .contextMenu {
+                                Button { editing = prayer } label: {
+                                    Label("Edit", image: "ph-pencil-simple")
+                                }
+                            }
+                        }
+                        MyPrayersNewCover { choosing = true }
                     }
+                    .padding(.horizontal, 20)
+                }
+                .padding(.horizontal, -20)
+            }
+        }
+        .sheet(isPresented: $choosing) {
+            MyPrayersNewChoice { kind in
+                choosing = false
+                switch kind {
+                case .playlist: newPlaylist = true
+                case .prayer: newPrayer = true
                 }
             }
         }
-        .sheet(isPresented: $newPlaylist) {
-            MyPlaylistEditor().myPrayersSheet()
+        .newPlaylistPrompt(isPresented: $newPlaylist) { playlist in
+            router.push(.myPlaylist(id: playlist.id))
         }
+        .sheet(isPresented: $newPrayer) {
+            MyPrayerEditor().myPrayersSheet()
+        }
+        .sheet(item: $editing) { prayer in
+            MyPrayerEditor(existing: prayer).myPrayersSheet()
+        }
+    }
+}
+
+// MARK: - A cover
+
+/// A playlist or a prayer of the reader's on the shelf: its painting
+/// square, its name, a note
+struct MyPrayersCover: View {
+    let painting: PrayerBookPainting
+    let title: String
+    let note: String
+    let open: () -> Void
+
+    static let side: CGFloat = 112
+
+    var body: some View {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 0) {
+                PrayersPaintingThumb(painting: painting, width: Self.side, height: Self.side, radius: 14)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
+                    )
+                Text(title)
+                    .font(AppFonts.readingFont(16))
+                    .foregroundColor(AppColors.cream)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .padding(.top, 7)
+                Text(note)
+                    .font(AppFonts.readingItalicFont(13.5))
+                    .foregroundColor(AppColors.textSecondary)
+                    .lineLimit(1)
+            }
+            .frame(width: Self.side, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(note)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The + at the end of the shelf
+struct MyPrayersNewCover: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                AppIcon("ph-plus", size: 22)
+                Text("NEW")
+                    .font(AppFonts.labelFont(9.5))
+                    .tracking(2)
+            }
+            .foregroundColor(AppColors.gold)
+            .frame(width: MyPrayersCover.side, height: MyPrayersCover.side)
+            .background(RoundedRectangle(cornerRadius: 14).fill(AppColors.cardBackground))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(AppColors.gold.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityLabel("New playlist or prayer")
+    }
+}
+
+// MARK: - What to make
+
+/// The +'s one question: a playlist, or a prayer of one's own
+struct MyPrayersNewChoice: View {
+    enum Kind { case playlist, prayer }
+
+    let choose: (Kind) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button { choose(.playlist) } label: {
+                MyPrayersListRow(
+                    symbol: "ph-list",
+                    title: String(localized: "A Playlist", comment: "My Prayers' +: the choice that makes a playlist"),
+                    note: String(
+                        localized: "Prayers you say together, in your order",
+                        comment: "My Prayers' +: the note under A Playlist"
+                    )
+                ) { EmptyView() }
+            }
+            .buttonStyle(QuietGlyphButtonStyle())
+            Button { choose(.prayer) } label: {
+                MyPrayersListRow(
+                    symbol: "ph-pencil-simple",
+                    title: String(localized: "A Prayer of My Own", comment: "My Prayers' +: the choice that writes a prayer of one's own"),
+                    note: String(
+                        localized: "In your words, or your family's",
+                        comment: "My Prayers' +: the note under A Prayer of My Own"
+                    ),
+                    showsRule: false
+                ) { EmptyView() }
+            }
+            .buttonStyle(QuietGlyphButtonStyle())
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 24)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .presentationDetents([.height(200)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(AppColors.cardBackground)
+        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
     }
 }

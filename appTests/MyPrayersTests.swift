@@ -61,6 +61,25 @@ struct MyPrayersTests {
         #expect(book.playlists.first?.prayerIDs == ["glory_be"])
     }
 
+    @Test func aPlaylistIsChangedWhereItStandsAndKeptAtOnce() {
+        let book = store()
+        let playlist = book.newPlaylist(named: "  Evenings  ", with: ["memorare"])
+        book.add(["glory_be", "sign_of_cross"], to: playlist.id)
+        book.move(from: IndexSet(integer: 2), to: 0, in: playlist.id)
+        book.remove(at: IndexSet(integer: 2), from: playlist.id)
+
+        let again = store()
+        #expect(again.playlists.first?.name == "Evenings")
+        #expect(again.playlists.first?.prayerIDs == ["sign_of_cross", "memorare"])
+    }
+
+    @Test func aPrayerMayStandInAPlaylistTwice() {
+        let book = store()
+        let playlist = book.newPlaylist(named: "Bookends", with: ["sign_of_cross"])
+        book.add(["sign_of_cross"], to: playlist.id)
+        #expect(book.playlist(playlist.id)?.prayerIDs == ["sign_of_cross", "sign_of_cross"])
+    }
+
     @Test func aCustomPrayersIDNeverMeetsTheBooks() {
         let prayer = CustomPrayer(title: "T", text: "W")
         #expect(PrayerBook.prayer(prayer.prayerID) == nil)

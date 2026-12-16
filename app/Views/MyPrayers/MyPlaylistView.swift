@@ -2,10 +2,12 @@
 //  MyPlaylistView.swift
 //  Lumen Viae
 //
-//  One playlist of the reader's on its own page: its image at the head,
-//  its name, PRAY, and its prayers in order, each a row with its own
-//  painting. A row begins the playlist from that prayer. EDIT opens the
-//  playlist's editor (`MyPlaylistEditor`).
+//  One playlist of the reader's on its own page, changed where it
+//  stands: its image at the head (Change Picture), its name (a tap
+//  renames it), PRAY, and its prayers in order, each a row with its own
+//  painting. A row begins the playlist from that prayer; held, it moves;
+//  swiped, it comes out. Add Prayers opens the picker, whose taps go in
+//  at once. Every change is kept as it is made: there is no Save.
 //
 
 import SwiftUI
@@ -19,7 +21,14 @@ struct MyPlaylistView: View {
 
     private let store = MyPrayersStore.shared
 
-    @State private var editing = false
+    @State private var adding = false
+    @State private var choosingArt = false
+    @State private var renaming = false
+    @State private var draftName = ""
+    @State private var confirmingDelete = false
+    /// A new playlist opens on its picker once, so its first prayers are
+    /// a tap away
+    @State private var offeredPicker = false
 
     /// The image a playlist hangs: the one chosen, else its first
     /// prayer's painting
@@ -43,33 +52,141 @@ struct MyPlaylistView: View {
                 GoldBackButton()
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    editing = true
+                Menu {
+                    Button {
+                        startRenaming()
+                    } label: {
+                        Label("Rename", image: "ph-pencil-simple")
+                    }
+                    Button {
+                        choosingArt = true
+                    } label: {
+                        Label("Change Picture", image: "ph-image")
+                    }
+                    Button(role: .destructive) {
+                        confirmingDelete = true
+                    } label: {
+                        Label("Delete Playlist", image: "ph-trash")
+                    }
                 } label: {
-                    Text("EDIT")
-                        .font(AppFonts.labelFont(10))
-                        .tracking(2)
+                    AppIcon("ph-dots-three", size: 22)
                         .foregroundColor(AppColors.gold)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(QuietGlyphButtonStyle())
-                .accessibilityLabel("Edit playlist")
+                .accessibilityLabel("More")
+                .accessibilityHint("Rename, change picture, delete")
             }
         }
-        // Deleted from its editor: once the sheet is down, the page goes
-        // too, with nothing left to show
-        .sheet(isPresented: $editing, onDismiss: {
-            if store.playlist(playlistID) == nil { dismiss() }
-        }) {
-            MyPlaylistEditor(existing: store.playlist(playlistID)).myPrayersSheet()
+        .onAppear {
+            guard !offeredPicker else { return }
+            offeredPicker = true
+            if store.playlist(playlistID)?.prayerIDs.isEmpty == true { adding = true }
         }
+        .sheet(isPresented: $adding) {
+            MyPrayersPrayerPicker { ids in
+                store.add(ids, to: playlistID)
+            }
+            .myPrayersSheet()
+        }
+        .sheet(isPresented: $choosingArt) {
+            MyPrayersArtPicker(current: store.playlist(playlistID)?.art) { art in
+                guard var playlist = store.playlist(playlistID) else { return }
+                playlist.art = art
+                store.save(playlist)
+            }
+            .myPrayersSheet()
+        }
+        .alert(
+            String(localized: "Rename Playlist", comment: "A playlist's page: the title of the alert that renames it"),
+            isPresented: $renaming
+        ) {
+            TextField(
+                String(localized: "Family Morning Prayer", comment: "The alert that names a new playlist: the example name in its empty field"),
+                text: $draftName
+            )
+            Button(String(localized: "Cancel", comment: "Sheet header action that closes the sheet without saving"), role: .cancel) {}
+            Button(String(localized: "Save", comment: "Sheet header action that saves and closes the sheet")) {
+                guard var playlist = store.playlist(playlistID) else { return }
+                playlist.name = draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+                store.save(playlist)
+            }
+        }
+        .confirmationDialog("Delete this playlist?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                if let playlist = store.playlist(playlistID) { store.delete(playlist) }
+                dismiss()
+            }
+        } message: {
+            Text("Its prayers stay in the book and in My Prayers.")
+        }
+    }
+
+    private func startRenaming() {
+        draftName = store.playlist(playlistID)?.name ?? ""
+        renaming = true
     }
 
     private func page(_ playlist: PrayerPlaylist) -> some View {
         let prayers = store.resolvedPrayers(of: playlist)
 
-        return ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
+        return List {
+            head(playlist, count: prayers.count)
+                .plainListRow(top: 0)
+
+            if playlist.prayerIDs.isEmpty {
+                Text("This playlist has no prayers yet.")
+                    .font(AppFonts.readingItalicFont(15.5))
+                    .foregroundColor(AppColors.textSecondary)
+                    .plainListRow(top: 18)
+            }
+
+            ForEach(Array(playlist.prayerIDs.enumerated()), id: \.offset) { i, prayerID in
+                itemRow(playlist, index: i, prayerID: prayerID)
+                    .plainListRow(top: 0)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            store.remove(at: IndexSet(integer: i), from: playlistID)
+                        } label: {
+                            Text("Remove")
+                        }
+                    }
+            }
+            .onMove { store.move(from: $0, to: $1, in: playlistID) }
+
+            Button {
+                adding = true
+            } label: {
+                HStack(spacing: 12) {
+                    AppIcon("ph-plus", size: 14)
+                    Text("ADD PRAYERS")
+                        .font(AppFonts.labelFont(11))
+                        .tracking(2)
+                }
+                .foregroundColor(AppColors.gold)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(QuietGlyphButtonStyle())
+            .plainListRow(top: 4)
+            .moveDisabled(true)
+
+            if playlist.prayerIDs.count > 1 {
+                Text("Hold a prayer to move it. Swipe to take it out.")
+                    .font(AppFonts.readingItalicFont(13))
+                    .foregroundColor(AppColors.textSecondary)
+                    .plainListRow(top: 0)
+                    .padding(.bottom, 40)
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
+    }
+
+    private func head(_ playlist: PrayerPlaylist, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomTrailing) {
                 GeometryReader { proxy in
                     PrayersPaintingThumb(
                         painting: Self.painting(of: playlist),
@@ -82,64 +199,103 @@ struct MyPlaylistView: View {
                 }
                 .frame(height: 260)
 
-                Text("PLAYLIST · \(PrayerBookView.prayerCount(prayers.count).uppercased())")
-                    .font(AppFonts.labelFont(9.5))
-                    .tracking(2.2)
-                    .foregroundColor(AppColors.gold)
-                    .padding(.top, 18)
-
-                Text(playlist.displayName)
-                    .font(AppFonts.titleFont(28))
-                    .foregroundColor(AppColors.cream)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 4)
-
-                if !prayers.isEmpty {
-                    PrayersPrayButton(
-                        title: String(
-                            localized: "PRAY",
-                            comment: "A playlist's page: the button that prays it, in small capitals"
-                        ),
-                        spoken: String(
-                            localized: "Pray \(playlist.displayName)",
-                            comment: "VoiceOver: the button that prays a playlist of the reader's own, by its name"
-                        )
-                    ) {
-                        router.push(.prayAlong(.playlist(playlist)))
-                    }
-                    .padding(.top, 10)
+                Button {
+                    choosingArt = true
+                } label: {
+                    Text("CHANGE PICTURE")
+                        .font(AppFonts.labelFont(9.5))
+                        .tracking(1.8)
+                        .foregroundColor(AppColors.cream)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(Color.black.opacity(0.6)))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-
-                VStack(spacing: 0) {
-                    if prayers.isEmpty {
-                        MyPrayersInvite(
-                            line: String(
-                                localized: "This playlist has no prayers yet.",
-                                comment: "A playlist's page while it holds no prayer"
-                            ),
-                            action: String(
-                                localized: "ADD PRAYERS",
-                                comment: "A playlist's page while it holds no prayer: the button to add some, in small capitals"
-                            )
-                        ) {
-                            editing = true
-                        }
-                    }
-                    ForEach(Array(prayers.enumerated()), id: \.offset) { i, prayer in
-                        PrayersPictureRow(
-                            prayer: prayer,
-                            painting: .prayer(prayer.id),
-                            note: nil,
-                            showsRule: i < prayers.count - 1
-                        ) {
-                            router.push(.prayAlong(.playlist(playlist, startingAt: i)))
-                        }
-                    }
-                }
-                .padding(.top, 22)
+                .buttonStyle(QuietGlyphButtonStyle())
+                .padding(.trailing, 10)
+                .padding(.bottom, 4)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 56)
+
+            Text("PLAYLIST · \(PrayerBookView.prayerCount(count).uppercased())")
+                .font(AppFonts.labelFont(9.5))
+                .tracking(2.2)
+                .foregroundColor(AppColors.gold)
+                .padding(.top, 18)
+
+            Button(action: startRenaming) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(playlist.displayName)
+                        .font(AppFonts.titleFont(28))
+                        .foregroundColor(AppColors.cream)
+                        .multilineTextAlignment(.leading)
+                    AppIcon("ph-pencil-simple", size: 14)
+                        .foregroundColor(AppColors.gold.opacity(0.8))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(QuietGlyphButtonStyle())
+            .accessibilityLabel(playlist.displayName)
+            .accessibilityHint("Renames the playlist")
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 4)
+
+            if count > 0 {
+                PrayersPrayButton(
+                    title: String(
+                        localized: "PRAY",
+                        comment: "A playlist's page: the button that prays it, in small capitals"
+                    ),
+                    spoken: String(
+                        localized: "Pray \(playlist.displayName)",
+                        comment: "VoiceOver: the button that prays a playlist of the reader's own, by its name"
+                    )
+                ) {
+                    router.push(.prayAlong(.playlist(playlist)))
+                }
+                .padding(.top, 10)
+            }
         }
+        .padding(.bottom, 14)
+        .moveDisabled(true)
+    }
+
+    private func itemRow(_ playlist: PrayerPlaylist, index: Int, prayerID: String) -> some View {
+        let prayer = PrayAlongLaunch.resolve(prayerID)
+        // Where this place falls among the prayers that can still be
+        // prayed, so a row begins the playlist from itself
+        let start = playlist.prayerIDs.prefix(index).filter { PrayAlongLaunch.resolve($0) != nil }.count
+        return Button {
+            guard prayer != nil else { return }
+            router.push(.prayAlong(.playlist(playlist, startingAt: start)))
+        } label: {
+            MyPrayersListRow(
+                painting: .prayer(prayerID),
+                title: prayer?.listTitle
+                    ?? String(
+                        localized: "A prayer no longer kept",
+                        comment: "Playlist editor: a row whose prayer has been deleted or is no longer in the book"
+                    ),
+                note: CustomPrayer.uuid(in: prayerID) != nil
+                    ? String(localized: "My own", comment: "A playlist's page: the note under a prayer the reader wrote")
+                    : nil
+            ) {
+                AppIcon("ph-dots-six-vertical", size: 16)
+                    .foregroundColor(AppColors.textSecondary.opacity(0.55))
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(QuietGlyphButtonStyle())
+        .accessibilityHint(prayer == nil ? "" : "Prays the playlist from here")
+    }
+}
+
+private extension View {
+    /// A row of the playlist's page, on the page's own ground with no
+    /// separator of the list's
+    func plainListRow(top: CGFloat) -> some View {
+        listRowInsets(EdgeInsets(top: top, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }

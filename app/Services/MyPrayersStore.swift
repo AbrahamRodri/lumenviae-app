@@ -96,6 +96,37 @@ final class MyPrayersStore {
         write()
     }
 
+    /// Puts a prayer at the end of a playlist, where it is prayed last
+    func add(_ prayerIDs: [String], to playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }), !prayerIDs.isEmpty else { return }
+        playlists[index].prayerIDs.append(contentsOf: prayerIDs)
+        write()
+    }
+
+    /// Takes one place out of a playlist; the same prayer standing
+    /// elsewhere in it stays
+    func remove(at offsets: IndexSet, from playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }) else { return }
+        playlists[index].prayerIDs.remove(atOffsets: offsets)
+        write()
+    }
+
+    func move(from offsets: IndexSet, to destination: Int, in playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }) else { return }
+        playlists[index].prayerIDs.move(fromOffsets: offsets, toOffset: destination)
+        write()
+    }
+
+    /// A new playlist by the name given, holding the prayers given, kept
+    /// at once
+    @discardableResult
+    func newPlaylist(named name: String, with prayerIDs: [String] = []) -> PrayerPlaylist {
+        let playlist = PrayerPlaylist(
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines), prayerIDs: prayerIDs)
+        save(playlist)
+        return playlist
+    }
+
     func delete(_ playlist: PrayerPlaylist) {
         playlists.removeAll { $0.id == playlist.id }
         discardIfUnused(playlist.art)
