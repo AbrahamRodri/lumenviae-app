@@ -1,0 +1,182 @@
+[
+ {
+  "id": "word-01",
+  "area": "app",
+  "thread": "stillness",
+  "brief": "How a Rosary said aloud begins after the person taps Pray.",
+  "chosen": "The page opens dark, the painting comes up, and the voice waits about three seconds before its first word. Nothing to tap or read.",
+  "rejected": "The page opens with a line of invitation, 'Let us begin', and a Begin button. The voice starts when it is tapped.",
+  "source": "stillness: 'lets start with just the stillness before'"
+ },
+ {
+  "id": "word-02",
+  "area": "app",
+  "thread": "stillness",
+  "brief": "A playlist of several prayers said aloud one after another. Where the quiet opening goes.",
+  "chosen": "The quiet opening happens once, before the first prayer. The prayers after it follow with a short breath between them.",
+  "rejected": "The quiet opening happens before every prayer in the playlist, so each one begins the same way.",
+  "source": "stillness: 'Stillness once, at the start'"
+ },
+ {
+  "id": "word-03",
+  "area": "app",
+  "thread": "chant-lists",
+  "brief": "A card for a Latin chant in a library of chants.",
+  "chosen": "The card shows the chant's Latin name alone.",
+  "rejected": "The card shows the chant's Latin name, with its English meaning as a second line under it.",
+  "source": "prayers-chants: 'i also don't need for example the sub line just have it be latin names first'"
+ },
+ {
+  "id": "word-04",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A tile for a meditation set on a shelf: a painting with the set's name over it.",
+  "chosen": "Under the name the tile shows nothing more.",
+  "rejected": "Under the name the tile lists the set's kinds in small capitals, such as REFLECTIONS and SAINTS.",
+  "source": "loading-states: 'lets not show the reflections , saints , inside the scene under the title'"
+ },
+ {
+  "id": "word-05",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A filter tray opens when the funnel beside a section heading is tapped.",
+  "chosen": "The tray unfolds downward from the heading it belongs to.",
+  "rejected": "The tray fades in at its place below the heading.",
+  "source": "loading-states: the tray should unfold from the heading, not come from nowhere"
+ },
+ {
+  "id": "word-06",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "Where the singers' credit and licence go on the page of one chant.",
+  "chosen": "Not on the page. The licence is a row in the page's more menu, and the credit is in Sources and Credits.",
+  "rejected": "At the foot of the page, as two small lines under the player's controls, reached by scrolling.",
+  "source": "chant-player: 'should not need to scroll rid of the credits'"
+ },
+ {
+  "id": "word-07",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "How Learn (practise this chant by heart) is offered on a chant's page.",
+  "chosen": "As one more small glyph in the row of player tools, beside repeat and speed.",
+  "rejected": "As a labelled card under the player, 'Learn this chant by heart', with a line of explanation.",
+  "source": "chant-player: 'the learn should be simple icon'"
+ },
+ {
+  "id": "word-08",
+  "area": "app",
+  "thread": "my-prayers",
+  "brief": "Making a new playlist of prayers.",
+  "chosen": "One small dialog asks for a name and the playlist exists at once. Its page is then changed where it stands: rename, picture, drag to reorder, swipe to remove, Add Prayers where each tap adds at once.",
+  "rejected": "A sheet asks for a name, then a second sheet picks the prayers with Done, then Save. Later changes go through an Edit sheet.",
+  "source": "my-prayers: 'easier more streamline'; chose 'Build all four'"
+ },
+ {
+  "id": "word-09",
+  "area": "store",
+  "thread": "video",
+  "brief": "A video for the top of the app's store page.",
+  "chosen": "A composed cinematic piece: the title, the mysteries dealt out as cards, the saints, a prayer said aloud with beads lighting, the chant score.",
+  "rejected": "A clean screen recording of someone using the app from Home through a prayer.",
+  "source": "store-art: screen recordings 'stale'; wants a cinematic overview"
+ },
+ {
+  "id": "word-10",
+  "area": "store",
+  "thread": "video",
+  "brief": "Giving a painting some motion for a banner.",
+  "chosen": "A slow push-in on the painting with light rising, made by hand so nothing in the picture itself changes.",
+  "rejected": "An AI model animates the painting, so that figures, cloth and clouds move a little.",
+  "source": "elevenlabs-visuals: AI-animated paintings rejected; hand-made motion accepted"
+ },
+ {
+  "id": "word-11",
+  "area": "store",
+  "thread": "creative-assets",
+  "brief": "Three store images of different shapes (wide header, 3:2 search card, large universal image).",
+  "chosen": "One layout used on all three: the same painting, the same parts in the same places, scaled to each shape.",
+  "rejected": "A layout composed afresh for each shape, so each makes the best use of its own proportions.",
+  "source": "store-art: assets must be ONE identical layout on all three sizes"
+ },
+ {
+  "id": "word-12",
+  "area": "store",
+  "thread": "hero",
+  "brief": "A store image shows a row of five author portraits under the headline.",
+  "chosen": "The portraits stand with their names and no heading over the row.",
+  "rejected": "A small heading over the row says FROM THE SAINTS AND THEOLOGIANS.",
+  "source": "store-art: 'show don't tell' (no label line)"
+ },
+ {
+  "id": "word-13",
+  "area": "store",
+  "thread": "hero",
+  "brief": "The phone drawn in store images.",
+  "chosen": "A realistic phone with a titanium rim.",
+  "rejected": "A stylised thin dark phone outlined with a gold hairline, to match the app's gold.",
+  "source": "store-art: phone looked odd; redrawn realistic, no gold outline"
+ },
+ {
+  "id": "word-14",
+  "area": "app",
+  "thread": "pray-along",
+  "brief": "A prayer can be read in silence or heard aloud. How the person chooses.",
+  "chosen": "A small Silent | Audio switch sits in the page's head. The page starts silent.",
+  "rejected": "The first time, the page asks 'How would you like to pray?' with two large choices, and remembers the answer.",
+  "source": "android CLAUDE.md: SilentAudioSwitch, Abraham's pick of 16 Nov; no first-time question"
+ },
+ {
+  "id": "word-15",
+  "area": "app",
+  "thread": "pray-along",
+  "brief": "A prayer's page with a painting.",
+  "chosen": "The painting is held still behind the whole page under a soft veil with no edge, and the words stand over it.",
+  "rejected": "The painting is a framed plate at the top of the page, and the words begin beneath it.",
+  "source": "android CLAUDE.md: painting held still behind a veil with no edge (Abraham, 16 Nov)"
+ },
+ {
+  "id": "word-16",
+  "area": "app",
+  "thread": "credits",
+  "brief": "A quote by Fulton J. Sheen closes the Home page. Where his credit goes.",
+  "chosen": "His name under the quote; the publisher's credit line only on the Sources and Credits page.",
+  "rejected": "His name under the quote, and under that the publisher's credit line in small type.",
+  "source": "'keep it credit in the credit menu only' (5 Nov)"
+ },
+ {
+  "id": "word-17",
+  "area": "app",
+  "thread": "simple-rosary",
+  "brief": "Before a Rosary begins, what the person is asked.",
+  "chosen": "Nothing. Every Rosary is said aloud with the beads on screen, tappable but never required. One PRAY button.",
+  "rejected": "Two choices above PRAY: Audio (meditation only or whole Rosary) and Counting (on the screen or on my own rosary).",
+  "source": "'Yes, only Rosary': the simple Rosary"
+ },
+ {
+  "id": "word-18",
+  "area": "app",
+  "thread": "simple-rosary",
+  "brief": "A Rosary said aloud with no meditation read between the prayers. How it is offered among the ways to pray.",
+  "chosen": "As a row named No Meditation on the same choice page as the meditations.",
+  "rejected": "As its own feature, The Audio Rosary, with its own entry on Home.",
+  "source": "'audio rosary should just be say no meditation on the select screen'"
+ },
+ {
+  "id": "word-19",
+  "area": "app",
+  "thread": "finish",
+  "brief": "Where Done and Write a Reflection stand on the page after a finished Rosary.",
+  "chosen": "Both are present from the first frame: a gold Done pill, and Write a Reflection as a small line under it.",
+  "rejected": "They fade in after the page's opening animation ends, about two seconds in, so the moment is not crowded.",
+  "source": "finish-page: exit 'needs be be easy and always there'"
+ },
+ {
+  "id": "word-20",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The saint's quote on the page after a finished Rosary.",
+  "chosen": "The quote stands on the page with its author under it and nothing drawn round it.",
+  "rejected": "The quote sits in a rounded card with a hairline border and a large quotation mark above it.",
+  "source": "finish-page: quote with no box"
+ }
+]

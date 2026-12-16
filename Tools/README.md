@@ -187,3 +187,7 @@ A session working in this repo should:
   is introduced
 - keep the version current: run `Tools/dev asc versioning` at the start of
   release work and apply what it lists (see AppStore/README.md)
+
+## Tools/Taste
+
+Abraham's choices in one log (`decisions.jsonl`) and the evals that score a skill against them, starting with the design taste skill. See `Tools/Taste/README.md`.
