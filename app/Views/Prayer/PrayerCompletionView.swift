@@ -27,6 +27,7 @@ struct PrayerCompletionView: View {
     /// The system's rating sheet, asked for once the screen has stood a
     /// moment, and only as `ReviewPrompt` allows
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Whether the session has been recorded (to prevent duplicates)
     @State private var hasRecordedSession = false
@@ -64,7 +65,7 @@ struct PrayerCompletionView: View {
         // still speaking, and only as ReviewPrompt allows. Leaving the
         // screen first cancels it.
         .task {
-            try? await Task.sleep(for: ReviewPrompt.delay)
+            try? await Task.sleep(for: ReviewPrompt.delay(reduceMotion: reduceMotion))
             guard !Task.isCancelled, !showingJournalEditor else { return }
             askForReviewIfDue()
         }
