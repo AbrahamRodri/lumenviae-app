@@ -73,6 +73,12 @@ struct PrayAlongView: View {
     /// page's end, the Amen), so no prayer starts twice
     @State private var stillTask: Task<Void, Never>?
 
+    /// A turn let go of the waiting start before the recordings were in
+    /// hand: the turn that lands starts the voice. Kept apart from the
+    /// turn's own task, so a second turn inside the page's fade gap
+    /// still owes the start.
+    @State private var startOwed = false
+
     /// A prayer named in a direction ("Our Father, Hail Mary"), opened to read
     @State private var saidPrayer: PrayerPage.SaidPrayer?
     /// A novena's twin read a day at a time: the page chosen, nil until
@@ -1097,6 +1103,7 @@ struct PrayAlongView: View {
         isShowing = false
         stillTask?.cancel()
         stillTask = nil
+        startOwed = false
         store.prayAlongClosed(screenID)
         advanceTask?.cancel()
         advanceTask = nil
@@ -1120,6 +1127,7 @@ struct PrayAlongView: View {
     /// the prayer as one asked for while it was on its way, and a page
     /// turned in it is the turn's to say.
     private func startVoice(stillSince: Date? = nil, ringsBell: Bool = false) {
+        startOwed = false
         turn.turnBegan()
         let task = Task { @MainActor in
             if case .ready = voice.state {} else {
@@ -1244,7 +1252,7 @@ struct PrayAlongView: View {
         advanceTask = nil
         // A turn in the stillness is the voice's start: said with the turn
         // if the recordings are in hand, else once they are
-        let wasStill = letGoOfStillness()
+        if letGoOfStillness() { startOwed = true }
         // A turn asked for is a turn wanted sounding, whatever was held
         turn.reset()
         if aloud { turn.turnBegan() }
@@ -1258,8 +1266,9 @@ struct PrayAlongView: View {
             index = target
             withAnimation(Motion.pageFadeIn) { pageOpacity = 1 }
             if isShowing, aloud, case .ready = voice.state {
+                startOwed = false
                 await playCurrent()
-            } else if isShowing, aloud, wasStill {
+            } else if isShowing, aloud, startOwed {
                 startVoice()
             } else {
                 turn.arrived()
