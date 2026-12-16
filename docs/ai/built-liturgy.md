@@ -38,7 +38,19 @@
   and not the Mass. It once collapsed on a threshold-triggered animation
   (96 down / 44 back): the text slid under a plate that stood still, then
   the rail leapt a plate's height while the plate's words hung fading
-  behind it — never bring that back. Only the chrome's crossfade of the
+  behind it — never bring that back. The section under the header and
+  the chrome's crossfade are kept in the same observable and read only by
+  the header's small views (`ReaderRail`, `ReaderProgressLine`, the
+  chrome's centre), shared with the Office, never by the reader's body: a
+  new section once laid the whole Mass out again mid-scroll and the rail
+  stuttered. The rail and the progress line follow on `Motion.follow`, a
+  spring with no bounce that keeps its speed when the section changes
+  again mid-flight; a section is held until its top is 12pt back under
+  the line (`ReaderSectionSpy`), so a page resting on a boundary does not
+  flicker. The header's ground (`ReaderHeaderGround`) is whole down to the
+  progress line with an 18pt dissolve beneath it; it was once a share of
+  the header's whole height and the reading showed through behind the
+  rail's names. Only the chrome's crossfade of the
   date pill into the feast's name keeps a threshold, with hysteresis
   (shown at half the plate, hidden again below three-tenths); a jump-to-section rail, a 1pt progress line,
   and optional posture cues (STAND · SIT · KNEEL) ride below, with the
@@ -113,8 +125,8 @@
   Explore, the Chapel's Liturgy tile and the Pray tray. Served by our own API's `/office/*` endpoints
   (`GET /office/:date`, `/office/:date/:hour`, `/office/calendar/:year/:month`,
   `/office/versions`), which the Phoenix app assembles from the Divinum
-  Officium engine — in production a private, self-hosted Fly app
-  (`lumenviae-office`, via `DIVINUM_OFFICIUM_BASE_URL`; see the backend's
+  Officium engine — in production a private copy beside the API on its
+  server (via `DIVINUM_OFFICIUM_BASE_URL`; see the backend's
   `docs/OFFICE_API.md`) — and parses into JSON. So `OfficeAPIService` is a
   separate client from `APIService`: an upstream engine outage
   (`office_unavailable`, retryable) must never look like the Rosary content

@@ -91,8 +91,8 @@ struct LaunchView: View {
             }
 
             // Warm the API and prefetch today's meditation sets so the
-            // Pray button starts instantly. Fire-and-forget: a Fly.io cold
-            // start can take many seconds and must not hold the splash
+            // Pray button starts instantly. Fire-and-forget: a slow
+            // connection can take many seconds and must not hold the splash
             // hostage — the Pray button shows a spinner if tapped early.
             MeditationCacheService.shared.startPrefetch(category: ScheduleService.categoryForToday())
 

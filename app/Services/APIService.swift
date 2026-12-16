@@ -101,8 +101,8 @@ final class APIService {
 
     /// The session parameter allows injecting a mock session for testing.
     /// The default session fails fast (15s) instead of URLSession's 60s —
-    /// the API sleeps on Fly.io, and a hung cold start should surface as a
-    /// retryable error, not a minute-long spinner.
+    /// a hung request (a weak signal, the server mid-deploy) should surface
+    /// as a retryable error, not a minute-long spinner.
     /// `isTestBuild` says whether what is reported is marked as a test.
     init(session: URLSession? = nil, isTestBuild: @escaping () async -> Bool = AppBuild.isTest) {
         self.isTestBuild = isTestBuild
@@ -304,8 +304,8 @@ final class APIService {
     // MARK: - Private Helpers
 
     /// Performs a GET request with one retry for transient failures —
-    /// the first request to a sleeping Fly.io machine often wakes it just
-    /// in time for the second.
+    /// a dropped connection or a server mid-deploy is usually back in time
+    /// for the second.
     ///
     /// Only connection-shaped errors retry: a 404, a decoding failure, or
     /// a cancelled task must fail immediately, once. The un-optional
