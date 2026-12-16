@@ -137,12 +137,12 @@ struct ChantShelfPagesTests {
         // The simple Salve Regina beside the solemn
         let salve = ChantCatalog.chant("salve_regina_simple")!
         #expect(ChantBrowseScope.rowSaysSetting(of: salve, under: ["Songs to Mary", nil, nil]))
-        // No heading of the Easter shelf says "feast poem"
-        let sequences = ChantBrowseScope.group("easter")
-        let poem = (sequences.chants ?? []).first { $0.settingMidLine != nil }
+        // No heading of the Holy Spirit's shelf says "feast poem"
+        let shelf = ChantBrowseScope.group("holy_spirit")
+        let poem = (shelf.chants ?? []).first { $0.id == "veni_sancte_spiritus" }
         #expect(poem != nil)
         if let poem {
-            #expect(ChantBrowseScope.rowSaysSetting(of: poem, under: [sequences.title, nil, nil]))
+            #expect(ChantBrowseScope.rowSaysSetting(of: poem, under: [shelf.title, nil, nil]))
         }
     }
 }
