@@ -39,11 +39,18 @@ enum ScreenSnapshot {
         "Snapshot baselines are recorded on the iOS \(recordedOn.major).\(recordedOn.minor) simulator"
 
     /// iPhone 17 Pro: 402 x 874 points at 3x, as the phone draws it.
-    static let iPhone17Pro = ViewImageConfig(
-        safeArea: UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0),
-        size: CGSize(width: 402, height: 874),
-        traits: UITraitCollection { traits in
-            traits.displayScale = 3
+    static let iPhone17Pro = phone(
+        size: CGSize(width: 402, height: 874), safeArea: UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0), scale: 3)
+
+    /// iPhone SE, the smallest phone the app runs on: 375 x 667 points at
+    /// 2x. The page is drawn under the simulator's own 54-point status bar,
+    /// not the SE's 20, so it has a little less room here than on the phone
+    static let iPhoneSE = phone(
+        size: CGSize(width: 375, height: 667), safeArea: UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0), scale: 2)
+
+    private static func phone(size: CGSize, safeArea: UIEdgeInsets, scale: CGFloat) -> ViewImageConfig {
+        ViewImageConfig(safeArea: safeArea, size: size, traits: UITraitCollection { traits in
+            traits.displayScale = scale
             // sRGB, so a wide-gamut painting is drawn the same on every run
             traits.displayGamut = .SRGB
             traits.userInterfaceStyle = .dark
@@ -51,8 +58,8 @@ enum ScreenSnapshot {
             traits.horizontalSizeClass = .compact
             traits.verticalSizeClass = .regular
             traits.preferredContentSizeCategory = .large
-        }
-    )
+        })
+    }
 
     private static var paintingsPreloaded = false
 
@@ -74,6 +81,7 @@ enum ScreenSnapshot {
     static func assertScreen(
         _ view: some View,
         named name: String,
+        on phone: ViewImageConfig = iPhone17Pro,
         fileID: StaticString = #fileID,
         file filePath: StaticString = #filePath,
         testName: String = #function,
@@ -96,7 +104,7 @@ enum ScreenSnapshot {
 
         assertSnapshot(
             of: UIHostingController(rootView: screen),
-            as: screenImage,
+            as: screenImage(on: phone),
             named: name,
             fileID: fileID,
             file: filePath,
@@ -109,17 +117,17 @@ enum ScreenSnapshot {
     /// The page drawn on the phone's frame, given a moment for its
     /// `onAppear` work to land, then stored at 2x in 8-bit sRGB: a 3x
     /// wide-colour PNG of a painted page runs to 12 MB, this to a fifth.
-    private static let screenImage: Snapshotting<UIViewController, UIImage> = {
+    private static func screenImage(on phone: ViewImageConfig) -> Snapshotting<UIViewController, UIImage> {
         let drawn = Snapshotting<UIViewController, UIImage>.wait(
             for: 0.3,
-            on: .image(on: iPhone17Pro)
+            on: .image(on: phone)
         )
         return Snapshotting(
             pathExtension: "png",
             diffing: .image(precision: 0.9999, perceptualPrecision: 0.98, scale: storedScale),
             asyncSnapshot: { controller in drawn.snapshot(controller).map(stored) }
         )
-    }()
+    }
 
     private nonisolated static let storedScale: CGFloat = 2
 
