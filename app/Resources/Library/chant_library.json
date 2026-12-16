@@ -1,12 +1,10 @@
 {
-  "version": "660c6de6907c7960",
-  "updated_at": "2026-12-16T15:47:32Z",
   "chants": [
     {
       "audio": {
         "bytes": 537061,
         "sha256": "05bdf63a8779110be5e0ef5bd4d30e94dff262056741f21861cf3cdeaa63477f",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/salve_regina_simple-05bdf63a8779.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/salve_regina_simple-05bdf63a8779.m4a"
       },
       "detail": "The evening song to Mary from Trinity Sunday to Advent, and the Rosary's close",
       "duration": 130.8,
@@ -138,7 +136,7 @@
             0.8304,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-salve-regina-simple-8748a1058c7c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-salve-regina-simple-8748a1058c7c.lvscore"
         }
       ],
       "setting": "Simple melody",
@@ -148,7 +146,7 @@
       "audio": {
         "bytes": 791979,
         "sha256": "f20427ca11ddfa22247e7ff3e892090812985e94598f2995addf40c298018b57",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/salve_regina_solemn-f20427ca11dd.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/salve_regina_solemn-f20427ca11dd.m4a"
       },
       "detail": "The same song in its older, richer melody",
       "duration": 192.0,
@@ -312,7 +310,7 @@
             0.8284,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-salve-regina-solemne-221f557e4e74.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-salve-regina-solemne-221f557e4e74.lvscore"
         }
       ],
       "setting": "Solemn melody",
@@ -322,7 +320,7 @@
       "audio": {
         "bytes": 315009,
         "sha256": "5a6c9b015e1a9f11ca18c755dd4c598e7752907ebe814f1d649284769c97a115",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/alma_redemptoris_simple-5a6c9b015e1a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/alma_redemptoris_simple-5a6c9b015e1a.m4a"
       },
       "detail": "The evening song to Mary from Advent to February 2",
       "duration": 76.6,
@@ -404,7 +402,7 @@
             0.7483,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-alma-redemptoris-mater-simple-aa4d18d74483.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-alma-redemptoris-mater-simple-aa4d18d74483.lvscore"
         }
       ],
       "setting": "Simple melody",
@@ -414,7 +412,7 @@
       "audio": {
         "bytes": 450019,
         "sha256": "f7affc6ff62bc6247ee1eb700b6616a796b9d2657f0abb45a5a750c2e8bcbaae",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/alma_redemptoris-f7affc6ff62b.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/alma_redemptoris-f7affc6ff62b.m4a"
       },
       "detail": "The same song in its older, richer melody",
       "duration": 108.9,
@@ -529,7 +527,7 @@
             0.8059,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-alma-redemptoris-mater-solemne-7b512ac4f594.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-alma-redemptoris-mater-solemne-7b512ac4f594.lvscore"
         }
       ],
       "setting": "Solemn melody",
@@ -539,7 +537,7 @@
       "audio": {
         "bytes": 217782,
         "sha256": "04cf3a52d26ddacc0e8bd744f1b72055b3422cc7b57319f41fcd60666124315a",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_regina_simple-04cf3a52d26d.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_regina_simple-04cf3a52d26d.m4a"
       },
       "detail": "The evening song to Mary from February 2 to Holy Week",
       "duration": 52.8,
@@ -612,7 +610,7 @@
             0.6716,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-regina-caelorum-simple-40aa2ca1c5b1.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-regina-caelorum-simple-40aa2ca1c5b1.lvscore"
         }
       ],
       "setting": "Simple melody",
@@ -622,7 +620,7 @@
       "audio": {
         "bytes": 373253,
         "sha256": "f4d7de2bb84776188f4e51a581ff581063903901ee503d45f0b1f2b7bc40ade3",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_regina_solemn-f4d7de2bb847.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_regina_solemn-f4d7de2bb847.m4a"
       },
       "detail": "The same song in its solemn melody",
       "duration": 91.1,
@@ -704,7 +702,7 @@
             0.7558,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-regina-caelorum-f27bb3c8c8e5.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-regina-caelorum-f27bb3c8c8e5.lvscore"
         }
       ],
       "setting": "Solemn melody",
@@ -714,7 +712,7 @@
       "audio": {
         "bytes": 179983,
         "sha256": "c74f264a21c03cc606c803bdafeee51bf97fee38f1ab05637650275997bb84cf",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/regina_caeli_simple-c74f264a21c0.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/regina_caeli_simple-c74f264a21c0.m4a"
       },
       "detail": "The song to Mary for the fifty days of Easter, sung in place of the Angelus",
       "duration": 43.5,
@@ -770,7 +768,7 @@
             0.4864,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-regina-caeli-simple-d5a87d073db8.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-regina-caeli-simple-d5a87d073db8.lvscore"
         }
       ],
       "setting": "Simple melody",
@@ -780,7 +778,7 @@
       "audio": {
         "bytes": 393247,
         "sha256": "fdcf3b5672b20af092e4d54cc2d262d6a6bbda3ed26045283969cee897ddb18b",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/regina_caeli_solemn-fdcf3b5672b2.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/regina_caeli_solemn-fdcf3b5672b2.m4a"
       },
       "detail": "The same song in its solemn melody",
       "duration": 95.7,
@@ -862,7 +860,7 @@
             0.75,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-regina-caeli-solemne-137e6e7cd792.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-regina-caeli-solemne-137e6e7cd792.lvscore"
         }
       ],
       "setting": "Solemn melody",
@@ -872,7 +870,7 @@
       "audio": {
         "bytes": 215687,
         "sha256": "07c92536ff12ba45b104b683853be2682279ca60745383583c0ed53b36960697",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/sub_tuum-07c92536ff12.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/sub_tuum-07c92536ff12.m4a"
       },
       "detail": "The oldest prayer to Mary that survives",
       "duration": 52.3,
@@ -929,7 +927,7 @@
             0.6631,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-sub-tuum-praesidium-18ae73f5fd0c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-sub-tuum-praesidium-18ae73f5fd0c.lvscore"
         }
       ],
       "setting": null,
@@ -939,10 +937,10 @@
       "audio": {
         "bytes": 722705,
         "sha256": "891e481f9d8bcffc811fc3e93ade5e731b309df005923be637ab8c5cdbbf342a",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_maris_stella_feasts-891e481f9d8b.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_maris_stella_feasts-891e481f9d8b.m4a"
       },
       "detail": "The evening hymn of her feasts, in its best-known melody",
-      "duration": 180,
+      "duration": 180.0,
       "english_title": "Hail, Star of the Sea",
       "group_id": "ourLady",
       "id": "ave_maris_stella_feasts",
@@ -1194,7 +1192,7 @@
             0.8956,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-maris-stella-3d15c8e8d0dd.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-maris-stella-3d15c8e8d0dd.lvscore"
         }
       ],
       "setting": "Feast-day melody",
@@ -1204,10 +1202,10 @@
       "audio": {
         "bytes": 543062,
         "sha256": "c9d8730591ee1bbb0a6d9d5e866ba56f75790ac51db5100d54155b7126c2a3f7",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_maris_stella-c9d8730591ee.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_maris_stella-c9d8730591ee.m4a"
       },
       "detail": "The evening hymn of her Office on Saturday",
-      "duration": 132,
+      "duration": 132.0,
       "english_title": "Hail, Star of the Sea",
       "group_id": "ourLady",
       "id": "ave_maris_stella",
@@ -1354,7 +1352,7 @@
             0.874,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-maris-stella-off-bmv-in-sabb-241028fea917.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-maris-stella-off-bmv-in-sabb-241028fea917.lvscore"
         }
       ],
       "setting": "Saturday melody",
@@ -1364,7 +1362,7 @@
       "audio": {
         "bytes": 576946,
         "sha256": "a26f1cf44ee6ff9893e1703736a1ac5b5212df7062b4df9bcf6e2f81d7f28533",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/quem_terra-a26f1cf44ee6.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/quem_terra-a26f1cf44ee6.m4a"
       },
       "detail": "A hymn of Our Lady's feasts: the Lord of all things carried in the Virgin's womb",
       "duration": 143.1,
@@ -1560,7 +1558,7 @@
             0.8812,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-quem-terra-pontus-sidera-7401269d1d16.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-quem-terra-pontus-sidera-7401269d1d16.lvscore"
         }
       ],
       "setting": null,
@@ -1570,7 +1568,7 @@
       "audio": {
         "bytes": 944351,
         "sha256": "f590ec2c56d5fb76f3b140b42c4df22c96fe5553ac978b96b1ee9388ba7fdbf7",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/omni_die-f590ec2c56d5.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/omni_die-f590ec2c56d5.m4a"
       },
       "detail": "A medieval hymn of praise to Mary, for every day",
       "duration": 230.1,
@@ -1990,7 +1988,7 @@
             0.9388,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-omni-die-dic-mariae-ed7d71e100b9.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-omni-die-dic-mariae-ed7d71e100b9.lvscore"
         }
       ],
       "setting": null,
@@ -2000,10 +1998,10 @@
       "audio": {
         "bytes": 487820,
         "sha256": "1f394df2a395456150aaf321c4c00350b9b8a7c71532596b20f2230afc6db34f",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/concordi_laetitia-1f394df2a395.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/concordi_laetitia-1f394df2a395.m4a"
       },
       "detail": "A hymn to Mary for the Easter season, rejoicing in her Son risen",
-      "duration": 120,
+      "duration": 120.0,
       "english_title": "With Joy in One Accord",
       "group_id": "seasons",
       "id": "concordi_laetitia",
@@ -2236,7 +2234,7 @@
             0.8763,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-concordi-laetitia-83643b349604.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-concordi-laetitia-83643b349604.lvscore"
         }
       ],
       "setting": null,
@@ -2246,7 +2244,7 @@
       "audio": {
         "bytes": 594926,
         "sha256": "ae43c2a4a3ac2f14581d8f6d0bba1f90c7de5bb9db6c9d9fe647e97a59150260",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/magnificat-ae43c2a4a3ac.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/magnificat-ae43c2a4a3ac.m4a"
       },
       "detail": "Mary's own song, sung at evening prayer every day",
       "duration": 145.5,
@@ -2454,7 +2452,7 @@
             0.4691,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-sapientia-magnificat-2-282596698eb6.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-sapientia-magnificat-2-282596698eb6.lvscore"
         }
       ],
       "setting": null,
@@ -2464,10 +2462,10 @@
       "audio": {
         "bytes": 436939,
         "sha256": "e43e02b950cf3284ac68e3dc33fc5e80ba72bdedd8f99b081cd599f1b48740be",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/tota_pulchra-e43e02b950cf.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/tota_pulchra-e43e02b950cf.m4a"
       },
       "detail": "In honour of the Immaculate Conception: Mary, conceived without sin",
-      "duration": 108,
+      "duration": 108.0,
       "english_title": "Thou Art All Fair",
       "group_id": "ourLady",
       "id": "tota_pulchra",
@@ -2604,7 +2602,7 @@
             0.8392,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-tota-pulchra-es-maria-web-082a05bbe909.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-tota-pulchra-es-maria-web-082a05bbe909.lvscore"
         }
       ],
       "setting": null,
@@ -2614,10 +2612,10 @@
       "audio": {
         "bytes": 693304,
         "sha256": "56f3159cfc0388a3113bceea7b783d779e6af42ae9070595a0323a27ba24aa6e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/flos_carmeli-56f3159cfc03.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/flos_carmeli-56f3159cfc03.m4a"
       },
       "detail": "The feast poem of Our Lady of Mount Carmel",
-      "duration": 168,
+      "duration": 168.0,
       "english_title": "Flower of Carmel",
       "group_id": "ourLady",
       "id": "flos_carmeli",
@@ -2965,7 +2963,7 @@
             0.8858,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-flos-carmeli-w-39a2aeafb1ee.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-flos-carmeli-w-39a2aeafb1ee.lvscore"
         }
       ],
       "setting": null,
@@ -2975,10 +2973,10 @@
       "audio": {
         "bytes": 1333636,
         "sha256": "06314150fced4954602f35cbeb948e0f84d982662ce50631459386b79d390e03",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/stabat_mater-06314150fced.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/stabat_mater-06314150fced.m4a"
       },
       "detail": "The feast poem of the Seven Sorrows of Mary",
-      "duration": 330,
+      "duration": 330.0,
       "english_title": "The Mother Stood",
       "group_id": "seasons",
       "id": "stabat_mater",
@@ -3506,7 +3504,7 @@
             0.9544,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-stabat-mater-seq-ddd2925f9c6f.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-stabat-mater-seq-ddd2925f9c6f.lvscore"
         }
       ],
       "setting": "Feast poem",
@@ -3516,7 +3514,7 @@
       "audio": {
         "bytes": 2594704,
         "sha256": "79f613a1dfcc9b57c6233da53f9f54ba0414ce12ba6e3597072e3e4b1c0992b4",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/litany_loreto-79f613a1dfcc.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/litany_loreto-79f613a1dfcc.m4a"
       },
       "detail": "With its closing verse and prayer",
       "duration": 636.4,
@@ -4628,7 +4626,7 @@
             0.4842,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-lauretanae-1-kyrie-0917c1e17dbd.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-1-kyrie-0917c1e17dbd.lvscore"
         },
         {
           "aspect_ratio": 7.4264,
@@ -4639,7 +4637,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-lauretanae-2-pater-22b9fe76aab9.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-2-pater-22b9fe76aab9.lvscore"
         },
         {
           "aspect_ratio": 7.4265,
@@ -4650,7 +4648,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-lauretanae-3-sancta-maria-207b627c36c7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-3-sancta-maria-207b627c36c7.lvscore"
         },
         {
           "aspect_ratio": 7.4265,
@@ -4661,7 +4659,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-lauretanae-4-mater-christi-30e00beae91c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-4-mater-christi-30e00beae91c.lvscore"
         },
         {
           "aspect_ratio": 2.4138,
@@ -4674,7 +4672,7 @@
             0.6621,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-lauretanae-5-agnus-d3fe68e87372.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-5-agnus-d3fe68e87372.lvscore"
         },
         {
           "aspect_ratio": 3.9357,
@@ -4686,7 +4684,7 @@
             0.451,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-vers-alt-ora-pro-nobis-26838831a84d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-ora-pro-nobis-26838831a84d.lvscore"
         },
         {
           "aspect_ratio": 1.9268,
@@ -4700,7 +4698,7 @@
             0.7426,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-or-concede-nos-famulos-53ebb57f8600.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-or-concede-nos-famulos-53ebb57f8600.lvscore"
         }
       ],
       "setting": null,
@@ -4710,7 +4708,7 @@
       "audio": {
         "bytes": 527868,
         "sha256": "5b97fe2719018b1c675468c151e57adc734d23e59f011d0887a782d7a0372457",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/memorare-5b97fe271901.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/memorare-5b97fe271901.m4a"
       },
       "detail": "St Bernard's prayer, set to chant",
       "duration": 128.3,
@@ -4834,7 +4832,7 @@
             0.8452,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-memorare-1-fcf008c7939c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-memorare-1-fcf008c7939c.lvscore"
         }
       ],
       "setting": null,
@@ -4844,10 +4842,10 @@
       "audio": {
         "bytes": 230198,
         "sha256": "99df4eb1fc2fb42907e758618a4342d2ed4d431046a686741e62565440f0d36e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_maria_antiphon-99df4eb1fc2f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_maria_antiphon-99df4eb1fc2f.m4a"
       },
       "detail": "Sung at Mass on the last Sunday of Advent",
-      "duration": 57,
+      "duration": 57.0,
       "english_title": "Hail Mary",
       "group_id": "ourLady",
       "id": "ave_maria_antiphon",
@@ -4915,7 +4913,7 @@
             0.6681,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-maria-antiphona-77eea7cb3337.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-maria-antiphona-77eea7cb3337.lvscore"
         }
       ],
       "setting": "Short chant",
@@ -4925,10 +4923,10 @@
       "audio": {
         "bytes": 1918541,
         "sha256": "17ab812e2e4856b6a1618a48f84a02f93d3dc51baae5f68b05b1d8e1cead42d3",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/salve_mater-17ab812e2e48.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/salve_mater-17ab812e2e48.m4a"
       },
       "detail": "A hymn to Mary with a refrain for all to sing",
-      "duration": 463,
+      "duration": 463.0,
       "english_title": "Hail, Mother of Mercy",
       "group_id": "ourLady",
       "id": "salve_mater",
@@ -5498,7 +5496,7 @@
             0.9418,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-salve-mater-3b0d6946a3be.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-salve-mater-3b0d6946a3be.lvscore"
         }
       ],
       "setting": null,
@@ -5508,10 +5506,10 @@
       "audio": {
         "bytes": 365287,
         "sha256": "dea13773edf94efeba1a8bee834974707aeaa8cff41b7ed6253177a961ed1b33",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/inviolata-dea13773edf9.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/inviolata-dea13773edf9.m4a"
       },
       "detail": "A hymn to Mary, ever a virgin",
-      "duration": 90,
+      "duration": 90.0,
       "english_title": "Inviolate",
       "group_id": "ourLady",
       "id": "inviolata",
@@ -5631,7 +5629,7 @@
             0.7983,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-inviolata-3d99972d4af6.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-inviolata-3d99972d4af6.lvscore"
         }
       ],
       "setting": null,
@@ -5641,7 +5639,7 @@
       "audio": {
         "bytes": 484820,
         "sha256": "d85a793026cbb0ea9e46b9463aa3f4943e27b7accc888e5bb5f2a07f2ddd47b4",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_gloriosa-d85a793026cb.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_gloriosa-d85a793026cb.m4a"
       },
       "detail": "The morning hymn of Mary's feasts",
       "duration": 119.1,
@@ -5803,7 +5801,7 @@
             0.8347,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-gloriosa-virginum-1b91c843402c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-gloriosa-virginum-1b91c843402c.lvscore"
         }
       ],
       "setting": null,
@@ -5813,10 +5811,10 @@
       "audio": {
         "bytes": 1448759,
         "sha256": "230021801c1fb8ac03cd245d142e408c5243b932e0b759ad5e7b984fffcb0101",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/te_matrem-230021801c1f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/te_matrem-230021801c1f.m4a"
       },
       "detail": "A song of praise to Mary, in the form of the Te Deum",
-      "duration": 360,
+      "duration": 360.0,
       "english_title": "We Praise Thee as Mother",
       "group_id": "ourLady",
       "id": "te_matrem",
@@ -6135,7 +6133,7 @@
             0.9524,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-te-matrem-laudamus-daf2b39ac2f3.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-te-matrem-laudamus-daf2b39ac2f3.lvscore"
         }
       ],
       "setting": null,
@@ -6145,7 +6143,7 @@
       "audio": {
         "bytes": 67805,
         "sha256": "8e32839d32672b58e33398198a26f474ff9fda3db2cff27c0a6349cef50e508a",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/in_nomine_patris-8e32839d3267.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/in_nomine_patris-8e32839d3267.m4a"
       },
       "detail": "How a sung Rosary begins and ends",
       "duration": 17.7,
@@ -6184,7 +6182,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-in-nomine-patris-0dc2a762ffcb.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-in-nomine-patris-0dc2a762ffcb.lvscore"
         }
       ],
       "setting": null,
@@ -6194,7 +6192,7 @@
       "audio": {
         "bytes": 721475,
         "sha256": "1e0c4c68e69fecae753937502ef23c9278660d781c384b0e8607f7677a6dcbbe",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/credo_in_deum-1e0c4c68e69f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/credo_in_deum-1e0c4c68e69f.m4a"
       },
       "detail": "On the crucifix",
       "duration": 175.1,
@@ -6409,7 +6407,7 @@
             0.8908,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-credo-in-deum-499f95ca21dd.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-credo-in-deum-499f95ca21dd.lvscore"
         }
       ],
       "setting": null,
@@ -6419,10 +6417,10 @@
       "audio": {
         "bytes": 225214,
         "sha256": "53772a62769f87b5e2a468196c548d0b49eb3a54935f6f858bae69d9e95eeb1b",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/pater_noster-53772a62769f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/pater_noster-53772a62769f.m4a"
       },
       "detail": "On each large bead",
-      "duration": 56,
+      "duration": 56.0,
       "english_title": "Our Father",
       "group_id": "rosary",
       "id": "pater_noster",
@@ -6510,7 +6508,7 @@
             0.8004,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-pater-noster-725f2dd73c00.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-pater-noster-725f2dd73c00.lvscore"
         }
       ],
       "setting": null,
@@ -6520,10 +6518,10 @@
       "audio": {
         "bytes": 154811,
         "sha256": "c440543d72370ddb30fd5232354a934213de3f56260f063fec6262a2c2e3a9a4",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_maria-c440543d7237.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_maria-c440543d7237.m4a"
       },
       "detail": "On each small bead, as the Rosary is sung",
-      "duration": 39,
+      "duration": 39.0,
       "english_title": "Hail Mary",
       "group_id": "rosary",
       "id": "ave_maria",
@@ -6593,7 +6591,7 @@
             0.6606,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-maria-c38b60d6a70a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-maria-c38b60d6a70a.lvscore"
         }
       ],
       "setting": null,
@@ -6603,10 +6601,10 @@
       "audio": {
         "bytes": 128417,
         "sha256": "bf214cd9b3daeae39d2a48d8385673fa022570bb711e2ca6c6f9323d8be73644",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/gloria_patri-bf214cd9b3da.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/gloria_patri-bf214cd9b3da.m4a"
       },
       "detail": "At the close of every decade",
-      "duration": 32,
+      "duration": 32.0,
       "english_title": "Glory Be",
       "group_id": "rosary",
       "id": "gloria_patri",
@@ -6651,7 +6649,7 @@
             0.4959,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-gloria-patri-iii-ant-0cf482ac1e77.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-gloria-patri-iii-ant-0cf482ac1e77.lvscore"
         }
       ],
       "setting": null,
@@ -6661,7 +6659,7 @@
       "audio": {
         "bytes": 140891,
         "sha256": "01de8f3753198ecdb074fe37871b06ddeff93ab06d527bf6e96fae9e01662f34",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_mi_jesu-01de8f375319.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_mi_jesu-01de8f375319.m4a"
       },
       "detail": "After the Glory Be, with a second short prayer to Mary",
       "duration": 34.5,
@@ -6725,7 +6723,7 @@
             0.4687,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-mi-jesu-5e125eab44e4.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-mi-jesu-5e125eab44e4.lvscore"
         },
         {
           "aspect_ratio": 9.0027,
@@ -6736,7 +6734,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-maria-243425c0041b.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-maria-243425c0041b.lvscore"
         }
       ],
       "setting": null,
@@ -6746,7 +6744,7 @@
       "audio": {
         "bytes": 707725,
         "sha256": "c75cf4ff0b02a20c02572717aa2e486f4aa987a16cf0b625c6812201af5c99e9",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/angelus-c75cf4ff0b02.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/angelus-c75cf4ff0b02.m4a"
       },
       "detail": "At 6 AM, noon and 6 PM, with its closing prayer",
       "duration": 171.3,
@@ -6970,7 +6968,7 @@
             0.5066,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-angelus-domini-48d60901ec81.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-angelus-domini-48d60901ec81.lvscore"
         },
         {
           "aspect_ratio": 2.52,
@@ -6983,7 +6981,7 @@
             0.6606,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-maria-c38b60d6a70a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-maria-c38b60d6a70a.lvscore"
         },
         {
           "aspect_ratio": 7.7402,
@@ -6994,7 +6992,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ecce-ancilla-domini-dc5ee87d6ee6.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ecce-ancilla-domini-dc5ee87d6ee6.lvscore"
         },
         {
           "aspect_ratio": 7.8438,
@@ -7005,7 +7003,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-et-verbum-caro-8aa790f135b4.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-et-verbum-caro-8aa790f135b4.lvscore"
         },
         {
           "aspect_ratio": 3.9357,
@@ -7017,7 +7015,7 @@
             0.451,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-vers-alt-ora-pro-nobis-26838831a84d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-ora-pro-nobis-26838831a84d.lvscore"
         },
         {
           "aspect_ratio": 1.9104,
@@ -7031,7 +7029,7 @@
             0.7363,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-or-gratiam-tuam-0e59cd635480.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-or-gratiam-tuam-0e59cd635480.lvscore"
         }
       ],
       "setting": null,
@@ -7041,10 +7039,10 @@
       "audio": {
         "bytes": 1082167,
         "sha256": "0fb0d8b52eec72a57b402f5c8679f1c0ec75ac4fa44f311adceab3f80f55bb96",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/adoro_te-0fb0d8b52eec.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/adoro_te-0fb0d8b52eec.m4a"
       },
       "detail": "St Thomas Aquinas's hymn to the hidden God",
-      "duration": 264,
+      "duration": 264.0,
       "english_title": "I Adore Thee Devoutly",
       "group_id": "hymns",
       "id": "adoro_te",
@@ -7309,7 +7307,7 @@
             0.9252,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-adoro-te-devote-4fff22ade764.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-adoro-te-devote-4fff22ade764.lvscore"
         }
       ],
       "setting": null,
@@ -7319,10 +7317,10 @@
       "audio": {
         "bytes": 347083,
         "sha256": "eb319c4922387ef0ae91ce8c6057ff895cce1eba64d233f37b034d956e37d1c5",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ave_verum-eb319c492238.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ave_verum-eb319c492238.m4a"
       },
       "detail": "Sung as the priest raises the Host, and at Benediction",
-      "duration": 87,
+      "duration": 87.0,
       "english_title": "Hail, True Body",
       "group_id": "hymns",
       "id": "ave_verum",
@@ -7425,7 +7423,7 @@
             0.7555,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ave-verum-corpus-465cbfa3d36a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ave-verum-corpus-465cbfa3d36a.lvscore"
         }
       ],
       "setting": null,
@@ -7435,10 +7433,10 @@
       "audio": {
         "bytes": 263022,
         "sha256": "dcc9712ae6f9f03f18bc5fa1481a70ddcc0c9102fb507f756c9c8951de5d184e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_salutaris-dcc9712ae6f9.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_salutaris-dcc9712ae6f9.m4a"
       },
       "detail": "Sung as the Host is placed on the altar for adoration",
-      "duration": 66,
+      "duration": 66.0,
       "english_title": "O Saving Victim",
       "group_id": "benediction",
       "id": "o_salutaris",
@@ -7516,7 +7514,7 @@
             0.6575,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-salutaris-hostia-i-23ef9655b631.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-salutaris-hostia-i-23ef9655b631.lvscore"
         }
       ],
       "setting": null,
@@ -7526,7 +7524,7 @@
       "audio": {
         "bytes": 330112,
         "sha256": "2a0a035b92b2b3a2c805ce8443030f7128d33c49c0b815a3b42f4c1d467253da",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/tantum_ergo-2a0a035b92b2.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/tantum_ergo-2a0a035b92b2.m4a"
       },
       "detail": "Sung before the blessing at Benediction",
       "duration": 81.1,
@@ -7657,7 +7655,7 @@
             0.7985,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-tantum-ergo-i-4cac5d7c7d69.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-tantum-ergo-i-4cac5d7c7d69.lvscore"
         }
       ],
       "setting": null,
@@ -7667,10 +7665,10 @@
       "audio": {
         "bytes": 487083,
         "sha256": "c8a33f2c8c13d748a76c7db152656bc0d262992e7f343ab69c5ef9b7ca95ca21",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_sacrum_convivium-c8a33f2c8c13.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_sacrum_convivium-c8a33f2c8c13.m4a"
       },
       "detail": "Sung at evening prayer on Corpus Christi, the feast of the Body of Christ",
-      "duration": 118,
+      "duration": 118.0,
       "english_title": "O Sacred Banquet",
       "group_id": "hymns",
       "id": "o_sacrum_convivium",
@@ -7765,7 +7763,7 @@
             0.751,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-sacrum-convivium-add8269ad12b.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-sacrum-convivium-add8269ad12b.lvscore"
         }
       ],
       "setting": null,
@@ -7775,7 +7773,7 @@
       "audio": {
         "bytes": 518921,
         "sha256": "5ef1d9b755c49e35122028bbe4cf4075cd3b3b6a1cbefcb49a4d2b8da4750035",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/divine_praises-5ef1d9b755c4.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/divine_praises-5ef1d9b755c4.m4a"
       },
       "detail": "Said or sung after the blessing at Benediction",
       "duration": 127.1,
@@ -7934,7 +7932,7 @@
             0.8876,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-laudes-divinae-bf69a7ba8c3e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-laudes-divinae-bf69a7ba8c3e.lvscore"
         }
       ],
       "setting": null,
@@ -7944,10 +7942,10 @@
       "audio": {
         "bytes": 362427,
         "sha256": "e4c8f2190dae859916648dd8d4af0d1771bda15984abdbf9d63bb5a15825962e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/anima_christi-e4c8f2190dae.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/anima_christi-e4c8f2190dae.m4a"
       },
       "detail": "A thanksgiving after Communion",
-      "duration": 90,
+      "duration": 90.0,
       "english_title": "Soul of Christ",
       "group_id": "hymns",
       "id": "anima_christi",
@@ -8076,7 +8074,7 @@
             0.8345,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-anima-christi-i-c0619e346e51.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-anima-christi-i-c0619e346e51.lvscore"
         }
       ],
       "setting": null,
@@ -8086,10 +8084,10 @@
       "audio": {
         "bytes": 345568,
         "sha256": "c86a3bb8ea0ad441128cc41ea365a077d942fd099d174008d216a11c875ad2df",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/panis_angelicus-c86a3bb8ea0a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/panis_angelicus-c86a3bb8ea0a.m4a"
       },
       "detail": "From St Thomas's hymn for the night prayer of Corpus Christi",
-      "duration": 87,
+      "duration": 87.0,
       "english_title": "Bread of Angels",
       "group_id": "hymns",
       "id": "panis_angelicus",
@@ -8231,7 +8229,7 @@
             0.8071,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-panis-angelicus-48121f654bbf.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-panis-angelicus-48121f654bbf.lvscore"
         }
       ],
       "setting": null,
@@ -8241,10 +8239,10 @@
       "audio": {
         "bytes": 1790741,
         "sha256": "0547641d4b9e0abc9ccd7d952dd8d3402067c626f171763fea2a5c7d258ef315",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/lauda_sion-0547641d4b9e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/lauda_sion-0547641d4b9e.m4a"
       },
       "detail": "The feast poem of Corpus Christi, the feast of the Body of Christ",
-      "duration": 438,
+      "duration": 438.0,
       "english_title": "Praise, O Sion",
       "group_id": "sequences",
       "id": "lauda_sion",
@@ -8930,7 +8928,7 @@
             0.9661,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-lauda-sion-salvatorem-3f5519aec1b4.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-lauda-sion-salvatorem-3f5519aec1b4.lvscore"
         }
       ],
       "setting": null,
@@ -8940,7 +8938,7 @@
       "audio": {
         "bytes": 111105,
         "sha256": "15e99755d29e8c488c8968b43c74ee28f61047577916d410a4124769db01314c",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/adoremus-15e99755d29e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/adoremus-15e99755d29e.m4a"
       },
       "detail": "Sung at the close of Benediction",
       "duration": 26.6,
@@ -8993,7 +8991,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-adoremus-in-aeternum-antiphona-23d493349f19.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-adoremus-in-aeternum-antiphona-23d493349f19.lvscore"
         }
       ],
       "setting": null,
@@ -9003,10 +9001,10 @@
       "audio": {
         "bytes": 413565,
         "sha256": "4e1d95b254fb9cea053e6032d6a4deb42b3c3f53657986ec69ca9440e4410bf3",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ecce_panis-4e1d95b254fb.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ecce_panis-4e1d95b254fb.m4a"
       },
       "detail": "The last verses of the Lauda Sion (Praise, O Sion)",
-      "duration": 101,
+      "duration": 101.0,
       "english_title": "Behold the Bread of Angels",
       "group_id": "hymns",
       "id": "ecce_panis",
@@ -9181,7 +9179,7 @@
             0.8324,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ecce-panis-angelorum-dea2ade1f2ce.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ecce-panis-angelorum-dea2ade1f2ce.lvscore"
         }
       ],
       "setting": null,
@@ -9191,10 +9189,10 @@
       "audio": {
         "bytes": 621687,
         "sha256": "0875c892a77143db29946f485c874944c1360d0a2b3dd1f3cd5db34b742497e8",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ubi_caritas-0875c892a771.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ubi_caritas-0875c892a771.m4a"
       },
       "detail": "Sung at the washing of feet on Holy Thursday",
-      "duration": 152,
+      "duration": 152.0,
       "english_title": "Where Charity and Love Are",
       "group_id": "seasons",
       "id": "ubi_caritas",
@@ -9348,7 +9346,7 @@
             0.8843,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ubi-caritas-bfdc113ff277.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ubi-caritas-bfdc113ff277.lvscore"
         }
       ],
       "setting": null,
@@ -9358,7 +9356,7 @@
       "audio": {
         "bytes": 230170,
         "sha256": "8a936d7eef11649832999f626f4a30659858ea447af7a1ac567603f8c49b42dc",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/adoramus_te-8a936d7eef11.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/adoramus_te-8a936d7eef11.m4a"
       },
       "detail": "A short chant of adoration of Christ, who by His holy Cross redeemed the world",
       "duration": 58.1,
@@ -9429,7 +9427,7 @@
             0.6613,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-adoramus-te-ee1c08065942.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-adoramus-te-ee1c08065942.lvscore"
         }
       ],
       "setting": null,
@@ -9439,7 +9437,7 @@
       "audio": {
         "bytes": 903611,
         "sha256": "a31a0102e17f26563f835aec5508515c88cfca2ebb7fbfd2e03e09858301358c",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/pange_lingua-a31a0102e17f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/pange_lingua-a31a0102e17f.m4a"
       },
       "detail": "St Thomas Aquinas's hymn for Corpus Christi, whose last two verses are the Tantum Ergo",
       "duration": 219.8,
@@ -9743,7 +9741,7 @@
             0.9165,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-pange-lingua-e1a133b147b9.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-pange-lingua-e1a133b147b9.lvscore"
         }
       ],
       "setting": null,
@@ -9753,7 +9751,7 @@
       "audio": {
         "bytes": 609901,
         "sha256": "aa9e4140cd75801fe6d2cdffa3fdb7b1b97eae66ea67e825661471cb2e08aaa6",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/jesu_nostra_redemptio-aa9e4140cd75.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/jesu_nostra_redemptio-aa9e4140cd75.m4a"
       },
       "detail": "The hymn of the Ascension, sung too in the procession of Corpus Christi",
       "duration": 151.1,
@@ -9949,7 +9947,7 @@
             0.8802,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-jesu-nostra-redemptio-b96066e3224d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-jesu-nostra-redemptio-b96066e3224d.lvscore"
         }
       ],
       "setting": null,
@@ -9959,7 +9957,7 @@
       "audio": {
         "bytes": 822419,
         "sha256": "e7a646e7b8d4d21ec163b4468ff7bce8833fea845b3561e2233e75af3c723b4d",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/veni_creator-e7a646e7b8d4.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/veni_creator-e7a646e7b8d4.m4a"
       },
       "detail": "The hymn of Pentecost",
       "duration": 201.5,
@@ -10208,7 +10206,7 @@
             0.9091,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-veni-creator-spiritus-6bad46334f60.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-veni-creator-spiritus-6bad46334f60.lvscore"
         }
       ],
       "setting": null,
@@ -10218,7 +10216,7 @@
       "audio": {
         "bytes": 626005,
         "sha256": "5b894eedd63472dd76b1c5aee4a83c2c1ec03dba573dbcb00b550e62b457a12f",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/veni_sancte_spiritus-5b894eedd634.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/veni_sancte_spiritus-5b894eedd634.m4a"
       },
       "detail": "The golden feast poem of Pentecost",
       "duration": 157.1,
@@ -10450,7 +10448,7 @@
             0.8997,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-veni-sancte-spiritus-web-c112c2539e58.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-veni-sancte-spiritus-web-c112c2539e58.lvscore"
         }
       ],
       "setting": "Feast poem",
@@ -10460,7 +10458,7 @@
       "audio": {
         "bytes": 162369,
         "sha256": "80890f3c76cecf7acf833f01b8d58181f356be47b2935533b2047d903445069b",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/veni_sancte_reple-80890f3c76ce.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/veni_sancte_reple-80890f3c76ce.m4a"
       },
       "detail": "Before prayer, study or any work",
       "duration": 39.5,
@@ -10525,7 +10523,7 @@
             0.658,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-veni-sancte-spiritus-reple-6bca3d6b0a71.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-veni-sancte-spiritus-reple-6bca3d6b0a71.lvscore"
         }
       ],
       "setting": "Short chant",
@@ -10535,7 +10533,7 @@
       "audio": {
         "bytes": 2847173,
         "sha256": "9560c70794edd4c5b32461b940148ad5ef6f5b848410fceeb9346a6b252904f5",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/litany_sacred_heart-9560c70794ed.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/litany_sacred_heart-9560c70794ed.m4a"
       },
       "detail": "For the first Friday of each month, and for June",
       "duration": 698.1,
@@ -11343,7 +11341,7 @@
             0.4935,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-1-kyrie-ae39f5d9978f.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-1-kyrie-ae39f5d9978f.lvscore"
         },
         {
           "aspect_ratio": 7.4264,
@@ -11354,7 +11352,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-2-pater-f89d7bb4cc30.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-2-pater-f89d7bb4cc30.lvscore"
         },
         {
           "aspect_ratio": 7.4264,
@@ -11365,7 +11363,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-3-cor-jesu-247e2c0d5a16.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-3-cor-jesu-247e2c0d5a16.lvscore"
         },
         {
           "aspect_ratio": 2.238,
@@ -11378,7 +11376,7 @@
             0.6644,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-4-agnus-dei-194f56b089a4.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-4-agnus-dei-194f56b089a4.lvscore"
         },
         {
           "aspect_ratio": 3.9357,
@@ -11390,7 +11388,7 @@
             0.451,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-5-vers-jesu-mitis-df6dee8c9012.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-5-vers-jesu-mitis-df6dee8c9012.lvscore"
         },
         {
           "aspect_ratio": 1.4443,
@@ -11405,7 +11403,7 @@
             0.7974,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-ss-cordis-jesu-6-or-omn-respice-ab2582f58ef7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-ss-cordis-jesu-6-or-omn-respice-ab2582f58ef7.lvscore"
         }
       ],
       "setting": null,
@@ -11415,10 +11413,10 @@
       "audio": {
         "bytes": 3571668,
         "sha256": "8e8758d81838bed353d26a900e26814fef09bd9e3a069dd9cce413b26f97ff76",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/litany_holy_name-8e8758d81838.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/litany_holy_name-8e8758d81838.m4a"
       },
       "detail": "Approved for the whole Church in 1862",
-      "duration": 876,
+      "duration": 876.0,
       "english_title": "The Litany of the Holy Name",
       "group_id": "litanies",
       "id": "litany_holy_name",
@@ -12703,7 +12701,7 @@
             0.4391,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-0-fd480d9ffd86.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-0-fd480d9ffd86.lvscore"
         },
         {
           "aspect_ratio": 8.0851,
@@ -12714,7 +12712,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-1-7e6e32f8879f.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-1-7e6e32f8879f.lvscore"
         },
         {
           "aspect_ratio": 8.0851,
@@ -12725,7 +12723,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-2-9c2d294b71ac.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-2-9c2d294b71ac.lvscore"
         },
         {
           "aspect_ratio": 4.5157,
@@ -12738,7 +12736,7 @@
             0.7761,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-3-alt-e36ba16ed0d3.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-3-alt-e36ba16ed0d3.lvscore"
         },
         {
           "aspect_ratio": 1.8174,
@@ -12752,7 +12750,7 @@
             0.7446,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-4-847ee3525d9d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-4-847ee3525d9d.lvscore"
         },
         {
           "aspect_ratio": 0.7909,
@@ -12771,7 +12769,7 @@
             0.8897,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-5-9d509f1e1ebc.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctissimi-nominis-jesu-5-9d509f1e1ebc.lvscore"
         }
       ],
       "setting": null,
@@ -12781,7 +12779,7 @@
       "audio": {
         "bytes": 466909,
         "sha256": "e9ca59f340dade331e49eaf54d90b0a353588070cf93d044e1adcecc61ff661a",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/jesu_dulcis_memoria-e9ca59f340da.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/jesu_dulcis_memoria-e9ca59f340da.m4a"
       },
       "detail": "The hymn of the Holy Name",
       "duration": 116.1,
@@ -12969,7 +12967,7 @@
             0.8826,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-jesu-dulcis-memoria-1f658429501a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-jesu-dulcis-memoria-1f658429501a.lvscore"
         }
       ],
       "setting": null,
@@ -12979,7 +12977,7 @@
       "audio": {
         "bytes": 149455,
         "sha256": "f10ffaceb791823bf3b40f6444e7a5853812f524a61c8b6a713b5f31fd0ce730",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/cor_jesu-f10ffaceb791.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/cor_jesu-f10ffaceb791.m4a"
       },
       "detail": "A short prayer to the Sacred Heart",
       "duration": 38.1,
@@ -13048,7 +13046,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-cor-jesu-sacratissimum-i-ae39f2616118.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-cor-jesu-sacratissimum-i-ae39f2616118.lvscore"
         }
       ],
       "setting": null,
@@ -13058,7 +13056,7 @@
       "audio": {
         "bytes": 1336585,
         "sha256": "78ec3ddc3cbd7ed86d95418895b296eed2a125fa5baa571c189ea136ec1b8896",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/te_deum_simple-78ec3ddc3cbd.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/te_deum_simple-78ec3ddc3cbd.m4a"
       },
       "detail": "The Church's great hymn of thanksgiving",
       "duration": 325.4,
@@ -13462,7 +13460,7 @@
             0.9521,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-te-deum-simple-a6b9eb8a90cb.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-te-deum-simple-a6b9eb8a90cb.lvscore"
         }
       ],
       "setting": "Simple melody",
@@ -13472,7 +13470,7 @@
       "audio": {
         "bytes": 1520401,
         "sha256": "d4ded01f18cd039c9cebc870cc2111210a140548f3701b2b807045ad42b7bd56",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/te_deum-d4ded01f18cd.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/te_deum-d4ded01f18cd.m4a"
       },
       "detail": "The same hymn in its solemn melody",
       "duration": 369.8,
@@ -13819,7 +13817,7 @@
             0.9501,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-te-deum-solemne-db0165361956.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-te-deum-solemne-db0165361956.lvscore"
         }
       ],
       "setting": "Solemn melody",
@@ -13829,7 +13827,7 @@
       "audio": {
         "bytes": 521996,
         "sha256": "90bcfbcca47b86ad4ae6a54653b9500f23e3b2ff78ea24e71261a6bb91632ec2",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/christus_vincit-90bcfbcca47b.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/christus_vincit-90bcfbcca47b.m4a"
       },
       "detail": "Cries of praise to Christ the King",
       "duration": 128.1,
@@ -13971,7 +13969,7 @@
             0.296,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-christus-vincit-simple-bccd39bd2ae7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-christus-vincit-simple-bccd39bd2ae7.lvscore"
         }
       ],
       "setting": null,
@@ -13981,10 +13979,10 @@
       "audio": {
         "bytes": 975461,
         "sha256": "ea1d295b42376a57b15e46f54c61ec4c70e08f3efeac08b787aa77c1071f499f",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/te_saeculorum-ea1d295b4237.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/te_saeculorum-ea1d295b4237.m4a"
       },
       "detail": "The evening hymn of the feast of Christ the King",
-      "duration": 237,
+      "duration": 237.0,
       "english_title": "Thee, Prince of All the Ages",
       "group_id": "hymns",
       "id": "te_saeculorum",
@@ -14277,7 +14275,7 @@
             0.9148,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-te-saeculorum-principem-025631cff394.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-te-saeculorum-principem-025631cff394.lvscore"
         }
       ],
       "setting": null,
@@ -14287,10 +14285,10 @@
       "audio": {
         "bytes": 1101496,
         "sha256": "ef4fe5c73152a4389e7b900a95ac8f38c9f0421fde72ac61e3f838d21f172986",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/salvete_christi_vulnera-ef4fe5c73152.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/salvete_christi_vulnera-ef4fe5c73152.m4a"
       },
       "detail": "The morning hymn of the Precious Blood, kept in July",
-      "duration": 270,
+      "duration": 270.0,
       "english_title": "Hail, Wounds of Christ",
       "group_id": "hymns",
       "id": "salvete_christi_vulnera",
@@ -14617,7 +14615,7 @@
             0.93,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-salvete-christi-vulnera-78aec8a4faa7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-salvete-christi-vulnera-78aec8a4faa7.lvscore"
         }
       ],
       "setting": null,
@@ -14627,10 +14625,10 @@
       "audio": {
         "bytes": 563416,
         "sha256": "e1d7f9d88bd9705472aba4d54b37c01c7f316316af4d1580bff6692db970de5d",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/lucis_creator-e1d7f9d88bd9.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/lucis_creator-e1d7f9d88bd9.m4a"
       },
       "detail": "The evening hymn of Sundays through the year",
-      "duration": 137,
+      "duration": 137.0,
       "english_title": "O Blest Creator of the Light",
       "group_id": "hymns",
       "id": "lucis_creator",
@@ -14823,7 +14821,7 @@
             0.8703,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-lucis-creator-optime-aad575c36210.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-lucis-creator-optime-aad575c36210.lvscore"
         }
       ],
       "setting": null,
@@ -14833,7 +14831,7 @@
       "audio": {
         "bytes": 112310,
         "sha256": "305663b511169ca1480b1267e48bfaee214e4d124b9e181ac2c4cbd346baa05a",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/da_pacem-305663b51116.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/da_pacem-305663b51116.m4a"
       },
       "detail": "A prayer for peace in our days",
       "duration": 27.0,
@@ -14897,7 +14895,7 @@
             0.5115,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-da-pacem-domine-antiphona-6e00c3ee804c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-da-pacem-domine-antiphona-6e00c3ee804c.lvscore"
         }
       ],
       "setting": null,
@@ -14907,10 +14905,10 @@
       "audio": {
         "bytes": 371891,
         "sha256": "d493d1411476681145ddfd5d5bc8d7c13e87b38554951fdcb49a2f26d68d4085",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/sancte_michael-d493d1411476.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/sancte_michael-d493d1411476.m4a"
       },
       "detail": "Pope Leo XIII's prayer, set to chant",
-      "duration": 90,
+      "duration": 90.0,
       "english_title": "St Michael the Archangel",
       "group_id": "hymns",
       "id": "sancte_michael",
@@ -15022,7 +15020,7 @@
             0.7993,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-sancte-michael-archangele-fa1cb000dca5.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-sancte-michael-archangele-fa1cb000dca5.lvscore"
         }
       ],
       "setting": null,
@@ -15032,7 +15030,7 @@
       "audio": {
         "bytes": 719185,
         "sha256": "14b86fb7d00d351ec1d6e0d08c1a7c5e076e7a9cc1243432ca1c49df95e0169e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ut_queant_laxis-14b86fb7d00d.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ut_queant_laxis-14b86fb7d00d.m4a"
       },
       "detail": "The hymn of St John the Baptist on June 24, whose lines gave the notes their names: ut, re, mi",
       "duration": 175.1,
@@ -15221,7 +15219,7 @@
             0.892,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ut-queant-laxis-26443bbd8df2.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ut-queant-laxis-26443bbd8df2.lvscore"
         }
       ],
       "setting": null,
@@ -15231,7 +15229,7 @@
       "audio": {
         "bytes": 1940421,
         "sha256": "2a2d1b50d9fc22819e079475eb0e93e2cf473d605993e9cb3cef8c4b9ec3a458",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/litany_st_joseph-2a2d1b50d9fc.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/litany_st_joseph-2a2d1b50d9fc.m4a"
       },
       "detail": "For Wednesdays and the month of March",
       "duration": 470.1,
@@ -15935,7 +15933,7 @@
             0.484,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-s-joseph-1-kyrie-00df1dafd974.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-s-joseph-1-kyrie-00df1dafd974.lvscore"
         },
         {
           "aspect_ratio": 7.4265,
@@ -15946,7 +15944,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-s-joseph-2-pater-6fb79770f3ef.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-s-joseph-2-pater-6fb79770f3ef.lvscore"
         },
         {
           "aspect_ratio": 7.4264,
@@ -15957,7 +15955,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-s-joseph-3-1-sancta-maria-cf4a7748ace8.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-s-joseph-3-1-sancta-maria-cf4a7748ace8.lvscore"
         },
         {
           "aspect_ratio": 2.4138,
@@ -15970,7 +15968,7 @@
             0.6621,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-s-joseph-4-agnus-dei-4f95e1df58ee.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-s-joseph-4-agnus-dei-4f95e1df58ee.lvscore"
         },
         {
           "aspect_ratio": 3.9357,
@@ -15982,7 +15980,7 @@
             0.451,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-vers-alt-constituit-eum-8dc6120aa3b7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-constituit-eum-8dc6120aa3b7.lvscore"
         },
         {
           "aspect_ratio": 1.8202,
@@ -15996,7 +15994,7 @@
             0.7395,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-s-joseph-6-oratio-82cc3b4dec71.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-s-joseph-6-oratio-82cc3b4dec71.lvscore"
         }
       ],
       "setting": null,
@@ -16006,7 +16004,7 @@
       "audio": {
         "bytes": 808512,
         "sha256": "cb12ce717505f79310c188e9140b7e8168871716664a4122cfb09f703ce59aaf",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/te_joseph-cb12ce717505.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/te_joseph-cb12ce717505.m4a"
       },
       "detail": "The evening hymn of St Joseph",
       "duration": 197.1,
@@ -16204,7 +16202,7 @@
             0.819,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-te-joseph-celebrent-7f70a490c357.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-te-joseph-celebrent-7f70a490c357.lvscore"
         }
       ],
       "setting": null,
@@ -16214,7 +16212,7 @@
       "audio": {
         "bytes": 4398962,
         "sha256": "83bc7909c2e88f298d73833e3080cb174d821bdca942ab6bdc6062651f62a7c5",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/litany_saints-83bc7909c2e8.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/litany_saints-83bc7909c2e8.m4a"
       },
       "detail": "The oldest litany of the Church",
       "duration": 1072.1,
@@ -18222,7 +18220,7 @@
             0.4488,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctorum-1-kyrie-eleison-2740c36eee43.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctorum-1-kyrie-eleison-2740c36eee43.lvscore"
         },
         {
           "aspect_ratio": 7.8361,
@@ -18233,7 +18231,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctorum-2-pater-de-caelis-c13b43c4f73e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctorum-2-pater-de-caelis-c13b43c4f73e.lvscore"
         },
         {
           "aspect_ratio": 4.6023,
@@ -18246,7 +18244,7 @@
             0.783,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctorum-3-propitius-esto-476967354897.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctorum-3-propitius-esto-476967354897.lvscore"
         },
         {
           "aspect_ratio": 7.8361,
@@ -18257,7 +18255,7 @@
           "system_ends": [
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctorum-4-peccatores-f45a82d35273.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctorum-4-peccatores-f45a82d35273.lvscore"
         },
         {
           "aspect_ratio": 1.4128,
@@ -18272,7 +18270,7 @@
             0.7825,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-litaniae-sanctorum-5-agnus-dei-kyrie-ef6648e809bb.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-sanctorum-5-agnus-dei-kyrie-ef6648e809bb.lvscore"
         }
       ],
       "setting": null,
@@ -18282,10 +18280,10 @@
       "audio": {
         "bytes": 1177701,
         "sha256": "972de1a535db8171b78688bd7c1bea1e07a8288f9e95246cb6d30826da63fc33",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/rorate_caeli-972de1a535db.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/rorate_caeli-972de1a535db.m4a"
       },
       "detail": "The prayer of Advent's waiting",
-      "duration": 288,
+      "duration": 288.0,
       "english_title": "Drop Down Dew, Ye Heavens",
       "group_id": "seasons",
       "id": "rorate_caeli",
@@ -18613,7 +18611,7 @@
             0.8758,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-rorate-caeli-dca7b5621dc5.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-rorate-caeli-dca7b5621dc5.lvscore"
         }
       ],
       "setting": null,
@@ -18623,7 +18621,7 @@
       "audio": {
         "bytes": 454698,
         "sha256": "a379ff0f601e3ff7ebc4a73cfa7797bd8792fde7de6ce236b1724068d09e9923",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/en_clara_vox-a379ff0f601e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/en_clara_vox-a379ff0f601e.m4a"
       },
       "detail": "The morning hymn of Advent",
       "duration": 113.1,
@@ -18779,7 +18777,7 @@
             0.8754,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-en-clara-vox-redarguit-f066e0cba92e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-en-clara-vox-redarguit-f066e0cba92e.lvscore"
         }
       ],
       "setting": null,
@@ -18789,7 +18787,7 @@
       "audio": {
         "bytes": 505316,
         "sha256": "f5fa37befc0bfae5f416d3000df2ab6c73b9e78c01a5fab3966052ea8aefe994",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/creator_alme-f5fa37befc0b.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/creator_alme-f5fa37befc0b.m4a"
       },
       "detail": "The evening hymn of Advent",
       "duration": 125.1,
@@ -18922,7 +18920,7 @@
             0.8923,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-creator-alme-siderum-e2a2f2db9b6d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-creator-alme-siderum-e2a2f2db9b6d.lvscore"
         }
       ],
       "setting": null,
@@ -18932,7 +18930,7 @@
       "audio": {
         "bytes": 1114376,
         "sha256": "94178405dbd3d98b4798faaaf880677b9efda1122d395c7b16354bce242fe75e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/veni_emmanuel-94178405dbd3.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/veni_emmanuel-94178405dbd3.m4a"
       },
       "detail": "Advent's seven “O” prayers, made into a hymn",
       "duration": 272.1,
@@ -19295,7 +19293,7 @@
             0.9345,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-veni-veni-emmanuel-webfix-a12eb0dcf62e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-veni-veni-emmanuel-webfix-a12eb0dcf62e.lvscore"
         }
       ],
       "setting": null,
@@ -19305,7 +19303,7 @@
       "audio": {
         "bytes": 183432,
         "sha256": "e662074529238af53318609605d58769b9fe6fa4d43bc81cbcac253d0715197e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_sapientia_magnificat-e66207452923.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_sapientia_magnificat-e66207452923.m4a"
       },
       "detail": "Advent's “O” prayer for December 17",
       "duration": 44.6,
@@ -19368,7 +19366,7 @@
             0.6471,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-sapientia-magnificat-1-e92a91e1e5c0.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-sapientia-magnificat-1-e92a91e1e5c0.lvscore"
         }
       ],
       "setting": null,
@@ -19378,7 +19376,7 @@
       "audio": {
         "bytes": 190629,
         "sha256": "d961b7e2f7af23245a5f42f7d0e9600b25fbc587d3f81428cd9f6aa472c0571d",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_adonai_magnificat-d961b7e2f7af.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_adonai_magnificat-d961b7e2f7af.m4a"
       },
       "detail": "Advent's “O” prayer for December 18",
       "duration": 46.3,
@@ -19457,7 +19455,7 @@
             0.655,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-adonai-magnificat-1-de517293a521.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-adonai-magnificat-1-de517293a521.lvscore"
         }
       ],
       "setting": null,
@@ -19467,7 +19465,7 @@
       "audio": {
         "bytes": 201150,
         "sha256": "bfd615ab97a162aa1ee4471c8937318c773cab955eadc37ef5cf7eb41f035233",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_radix_magnificat-bfd615ab97a1.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_radix_magnificat-bfd615ab97a1.m4a"
       },
       "detail": "Advent's “O” prayer for December 19",
       "duration": 48.8,
@@ -19538,7 +19536,7 @@
             0.6515,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-radix-jesse-magnificat-web-1-abfeef4313dd.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-radix-jesse-magnificat-web-1-abfeef4313dd.lvscore"
         }
       ],
       "setting": null,
@@ -19548,7 +19546,7 @@
       "audio": {
         "bytes": 254707,
         "sha256": "dbfd0127ebdd1140c61c4cdd29b15f8616529f4783677eee5d20d3712b2a0584",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_clavis_magnificat-dbfd0127ebdd.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_clavis_magnificat-dbfd0127ebdd.m4a"
       },
       "detail": "Advent's “O” prayer for December 20",
       "duration": 61.4,
@@ -19635,7 +19633,7 @@
             0.6533,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-clavis-david-magnificat-web-1-fcefd1285a7c.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-clavis-david-magnificat-web-1-fcefd1285a7c.lvscore"
         }
       ],
       "setting": null,
@@ -19645,7 +19643,7 @@
       "audio": {
         "bytes": 184215,
         "sha256": "c4d061cc4b37920e03a854d3854b93221ec7631ac93af88a7afab3ff2dd2aed0",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_oriens_magnificat-c4d061cc4b37.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_oriens_magnificat-c4d061cc4b37.m4a"
       },
       "detail": "Advent's “O” prayer for December 21",
       "duration": 44.7,
@@ -19707,7 +19705,7 @@
             0.5083,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-oriens-magnificat-web-1-da78e45fa19a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-oriens-magnificat-web-1-da78e45fa19a.lvscore"
         }
       ],
       "setting": null,
@@ -19717,7 +19715,7 @@
       "audio": {
         "bytes": 181714,
         "sha256": "2d3cfdc6851eec7d4efc951a96d96b8ec1c7ee7215312e3ab25fd9ef142a5766",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_rex_magnificat-2d3cfdc6851e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_rex_magnificat-2d3cfdc6851e.m4a"
       },
       "detail": "Advent's “O” prayer for December 22",
       "duration": 44.4,
@@ -19788,7 +19786,7 @@
             0.6834,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-rex-gentium-magnificat-web-1-e6db0531b1c9.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-rex-gentium-magnificat-web-1-e6db0531b1c9.lvscore"
         }
       ],
       "setting": null,
@@ -19798,7 +19796,7 @@
       "audio": {
         "bytes": 169537,
         "sha256": "d85cdd685e47f06458cbbabcb7a8a964f0b4539843ece61fbc01ca4f1a55bea8",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_emmanuel_magnificat-d85cdd685e47.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_emmanuel_magnificat-d85cdd685e47.m4a"
       },
       "detail": "Advent's “O” prayer for December 23",
       "duration": 41.5,
@@ -19860,7 +19858,7 @@
             0.4653,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-emmanuel-magnificat-web-1-60c489a76bf7.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-emmanuel-magnificat-web-1-60c489a76bf7.lvscore"
         }
       ],
       "setting": null,
@@ -19870,10 +19868,10 @@
       "audio": {
         "bytes": 1793831,
         "sha256": "79dc4714e496c351567a66eb3ec5faa638152b7d02b1d08b7fb3772c0b3673f9",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/puer_natus-79dc4714e496.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/puer_natus-79dc4714e496.m4a"
       },
       "detail": "A Christmas carol of the Middle Ages",
-      "duration": 444,
+      "duration": 444.0,
       "english_title": "A Child Is Born in Bethlehem",
       "group_id": "seasons",
       "id": "puer_natus",
@@ -20364,7 +20362,7 @@
             0.9657,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-puer-natus-in-bethlehem-web-48c8ae541be3.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-puer-natus-in-bethlehem-web-48c8ae541be3.lvscore"
         }
       ],
       "setting": null,
@@ -20374,10 +20372,10 @@
       "audio": {
         "bytes": 1275302,
         "sha256": "1a0b5e260df5f2ddfd6c5a708f702b1076aaed6a5fb42410b4e178778175b035",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/adeste_fideles-1a0b5e260df5.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/adeste_fideles-1a0b5e260df5.m4a"
       },
       "detail": "The Christmas hymn in its Latin",
-      "duration": 315,
+      "duration": 315.0,
       "english_title": "O Come, All Ye Faithful",
       "group_id": "seasons",
       "id": "adeste_fideles",
@@ -20757,7 +20755,7 @@
             0.9179,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-adeste-fideles-b861274faf0b.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-adeste-fideles-b861274faf0b.lvscore"
         }
       ],
       "setting": null,
@@ -20767,7 +20765,7 @@
       "audio": {
         "bytes": 831617,
         "sha256": "a6e7fa32175a43dfb442c3796ced89fb466ae5376c2afc94070c90dbff3b61a6",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/jesu_redemptor-a6e7fa32175a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/jesu_redemptor-a6e7fa32175a.m4a"
       },
       "detail": "The evening hymn of Christmas",
       "duration": 203.1,
@@ -21030,7 +21028,7 @@
             0.9105,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-jesu-redemptor-omnium-b442fbc0afa3.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-jesu-redemptor-omnium-b442fbc0afa3.lvscore"
         }
       ],
       "setting": null,
@@ -21040,7 +21038,7 @@
       "audio": {
         "bytes": 874999,
         "sha256": "e23b76cb44e2a79bd30c057bde3215467c60ec5c677d56f14f4307a9d7f118e2",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/attende_domine-e23b76cb44e2.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/attende_domine-e23b76cb44e2.m4a"
       },
       "detail": "Lent's plea for mercy",
       "duration": 212.1,
@@ -21279,7 +21277,7 @@
             0.9125,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-attende-domine-web-1-a9d8f450d0d9.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-attende-domine-web-1-a9d8f450d0d9.lvscore"
         }
       ],
       "setting": null,
@@ -21289,10 +21287,10 @@
       "audio": {
         "bytes": 993169,
         "sha256": "023881091376c44e182442cd6e9009f41de6b3904b7d166ced2f827e64996d0d",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/parce_domine-023881091376.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/parce_domine-023881091376.m4a"
       },
       "detail": "From the prophet Joel, sung in Lent",
-      "duration": 243,
+      "duration": 243.0,
       "english_title": "Spare, O Lord",
       "group_id": "seasons",
       "id": "parce_domine",
@@ -21672,7 +21670,7 @@
             0.9144,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-parce-domine-web-1-e2708b1c5bcc.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-parce-domine-web-1-e2708b1c5bcc.lvscore"
         }
       ],
       "setting": null,
@@ -21682,10 +21680,10 @@
       "audio": {
         "bytes": 1227741,
         "sha256": "252a7be2cf0c2cc77fba097e68601ae6688815593122c50f4f17b48d8a519a3e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/media_vita-252a7be2cf0c.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/media_vita-252a7be2cf0c.m4a"
       },
       "detail": "A plea from the weeks before Lent: in the midst of life we are in death",
-      "duration": 300,
+      "duration": 300.0,
       "english_title": "In the Midst of Life",
       "group_id": "seasons",
       "id": "media_vita",
@@ -22005,7 +22003,7 @@
             0.7573,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-media-vita-web-5eef6a2f941b.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-media-vita-web-5eef6a2f941b.lvscore"
         }
       ],
       "setting": null,
@@ -22015,7 +22013,7 @@
       "audio": {
         "bytes": 1311780,
         "sha256": "0f90592ab95fc2930a317266429f565fbfb582c6a7e61a6a19d1edb645596ad3",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/miserere-0f90592ab95f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/miserere-0f90592ab95f.m4a"
       },
       "detail": "David's psalm of repentance",
       "duration": 320.1,
@@ -22398,7 +22396,7 @@
             0.9586,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-miserere-mei-deus-19670999e5ca.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-miserere-mei-deus-19670999e5ca.lvscore"
         }
       ],
       "setting": null,
@@ -22408,7 +22406,7 @@
       "audio": {
         "bytes": 836507,
         "sha256": "36db2fccd00ab26dbdc33cbaae49b518c52a1e7d3f13b3f5e7c57baa17b97d9d",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/vexilla_regis-36db2fccd00a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/vexilla_regis-36db2fccd00a.m4a"
       },
       "detail": "The evening hymn of the last two weeks of Lent",
       "duration": 205.1,
@@ -22671,7 +22669,7 @@
             0.9099,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-vexilla-regis-prodeunt-24d886d19517.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-vexilla-regis-prodeunt-24d886d19517.lvscore"
         }
       ],
       "setting": null,
@@ -22681,10 +22679,10 @@
       "audio": {
         "bytes": 552949,
         "sha256": "2beff6eeab6fc4e7fe602143e5b59384f639df1518ffd95c2fa1edf672d87392",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/audi_benigne-2beff6eeab6f.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/audi_benigne-2beff6eeab6f.m4a"
       },
       "detail": "The evening hymn of Lent",
-      "duration": 135,
+      "duration": 135.0,
       "english_title": "O Kind Creator, Bow Thine Ear",
       "group_id": "seasons",
       "id": "audi_benigne",
@@ -22813,7 +22811,7 @@
             0.8765,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-audi-benigne-conditor-web-1-e3b6c8244374.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-audi-benigne-conditor-web-1-e3b6c8244374.lvscore"
         }
       ],
       "setting": null,
@@ -22823,10 +22821,10 @@
       "audio": {
         "bytes": 451321,
         "sha256": "5d5eac2e1c8e6785807f8f7ff21b56ba69bd03989e4b0b96985c8c25c5e95a5e",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_vos_omnes-5d5eac2e1c8e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_vos_omnes-5d5eac2e1c8e.m4a"
       },
       "detail": "Lamentations 1:12, sung in the Sorrowful Mysteries",
-      "duration": 110,
+      "duration": 110.0,
       "english_title": "O All Ye That Pass By",
       "group_id": "seasons",
       "id": "o_vos_omnes",
@@ -22919,7 +22917,7 @@
             0.7597,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-vos-omnes-bdb6b5e6b6b4.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-vos-omnes-bdb6b5e6b6b4.lvscore"
         }
       ],
       "setting": null,
@@ -22929,10 +22927,10 @@
       "audio": {
         "bytes": 462673,
         "sha256": "d2df4eb64a74924f81b5eb7da4a567954414b1d693b3cb551e84a46b016237a2",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/victimae_paschali-d2df4eb64a74.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/victimae_paschali-d2df4eb64a74.m4a"
       },
       "detail": "The feast poem of Easter Sunday",
-      "duration": 114,
+      "duration": 114.0,
       "english_title": "Praises to the Paschal Victim",
       "group_id": "sequences",
       "id": "victimae_paschali",
@@ -23124,7 +23122,7 @@
             0.8634,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-victimae-paschali-laudes-233115373f3b.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-victimae-paschali-laudes-233115373f3b.lvscore"
         }
       ],
       "setting": null,
@@ -23134,10 +23132,10 @@
       "audio": {
         "bytes": 1613587,
         "sha256": "01d1958966f0383eeef90d1f93e9c1515cec91bd590c98ce376dd08e93b0bf5c",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/o_filii-01d1958966f0.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/o_filii-01d1958966f0.m4a"
       },
       "detail": "An Easter carol of the Resurrection",
-      "duration": 390,
+      "duration": 390.0,
       "english_title": "O Sons and Daughters",
       "group_id": "seasons",
       "id": "o_filii",
@@ -23787,7 +23785,7 @@
             0.9602,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-o-filii-et-filiae-web-1-08949d78304e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-o-filii-et-filiae-web-1-08949d78304e.lvscore"
         }
       ],
       "setting": null,
@@ -23797,10 +23795,10 @@
       "audio": {
         "bytes": 853299,
         "sha256": "d71b30f4e1a77fddde53a398226e3791a9a82cc7b557a1a2275c5b3ca62ad1f1",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/vidi_aquam-d71b30f4e1a7.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/vidi_aquam-d71b30f4e1a7.m4a"
       },
       "detail": "Sung as the priest sprinkles holy water before Sunday Mass in the Easter season",
-      "duration": 210,
+      "duration": 210.0,
       "english_title": "I Saw Water",
       "group_id": "asperges",
       "id": "vidi_aquam",
@@ -23991,7 +23989,7 @@
             0.8336,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-vidi-aquam-e882b175f80d.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-vidi-aquam-e882b175f80d.lvscore"
         }
       ],
       "setting": null,
@@ -24001,10 +23999,10 @@
       "audio": {
         "bytes": 1441455,
         "sha256": "f1b30779cb3dd77315fb6a5141239ebc23131b4be391c809b2e1f3f7de77eb11",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/salve_festa_dies-f1b30779cb3d.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/salve_festa_dies-f1b30779cb3d.m4a"
       },
       "detail": "The Easter hymn of the day for ever blest, on which God conquers hell",
-      "duration": 348,
+      "duration": 348.0,
       "english_title": "Hail, Festive Day",
       "group_id": "seasons",
       "id": "salve_festa_dies",
@@ -24328,7 +24326,7 @@
             0.9098,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-salve-festa-dies-032a4889682a.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-salve-festa-dies-032a4889682a.lvscore"
         }
       ],
       "setting": null,
@@ -24338,10 +24336,10 @@
       "audio": {
         "bytes": 537316,
         "sha256": "0f41f46e4e9e931759804c6de52ae234325a1f039e93576a066ca470be57d01c",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/aurora_caelum-0f41f46e4e9e.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/aurora_caelum-0f41f46e4e9e.m4a"
       },
       "detail": "The morning hymn of the Easter season",
-      "duration": 132,
+      "duration": 132.0,
       "english_title": "The Dawn Is Reddening the Sky",
       "group_id": "seasons",
       "id": "aurora_caelum",
@@ -24471,7 +24469,7 @@
             0.8897,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-aurora-caelum-purpurat-0adc869278c5.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-aurora-caelum-purpurat-0adc869278c5.lvscore"
         }
       ],
       "setting": null,
@@ -24481,7 +24479,7 @@
       "audio": {
         "bytes": 905188,
         "sha256": "f4d3e1d8afe90b2a455c16f9e1ae3c8c519d8c69dd31443376f8aa4a2f9e3543",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/ad_regias-f4d3e1d8afe9.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/ad_regias-f4d3e1d8afe9.m4a"
       },
       "detail": "The evening hymn of the Easter season",
       "duration": 220.1,
@@ -24665,7 +24663,7 @@
             0.9188,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-ad-regias-agni-dapes-483d5cc7dfaf.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-ad-regias-agni-dapes-483d5cc7dfaf.lvscore"
         }
       ],
       "setting": null,
@@ -24675,10 +24673,10 @@
       "audio": {
         "bytes": 1568835,
         "sha256": "b3c8590a074c18502553c4902b7dc72e512cd08503e57bc8a22e702d4f6630ea",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/dies_irae-b3c8590a074c.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/dies_irae-b3c8590a074c.m4a"
       },
       "detail": "The poem sung at the funeral Mass, before the Gospel",
-      "duration": 384,
+      "duration": 384.0,
       "english_title": "Day of Wrath",
       "group_id": "requiem",
       "id": "dies_irae",
@@ -25164,7 +25162,7 @@
             0.9565,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-dies-irae-ceba497ccec5.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-dies-irae-ceba497ccec5.lvscore"
         }
       ],
       "setting": null,
@@ -25174,10 +25172,10 @@
       "audio": {
         "bytes": 620244,
         "sha256": "841271faf0b28b4c3a804a2c6a2edb35a57ba95020e83cdde43142fb14b5d9aa",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/kyrie_de_angelis-841271faf0b2.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/kyrie_de_angelis-841271faf0b2.m4a"
       },
       "detail": "From the Mass of the Angels (Mass VIII), the best-known sung Mass",
-      "duration": 153,
+      "duration": 153.0,
       "english_title": "Lord, Have Mercy",
       "group_id": "mass",
       "id": "kyrie_de_angelis",
@@ -25268,7 +25266,7 @@
             0.3319,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-kyrie-viii-f04239f22f8e.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-kyrie-viii-f04239f22f8e.lvscore"
         }
       ],
       "setting": "Mass of the Angels",
@@ -25278,10 +25276,10 @@
       "audio": {
         "bytes": 666465,
         "sha256": "e020a4032d6a37c1b88f29f2f1b4fcf24dcc534d5cdfbafd93250a591872f653",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/gloria_de_angelis-e020a4032d6a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/gloria_de_angelis-e020a4032d6a.m4a"
       },
       "detail": "From the Mass of the Angels (Mass VIII), the best-known sung Mass",
-      "duration": 165,
+      "duration": 165.0,
       "english_title": "Glory to God in the Highest",
       "group_id": "mass",
       "id": "gloria_de_angelis",
@@ -25491,7 +25489,7 @@
             0.8886,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-gloria-viii-eec6da7a9510.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-gloria-viii-eec6da7a9510.lvscore"
         }
       ],
       "setting": "Mass of the Angels",
@@ -25501,10 +25499,10 @@
       "audio": {
         "bytes": 375927,
         "sha256": "2b8f33e59379fd70a0bc66434081b252ae56926d7fca7f6750199a7b1479dc84",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/sanctus_de_angelis-2b8f33e59379.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/sanctus_de_angelis-2b8f33e59379.m4a"
       },
       "detail": "From the Mass of the Angels (Mass VIII), the best-known sung Mass",
-      "duration": 93,
+      "duration": 93.0,
       "english_title": "Holy, Holy, Holy",
       "group_id": "mass",
       "id": "sanctus_de_angelis",
@@ -25581,7 +25579,7 @@
             0.7444,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-sanctus-viii-867a1d72d130.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-sanctus-viii-867a1d72d130.lvscore"
         }
       ],
       "setting": "Mass of the Angels",
@@ -25591,7 +25589,7 @@
       "audio": {
         "bytes": 314161,
         "sha256": "08cec57f9d67e0cf10570a753abf73f6f65b618e1e102de00b842a1763297342",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/agnus_de_angelis-08cec57f9d67.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/agnus_de_angelis-08cec57f9d67.m4a"
       },
       "detail": "From the Mass of the Angels (Mass VIII), the best-known sung Mass",
       "duration": 77.1,
@@ -25678,7 +25676,7 @@
             0.6537,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-agnus-dei-viii-2c1e3ea1ad60.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-agnus-dei-viii-2c1e3ea1ad60.lvscore"
         }
       ],
       "setting": "Mass of the Angels",
@@ -25688,7 +25686,7 @@
       "audio": {
         "bytes": 1115138,
         "sha256": "af247a5c440b3ad4eb63a758d2ad5eb75d0af352199a26a0152c5e3fe3bfacc8",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/credo_iii-af247a5c440b.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/credo_iii-af247a5c440b.m4a"
       },
       "detail": "The Creed sung on Sundays and great feasts",
       "duration": 274.1,
@@ -25967,7 +25965,7 @@
             0.9466,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-credo-iii-30dcd5c6f247.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-credo-iii-30dcd5c6f247.lvscore"
         }
       ],
       "setting": "Credo III",
@@ -25977,7 +25975,7 @@
       "audio": {
         "bytes": 514036,
         "sha256": "1011c47beea1fa1a9cdd5061bc5da4809bc50bb25859c06998bd2771224ac145",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/asperges_me-1011c47beea1.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/asperges_me-1011c47beea1.m4a"
       },
       "detail": "Sung as the priest sprinkles holy water before Sunday Mass, outside the Easter season",
       "duration": 127.1,
@@ -26074,7 +26072,7 @@
             0.796,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-asperges-me-bd14898131fb.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-asperges-me-bd14898131fb.lvscore"
         }
       ],
       "setting": null,
@@ -26084,10 +26082,10 @@
       "audio": {
         "bytes": 487824,
         "sha256": "8136d9f3f71261a308f1cd53ce62152ba4de12b372db69a7e5a21a0a29fd6aea",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/kyrie_orbis_factor-8136d9f3f712.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/kyrie_orbis_factor-8136d9f3f712.m4a"
       },
       "detail": "From Mass XI, Orbis Factor, the Mass of the Sundays through the year",
-      "duration": 119,
+      "duration": 119.0,
       "english_title": "Lord, Have Mercy",
       "group_id": "mass",
       "id": "kyrie_orbis_factor",
@@ -26178,7 +26176,7 @@
             0.4822,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-kyrie-xi-35d122d813ea.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-kyrie-xi-35d122d813ea.lvscore"
         }
       ],
       "setting": "Mass XI",
@@ -26188,10 +26186,10 @@
       "audio": {
         "bytes": 704595,
         "sha256": "854f3c9e5d1971ca534a2962fbbe4397e84cbd2b3b00578fd98105ad2af377fe",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/gloria_orbis_factor-854f3c9e5d19.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/gloria_orbis_factor-854f3c9e5d19.m4a"
       },
       "detail": "From Mass XI, Orbis Factor, the Mass of the Sundays through the year",
-      "duration": 172,
+      "duration": 172.0,
       "english_title": "Glory to God in the Highest",
       "group_id": "mass",
       "id": "gloria_orbis_factor",
@@ -26385,7 +26383,7 @@
             0.8867,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-gloria-xi-5948783bef7f.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-gloria-xi-5948783bef7f.lvscore"
         }
       ],
       "setting": "Mass XI",
@@ -26395,10 +26393,10 @@
       "audio": {
         "bytes": 312864,
         "sha256": "e2f7a629f1b4324059e9718c0ec5e16d3ff9f0a83ba45a24dce50c7ec1fb7159",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/sanctus_orbis_factor-e2f7a629f1b4.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/sanctus_orbis_factor-e2f7a629f1b4.m4a"
       },
       "detail": "From Mass XI, Orbis Factor, the Mass of the Sundays through the year",
-      "duration": 76,
+      "duration": 76.0,
       "english_title": "Holy, Holy, Holy",
       "group_id": "mass",
       "id": "sanctus_orbis_factor",
@@ -26466,7 +26464,7 @@
             0.6546,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-sanctus-xi-9f64bed3a1b6.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-sanctus-xi-9f64bed3a1b6.lvscore"
         }
       ],
       "setting": "Mass XI",
@@ -26476,10 +26474,10 @@
       "audio": {
         "bytes": 250827,
         "sha256": "0a40a16bd60a4be221cc3e689def56dcaf37561f69bcb0debfc9993d8a2e65d5",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/audio/agnus_orbis_factor-0a40a16bd60a.m4a"
+        "url": "https://media.lumenviae.org/chants/audio/agnus_orbis_factor-0a40a16bd60a.m4a"
       },
       "detail": "From Mass XI, Orbis Factor, the Mass of the Sundays through the year",
-      "duration": 62,
+      "duration": 62.0,
       "english_title": "Lamb of God",
       "group_id": "mass",
       "id": "agnus_orbis_factor",
@@ -26563,7 +26561,7 @@
             0.6563,
             1.0
           ],
-          "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/chants/scores/chant-agnus-dei-xi-98490066ef96.lvscore"
+          "url": "https://media.lumenviae.org/chants/scores/chant-agnus-dei-xi-98490066ef96.lvscore"
         }
       ],
       "setting": "Mass XI",
@@ -26874,728 +26872,6 @@
       "title": "The Rosary in Latin"
     }
   ],
-  "feasts": [
-    {
-      "chant_id": "jesu_dulcis_memoria",
-      "id": "holy_name",
-      "name": "The Holy Name of Jesus",
-      "painting": "jesus_holy_name",
-      "rule": {
-        "day": null,
-        "days_from_easter": null,
-        "kind": "holy_name",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "te_joseph",
-      "id": "st_joseph",
-      "name": "St Joseph",
-      "painting": "devotion_st_joseph",
-      "rule": {
-        "day": 19,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 3
-      }
-    },
-    {
-      "chant_id": "ave_maria_antiphon",
-      "id": "annunciation",
-      "name": "The Annunciation",
-      "painting": "feast_annunciation",
-      "rule": {
-        "day": 25,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 3
-      }
-    },
-    {
-      "chant_id": "pange_lingua",
-      "id": "holy_thursday",
-      "name": "Holy Thursday",
-      "painting": "luminous_eucharist",
-      "rule": {
-        "day": null,
-        "days_from_easter": -3,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "vexilla_regis",
-      "id": "good_friday",
-      "name": "Good Friday",
-      "painting": "sorrowful_crucifixion",
-      "rule": {
-        "day": null,
-        "days_from_easter": -2,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "victimae_paschali",
-      "id": "easter",
-      "name": "Easter Sunday",
-      "painting": "easter_noli_me_tangere",
-      "rule": {
-        "day": null,
-        "days_from_easter": 0,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "jesu_nostra_redemptio",
-      "id": "ascension",
-      "name": "The Ascension",
-      "painting": "glorious_ascension",
-      "rule": {
-        "day": null,
-        "days_from_easter": 39,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "veni_sancte_spiritus",
-      "id": "pentecost",
-      "name": "Pentecost",
-      "painting": "glorious_pentecost",
-      "rule": {
-        "day": null,
-        "days_from_easter": 49,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "lauda_sion",
-      "id": "corpus_christi",
-      "name": "Corpus Christi (the Body of Christ)",
-      "painting": "topic_blessed_sacrament",
-      "rule": {
-        "day": null,
-        "days_from_easter": 60,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "litany_sacred_heart",
-      "id": "sacred_heart",
-      "name": "The Sacred Heart",
-      "painting": "topic_our_lord",
-      "rule": {
-        "day": null,
-        "days_from_easter": 68,
-        "kind": "easter",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "ut_queant_laxis",
-      "id": "st_john_baptist",
-      "name": "The Birth of St John the Baptist",
-      "painting": "saint_john_baptist_birth",
-      "rule": {
-        "day": 24,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 6
-      }
-    },
-    {
-      "chant_id": "salvete_christi_vulnera",
-      "id": "precious_blood",
-      "name": "The Precious Blood",
-      "painting": "jesus_precious_blood",
-      "rule": {
-        "day": 1,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 7
-      }
-    },
-    {
-      "chant_id": "flos_carmeli",
-      "id": "mount_carmel",
-      "name": "Our Lady of Mount Carmel",
-      "painting": "mary_mount_carmel",
-      "rule": {
-        "day": 16,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 7
-      }
-    },
-    {
-      "chant_id": "ave_maris_stella_feasts",
-      "id": "assumption",
-      "name": "The Assumption",
-      "painting": "glorious_assumption",
-      "rule": {
-        "day": 15,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 8
-      }
-    },
-    {
-      "chant_id": "stabat_mater",
-      "id": "seven_sorrows",
-      "name": "Our Lady of Sorrows",
-      "painting": "mary_mater_dolorosa",
-      "rule": {
-        "day": 15,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 9
-      }
-    },
-    {
-      "chant_id": "sancte_michael",
-      "id": "st_michael",
-      "name": "St Michael",
-      "painting": "saint_michael",
-      "rule": {
-        "day": 29,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 9
-      }
-    },
-    {
-      "chant_id": "litany_loreto",
-      "id": "rosary",
-      "name": "Our Lady of the Rosary",
-      "painting": "feast_our_lady_of_the_rosary",
-      "rule": {
-        "day": 7,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 10
-      }
-    },
-    {
-      "chant_id": "christus_vincit",
-      "id": "christ_the_king",
-      "name": "Christ the King",
-      "painting": "feast_christ_the_king",
-      "rule": {
-        "day": null,
-        "days_from_easter": null,
-        "kind": "last_sunday_of_october",
-        "month": null
-      }
-    },
-    {
-      "chant_id": "litany_saints",
-      "id": "all_saints",
-      "name": "All Saints",
-      "painting": "feast_all_saints",
-      "rule": {
-        "day": 1,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 11
-      }
-    },
-    {
-      "chant_id": "dies_irae",
-      "id": "all_souls",
-      "name": "All Souls",
-      "painting": "devotion_holy_souls",
-      "rule": {
-        "day": 2,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 11
-      }
-    },
-    {
-      "chant_id": "tota_pulchra",
-      "id": "immaculate_conception",
-      "name": "The Immaculate Conception",
-      "painting": "mary_immaculate_conception",
-      "rule": {
-        "day": 8,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_sapientia_magnificat",
-      "id": "o_sapientia",
-      "name": "Advent's “O Wisdom”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 17,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_adonai_magnificat",
-      "id": "o_adonai",
-      "name": "Advent's “O Adonai”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 18,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_radix_magnificat",
-      "id": "o_radix",
-      "name": "Advent's “O Root of Jesse”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 19,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_clavis_magnificat",
-      "id": "o_clavis",
-      "name": "Advent's “O Key of David”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 20,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_oriens_magnificat",
-      "id": "o_oriens",
-      "name": "Advent's “O Day-Spring”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 21,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_rex_magnificat",
-      "id": "o_rex",
-      "name": "Advent's “O King of the Gentiles”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 22,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "o_emmanuel_magnificat",
-      "id": "o_emmanuel",
-      "name": "Advent's “O Emmanuel”",
-      "painting": "advent_isaiah",
-      "rule": {
-        "day": 23,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    },
-    {
-      "chant_id": "adeste_fideles",
-      "id": "christmas",
-      "name": "Christmas Day",
-      "painting": "christmas_shepherds",
-      "rule": {
-        "day": 25,
-        "days_from_easter": null,
-        "kind": "fixed",
-        "month": 12
-      }
-    }
-  ],
-  "months": [
-    {
-      "chant_ids": [
-        "jesu_dulcis_memoria",
-        "litany_holy_name"
-      ],
-      "feast_id": "holy_name",
-      "month": 1,
-      "occasion_id": null,
-      "title": "The Month of the Holy Name"
-    },
-    {
-      "chant_ids": [
-        "te_joseph",
-        "litany_st_joseph"
-      ],
-      "feast_id": "st_joseph",
-      "month": 3,
-      "occasion_id": null,
-      "title": "The Month of St Joseph"
-    },
-    {
-      "chant_ids": [
-        "adoro_te",
-        "ave_verum"
-      ],
-      "feast_id": null,
-      "month": 4,
-      "occasion_id": "visit",
-      "title": "The Month of the Blessed Sacrament"
-    },
-    {
-      "chant_ids": [
-        "ave_maris_stella_feasts",
-        "litany_loreto"
-      ],
-      "feast_id": null,
-      "month": 5,
-      "occasion_id": "sung_rosary",
-      "title": "The Month of Mary"
-    },
-    {
-      "chant_ids": [
-        "litany_sacred_heart",
-        "cor_jesu"
-      ],
-      "feast_id": "sacred_heart",
-      "month": 6,
-      "occasion_id": null,
-      "title": "The Month of the Sacred Heart"
-    },
-    {
-      "chant_ids": [
-        "salvete_christi_vulnera",
-        "anima_christi"
-      ],
-      "feast_id": "precious_blood",
-      "month": 7,
-      "occasion_id": null,
-      "title": "The Month of the Precious Blood"
-    },
-    {
-      "chant_ids": [
-        "inviolata",
-        "salve_mater"
-      ],
-      "feast_id": "assumption",
-      "month": 8,
-      "occasion_id": null,
-      "title": "The Month of the Immaculate Heart"
-    },
-    {
-      "chant_ids": [
-        "stabat_mater"
-      ],
-      "feast_id": "seven_sorrows",
-      "month": 9,
-      "occasion_id": null,
-      "title": "The Month of Our Lady of Sorrows"
-    },
-    {
-      "chant_ids": [],
-      "feast_id": "rosary",
-      "month": 10,
-      "occasion_id": "sung_rosary",
-      "title": "The Month of the Holy Rosary"
-    },
-    {
-      "chant_ids": [],
-      "feast_id": "all_souls",
-      "month": 11,
-      "occasion_id": "for_the_dead",
-      "title": "The Month for Those Who Have Died"
-    },
-    {
-      "chant_ids": [],
-      "feast_id": "immaculate_conception",
-      "month": 12,
-      "occasion_id": null,
-      "title": "The Month of the Immaculate Conception"
-    }
-  ],
-  "occasions": [
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "The Host is placed on the altar for all to see. Kneel.",
-          "steps": [
-            {
-              "chant_id": "o_salutaris",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "The priest offers incense.",
-          "steps": [
-            {
-              "chant_id": "tantum_ergo",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "The priest blesses everyone with the Host. Then pray together:",
-          "steps": [
-            {
-              "chant_id": "divine_praises",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "The Host is put back in the tabernacle, where it is kept in church.",
-          "steps": [
-            {
-              "chant_id": "adoremus",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "benediction",
-      "note": "Benediction: hymns before the Host, then the priest's blessing",
-      "painting": "topic_blessed_sacrament",
-      "title": "Adoration and Blessing"
-    },
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "Kneel before the tabernacle, where the Host is kept.",
-          "steps": [
-            {
-              "chant_id": "adoro_te",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "Greet Our Lord, hidden there.",
-          "steps": [
-            {
-              "chant_id": "ave_verum",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "Before you go, give thanks.",
-          "steps": [
-            {
-              "chant_id": "o_sacrum_convivium",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "visit",
-      "note": "Quiet time with Jesus, present in the Host",
-      "painting": "jesus_eucharist_saviour",
-      "title": "A Visit to Jesus in Church"
-    },
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "On the crucifix: make the Sign of the Cross, then sing the Creed.",
-          "steps": [
-            {
-              "chant_id": "in_nomine_patris",
-              "kind": "chant",
-              "times": 1
-            },
-            {
-              "chant_id": "credo_in_deum",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "On the large bead, then the three small beads, for faith, hope and charity.",
-          "steps": [
-            {
-              "chant_id": "pater_noster",
-              "kind": "chant",
-              "times": 1
-            },
-            {
-              "chant_id": "ave_maria",
-              "kind": "chant",
-              "times": 3
-            },
-            {
-              "chant_id": "gloria_patri",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 5,
-          "rubric": "Name each mystery, then pray its decade of ten Hail Marys. Five times.",
-          "steps": [
-            {
-              "chant_id": "pater_noster",
-              "kind": "chant",
-              "times": 1
-            },
-            {
-              "chant_id": "ave_maria",
-              "kind": "chant",
-              "times": 10
-            },
-            {
-              "chant_id": "gloria_patri",
-              "kind": "chant",
-              "times": 1
-            },
-            {
-              "chant_id": "o_mi_jesu",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "After the fifth decade.",
-          "steps": [
-            {
-              "chant_id": "salve_regina_simple",
-              "kind": "chant",
-              "times": 1
-            },
-            {
-              "chant_id": "in_nomine_patris",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "sung_rosary",
-      "note": "Every prayer of the Rosary, sung in Latin",
-      "painting": "feast_our_lady_of_the_rosary",
-      "title": "A Sung Rosary"
-    },
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "Put yourself under her protection for the night.",
-          "steps": [
-            {
-              "chant_id": "sub_tuum",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "Then tonight's song to Mary.",
-          "steps": [
-            {
-              "chant_id": null,
-              "kind": "antiphon_of_the_season",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "before_bed",
-      "note": "End the day with Mary",
-      "painting": "hour_night",
-      "title": "Before Bed"
-    },
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "Before you begin, ask the Holy Spirit to come.",
-          "steps": [
-            {
-              "chant_id": "veni_sancte_reple",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "Then the hymn sung at the start of any work.",
-          "steps": [
-            {
-              "chant_id": "veni_creator",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "before_work",
-      "note": "Ask for help before you start",
-      "painting": "saint_joseph_carpenter",
-      "title": "Before Work or Study"
-    },
-    {
-      "blocks": [
-        {
-          "rounds": 1,
-          "rubric": "The poem sung at the funeral Mass.",
-          "steps": [
-            {
-              "chant_id": "dies_irae",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        },
-        {
-          "rounds": 1,
-          "rubric": "Then ask all the saints to pray for them.",
-          "steps": [
-            {
-              "chant_id": "litany_saints",
-              "kind": "chant",
-              "times": 1
-            }
-          ]
-        }
-      ],
-      "id": "for_the_dead",
-      "note": "At a funeral, or any time in November",
-      "painting": "devotion_holy_souls",
-      "title": "For Those Who Have Died"
-    }
-  ]
+  "updated_at": "2026-12-16T15:47:32Z",
+  "version": "8bf978cdbdb96874"
 }
