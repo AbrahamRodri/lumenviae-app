@@ -161,36 +161,61 @@ struct SelectMeditationView: View {
     private var shelfLoading: some View {
         switch viewMode {
         case .gallery:
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(0..<4, id: \.self) { _ in
-                    LoadingCard(height: 172)
+            // A section's heading and its tiles at the height a set's
+            // title and kinds give them, so the sets arriving move nothing
+            VStack(spacing: 18) {
+                loadingSectionHeading
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(0..<4, id: \.self) { _ in
+                        LoadingCard(height: 200)
+                    }
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Loading the meditations", comment: "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load"))
         case .list:
-            VStack(spacing: 0) {
-                ForEach(0..<5, id: \.self) { index in
-                    VStack(spacing: 0) {
-                        if index > 0 {
-                            Rectangle()
-                                .fill(AppColors.gold.opacity(0.15))
-                                .frame(height: AppLine.hairline)
+            VStack(spacing: 8) {
+                loadingSectionHeading
+                VStack(spacing: 0) {
+                    ForEach(0..<5, id: \.self) { index in
+                        VStack(spacing: 0) {
+                            if index > 0 {
+                                Rectangle()
+                                    .fill(AppColors.gold.opacity(0.15))
+                                    .frame(height: AppLine.hairline)
+                            }
+                            HStack(spacing: 14) {
+                                LoadingCard(height: 44, cornerRadius: 8)
+                                    .frame(width: 44)
+                                LoadingCard(height: 12, cornerRadius: 6)
+                                    .frame(maxWidth: 170)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 15)
                         }
-                        HStack(spacing: 14) {
-                            LoadingCard(height: 44, cornerRadius: 8)
-                                .frame(width: 44)
-                            LoadingCard(height: 12, cornerRadius: 6)
-                                .frame(maxWidth: 170)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.vertical, 15)
                     }
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Loading the meditations", comment: "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load"))
         }
+    }
+
+    /// A section heading's rules with a faint bar where its name will be
+    private var loadingSectionHeading: some View {
+        HStack(spacing: 12) {
+            Rectangle()
+                .fill(AppColors.gold.opacity(0.4))
+                .frame(height: 1)
+                .frame(maxWidth: 40)
+            LoadingCard(height: 10, cornerRadius: 5)
+                .frame(width: 96)
+            Rectangle()
+                .fill(AppColors.gold.opacity(0.4))
+                .frame(height: 1)
+                .frame(maxWidth: .infinity)
+        }
+        .frame(height: 16)
     }
 
     private var shelf: some View {
@@ -306,6 +331,9 @@ struct SelectMeditationView: View {
                     )
                 }
             }
+            // The toggles' height kept while they wait for the shelf, so
+            // their arriving moves nothing below them
+            .frame(minHeight: 44)
 
             // What a meditation is, said once on the page, and the
             // mysteries with it: the shelf below is the third way to pray
