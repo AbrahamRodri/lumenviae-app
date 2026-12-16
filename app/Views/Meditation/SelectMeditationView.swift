@@ -162,13 +162,14 @@ struct SelectMeditationView: View {
     private var shelfLoading: some View {
         switch viewMode {
         case .gallery:
-            // A section's heading and its tiles at the tiles' floor, so
+            // A section's heading and its tiles at the tiles' floor (172 and
+            // its 14 of padding above and below), so
             // the sets arriving move nothing
             VStack(spacing: 18) {
                 loadingSectionHeading
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(0..<4, id: \.self) { _ in
-                        LoadingCard(height: 172)
+                        LoadingCard(height: 200)
                     }
                 }
             }
