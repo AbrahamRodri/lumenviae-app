@@ -49,18 +49,15 @@ struct DailyMissalView: View {
     @State private var showAbout = false
     @State private var showOrdoPage = false
 
-    /// How far the text has risen under the header — read by the plate
-    /// alone, which collapses point for point with it
+    /// What the scroll has done to the header: how far the text has
+    /// risen (the plate collapses point for point with it), the index
+    /// into `readerSections` of the section under the header, and
+    /// whether the feast's name has taken the date pill's place in the
+    /// chrome. That last is a crossfade, unlike the plate, so it keeps
+    /// its hysteresis — half the plate gone to show, under a third to
+    /// hide — and never flutters at the boundary. Read only by the
+    /// header's small views, never in this body: see `ReaderScrollOffset`.
     @State private var scroll = ReaderScrollOffset()
-
-    /// Whether the feast's name has taken the date pill's place in the
-    /// chrome. Unlike the plate this is a crossfade, so it keeps its
-    /// hysteresis — half the plate gone to show, under a third to hide —
-    /// and never flutters at the boundary.
-    @State private var collapsed = false
-
-    /// Index into `readerSections` of the section under the header
-    @State private var activeSectionIndex = 0
 
     /// Natural height of the feast plate — the part that collapses
     @State private var plateHeight: CGFloat = 150
@@ -157,7 +154,7 @@ struct DailyMissalView: View {
     private func resetSectionTracking() {
         sectionTops = [:]
         jumpHold = nil
-        activeSectionIndex = 0
+        scroll.activeIndex = 0
     }
 
     /// The day's vestment — the plate's dot and the calendar's
@@ -202,7 +199,7 @@ struct DailyMissalView: View {
             case .index:
                 MissalIndexSheet(
                     sections: readerSections,
-                    activeIndex: activeSectionIndex
+                    activeIndex: scroll.activeIndex
                 ) { target in
                     pendingJump = target
                 }
@@ -278,7 +275,7 @@ struct DailyMissalView: View {
                 guard let target else { return }
                 let index = readerSections.firstIndex { $0.id == target } ?? 0
                 jumpHold = index
-                activeSectionIndex = index
+                scroll.activeIndex = index
                 withAnimation(travelAnim(0.5)) {
                     proxy.scrollTo(target, anchor: .top)
                 } completion: {
@@ -308,9 +305,9 @@ struct DailyMissalView: View {
         // Floored, so a plate measured at zero before its first layout
         // cannot swap the pill out on the first pixel of scroll.
         let plate = max(24, plateHeight)
-        let shouldCollapse = collapsed ? pastTop > plate * 0.3 : pastTop > plate * 0.5
-        if shouldCollapse != collapsed {
-            collapsed = shouldCollapse
+        let shouldCollapse = scroll.collapsed ? pastTop > plate * 0.3 : pastTop > plate * 0.5
+        if shouldCollapse != scroll.collapsed {
+            scroll.collapsed = shouldCollapse
         }
         refreshActiveSection()
     }
@@ -321,16 +318,19 @@ struct DailyMissalView: View {
     }
 
     /// The active section is the last one whose top has risen into the
-    /// band just under the collapsed header.
+    /// band just under the collapsed header — see `ReaderSectionSpy`.
     private func refreshActiveSection() {
         if let jumpHold {
-            if jumpHold != activeSectionIndex { activeSectionIndex = jumpHold }
+            if jumpHold != scroll.activeIndex { scroll.activeIndex = jumpHold }
             return
         }
-        let limit = scroll.pastTop + 33
-        let active = sectionTops.filter { $0.value < limit }.keys.max() ?? 0
-        if active != activeSectionIndex {
-            activeSectionIndex = active
+        let active = ReaderSectionSpy.active(
+            tops: sectionTops,
+            line: scroll.pastTop + 33,
+            current: scroll.activeIndex
+        )
+        if active != scroll.activeIndex {
+            scroll.activeIndex = active
         }
     }
 
@@ -344,22 +344,7 @@ struct DailyMissalView: View {
             plate
             railBlock
         }
-        .background(alignment: .top) { headerBackground }
-    }
-
-    /// The page's own colour, dissolving at the foot — text passes
-    /// into the chrome instead of hitting a panel edge.
-    private var headerBackground: some View {
-        LinearGradient(
-            stops: [
-                .init(color: AppColors.background, location: 0),
-                .init(color: AppColors.background, location: 0.84),
-                .init(color: AppColors.background.opacity(0), location: 1)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea(edges: .top)
+        .background(alignment: .top) { ReaderHeaderGround() }
     }
 
     // MARK: - Chrome Row
@@ -392,17 +377,10 @@ struct DailyMissalView: View {
     /// The date pill and the collapsed title share the centre slot and
     /// crossfade as the header collapses.
     private var chromeCenter: some View {
-        ZStack {
+        MissalChromeCenter(offset: scroll, animation: anim(0.25)) {
             datePill
-                .opacity(collapsed ? 0 : 1)
-                .animation(anim(0.24), value: collapsed)
-                .allowsHitTesting(!collapsed)
-
+        } title: {
             collapsedTitle
-                .opacity(collapsed ? 1 : 0)
-                .offset(y: collapsed ? 0 : 5)
-                .animation(anim(0.26), value: collapsed)
-                .allowsHitTesting(false)
         }
     }
 
@@ -605,74 +583,20 @@ struct DailyMissalView: View {
     }
 
     private var sectionRail: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 22) {
-                    ForEach(Array(readerSections.enumerated()), id: \.element.id) { index, section in
-                        railItem(section, index: index)
-                            .id(index)
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-            .onChange(of: activeSectionIndex) { _, index in
-                withAnimation(anim(0.3)) {
-                    proxy.scrollTo(index, anchor: UnitPoint(x: 0.22, y: 0.5))
-                }
-            }
+        ReaderRail(
+            items: readerSections.enumerated().map { index, section in
+                ReaderRailItem(id: index, name: section.englishName)
+            },
+            offset: scroll,
+            litItem: { $0 }
+        ) { item in
+            guard readerSections.indices.contains(item.id) else { return }
+            pendingJump = readerSections[item.id].id
         }
-    }
-
-    private func railItem(_ section: MissalReaderSection, index: Int) -> some View {
-        let isActive = index == activeSectionIndex
-        let color: Color = isActive ? AppColors.gold : AppColors.textSecondary
-
-        return Button {
-            pendingJump = section.id
-        } label: {
-            VStack(spacing: 7) {
-                Text(section.englishName.uppercased())
-                    .font(AppFonts.labelFont(10.5))
-                    .tracking(2)
-                    .lineLimit(1)
-                    .foregroundColor(color)
-
-                Rectangle()
-                    .fill(isActive ? AppColors.gold.opacity(0.85) : .clear)
-                    .frame(height: 1)
-            }
-            .animation(anim(0.25), value: activeSectionIndex)
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(section.englishName)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
     private var progressLine: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Rectangle()
-                    .fill(AppColors.gold.opacity(0.12))
-
-                Rectangle()
-                    .fill(LinearGradient(
-                        colors: [AppColors.gold.opacity(0.35), AppColors.gold],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ))
-                    .frame(width: geo.size.width * progressFraction)
-            }
-        }
-        .frame(height: 1)
-        .animation(anim(0.4), value: activeSectionIndex)
-        .accessibilityHidden(true)
-    }
-
-    private var progressFraction: CGFloat {
-        guard !readerSections.isEmpty else { return 0 }
-        return CGFloat(activeSectionIndex + 1) / CGFloat(readerSections.count)
+        ReaderProgressLine(offset: scroll, count: readerSections.count)
     }
 
     // MARK: - Content
@@ -906,4 +830,33 @@ struct DailyMissalView: View {
         DailyMissalView()
     }
     .environment(UserSettings.shared)
+}
+
+// MARK: - MissalChromeCenter
+
+/// The chrome's centre slot: the date pill at rest, the feast's name
+/// once the plate has gone under. A view of its own because it reads
+/// the scroll's state, which the reader's body must not.
+private struct MissalChromeCenter<Pill: View, Title: View>: View {
+
+    let offset: ReaderScrollOffset
+    let animation: Animation?
+    @ViewBuilder let pill: Pill
+    @ViewBuilder let title: Title
+
+    var body: some View {
+        let collapsed = offset.collapsed
+
+        ZStack {
+            pill
+                .opacity(collapsed ? 0 : 1)
+                .allowsHitTesting(!collapsed)
+
+            title
+                .opacity(collapsed ? 1 : 0)
+                .offset(y: collapsed ? 0 : 5)
+                .allowsHitTesting(false)
+        }
+        .animation(animation, value: collapsed)
+    }
 }

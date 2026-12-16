@@ -75,12 +75,12 @@ struct OfficeHourView: View {
     /// every frame of every scroll would otherwise re-walk.
     @State private var readerSections: [OfficeReaderSection] = []
 
-    /// How far the text has risen under the header — read by the plate
-    /// alone, which collapses point for point with it
+    /// What the scroll has done to the header: how far the text has
+    /// risen (the plate collapses point for point with it) and the index
+    /// into `readerSections` of the section under the header. Read only
+    /// by the header's small views, never in this body: see
+    /// `ReaderScrollOffset`.
     @State private var scroll = ReaderScrollOffset()
-
-    /// Index into `readerSections` of the section under the header
-    @State private var activeSectionIndex = 0
 
     /// Natural height of the day plate — the part that collapses
     @State private var plateHeight: CGFloat = 60
@@ -203,7 +203,7 @@ struct OfficeHourView: View {
                 OfficeIndexSheet(
                     hour: hour,
                     sections: readerSections,
-                    activeIndex: activeSectionIndex
+                    activeIndex: scroll.activeIndex
                 ) { target in
                     pendingJump = target
                 }
@@ -252,7 +252,7 @@ struct OfficeHourView: View {
                 let anchor: UnitPoint = target == readerSections.last?.id ? .bottom : .top
                 let index = readerSections.first { $0.id == target }?.index ?? 0
                 jumpHold = index
-                activeSectionIndex = index
+                scroll.activeIndex = index
                 withAnimation(travelAnim(0.5)) {
                     proxy.scrollTo(target, anchor: anchor)
                 } completion: {
@@ -284,16 +284,19 @@ struct OfficeHourView: View {
     }
 
     /// The active section is the last one whose top has risen into the
-    /// band just under the collapsed header.
+    /// band just under the collapsed header — see `ReaderSectionSpy`.
     private func refreshActiveSection() {
         if let jumpHold {
-            if jumpHold != activeSectionIndex { activeSectionIndex = jumpHold }
+            if jumpHold != scroll.activeIndex { scroll.activeIndex = jumpHold }
             return
         }
-        let limit = scroll.pastTop + 33
-        let active = sectionTops.filter { $0.value < limit }.keys.max() ?? 0
-        if active != activeSectionIndex {
-            activeSectionIndex = active
+        let active = ReaderSectionSpy.active(
+            tops: sectionTops,
+            line: scroll.pastTop + 33,
+            current: scroll.activeIndex
+        )
+        if active != scroll.activeIndex {
+            scroll.activeIndex = active
         }
     }
 
@@ -302,7 +305,7 @@ struct OfficeHourView: View {
     private func resetSectionTracking() {
         sectionTops = [:]
         jumpHold = nil
-        activeSectionIndex = 0
+        scroll.activeIndex = 0
         scroll.pastTop = 0
     }
 
@@ -328,22 +331,7 @@ struct OfficeHourView: View {
                 plateHeight: plateHeight
             )
         }
-        .background(alignment: .top) { headerBackground }
-    }
-
-    /// The page's own colour, dissolving at the foot — text passes into
-    /// the chrome instead of hitting a panel edge.
-    private var headerBackground: some View {
-        LinearGradient(
-            stops: [
-                .init(color: AppColors.background, location: 0),
-                .init(color: AppColors.background, location: 0.84),
-                .init(color: AppColors.background.opacity(0), location: 1)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea(edges: .top)
+        .background(alignment: .top) { ReaderHeaderGround() }
     }
 
     // MARK: - Chrome Row
@@ -493,94 +481,25 @@ struct OfficeHourView: View {
         readerSections.named
     }
 
-    /// The rail's lit item, by the same rule the ☰ ledger lights a row
-    /// with — `namedSection(containing:)` holds it for both.
-    private var activeRailIndex: Int? {
-        readerSections.namedSection(containing: activeSectionIndex)?.index
-    }
-
+    /// The rail lights its item by the same rule the ☰ ledger lights a
+    /// row with — `namedSection(containing:)` holds it for both. The
+    /// last name runs out under the page's own colour, so the rail reads
+    /// as scrollable without a scrollbar.
     private var sectionRail: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 22) {
-                    ForEach(railSections) { section in
-                        railItem(section)
-                            .id(section.index)
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-            .onChange(of: activeRailIndex) { _, index in
-                guard let index else { return }
-                withAnimation(anim(0.3)) {
-                    proxy.scrollTo(index, anchor: UnitPoint(x: 0.22, y: 0.5))
-                }
-            }
-            // The rail reads as scrollable without a scrollbar: the
-            // last name runs out under the page's own colour instead of
-            // stopping at the margin.
-            .overlay(alignment: .trailing) {
-                LinearGradient(
-                    colors: [AppColors.background.opacity(0), AppColors.background],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-                .frame(width: 52)
-                .allowsHitTesting(false)
-            }
+        let sections = readerSections
+
+        return ReaderRail(
+            items: railSections.map { ReaderRailItem(id: $0.index, name: $0.railName) },
+            offset: scroll,
+            litItem: { sections.namedSection(containing: $0)?.index },
+            fadesTrailing: true
+        ) { item in
+            pendingJump = sections.first { $0.index == item.id }?.id
         }
-    }
-
-    private func railItem(_ section: OfficeReaderSection) -> some View {
-        let isActive = section.index == activeRailIndex
-        let color: Color = isActive ? AppColors.gold : AppColors.textSecondary
-
-        return Button {
-            pendingJump = section.id
-        } label: {
-            VStack(spacing: 7) {
-                Text(section.railName.uppercased())
-                    .font(AppFonts.labelFont(10.5))
-                    .tracking(2)
-                    .lineLimit(1)
-                    .foregroundColor(color)
-
-                Rectangle()
-                    .fill(isActive ? AppColors.gold.opacity(0.85) : .clear)
-                    .frame(height: 1)
-            }
-            .animation(anim(0.25), value: isActive)
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(section.railName)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
     private var progressLine: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Rectangle()
-                    .fill(AppColors.gold.opacity(0.12))
-
-                Rectangle()
-                    .fill(LinearGradient(
-                        colors: [AppColors.gold.opacity(0.35), AppColors.gold],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ))
-                    .frame(width: geo.size.width * progressFraction)
-            }
-        }
-        .frame(height: 1)
-        .animation(anim(0.4), value: activeSectionIndex)
-        .accessibilityHidden(true)
-    }
-
-    private var progressFraction: CGFloat {
-        guard !readerSections.isEmpty else { return 0 }
-        return CGFloat(activeSectionIndex + 1) / CGFloat(readerSections.count)
+        ReaderProgressLine(offset: scroll, count: readerSections.count)
     }
 
     // MARK: - Content

@@ -536,13 +536,212 @@ private struct MissalIndexRow: View {
 
 // MARK: - Collapsing Plate
 
-/// How far a reader's text has risen past the foot of its header. It
-/// lives in its own observable, not the reader's `@State`, so that the
-/// plate — the one view that reads it — is the one view drawn again on
-/// every frame of a scroll, and the Mass beneath it is not.
+/// What a reader's scroll has done to its header: how far the text has
+/// risen past the header's foot, which section is under it, and whether
+/// the chrome has taken the plate's title. It lives in its own
+/// observable, not the reader's `@State`, so that the small views that
+/// read it — the plate, the rail, the progress line, the chrome's centre
+/// — are the only views drawn again as the page scrolls, and the Mass
+/// beneath them is not. The reader's own body must never read it: a
+/// section changing under a moving finger once laid the whole Mass out
+/// again, and the rail stuttered through the dropped frames.
 @Observable
 final class ReaderScrollOffset {
     var pastTop: CGFloat = 0
+
+    /// Index of the section under the header
+    var activeIndex = 0
+
+    /// Whether the chrome shows the collapsed title (the Mass only)
+    var collapsed = false
+}
+
+// MARK: - Section Spy
+
+/// Which section a reader is in, from each section's top and the line
+/// under the header.
+enum ReaderSectionSpy {
+
+    /// How far back under the line a section's top must fall before the
+    /// section above is lit again. Without it a page resting on a
+    /// boundary, or rubber-banding at one, flickers between the two.
+    static let slack: CGFloat = 12
+
+    /// The last section whose top has risen past `line`, holding
+    /// `current` until its top is clearly below the line again.
+    static func active(tops: [Int: CGFloat], line: CGFloat, current: Int) -> Int {
+        let reached = tops.filter { $0.value < line }.keys.max() ?? 0
+        if reached < current, let top = tops[current], top < line + slack {
+            return current
+        }
+        return reached
+    }
+}
+
+// MARK: - Reader Rail
+
+/// One name on a reader's rail. `id` is what the reader lights it by.
+struct ReaderRailItem: Identifiable, Equatable {
+    let id: Int
+    let name: String
+}
+
+/// The jump-to-section rail under a reader's header: the section being
+/// read lit in gold and kept in view. It reads the scroll's state
+/// itself, so a new section redraws the rail and nothing else.
+///
+/// The rail follows with a spring that keeps its speed when the target
+/// moves. It once restarted a timed curve at every section: a flick
+/// through the short parts of the Ordinary stopped and started the rail
+/// at each one.
+struct ReaderRail: View {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let items: [ReaderRailItem]
+    let offset: ReaderScrollOffset
+
+    /// The item to light for a section index; nil lights none
+    let litItem: (Int) -> Int?
+
+    /// Whether the last name runs out under the page's colour
+    var fadesTrailing = false
+
+    let onTap: (ReaderRailItem) -> Void
+
+    /// Where the lit name comes to rest, as a share of the rail's width
+    private static let restAnchor = UnitPoint(x: 0.22, y: 0.5)
+
+    var body: some View {
+        let lit = litItem(offset.activeIndex)
+
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 22) {
+                    ForEach(items) { item in
+                        ReaderRailName(name: item.name, isLit: item.id == lit) {
+                            onTap(item)
+                        }
+                        .id(item.id)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+            .onChange(of: lit) { _, target in
+                guard let target else { return }
+                withAnimation(reduceMotion ? nil : Motion.follow) {
+                    proxy.scrollTo(target, anchor: Self.restAnchor)
+                }
+            }
+            .overlay(alignment: .trailing) {
+                if fadesTrailing {
+                    LinearGradient(
+                        colors: [AppColors.background.opacity(0), AppColors.background],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: 52)
+                    .allowsHitTesting(false)
+                }
+            }
+        }
+    }
+}
+
+/// A name on the rail and its underline. A view of its own with plain
+/// values, so only the two names that change are drawn again.
+private struct ReaderRailName: View {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let name: String
+    let isLit: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 7) {
+                Text(name.uppercased())
+                    .font(AppFonts.labelFont(10.5))
+                    .tracking(2)
+                    .lineLimit(1)
+                    .foregroundColor(isLit ? AppColors.gold : AppColors.textSecondary)
+
+                Rectangle()
+                    .fill(AppColors.gold.opacity(0.85))
+                    .frame(height: 1)
+                    .opacity(isLit ? 1 : 0)
+            }
+            .animation(reduceMotion ? nil : Motion.ease(0.25), value: isLit)
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(isLit ? .isSelected : [])
+    }
+}
+
+/// The hair of progress under the rail: how far through the sections
+/// the reader is. Scaled, not resized, so it moves without a layout
+/// pass, and on the rail's own spring so the two travel together.
+struct ReaderProgressLine: View {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let offset: ReaderScrollOffset
+    let count: Int
+
+    private var fraction: CGFloat {
+        guard count > 0 else { return 0 }
+        return min(1, CGFloat(offset.activeIndex + 1) / CGFloat(count))
+    }
+
+    var body: some View {
+        Rectangle()
+            .fill(AppColors.gold.opacity(0.12))
+            .overlay {
+                Rectangle()
+                    .fill(LinearGradient(
+                        colors: [AppColors.gold.opacity(0.35), AppColors.gold],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    ))
+                    .scaleEffect(x: fraction, y: 1, anchor: .leading)
+            }
+            .frame(height: 1)
+            .animation(reduceMotion ? nil : Motion.follow, value: fraction)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The ground behind a reader's header: the page's own colour, whole
+/// down to the progress line, then a short dissolve beneath it. The
+/// dissolve was once a share of the header's whole height, status bar
+/// and plate included, so it began above the rail and the reading
+/// showed through between the rail's names and the line.
+struct ReaderHeaderGround: View {
+
+    /// How tall the dissolve is, and how much of it hangs below the
+    /// header's foot. The rest lies in the rail block's bottom padding,
+    /// so the dissolve begins just under the progress line.
+    private static let fade: CGFloat = 18
+    private static let overhang: CGFloat = 8
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AppColors.background
+
+            LinearGradient(
+                colors: [AppColors.background, AppColors.background.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: Self.fade)
+        }
+        .padding(.bottom, -Self.overhang)
+        .ignoresSafeArea(edges: .top)
+    }
 }
 
 /// How much of a collapsing plate's top edge dissolves as it passes

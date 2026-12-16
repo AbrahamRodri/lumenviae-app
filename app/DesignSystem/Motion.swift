@@ -63,6 +63,12 @@ enum Motion {
     static let pageFadeIn = Animation.easeOut(duration: 0.24)
     static let pageFadeGap: Duration = .milliseconds(150)
 
+    /// Chrome following a page that is still moving: a reader's rail
+    /// keeping the section being read in view, its progress line. A
+    /// spring with no bounce, because a spring keeps its speed when its
+    /// target moves again mid-flight and a timed curve starts over.
+    static let follow = Animation.smooth(duration: 0.45)
+
     /// The design system's ease-out — cubic-bezier(0, 0, 0.58, 1) —
     /// for chrome that collapses, fades or slides as the page moves.
     /// Nothing springs past its mark.
