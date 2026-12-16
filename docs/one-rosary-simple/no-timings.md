@@ -1,6 +1,6 @@
 # Recordings without timings (simple Rosary)
 
-Checked 5 Nov 2026, read-only, against the live api (`lumenviae.fly.dev`).
+Checked 5 Nov 2026, read-only, against the live api.
 The simple Rosary lights words only from a recording's real `lines`.
 Everything below has none, so the player shows its words with no line lit.
 

@@ -113,8 +113,8 @@
   Explore, the Chapel's Liturgy tile and the Pray tray. Served by our own API's `/office/*` endpoints
   (`GET /office/:date`, `/office/:date/:hour`, `/office/calendar/:year/:month`,
   `/office/versions`), which the Phoenix app assembles from the Divinum
-  Officium engine — in production a private, self-hosted Fly app
-  (`lumenviae-office`, via `DIVINUM_OFFICIUM_BASE_URL`; see the backend's
+  Officium engine — in production a private copy beside the API on its
+  server (via `DIVINUM_OFFICIUM_BASE_URL`; see the backend's
   `docs/OFFICE_API.md`) — and parses into JSON. So `OfficeAPIService` is a
   separate client from `APIService`: an upstream engine outage
   (`office_unavailable`, retryable) must never look like the Rosary content
