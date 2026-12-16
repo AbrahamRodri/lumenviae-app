@@ -624,7 +624,7 @@ struct ChantSquareCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(chant.spokenName), \(chant.spokenLength)")
+            .accessibilityLabel("\(chant.spokenNameAndSetting), \(chant.spokenLength)")
             .accessibilityHint("Opens the chant with its sheet music")
             .accessibilityAddTraits(.isButton)
         }

@@ -272,7 +272,7 @@ extension ChantGroup {
     var painting: String {
         // A shelf of the app's own hangs the painting chosen for it
         if let plan = ChantLibraryData.shelfPlans.first(where: { $0.id == id }) {
-            return plan.painting
+            return PaintingLibrary.current.painting(for: "chant_group:\(id)") ?? plan.painting
         }
         switch id {
         case "asperges":  return "luminous_baptism"

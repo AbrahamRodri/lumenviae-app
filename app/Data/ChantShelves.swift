@@ -232,16 +232,36 @@ extension ChantCatalog {
             return (plan, parts)
         }
 
-        // What no plan names: a chant the server added after this build
+        // What no plan names: a chant the server added after this build.
+        // It goes where most of its own part of the document went, else
+        // to the shelf that takes its section, else to the first; under
+        // its document part's heading, never under another run's.
         for chant in chants where !placed.contains(chant.id) && !built.isEmpty {
-            let index = built.firstIndex { $0.plan.takes.contains(chant.groupID) } ?? 0
-            placed.insert(chant.id)
-            if let last = built[index].parts.indices.last {
-                let part = built[index].parts[last]
-                built[index].parts[last] = ChantGroupPart(
-                    title: part.title, note: part.note, chantIDs: part.chantIDs + [chant.id])
+            let home = groups.first { $0.id == chant.groupID }
+            let part = home?.parts.first { $0.chantIDs.contains(chant.id) }
+            let siblings = Set(part?.chantIDs ?? [])
+            let held = built.map { shelf in
+                shelf.parts.reduce(0) { $0 + $1.chantIDs.filter(siblings.contains).count }
+            }
+            let index: Int
+            if let most = held.max(), most > 0, let byPart = held.firstIndex(of: most) {
+                index = byPart
             } else {
-                built[index].parts = [ChantGroupPart(title: nil, note: nil, chantIDs: [chant.id])]
+                index = built.firstIndex { $0.plan.takes.contains(chant.groupID) } ?? 0
+            }
+            placed.insert(chant.id)
+
+            // On a shelf with headings it stands under its own: the
+            // document part's, else its section's
+            let headed = built[index].parts.contains { $0.title != nil }
+            let title = part?.title ?? (headed ? home?.title : nil)
+            if let at = built[index].parts.lastIndex(where: { $0.title == title }) {
+                let existing = built[index].parts[at]
+                built[index].parts[at] = ChantGroupPart(
+                    title: existing.title, note: existing.note, chantIDs: existing.chantIDs + [chant.id])
+            } else {
+                built[index].parts.append(ChantGroupPart(
+                    title: title, note: part?.title == nil ? nil : part?.note, chantIDs: [chant.id]))
             }
         }
 

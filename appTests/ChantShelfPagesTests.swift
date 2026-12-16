@@ -58,6 +58,13 @@ struct ChantShelfPagesTests {
         #expect(ids("blessed_sacrament").last == "new_adoration_hymn")
         // A section no shelf takes goes to the first shelf, so it is never lost
         #expect(ids("our_lady").last == "new_unfiled")
+        // A new Mass chant is never filed under another run's heading
+        let third = chant("kyrie_of_tomorrow", in: "mass")
+        let withMass = ChantCatalog.shelves(
+            plans: ChantLibraryData.shelfPlans, groups: ChantCatalog.groups, chants: ChantCatalog.all + [third])
+        let itsPart = withMass.first { $0.id == "mass" }?.parts.first { $0.chantIDs.contains("kyrie_of_tomorrow") }
+        #expect(itsPart?.chantIDs == ["kyrie_of_tomorrow"])
+        #expect(itsPart?.title == ChantCatalog.groups.first { $0.id == "mass" }?.title)
         #expect(shelves.flatMap { $0.parts.flatMap(\.chantIDs) }.count == ChantCatalog.all.count + 2)
     }
 
