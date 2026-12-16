@@ -41,13 +41,13 @@ struct ChantPickerSheet: View {
 
     /// The section the list stands in, read off the row at its top
     private var litGroupID: String? {
-        guard let topID else { return ChantCatalog.groups.first?.id }
+        guard let topID else { return ChantCatalog.shelves.first?.id }
         // "g:<group>" a band, "h:<group>:<part>" a subheading, "c:<chant>" a row
         let parts = topID.split(separator: ":", maxSplits: 2).map(String.init)
-        guard parts.count >= 2 else { return ChantCatalog.groups.first?.id }
+        guard parts.count >= 2 else { return ChantCatalog.shelves.first?.id }
         switch parts[0] {
         case "g", "h": return parts[1]
-        default: return ChantCatalog.chant(parts[1])?.groupID
+        default: return ChantCatalog.shelfID(of: parts[1])
         }
     }
 
@@ -127,7 +127,7 @@ struct ChantPickerSheet: View {
         ScrollViewReader { proxy in
             ChantSideScroll {
                 HStack(spacing: 20) {
-                    ForEach(ChantCatalog.groups) { group in
+                    ForEach(ChantCatalog.shelves) { group in
                         let lit = group.id == litGroupID
                         Button {
                             withAnimation(reduceMotion ? nil : Motion.travel(0.45)) { topID = "g:\(group.id)" }
@@ -166,7 +166,7 @@ struct ChantPickerSheet: View {
     private var sections: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(ChantCatalog.groups) { group in
+                ForEach(ChantCatalog.shelves) { group in
                     ChantSectionBand(group: group)
                         .id("g:\(group.id)")
                     ForEach(Array(group.parts.enumerated()), id: \.offset) { index, part in

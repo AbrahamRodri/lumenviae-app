@@ -621,6 +621,14 @@ enum ChantLibraryData {
         "ave_maria_antiphon", "salve_mater", "inviolata", "o_gloriosa", "te_matrem"
     ]
 
+    /// The shelf as the Chant page shows it on `date`: the season's own
+    /// song to Mary first, both its melodies, then the rest in their order
+    static func songsToMary(on date: Date) -> [String] {
+        let prayerID = PrayerBook.antiphon(on: date).prayerID
+        let seasons = songsToMary.filter { ChantCatalog.chant($0)?.prayerIDs.contains(prayerID) == true }
+        return seasons + songsToMary.filter { !seasons.contains($0) }
+    }
+
     /// Each section's painting, on its card in All Chants, at the head
     /// of its shelf, and beside a chant of it not named above. No two
     /// sections hang the same one.

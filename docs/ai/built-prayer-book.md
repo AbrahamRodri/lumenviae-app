@@ -417,7 +417,9 @@
   a photo from `PhotosPicker` scaled to 1600 px (`UserPhotoStore`); every
   by-name painting loader reads both (`PaintingSource`), and photos
   nothing hangs are swept at launch. The Prayers tab's My Prayers shelf
-  stands under the shortcuts (`MyPrayersShelf`), SEE ALL to `AppRoute.
+  stands under the shortcuts (`MyPrayersShelf`) once it holds a playlist;
+  with none it is only an invitation and stands after Prayers to Mary
+  (Dec 2026), SEE ALL to `AppRoute.
   myPrayers`; a playlist's page is `.myPlaylist(id:)`. The painting
   picker's list is `MyPrayersPaintings`. TestFlight builds add the
   family's Family Morning Prayer once (`FamilyPrayersSeed`, App Store

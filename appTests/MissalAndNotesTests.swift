@@ -206,3 +206,36 @@ struct MissalSpeakerMarkTests {
         #expect(missalSpeakerMarked("Ant. Hosanna to the Son of David.", latin: false) == "Antiphon: Hosanna to the Son of David.")
     }
 }
+
+// MARK: - The Section Under the Header
+
+/// Which section a reader lights on its rail, from the sections' tops
+/// and the line under the header (`ReaderSectionSpy`).
+@MainActor
+struct ReaderSectionSpyTests {
+
+    private let tops: [Int: CGFloat] = [0: 0, 1: 400, 2: 900]
+
+    @Test func theLastSectionPastTheLineIsLit() {
+        #expect(ReaderSectionSpy.active(tops: tops, line: 33, current: 0) == 0)
+        #expect(ReaderSectionSpy.active(tops: tops, line: 401, current: 0) == 1)
+        #expect(ReaderSectionSpy.active(tops: tops, line: 2000, current: 1) == 2)
+    }
+
+    @Test func aSectionIsHeldUntilItsTopIsClearlyBelowTheLineAgain() {
+        // Its top has dropped just under the line: a page at rest on the
+        // boundary, or rubber-banding there, must not flicker
+        #expect(ReaderSectionSpy.active(tops: tops, line: 399, current: 1) == 1)
+        #expect(ReaderSectionSpy.active(tops: tops, line: 400 - ReaderSectionSpy.slack + 1, current: 1) == 1)
+        // And once it is clear, the section above is lit
+        #expect(ReaderSectionSpy.active(tops: tops, line: 400 - ReaderSectionSpy.slack, current: 1) == 0)
+    }
+
+    @Test func aLongWayBackIsNotHeld() {
+        #expect(ReaderSectionSpy.active(tops: tops, line: 50, current: 2) == 0)
+    }
+
+    @Test func nothingMeasuredLightsTheFirst() {
+        #expect(ReaderSectionSpy.active(tops: [:], line: 500, current: 3) == 0)
+    }
+}

@@ -1,6 +1,314 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "To Our Lady" : {
+      "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Nuestra Señora"
+          }
+        }
+      }
+    },
+    "Her four songs through the year, then her other hymns" : {
+      "comment" : "Chant shelf: the line under To Our Lady",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus cuatro cantos del año, y luego sus otros himnos"
+          }
+        }
+      }
+    },
+    "The Blessed Sacrament" : {
+      "comment" : "Chant shelf title: chants sung before the Blessed Sacrament",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Santísimo Sacramento"
+          }
+        }
+      }
+    },
+    "Sung before Jesus in the Host, at Adoration and after Communion" : {
+      "comment" : "Chant shelf: the line under The Blessed Sacrament",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cantan ante Jesús en la Hostia, en la Adoración y después de la Comunión"
+          }
+        }
+      }
+    },
+    "Sacrament" : {
+      "comment" : "Add a chant sheet: short name of the Blessed Sacrament's chants in the jump strip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Santísimo"
+          }
+        }
+      }
+    },
+    "To Our Lord" : {
+      "comment" : "Chant shelf title: hymns and chants to Jesus Christ",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Nuestro Señor"
+          }
+        }
+      }
+    },
+    "To Jesus: His name, His Heart, His wounds, His kingship" : {
+      "comment" : "Chant shelf: the line under To Our Lord",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Jesús: su nombre, su Corazón, sus llagas, su realeza"
+          }
+        }
+      }
+    },
+    "The Holy Spirit" : {
+      "comment" : "Chant shelf title: chants calling on the Holy Spirit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Espíritu Santo"
+          }
+        }
+      }
+    },
+    "Sung to ask His help, before work, study or a great decision" : {
+      "comment" : "Chant shelf: the line under The Holy Spirit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pedir su ayuda antes del trabajo, del estudio o de una gran decisión"
+          }
+        }
+      }
+    },
+    "Holy Spirit" : {
+      "comment" : "Add a chant sheet: short name of the Holy Spirit's chants in the jump strip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espíritu Santo"
+          }
+        }
+      }
+    },
+    "Praise and Thanksgiving" : {
+      "comment" : "Chant shelf title: chants of praise, thanks and peace",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alabanza y acción de gracias"
+          }
+        }
+      }
+    },
+    "To thank God, to end the day, and to ask for peace" : {
+      "comment" : "Chant shelf: the line under Praise and Thanksgiving",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dar gracias a Dios, terminar el día y pedir la paz"
+          }
+        }
+      }
+    },
+    "Praise" : {
+      "comment" : "Add a chant sheet: short name of the chants of praise in the jump strip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alabanza"
+          }
+        }
+      }
+    },
+    "Angels and Saints" : {
+      "comment" : "Chant shelf title: chants to the angels and the saints",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ángeles y santos"
+          }
+        }
+      }
+    },
+    "St Michael, St Joseph and St John the Baptist" : {
+      "comment" : "Chant shelf: the line under Angels and Saints",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "San Miguel, san José y san Juan Bautista"
+          }
+        }
+      }
+    },
+    "Advent and Christmas" : {
+      "comment" : "Chant shelf title: the chants of Advent and Christmas",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adviento y Navidad"
+          }
+        }
+      }
+    },
+    "Waiting for the Lord, and His birth" : {
+      "comment" : "Chant shelf: the line under Advent and Christmas",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La espera del Señor y su nacimiento"
+          }
+        }
+      }
+    },
+    "Advent" : {
+      "comment" : "Add a chant sheet: short name of the Advent and Christmas chants in the jump strip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adviento"
+          }
+        }
+      }
+    },
+    "Lent and Holy Week" : {
+      "comment" : "Chant shelf title: the chants of Lent and Holy Week",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuaresma y Semana Santa"
+          }
+        }
+      }
+    },
+    "Asking mercy, and keeping the Lord's Passion" : {
+      "comment" : "Chant shelf: the line under Lent and Holy Week",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir misericordia y acompañar la Pasión del Señor"
+          }
+        }
+      }
+    },
+    "Lent" : {
+      "comment" : "Add a chant sheet: short name of the Lent and Holy Week chants in the jump strip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuaresma"
+          }
+        }
+      }
+    },
+    "Easter" : {
+      "comment" : "Chant shelf title: the chants of the Easter season",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pascua"
+          }
+        }
+      }
+    },
+    "From Easter Sunday to the Ascension" : {
+      "comment" : "Chant shelf: the line under Easter",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del Domingo de Pascua a la Ascensión"
+          }
+        }
+      }
+    },
+    "Prayers of many short calls, each answered by all" : {
+      "comment" : "Chant shelf: the line under Litanies",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oraciones de muchas invocaciones breves, a las que todos responden"
+          }
+        }
+      }
+    },
+    "The Rosary in Latin" : {
+      "comment" : "Chant shelf title: the prayers of the Rosary sung in Latin",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario en latín"
+          }
+        }
+      }
+    },
+    "The prayers of the beads, chanted as a Latin Rosary is sung" : {
+      "comment" : "Chant shelf: the line under The Rosary in Latin",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las oraciones del Rosario, cantadas como se canta un Rosario en latín"
+          }
+        }
+      }
+    },
+    "From the Mass" : {
+      "comment" : "Chant shelf title: the chants that belong to the Mass itself",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la Misa"
+          }
+        }
+      }
+    },
+    "The chants sung at Mass itself" : {
+      "comment" : "Chant shelf: the line under From the Mass",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cantos de la Misa misma"
+          }
+        }
+      }
+    },
     "rank.sunday" : {
       "comment" : "The day's rank in plain words, on the Mass and the Hours of Prayer and Home's Today's Prayer row: a Sunday of the season (Advent, Lent, after Pentecost…), in place of a feast's rank",
       "extractionState" : "manual",

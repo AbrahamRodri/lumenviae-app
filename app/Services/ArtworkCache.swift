@@ -49,7 +49,7 @@ final class ArtworkCache {
 
     /// Fetches through a cache that honours the server's year-long
     /// immutable answer. Separate from the API session: its timeouts are
-    /// for a cold Fly machine, not for a few hundred KB from S3.
+    /// for a JSON round trip, not for a few hundred KB of artwork.
     private let session: URLSession = {
         let config = URLSessionConfiguration.app
         config.urlCache = URLCache(
