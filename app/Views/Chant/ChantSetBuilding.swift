@@ -82,7 +82,7 @@ struct ChantAddRow: View {
                         .font(AppFonts.readingFont(16.5))
                         .foregroundColor(count > 0 ? AppColors.goldLight : AppColors.cream)
                         .lineLimit(1)
-                    if let line = chant.subtitleLine {
+                    if let line = chant.rowLine {
                         Text(line)
                             .font(AppFonts.readingItalicFont(13.5))
                             .foregroundColor(AppColors.textSecondary)
@@ -91,6 +91,7 @@ struct ChantAddRow: View {
                 }
 
                 Spacer(minLength: 8)
+                ChantMelodyBadge(chant: chant)
 
                 Text(chant.durationLabel)
                     .font(AppFonts.readingFont(13.5))

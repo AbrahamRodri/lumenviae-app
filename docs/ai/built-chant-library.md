@@ -389,6 +389,13 @@
   Magnificat is the plain one sung inside "O Sapientia". Stabat Mater,
   Veni Sancte Spiritus, Flos Carmeli and Lauda Sion keep their "Amen.
   Alleluia.", sung in one breath with nowhere to cut.
+  A row of a shelf, of the library page and of the Add a chant sheet
+  shows the Latin name alone, with no English line (Abraham, 16 Dec 2026,
+  on the mock: "but yes this is good"), and `ChantMelodyBadge` beside it
+  where the work has more than one melody: SIMPLE outlined, SOLEMN filled
+  ("need an easier way to see that solemn and simple distinguish"). A
+  setting that is not a melody is an italic line under the name
+  (`Chant.rowLine`). VoiceOver still says the English name and setting.
   The whole-chant ways stay for a chant added before its timings;
   `ChantLibraryTests` names the 104 timed today, so a new chant without
   lines fails nothing, and checks every timed chant's lines run in order

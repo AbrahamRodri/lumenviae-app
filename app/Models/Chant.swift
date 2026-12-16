@@ -174,6 +174,15 @@ struct Chant: Identifiable, Hashable {
         return settingMidLine.map { "\(secondTitle) · \($0)" } ?? secondTitle
     }
 
+    /// The line under the Latin name on a row of a shelf or a list: the
+    /// setting alone, where the row carries no melody badge for it. The
+    /// second title is not shown there (Abraham, 16 Dec 2026: "i also
+    /// don't need for example the sub line just have it be latin names
+    /// first if latin song"); VoiceOver still says it.
+    var rowLine: String? {
+        melodyBadge == nil ? distinctSetting : nil
+    }
+
     /// Its two names as VoiceOver says them: "Salve Regina, Hail, Holy
     /// Queen". A Latin title is never heard alone, unless it is the
     /// reader's name for it too, and then it is said once.

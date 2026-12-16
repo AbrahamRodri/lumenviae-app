@@ -560,32 +560,39 @@ private struct ChantShelfPlayAll: View {
 
 // MARK: - Rows
 
-/// A chant's two names and how long it sings, the Latin lit while it
-/// sounds. The second line says the setting where the shelf holds both.
+/// A chant's Latin name, lit while it sounds, and the melody's badge
+/// beside it where the shelf holds more than one. A setting too long for
+/// a badge is a line under the name.
 private struct ChantShelfNames: View {
     let chant: Chant
     let showsSetting: Bool
     let sounding: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(chant.latinTitle)
-                .font(AppFonts.readingFont(16.5))
-                .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .animation(Motion.crossfade, value: sounding)
-            if let line = Self.subtitle(of: chant, showsSetting: showsSetting) {
-                Text(line)
-                    .font(AppFonts.readingItalicFont(13.5))
-                    .foregroundColor(AppColors.textSecondary)
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(chant.latinTitle)
+                    .font(AppFonts.readingFont(16.5))
+                    .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                    .animation(Motion.crossfade, value: sounding)
+                if showsSetting, let line = chant.rowLine {
+                    Text(line)
+                        .font(AppFonts.readingItalicFont(13.5))
+                        .foregroundColor(AppColors.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if showsSetting { ChantMelodyBadge(chant: chant) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// What VoiceOver says after the Latin name: the second title, and
+    /// the setting where the shelf holds more than one
     static func subtitle(of chant: Chant, showsSetting: Bool) -> String? {
         showsSetting ? chant.subtitleLine : chant.secondTitle
     }

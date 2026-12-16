@@ -666,6 +666,21 @@ extension Chant {
         ChantCatalog.index.settings[workKey] ?? []
     }
 
+    /// The melody a row's badge names, where the same name stands on
+    /// more than one row and the setting is a melody ("Simple",
+    /// "Solemn", "Saturday"); any other setting ("Mass of the Angels",
+    /// "Short chant") is a line under the name instead (`rowLine`)
+    var melodyBadge: String? {
+        guard settings.count > 1, let setting, setting.hasSuffix(" melody") else { return nil }
+        return settingName
+    }
+
+    /// Whether the badge is the solemn melody's, which is filled where
+    /// the simple one is outlined, so the two are told apart at a glance
+    var isSolemnMelody: Bool {
+        setting?.localizedCaseInsensitiveContains("solemn") == true
+    }
+
     /// "Simple", "Solemn": the setting without its "melody", for a pill;
     /// none where the title already says it, so Credo III never plays as
     /// "Credo III · Credo III"

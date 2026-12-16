@@ -79,6 +79,8 @@ struct ChantLibraryRow: View {
 
                     Spacer(minLength: 8)
 
+                    if note == nil { ChantMelodyBadge(chant: chant) }
+
                     if !lengthBelow { length }
 
                     AppIcon("ph-caret-right", size: 10)
@@ -91,7 +93,7 @@ struct ChantLibraryRow: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
-                [chant.latinTitle, subtitle, chant.spokenLength].compactMap { $0 }.joined(separator: ", "))
+                [chant.latinTitle, note ?? chant.subtitleLine, chant.spokenLength].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint("Opens the chant with its sheet music")
             .accessibilityAddTraits(.isButton)
         }
@@ -113,7 +115,34 @@ struct ChantLibraryRow: View {
     }
 
     private var subtitle: String? {
-        note ?? chant.subtitleLine
+        note ?? chant.rowLine
+    }
+}
+
+// MARK: - Melody badge
+
+/// SIMPLE outlined, SOLEMN filled: which melody a row sings, where one
+/// name stands on two rows (Abraham, 16 Dec 2026: "need an easier way to
+/// see that solemn and simple distinguish"). Nothing where the chant has
+/// one melody.
+struct ChantMelodyBadge: View {
+    let chant: Chant
+
+    var body: some View {
+        if let name = chant.melodyBadge {
+            let solemn = chant.isSolemnMelody
+            Text(name.uppercased())
+                .font(AppFonts.labelFont(9))
+                .tracking(1.4)
+                .foregroundColor(solemn ? AppColors.background : AppColors.gold)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(solemn ? AppColors.gold : Color.clear))
+                .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.6), lineWidth: AppLine.hairline))
+                .accessibilityHidden(true)
+        }
     }
 }
 
