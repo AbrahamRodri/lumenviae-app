@@ -169,7 +169,8 @@ cmd_doctor() {
 # more). LUMEN_VIAE_HEALTH_URLS overrides the list, space-separated.
 doctor_backend() {
   bold "Backend (report only)"
-  local urls="${LUMEN_VIAE_HEALTH_URLS:-http://localhost:${PORT:-8080}/healthz https://www.lumenviae.org/healthz}"
+  # lumenviae.fly.dev is the proxy for iPhones on 4.1 and earlier.
+  local urls="${LUMEN_VIAE_HEALTH_URLS:-http://localhost:${PORT:-8080}/healthz https://www.lumenviae.org/healthz https://lumenviae.fly.dev/healthz}"
   local url code body
   for url in $urls; do
     body="$(curl -s -m 5 -w '\n%{http_code}' "$url" 2>/dev/null || true)"
