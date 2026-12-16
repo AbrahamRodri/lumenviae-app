@@ -38,6 +38,7 @@ struct SelectMeditationView: View {
 
     /// Whether the kind-of-meditation tray is disclosed
     @State private var isFilterOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Set on the tap that pushes a detail and cleared when the picker
     /// reappears, so a double-tap before the transition covers the shelf
@@ -161,13 +162,13 @@ struct SelectMeditationView: View {
     private var shelfLoading: some View {
         switch viewMode {
         case .gallery:
-            // A section's heading and its tiles at the height a set's
-            // title and kinds give them, so the sets arriving move nothing
+            // A section's heading and its tiles at the tiles' floor, so
+            // the sets arriving move nothing
             VStack(spacing: 18) {
                 loadingSectionHeading
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(0..<4, id: \.self) { _ in
-                        LoadingCard(height: 200)
+                        LoadingCard(height: 172)
                     }
                 }
             }
@@ -220,15 +221,24 @@ struct SelectMeditationView: View {
 
     private var shelf: some View {
         VStack(spacing: 30) {
+            // The tray unfolds from just under the funnel: it settles a
+            // few points down into place as it fades in, and the shelf
+            // below makes room on the same spring, so it is seen to come
+            // from the heading rather than from nowhere. It leaves by
+            // fading alone. Under Reduce Motion it only fades.
             if isFilterOpen {
                 filterTray
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.asymmetric(
+                        insertion: reduceMotion ? .opacity
+                            : .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.97, anchor: .top)),
+                        removal: .opacity
+                    ))
             }
 
             results
         }
         .animation(Motion.crossfade, value: viewModel.selectedLabels)
-        .animation(Motion.crossfade, value: isFilterOpen)
+        .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: isFilterOpen)
         .animation(Motion.crossfade, value: viewMode)
     }
 

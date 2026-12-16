@@ -5,7 +5,7 @@
 //  The two readings of a meditation set on the picker's shelf.
 //
 //  MeditationSetTile is the gallery reading: a half-width tile carrying
-//  the set's name, its labels, and a pin — and, for a set that has one,
+//  the set's name and a pin — and, for a set that has one,
 //  its own painting as the tile's ground, the way the home grid's cards
 //  carry theirs. No glyph, and no stand-in art: a set without a painting
 //  is read by title on a plain card, rather than under the category's
@@ -23,7 +23,8 @@ struct MeditationSetTile: View {
 
     let title: String
 
-    /// Descriptive labels, shown as one tracked line under the title
+    /// Descriptive labels: no longer drawn under the title, read by
+    /// VoiceOver after the set's name
     var labels: [String] = []
 
     /// The set's own painting, when it has one. The API's id goes with
@@ -89,12 +90,11 @@ struct MeditationSetTile: View {
                     .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-
-                if !labels.isEmpty {
-                    MeditationLabelLine(
-                        labels: labels, size: 9.5,
-                        color: !painted ? AppColors.accentSoft : AppColors.cream.opacity(0.8))
-                }
+                // No kinds under the title: the painting and the name
+                // are the card (Abraham, 16 Dec 2026: "lets not show the
+                // reflections , saints , inside the scene under the
+                // title"). VoiceOver still hears them, and the funnel
+                // still filters by them.
             }
             // Words over a painting get a breath of shadow, so a pale
             // passage behind them can't take the title away
@@ -146,6 +146,7 @@ struct MeditationSetTile: View {
             .animation(Motion.settle, value: isPinned)
         }
         .buttonStyle(SacredCardButtonStyle())
+        .accessibilityValue(labels.isEmpty ? Text(verbatim: "") : Text(verbatim: labels.map { MeditationLabel.displayName($0) }.joined(separator: ", ")))
     }
 }
 
@@ -161,7 +162,7 @@ struct MeditationLabelLine: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            styled(Text(MeditationLabel.displayLine(labels)))
+            styled(Text(verbatim: labels.map { MeditationLabel.displayName($0) }.joined(separator: ", ")))
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 3) {
@@ -173,7 +174,7 @@ struct MeditationLabelLine: View {
         }
         // One reading, in the one-line form, whichever is drawn
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(MeditationLabel.displayLine(labels)))
+        .accessibilityLabel(Text(verbatim: labels.map { MeditationLabel.displayName($0) }.joined(separator: ", ")))
     }
 
     private func styled(_ text: Text) -> some View {
@@ -236,10 +237,7 @@ struct MeditationSetRow: View {
                             .foregroundColor(AppColors.cream)
                             .minimumScaleFactor(0.85)
                             .multilineTextAlignment(.leading)
-
-                        if !labels.isEmpty {
-                            MeditationLabelLine(labels: labels, size: 10, color: AppColors.accentSoft)
-                        }
+                        // No kinds under the title, as on the tile
                     }
 
                     Spacer(minLength: 0)
@@ -273,6 +271,7 @@ struct MeditationSetRow: View {
             .animation(Motion.settle, value: isPinned)
         }
         .buttonStyle(SacredCardButtonStyle())
+        .accessibilityValue(labels.isEmpty ? Text(verbatim: "") : Text(verbatim: labels.map { MeditationLabel.displayName($0) }.joined(separator: ", ")))
     }
 }
 
