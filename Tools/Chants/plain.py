@@ -44,8 +44,12 @@ For each such chant this script:
      either does not;
   3. copies the stretch into out/<id>.m4a;
   4. writes Tools/ChantLines/<id>.json: the lines kept, timed from the
-     cut's start, each on the score part it keeps;
-  5. cuts each sheet named in "crops" into out/Scores/<new file>.lvscore;
+     cut's start, each on the score part it keeps, and
+     Tools/ChantLines/places/<id>.json: the row each kept line stands
+     on, taken from the full recording's own places
+     (places/full/<id>.json), never placed anew;
+  5. cuts each sheet named in "crops" into out/Scores/<new file>.lvscore,
+     with its rows (the sheet's rows above the cut) in places/systems.json;
   6. writes out/chant_library.json as generate.py --text-only does, with
      each cut chant's recording, duration and score parts, and stages in
      out/ every other file the library has, which
@@ -76,6 +80,7 @@ import generate as g
 
 FULL_INDEX = g.TOOL / "full.json"
 FULL_LINES = g.LINES_DIR / "full"
+FULL_PLACES = g.PLACES_DIR / "full"
 FULL_CACHE = g.CACHE / "full"
 # How far under the recording's own mean level the 0.2 s before a cut
 # must be to count as silence
@@ -205,8 +210,30 @@ def cut(entry: dict, index: dict, given) -> dict:
     note = f"cut from the full recording{'' if source == chant else ' of ' + source}, lines {first} to {last}"
     out = {"id": chant, "part": None, "method": f"{method}; {note}" if method else note, "lines": written}
     (g.LINES_DIR / f"{chant}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    write_places(chant, source, lines, first, last, written, source_parts)
     print(f"{chant:26} {duration:6.1f}s of {index[source]['duration']:6.1f}s  lines {first}-{last} of {len(lines)}")
     return {"duration": duration}
+
+
+def write_places(chant: str, source: str, lines: list, first: int, last: int, written: list, source_parts):
+    """Where the kept lines stand on the kept score parts: the full
+    recording's places, the same lines of them, on the parts' new numbers."""
+    path = FULL_PLACES / f"{source}.json"
+    if not path.exists():
+        sys.exit(f"{path.relative_to(g.ROOT)}: the full recording's places are needed to cut it")
+    places = json.loads(path.read_text("utf-8"))
+    if len(places["lines"]) != len(lines) or places.get("words") != g.words_of(lines):
+        sys.exit(f"{source}: its full places are not of its full lines")
+    kept = []
+    for number, place in enumerate(places["lines"][first - 1:last], first):
+        if place is not None and source_parts is not None:
+            part, system = place
+            if part not in source_parts:
+                sys.exit(f"{chant}: line {number} stands on score part {part}, which \"parts\" does not keep")
+            place = [source_parts.index(part), system]
+        kept.append(place)
+    out = {"words": g.words_of(written), "lines": kept}
+    (g.PLACES_DIR / f"{chant}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", "utf-8")
 
 
 START = re.compile(r"\s*[Mm]\s*(-?[\d.]+)[ ,]+(-?[\d.]+)")
@@ -254,8 +281,29 @@ def crop(name: str, spec: dict, sheet: dict) -> dict:
         if paths:
             kept.append(f"{kind} " + "|".join(paths))
     g.write_score(name, "\n".join(kept))
+    crop_rows(name, sheet["file"], full_height, height)
     part = g.asset_of(g.SCORES_OUT / f"{name}.lvscore")
     return {"file": name, "caption": sheet["caption"], "aspect_ratio": round(width / height, 4), **part}
+
+
+def crop_rows(name: str, sheet: str, full_height: float, height: float):
+    """A cut sheet's rows in places/systems.json: the sheet's own rows
+    that end above the cut, as fractions of the new height, the last
+    running to the foot. generate.py stops if a line stands on a row
+    the cut left out."""
+    path = g.PLACES_DIR / "systems.json"
+    systems = json.loads(path.read_text("utf-8"))
+    if sheet not in systems:
+        sys.exit(f"{name}: places/systems.json has no rows for {sheet}")
+    # The rows tile the sheet, each running down to where the next
+    # begins, so a cut a little below a row's end keeps only its margin
+    ends = [end * full_height for end in systems[sheet]]
+    kept = [end for end in ends if end <= height + 1]
+    if not kept:
+        sys.exit(f"{name}: a height of {height} keeps no whole row of {sheet} (rows end at "
+                 f"{', '.join(f'{e:.0f}' for e in ends)})")
+    systems[name] = [round(min(1.0, end / height), 4) for end in kept[:-1]] + [1.0]
+    path.write_text(json.dumps(systems, indent=0, sort_keys=True) + "\n", "utf-8")
 
 
 def document(manifest: dict, cuts: dict) -> dict:

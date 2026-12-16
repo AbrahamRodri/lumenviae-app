@@ -289,32 +289,59 @@
   the Tonight card at the top of the page were taken out at the CEO's
   word (Oct 2026).
 
-  **The chant's page is Now Playing** (`ChantView`, `.chant(id:)`, the
-  "simplify the chant page" design, option C, Oct 2026), a painted page
+  **The chant's page is Now Playing, on one screen** (`ChantView`,
+  `.chant(id:)`; Abraham, 16 Dec 2026: "should not need to scroll rid
+  of the credits and the learn should be simple icon"), a painted page
   like an order's or a set's: the chant's own painting
   (`ChantCatalog.painting(for:)`, the library rows' one) hung from the
-  top of the glass and dissolving into the page, under a veil for the
-  bar's Back and ⋯ (`topChromeFade` would cut the painting, so the
-  order page's veil is used); over its foot the
-  names (the setting after the English only where neither title says it,
-  and mid-line in lower case but for a name, `Chant.settingMidLine`:
-  "Lord, Have Mercy · Mass of the Angels", never "· mass of the angels",
-  and Credo III
-  never "The Nicene Creed · credo iii"); the score, unboxed, in a 132pt
-  window dissolving at its foot, with a small enlarge mark beneath the
-  dissolve, the whole window a door to `ChantScoreSheet`; the line being
-  sung with its English; the scrubber; three controls, back, the gold
-  play and forward; and one quiet hairline capsule of the tools used
-  less (`NowPlayingTools`): repeat, speed (1× | ¾×), Take turns (two
-  arrows passing, since nothing listens — it once wore a microphone;
-  timed chants only) and the sleep timer (`ChantSleepSheet`). The ⋯
-  holds Favourites, Add to a Set, Words (`ChantWordsSheet`), Enlarge the
-  Sheet Music, Stop Learning while under way, and the source
-  (`ChantView.MoreItem`). A scroll away: Learn as an outlined card with
-  the step beads ("Learn this chant", "Continue learning" or "Practise
-  again", `ChantView.learnWords`), The prayer it sings and Also sung as
-  the library's rows (`ChantSongRow` for the other settings), and the
-  credit. The page once stacked twelve controls at one volume — a
+  top of the glass and dissolving into the page, under a light veil for
+  the bar's Back and ⋯; over its foot the Latin name, once, with the
+  melody under it only where the chant has more than one
+  (`Chant.distinctSetting`); the score, unboxed, the whole window a door
+  to `ChantScoreSheet`; one line of English under it, the name's meaning
+  at rest (`Chant.secondTitle`, else its detail) and the sung line's
+  while it sounds (`NowPlayingLine`: the Latin is set there only for a
+  line engraved nowhere, a score whose rows are not known, or a reader
+  who chose the Latin alone); the scrubber with its two times; three
+  controls, back, the gold play and forward; and one quiet hairline
+  capsule of the tools used less (`NowPlayingTools`): repeat, speed
+  (1× | ¾×), Take turns (two arrows passing, since nothing listens;
+  timed chants only), the sleep timer (`ChantSleepSheet`) and Learn, a
+  cap, lit once learned, a bead under it while a practice is under way
+  (`ChantView.learnWords` is its VoiceOver). The ⋯ holds Favourites, Add
+  to a Set, Words (`ChantWordsSheet`), Enlarge the Sheet Music, the
+  prayer it sings ("Read …") and Also Sung where the chant has them,
+  Stop Learning while under way, the source and Verbum Gloriae's licence
+  (`ChantView.MoreItem`). Nothing stands below the capsule: the page's
+  gaps take up what the phone's height leaves (`ChantView.titleTop`
+  gives a short phone a shorter painting), and only where it cannot all
+  fit (the largest text on the smallest phone) does `ViewThatFits` fall
+  back to a scroll.
+
+  **The score follows the voice** (Abraham, 16 Dec 2026: "highlighting
+  of the score and it scrolls auto to follow it", then, of the lit
+  phrase in the mock, "no highlighting", and on the card "Follow only,
+  nothing lit"). The server names each score part's rows
+  (`ChantScorePart.systemEnds`, where each staff-and-words row ends as a
+  fraction of the part's height) and the row each timed line's first
+  word is engraved on (`ChantLine.system`; nil for a line engraved
+  nowhere, as a litany's invocations after the first and a canticle's
+  later verses are). `NowPlayingScore` shows whole rows only, from the
+  row being sung down, as many as fit two rows' room
+  (`ChantScoreWindow`), and glides to the next row as the singing
+  reaches it (`Motion.decadeTurn`; a jump under Reduce Motion). Nothing
+  is lit or dimmed. A line with no row keeps the row before it
+  (`Chant.scorePlace(atLine:)`). A part with no rows (a library kept
+  from before they were served) shows its opening, dissolving at the
+  foot, as before. The rows and places come from
+  `Tools/ChantLines/place` (see its files: `prepare.py` numbers every
+  engraved word of every part, a reader gives each line its words,
+  `check.py` counts letters against shapes, `build.py` writes
+  `Tools/ChantLines/places/`, and `Tools/Chants/generate.py` puts them
+  in the document); a chant whose lines change must be placed again,
+  and the generator stops until it is.
+
+  The page once stacked twelve controls at one volume — a
   "Learn this chant" capsule in the bar's title slot, five controls
   around the play, three pills under them, a hairline box round the
   score and kicker-and-rule sections — and showed no painting. The
@@ -460,10 +487,12 @@
   gloss: CC "ShareAlike" 4.0 without BY). The app's files are
   adaptations — the Ogg recordings re-encoded as HE-AAC, the SVG scores
   rewritten as recolourable drawings — so they carry that licence, and
-  `ChantCatalog.credit` says so on the chant page, the consecration
-  transport and the Lock Screen (its album line), with `licenceNote` and
-  the licence's link beside it on the chant page; the library says it in
-  one linked line (`libraryCredit`); the Chapel's
+  each chant's more menu links the licence (`ChantCatalog.licenceURL`,
+  "Verbum Gloriae's Free Licence") and Sources & Credits names it as
+  share-alike; `ChantCatalog.credit` gives the credit in words on the
+  consecration transport and the Lock Screen (its album line), and the
+  library in one linked line (`libraryCredit`); the chant's own page
+  carries no credit at its foot; the Chapel's
   Chant tile and Explore's Chant section carry neither. Each chant's own
   source page is its `sourceURL`. Nothing else may be added to the library
   without the same record: the three chants the app sang before (Sept

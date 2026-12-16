@@ -39,8 +39,7 @@ struct StreakMilestone: Identifiable, Equatable {
 
     var id: Int { days }
 
-    /// The milestone as it is named, led by its number: "9 days". The
-    /// blessing beneath it says what the Church calls it, and why.
+    /// The milestone as it is named, led by its number: "9 days"
     var name: String {
         String(localized: "\(days) days", comment: "Streak milestone: its name, the number of days prayed in a row, like 9 days")
     }

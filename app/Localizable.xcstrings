@@ -2276,46 +2276,6 @@
         }
       }
     },
-    "%lld ROSARIES PRAYED" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARY PRAYED"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIES PRAYED"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIO REZADO"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIOS REZADOS"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld bookmarks" : {
       "comment" : "VoiceOver, a book's contents sheet: how many bookmarks a chapter holds; a separate phrase",
       "localizations" : {
@@ -5719,17 +5679,6 @@
         }
       }
     },
-    "Also sung" : {
-      "comment" : "Chant page, heading over other musical settings of the same chant",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otras melodías"
-          }
-        }
-      }
-    },
     "Also what a tap on the Pray button does" : {
       "localizations" : {
         "es" : {
@@ -7890,7 +7839,7 @@
       }
     },
     "Close" : {
-      "comment" : "A meditation set's page: button that folds away the first meditation's preview\nKinds of Meditation sheet: header act that closes it\nPray-along screen, when its prayers could not be found: closes the screen",
+      "comment" : "A meditation set's page: button that folds away the first meditation's preview\nKinds of Meditation sheet: header act that closes it\nPray-along screen, when its prayers could not be found: closes the screen\nThe page after a finished Rosary, VoiceOver: the x that goes home",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -13693,22 +13642,6 @@
         }
       }
     },
-    "Line %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Line %1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Línea %1$lld de %2$lld"
-          }
-        }
-      }
-    },
     "Line by line" : {
       "comment" : "The Mass layout choice: each Latin line with its English under it",
       "localizations" : {
@@ -13852,6 +13785,17 @@
         }
       }
     },
+    "Loading" : {
+      "comment" : "VoiceOver: the faint lines that stand where text is still on its way",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        }
+      }
+    },
     "Loading %@" : {
       "localizations" : {
         "es" : {
@@ -13882,12 +13826,13 @@
         }
       }
     },
-    "Loading the reading" : {
+    "Loading the meditations" : {
+      "comment" : "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cargando la lectura"
+            "value" : "Cargando las meditaciones"
           }
         }
       }
@@ -14104,16 +14049,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luminosos el jueves, Gozosos el sábado"
-          }
-        }
-      }
-    },
-    "MILESTONE REACHED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "META ALCANZADA"
           }
         }
       }
@@ -15032,16 +14967,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SIGUIENTE · LECCIÓN %@"
-          }
-        }
-      }
-    },
-    "NOT NOW" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AHORA NO"
           }
         }
       }
@@ -15999,16 +15924,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin comenzar"
-          }
-        }
-      }
-    },
-    "Not now" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora no"
           }
         }
       }
@@ -17092,16 +17007,6 @@
         }
       }
     },
-    "Opens the prayer in words" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre la oración en texto"
-          }
-        }
-      }
-    },
     "Opens the publisher's page" : {
       "comment" : "VoiceOver: a novena's credit line, which opens the page its words were printed on",
       "localizations" : {
@@ -17763,16 +17668,6 @@
       }
     },
     "Pause the reading" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pausar la lectura"
-          }
-        }
-      }
-    },
-    "Pause the reading" : {
       "comment" : "VoiceOver, book reader: pauses the recording\nVoiceOver, the reading's player: pauses the recording",
       "localizations" : {
         "es" : {
@@ -18090,6 +17985,7 @@
       }
     },
     "Play the reading" : {
+      "comment" : "VoiceOver, the reading's player: plays the recording",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18106,17 +18002,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar la línea otra vez"
-          }
-        }
-      }
-    },
-    "Play the reading" : {
-      "comment" : "VoiceOver, the reading's player: plays the recording",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir la lectura"
           }
         }
       }
@@ -19394,17 +19279,6 @@
         }
       }
     },
-    "READ THE LICENCE" : {
-      "comment" : "Chant credit: link to the chant recordings' copyleft licence, in small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LEER LA LICENCIA"
-          }
-        }
-      }
-    },
     "READ THE MEDITATION" : {
       "comment" : "One Rosary beta, the player on a mystery's Our Father: the quiet door to the meditation as text",
       "extractionState" : "stale",
@@ -19466,16 +19340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QUITAR"
-          }
-        }
-      }
-    },
-    "RETURN HOME" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VOLVER AL INICIO"
           }
         }
       }
@@ -20260,16 +20124,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reanudar"
-          }
-        }
-      }
-    },
-    "Return home" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver al inicio"
           }
         }
       }
@@ -21470,17 +21324,6 @@
         }
       }
     },
-    "Shared under Verbum Gloriae's free licence, a copyleft licence. Our copies are compressed and recoloured, and they carry the same licence." : {
-      "comment" : "Chant page: the note on the recordings' licence, under the credit",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartido bajo la licencia libre de Verbum Gloriae, una licencia copyleft. Nuestras copias están comprimidas y recoloreadas, y llevan la misma licencia."
-          }
-        }
-      }
-    },
     "She has all the time in the world for you." : {
       "comment" : "Daily prayer reminder notification for readers wanting to grow closer to Mary: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {
@@ -21569,7 +21412,7 @@
       }
     },
     "Show words and beads" : {
-      "comment" : "The Rosary's player, text sheet: switch that shows the prayer's words and the beads at the edge",
+      "comment" : "A meditation set's page, its settings card: the switch for the player's words and beads",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21669,17 +21512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar la partitura"
-          }
-        }
-      }
-    },
-    "Show words and beads" : {
-      "comment" : "A meditation set's page, its settings card: the switch for the player's words and beads",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar palabras y cuentas"
           }
         }
       }
@@ -24023,7 +23855,7 @@
       }
     },
     "The Glorious Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24176,7 +24008,7 @@
       }
     },
     "The Joyful Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24198,7 +24030,7 @@
       }
     },
     "The Luminous Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24473,7 +24305,7 @@
       }
     },
     "The Rosary" : {
-      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nSettings: a section heading",
+      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nSettings: a section heading\nThe page after a finished Rosary: its title when the mysteries prayed are not known",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24690,7 +24522,7 @@
       }
     },
     "The Seven Sorrows of Mary" : {
-      "comment" : "Daily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nHome, the featured card under TODAY'S MYSTERIES: the day's devotion with its article\nPray button tray and its editor: the name of a devotional act the Pray button can open",
+      "comment" : "Daily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nA set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary\nPray button tray and its editor: the name of a devotional act the Pray button can open",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24779,7 +24611,7 @@
       }
     },
     "The Sorrowful Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -25687,17 +25519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El poema que se canta en la Misa de difuntos."
-          }
-        }
-      }
-    },
-    "The prayer it sings" : {
-      "comment" : "Chant page, heading over the prayer whose words this chant sings",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La oración que canta"
           }
         }
       }
@@ -28170,16 +27991,6 @@
         }
       }
     },
-    "What stayed with you in this prayer?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué se te quedó de esta oración?"
-          }
-        }
-      }
-    },
     "What sword has pierced your own heart?" : {
       "comment" : "Journal, empty page: a starter question on today's mysteries; tapped, it begins a reflection with the question as its title",
       "localizations" : {
@@ -28714,22 +28525,13 @@
         }
       }
     },
-    "YOU HAVE PRAYED THE ROSARY" : {
+    "YOU HAVE PRAYED" : {
+      "comment" : "The page after a finished Rosary: small capitals over the name of the mysteries prayed, like The Joyful Mysteries",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HAS REZADO EL ROSARIO"
-          }
-        }
-      }
-    },
-    "YOU HAVE PRAYED THE SEVEN SORROWS" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HAS REZADO LOS SIETE DOLORES"
+            "value" : "HAS REZADO"
           }
         }
       }
@@ -31321,6 +31123,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regina Caeli"
+          }
+        }
+      }
+    },
+    "Read %@" : {
+      "comment" : "Chant page, the more menu: opens the prayer this chant sings, named, in words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer %@"
+          }
+        }
+      }
+    },
+    "Also Sung" : {
+      "comment" : "Chant page, the more menu: other musical settings of the same chant",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras melodías"
+          }
+        }
+      }
+    },
+    "Verbum Gloriae's Free Licence" : {
+      "comment" : "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La licencia libre de Verbum Gloriae"
           }
         }
       }

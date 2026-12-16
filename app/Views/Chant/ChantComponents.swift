@@ -3,72 +3,12 @@
 //  Lumen Viae
 //
 //  The small pieces every chant surface shares: headings and rules, the
-//  sideways strip, the setting pill and the step beads, the credit the
-//  recordings carry, the rubric red and the long dates. The score, the
+//  sideways strip, the setting pill, the rubric red and the long dates. The score, the
 //  play controls, the mini player, the rows and the paintings each have
 //  a file of their own beside this one.
 //
 
 import SwiftUI
-
-// MARK: - ChantCredit
-
-/// Who sang it, on what terms. The licence asks no attribution; the app
-/// gives it, and says the adapted files are shared on the same terms,
-/// which the licence does ask.
-struct ChantCredit: View {
-    var compact = false
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: compact ? .leading : .center, spacing: 8) {
-            Text(ChantCatalog.credit)
-                .font(AppFonts.readingItalicFont(compact ? 12.5 : 14))
-                .foregroundColor(AppColors.cream.opacity(0.75))
-                .multilineTextAlignment(compact ? .leading : .center)
-
-            if !compact {
-                Text(ChantCatalog.licenceNote)
-                    .font(AppFonts.readingItalicFont(12.5))
-                    .foregroundColor(AppColors.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                // One above the other under the accessibility sizes, where
-                // side by side broke the site's name mid-word
-                let links = dynamicTypeSize >= .accessibility1
-                    ? AnyLayout(VStackLayout(spacing: 0))
-                    : AnyLayout(HStackLayout(spacing: 18))
-                links {
-                    creditLink("VERBUMGLORIAE.ES", to: ChantCatalog.sourceSite)
-                        .accessibilityLabel("Verbum Gloriae's website")
-                    creditLink(
-                        String(
-                            localized: "READ THE LICENCE",
-                            comment: "Chant credit: link to the chant recordings' copyleft licence, in small capitals"
-                        ),
-                        to: ChantCatalog.licenceURL
-                    )
-                        .accessibilityLabel("Read the licence")
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: compact ? .leading : .center)
-    }
-
-    private func creditLink(_ title: String, to url: URL) -> some View {
-        Link(destination: url) {
-            Text(title)
-                .font(AppFonts.labelFont(9))
-                .tracking(2)
-                .foregroundColor(AppColors.gold.opacity(0.8))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(minHeight: 44)
-        }
-    }
-}
 
 // MARK: - ChantSectionHeading
 
@@ -216,45 +156,6 @@ nonisolated struct ChantSideScrollMore: Equatable {
 
     var leading = false
     var trailing = false
-}
-
-// MARK: - ChantStepBeads
-
-/// The four steps of learning a chant as four beads on a thread: those
-/// taken in gold, the one under way ringed, the rest at rest.
-struct ChantStepBeads: View {
-    let step: ChantLearningStep?
-    var learned = false
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(ChantLearningStep.allCases) { each in
-                let taken = learned || (step.map { each.rawValue < $0.rawValue } ?? false)
-                let here = !learned && step == each
-                ZStack {
-                    Circle()
-                        .fill(taken ? AppColors.gold : Color.clear)
-                    Circle()
-                        .strokeBorder(here ? AppColors.goldLight : AppColors.gold.opacity(taken ? 0 : 0.35),
-                                      lineWidth: here ? 1.5 : 1)
-                }
-                .frame(width: here ? 13 : 9, height: here ? 13 : 9)
-                .shadow(color: here ? AppColors.gold.opacity(0.4) : .clear, radius: 4)
-
-                if each != .onYourOwn {
-                    Rectangle()
-                        .fill(AppColors.gold.opacity(taken ? 0.6 : 0.2))
-                        .frame(width: 14, height: 1)
-                }
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(
-            learned
-                ? Text("Learned")
-                : step.map { Text("Step \($0.rawValue) of 4, \($0.title)") } ?? Text("Not begun")
-        )
-    }
 }
 
 // MARK: - ChantFlowLayout

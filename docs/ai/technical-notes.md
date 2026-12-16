@@ -60,12 +60,14 @@
   shelves full, empty and at its foot, the chant score sheet with and
   without its player, on a fixed day, and a sung set's page (an
   occasion at rest, sung and at `.xLarge`, the reader's own set full and
-  empty, a set that is gone)) from fixed data
+  empty, a set that is gone), the completion screen for every set, on a
+  first and a milestone day, on a small phone and at the largest text)
+  from fixed data
   with swift-snapshot-testing (the
   test target's one package; the app has none) and compares them with
   the PNGs in `__Snapshots__/`, in the same `xcodebuild test`.
   `ScreenSnapshot.assertScreen` is the one way to draw one: an iPhone 17
-  Pro frame, Candlelit, the look's settings at their defaults, the
+  Pro frame (or `on: ScreenSnapshot.iPhoneSE`), Candlelit, the look's settings at their defaults, the
   launch's painting preload awaited, and repeating motion held still
   (`EnvironmentValues.drawsMotionAtRest`, which `breathingGlow` honours
   as it does Reduce Motion). The baselines are the iOS 26.2 simulator's;
@@ -94,7 +96,9 @@
   URL, a normalized focal point, pixel size, alt text, attribution — all null
   together when there is no painting. Read it through `SetArtwork`; draw it
   through `SetArtworkView` (the fallback chain: set painting → category
-  painting) and `FocalFill` (one crop rule for every size)
+  painting; while the set's painting travels the plate is an empty
+  `LoadingPlate`, never the category's painting) and `FocalFill` (one
+  crop rule for every size)
 - Meditation narration audio (presigned URLs, ~24h; the set says when they
   die in `audio_expires_at`, and `GET /meditations/:id/audio` re-signs one)
 - The spoken Rosary's and the Prayer Book's recordings, per voice (`GET /rosary/audio`)

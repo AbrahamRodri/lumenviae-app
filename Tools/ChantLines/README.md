@@ -124,3 +124,28 @@ once; `WHISPER_THREADS=n` sets the number itself.
 None. All 104 chants in Tools/Chants/chants.json passed (3,181 lines). If a
 recording or a score changes and a chant stops passing, `build` removes its
 json, and it belongs in this list with the reason.
+
+## Where each line stands on the score
+
+`place/` puts every timed line on its score, so the chant's page can
+bring the row being sung into view:
+
+1. `python3 place/prepare.py <chant_library.json> <work dir> [chant id ...]`
+   fetches each score part, draws it and numbers every engraved word
+   (`partN.png`, `partN.words.json`; needs node with playwright).
+2. A reader (a person, or a small model reading the images) writes
+   `<work dir>/<chant id>/place.json`: for each line, the part and the
+   first and last numbered word its Latin is engraved on, or null for a
+   line engraved nowhere. A line sung again goes to where its words are
+   engraved in full.
+3. `python3 place/check.py <work dir>/<chant id>` counts each line's
+   letters against the shapes in its words.
+4. `python3 place/build.py <work dir> <chant_library.json>` writes
+   `places/<chant id>.json` (each line's part and row) and
+   `places/systems.json` (where each row of each score part ends).
+
+`Tools/Chants/generate.py` reads `places/` into the document (`system`
+on a line, `system_ends` on a score part) and stops when a chant's
+places no longer match its lines: place that chant again. A chant cut by
+`Tools/Chants/plain.py` takes its places from the full recording's, kept
+in `places/full/`; place the full recording again there, then cut.

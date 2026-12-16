@@ -331,6 +331,9 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
         var file: String
         var caption: String
         var aspectRatio: Double
+        /// Where each row of the page ends, top to bottom, as a fraction
+        /// of its height; empty in a document from before rows were served
+        var systemEnds: [Double]
         var url: String?
         var bytes: Int
         var sha256: String
@@ -338,12 +341,17 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
         enum CodingKeys: String, CodingKey {
             case file, caption, url, bytes, sha256
             case aspectRatio = "aspect_ratio"
+            case systemEnds = "system_ends"
         }
 
-        init(file: String, caption: String, aspectRatio: Double, url: String?, bytes: Int, sha256: String) {
+        init(
+            file: String, caption: String, aspectRatio: Double, systemEnds: [Double] = [],
+            url: String?, bytes: Int, sha256: String
+        ) {
             self.file = file
             self.caption = caption
             self.aspectRatio = aspectRatio
+            self.systemEnds = systemEnds
             self.url = url
             self.bytes = bytes
             self.sha256 = sha256
@@ -354,6 +362,7 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
             file = try c.decode(String.self, forKey: .file)
             caption = try c.decode(String.self, forKey: .caption)
             aspectRatio = try c.decode(Double.self, forKey: .aspectRatio)
+            systemEnds = try c.decodeIfPresent([Double].self, forKey: .systemEnds) ?? []
             url = try c.decodeIfPresent(String.self, forKey: .url)
             bytes = try c.decode(Int.self, forKey: .bytes)
             sha256 = try c.decode(String.self, forKey: .sha256)
@@ -364,6 +373,7 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
             try c.encode(file, forKey: .file)
             try c.encode(caption, forKey: .caption)
             try c.encode(aspectRatio, forKey: .aspectRatio)
+            try c.encode(systemEnds, forKey: .systemEnds)
             try c.encode(url, forKey: .url)
             try c.encode(bytes, forKey: .bytes)
             try c.encode(sha256, forKey: .sha256)
@@ -376,13 +386,16 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
         var start: Double
         var end: Double
         var part: Int?
+        /// The row of its score page the line's first word is engraved on
+        var system: Int?
 
-        init(latin: String, english: String, start: Double, end: Double, part: Int?) {
+        init(latin: String, english: String, start: Double, end: Double, part: Int?, system: Int? = nil) {
             self.latin = latin
             self.english = english
             self.start = start
             self.end = end
             self.part = part
+            self.system = system
         }
 
         init(from decoder: Decoder) throws {
@@ -392,6 +405,7 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
             start = try c.decode(Double.self, forKey: .start)
             end = try c.decode(Double.self, forKey: .end)
             part = try c.decodeIfPresent(Int.self, forKey: .part)
+            system = try c.decodeIfPresent(Int.self, forKey: .system)
         }
 
         func encode(to encoder: Encoder) throws {
@@ -401,9 +415,10 @@ nonisolated struct ChantLibraryDocument: Codable, Equatable, Sendable {
             try c.encode(start, forKey: .start)
             try c.encode(end, forKey: .end)
             try c.encode(part, forKey: .part)
+            try c.encode(system, forKey: .system)
         }
 
-        enum CodingKeys: String, CodingKey { case latin, english, start, end, part }
+        enum CodingKeys: String, CodingKey { case latin, english, start, end, part, system }
     }
 
     struct Chant: Codable, Equatable, Sendable {
