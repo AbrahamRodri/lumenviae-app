@@ -698,11 +698,12 @@ struct OfficeHourView: View {
 
     // MARK: - States
 
+    /// The hour's first page standing in faint lines while its words
+    /// travel, where the words will stand
     private var loadingState: some View {
-        ProgressView()
-            .tint(AppColors.gold)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 80)
+        LoadingLines(lines: LoadingLines.page)
+            .padding(.top, 34)
+            .padding(.horizontal, 4)
     }
 
     private var errorState: some View {

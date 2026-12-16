@@ -462,8 +462,8 @@ struct DailyMissalView: View {
             if let info = viewModel.selectedProper?.info {
                 feastPlate(info)
             } else if viewModel.isLoading {
-                ProgressView()
-                    .tint(AppColors.gold)
+                // The feast's name, waiting in its place
+                LoadingLines(lines: [.init(width: 0.6, height: 22)], alignment: .center)
                     .padding(.vertical, 14)
             } else if let error = viewModel.errorMessage {
                 errorState(error)

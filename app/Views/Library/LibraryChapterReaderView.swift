@@ -181,8 +181,14 @@ struct LibraryChapterReaderView: View {
             } else if loadFailed {
                 unavailable
             } else {
-                SwiftUI.ProgressView()
-                    .tint(AppColors.gold)
+                // The chapter's first page in faint lines while its text
+                // travels, where the words will stand
+                VStack {
+                    LoadingLines(lines: LoadingLines.page)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 96)
+                    Spacer()
+                }
 
                 // The reader's Back lives in `chrome`, inside
                 // `reader(chapter)`. While the text is still being

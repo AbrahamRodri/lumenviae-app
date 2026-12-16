@@ -63,6 +63,14 @@ enum Motion {
     static let pageFadeIn = Animation.easeOut(duration: 0.24)
     static let pageFadeGap: Duration = .milliseconds(150)
 
+    /// A painting arriving over the empty card that waited for it: one
+    /// slow fade, the only change the reader sees
+    static let paintingArrives = Animation.easeOut(duration: 0.5)
+
+    /// An empty card breathing while what fills it is on its way
+    /// (`LoadingPlate`): slow enough to read as calm, not as busy
+    static let loadingBreath = Animation.easeInOut(duration: 1.1)
+
     /// The design system's ease-out — cubic-bezier(0, 0, 0.58, 1) —
     /// for chrome that collapses, fades or slides as the page moves.
     /// Nothing springs past its mark.

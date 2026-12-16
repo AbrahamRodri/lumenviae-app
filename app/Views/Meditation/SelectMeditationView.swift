@@ -99,14 +99,13 @@ struct SelectMeditationView: View {
                             .padding(.top, 26)
                             .padding(.bottom, 14)
 
-                        // One slot for the spinner and what replaces it,
-                        // so the shelf arriving is a crossfade over the
-                        // spinner rather than a cut beneath it
+                        // One slot for the empty cards and what replaces
+                        // them, so the shelf arriving is a crossfade over
+                        // cards already standing in its shape rather than
+                        // a cut beneath a spinner
                         ZStack(alignment: .top) {
                             if viewModel.isLoading {
-                                ProgressView()
-                                    .tint(AppColors.gold)
-                                    .padding(.top, 40)
+                                shelfLoading
                                     .transition(.opacity)
                             } else if let error = viewModel.errorMessage {
                                 errorState(error)
@@ -115,8 +114,9 @@ struct SelectMeditationView: View {
                                 emptyCatalogState
                                     .transition(.opacity)
                             } else {
+                                // No drift: the cards were already
+                                // standing where the sets arrive
                                 shelf
-                                    .devotionalEntrance(delay: 0.05)
                                     .transition(.opacity)
                             }
                         }
@@ -153,6 +153,45 @@ struct SelectMeditationView: View {
     }
 
     // MARK: - Shelf
+
+    /// The shelf before its sets come: empty cards in the reading the
+    /// reader chose, a gallery's tiles or a list's rows, so the sets take
+    /// places already standing
+    @ViewBuilder
+    private var shelfLoading: some View {
+        switch viewMode {
+        case .gallery:
+            LazyVGrid(columns: columns, spacing: 16) {
+                ForEach(0..<4, id: \.self) { _ in
+                    LoadingCard(height: 172)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Loading the meditations", comment: "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load"))
+        case .list:
+            VStack(spacing: 0) {
+                ForEach(0..<5, id: \.self) { index in
+                    VStack(spacing: 0) {
+                        if index > 0 {
+                            Rectangle()
+                                .fill(AppColors.gold.opacity(0.15))
+                                .frame(height: AppLine.hairline)
+                        }
+                        HStack(spacing: 14) {
+                            LoadingCard(height: 44, cornerRadius: 8)
+                                .frame(width: 44)
+                            LoadingCard(height: 12, cornerRadius: 6)
+                                .frame(maxWidth: 170)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 15)
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Loading the meditations", comment: "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load"))
+        }
+    }
 
     private var shelf: some View {
         VStack(spacing: 30) {

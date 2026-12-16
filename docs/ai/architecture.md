@@ -86,6 +86,8 @@ app/
 ├── Components/               # CustomTabBar, HeaderView, MysteryCard, QuoteSection,
 │                             # MeditationSetTile (+Row), StreakWidget,
 │                             # TodaysPrayerSection + TodayInChurch, SetArtworkView,
+│                             # LoadingPlate (+Card, +Lines: what stands while
+│                             # something is on its way),
 │                             # BookCover, QuotedPassageText, PrayerPainting(Stage)
 │                             # (the player's ground), OneRosaryViews (the
 │                             # simple Rosary's player), RosaryStrandView,

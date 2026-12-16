@@ -13544,6 +13544,17 @@
         }
       }
     },
+    "Loading" : {
+      "comment" : "VoiceOver: the faint lines that stand where text is still on its way",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        }
+      }
+    },
     "Loading %@" : {
       "localizations" : {
         "es" : {
@@ -13570,6 +13581,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando el canto"
+          }
+        }
+      }
+    },
+    "Loading the meditations" : {
+      "comment" : "VoiceOver, the mysteries' page: the empty cards that stand while the meditation sets load",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando las meditaciones"
           }
         }
       }

@@ -32,7 +32,8 @@ struct MeditationSetTile: View {
     var artwork: SetArtwork? = nil
 
     /// The set's mysteries, whose painting stands in for a picture the
-    /// set lacks or that has not come (offline on a fresh install)
+    /// set lacks or that cannot come (offline on a fresh install); while
+    /// the set's own is on its way the tile is the empty card
     var category: MysteryCategory? = nil
 
     /// Whether the tile is drawn on a painting, its own or its mysteries'
@@ -118,7 +119,7 @@ struct MeditationSetTile: View {
                         // and in English in a Spanish app
                         SetArtworkView(
                             setId: setId, artwork: artwork,
-                            fallback: category.map { .categoryPaintingWhileLoading($0) } ?? .nothing)
+                            fallback: category.map { .categoryPainting($0) } ?? .nothing)
                             .accessibilityHidden(true)
                         // Strong enough for a white engraving (Faber's) to
                         // hold the cream title; a dark painting barely
@@ -196,8 +197,8 @@ struct MeditationSetRow: View {
     /// leading edge. Rows without one keep to type.
     var setId: Int = 0
     var artwork: SetArtwork? = nil
-    /// The set's mysteries, whose painting stands in for a plate that has
-    /// not come
+    /// The set's mysteries, whose painting stands in for a plate that
+    /// cannot come
     var category: MysteryCategory? = nil
 
     var isPinned: Bool = false
@@ -218,7 +219,7 @@ struct MeditationSetRow: View {
                     if let artwork {
                         SetArtworkView(
                             setId: setId, artwork: artwork,
-                            fallback: category.map { .categoryPaintingWhileLoading($0) } ?? .nothing)
+                            fallback: category.map { .categoryPainting($0) } ?? .nothing)
                             .background(AppColors.cardBackground)
                             .accessibilityHidden(true)
                             .frame(width: 44, height: 44)

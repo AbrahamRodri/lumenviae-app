@@ -12,10 +12,13 @@
 //  meditation-set preview; the prayer flow always uses each mystery's own
 //  bundled painting — see `PrayerPainting`.
 //
-//  While the set's painting is on its way the plate is the card fill, and
-//  the painting fades in — never the category's painting first, which
-//  would swap one picture for another under the reader's eye. If the
-//  bytes never come, the category's painting takes the plate.
+//  While the set's painting is on its way the plate is the empty card,
+//  breathing (`LoadingPlate`), and the painting fades in once — never the
+//  category's painting first, which would swap one picture for another
+//  under the reader's eye (Abraham, 16 Dec 2026: "i like the look where
+//  the card is there already but like loading empty"). If the bytes never
+//  come (offline on a fresh install), the category's painting takes the
+//  plate, so a card is never left bare.
 //
 
 import SwiftUI
@@ -31,16 +34,14 @@ struct SetArtworkView: View {
     /// What the chain ends on when the set's painting isn't there
     let fallback: Fallback
 
-    /// Where the chain ends. A set on its own page ends on the devotion's
-    /// painting, so the plate is never empty. A shelf of sets ends there
-    /// too, and stands it under a painting still on its way, so a set
-    /// with no picture, or one offline on a fresh install, is never a bare
-    /// dark card and the real painting fades in over it (design's offline
-    /// set card, Abraham's "Looks right", 23 Nov 2026). `nothing` is kept
-    /// for a plate that must stay empty.
+    /// Where the chain ends. A set on its own page or on a shelf ends on
+    /// the devotion's painting, so a set with no picture, or one offline on
+    /// a fresh install, is never a bare dark card (design's offline set
+    /// card, Abraham's "Looks right", 23 Nov 2026). It is never stood under
+    /// a painting still on its way. `nothing` is kept for a plate that
+    /// must stay empty.
     enum Fallback {
         case categoryPainting(MysteryCategory?)
-        case categoryPaintingWhileLoading(MysteryCategory?)
         case nothing
     }
 
@@ -75,26 +76,24 @@ struct SetArtworkView: View {
     var body: some View {
         ZStack {
             if let artwork, !failed {
-                if case .categoryPaintingWhileLoading(let category) = fallback {
-                    categoryPainting(for: category)
-                } else {
-                    AppColors.cardBackground
-                }
-
                 if let loaded, let loadedURL, artwork.urls.contains(loadedURL) {
                     FocalFill(uiImage: loaded, focal: artwork.focalPoint)
+                        .transition(.opacity)
+                } else {
+                    LoadingPlate()
                         .transition(.opacity)
                 }
             } else {
                 switch fallback {
-                case .categoryPainting(let category), .categoryPaintingWhileLoading(let category):
+                case .categoryPainting(let category):
                     categoryPainting(for: category)
                 case .nothing:
                     Color.clear
                 }
             }
         }
-        .animation(.easeOut(duration: 0.35), value: loaded != nil)
+        .animation(Motion.paintingArrives, value: loaded != nil)
+        .animation(Motion.paintingArrives, value: failed)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { drawnSize = $0 }
         .task(id: wantedURL) {
             guard let artwork else {
