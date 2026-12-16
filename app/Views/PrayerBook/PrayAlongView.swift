@@ -86,6 +86,8 @@ struct PrayAlongView: View {
 
     /// The prayer on the page being learned by heart, from the menu
     @State private var learning: BookPrayer?
+    /// The prayer being put in one of the reader's playlists
+    @State private var addingToPlaylist: BookPrayer?
 
     /// What Save last said, for three seconds under the head
     @State private var savedNote: String?
@@ -397,6 +399,15 @@ struct PrayAlongView: View {
                 }
 
                 Button {
+                    addingToPlaylist = prayer
+                } label: {
+                    Label(
+                        String(localized: "Add to a Playlist", comment: "Pray-along screen, More menu: puts the prayer in one of the reader's own playlists"),
+                        image: "ph-plus"
+                    )
+                }
+
+                Button {
                     learning = prayer
                 } label: {
                     Label(store.isByHeart(prayer.id) ? "Learned by Heart" : "Learn by Heart", systemImage: "heart")
@@ -419,7 +430,14 @@ struct PrayAlongView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("More")
-        .accessibilityHint("Language, Save, Share, Learn by heart, Hear it sung")
+        .accessibilityHint("Language, Save, Share, Add to a playlist, Learn by heart, Hear it sung")
+        .sheet(item: $addingToPlaylist) { prayer in
+            AddToPlaylistSheet(prayer: prayer) { say($0) }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(AppColors.background)
+                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
         .sheet(item: $learning) { prayer in
             LearnByHeartSheet(prayer: prayer)
                 .environment(settings)

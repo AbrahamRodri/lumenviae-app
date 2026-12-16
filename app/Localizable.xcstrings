@@ -4564,7 +4564,7 @@
       }
     },
     "A prayer no longer kept" : {
-      "comment" : "Playlist editor: a row whose prayer has been deleted or is no longer in the book",
+      "comment" : "A playlist's page: a row whose prayer has been deleted or is no longer in the book",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4935,26 +4935,6 @@
         }
       }
     },
-    "ADDED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AGREGADA"
-          }
-        }
-      }
-    },
-    "ADDED ×%lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AGREGADA ×%lld"
-          }
-        }
-      }
-    },
     "ADJUST" : {
       "localizations" : {
         "es" : {
@@ -5205,17 +5185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar a una serie"
-          }
-        }
-      }
-    },
-    "Add to playlist" : {
-      "comment" : "Add Prayers sheet: the small kicker over the title, before anything is picked",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar a la lista"
           }
         }
       }
@@ -9045,16 +9014,6 @@
         }
       }
     },
-    "Delete This Playlist" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar esta lista"
-          }
-        }
-      }
-    },
     "Delete reflection" : {
       "localizations" : {
         "es" : {
@@ -9390,16 +9349,6 @@
         }
       }
     },
-    "Drag to change the order. Swipe to take one out." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra para cambiar el orden. Desliza para quitar una."
-          }
-        }
-      }
-    },
     "During prayer" : {
       "comment" : "Journal editor: kicker over the title when a reflection is written in the middle of praying",
       "localizations" : {
@@ -9688,17 +9637,6 @@
         }
       }
     },
-    "Edit Playlist" : {
-      "comment" : "Playlist editor: the sheet's title when changing a playlist",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar lista"
-          }
-        }
-      }
-    },
     "Edit Prayer" : {
       "comment" : "Prayer editor: the sheet's title when changing a prayer of one's own",
       "localizations" : {
@@ -9706,16 +9644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar oración"
-          }
-        }
-      }
-    },
-    "Edit playlist" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar lista"
           }
         }
       }
@@ -13202,16 +13130,6 @@
         }
       }
     },
-    "Language, Save, Share, Learn by heart, Hear it sung" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma, Guardar, Compartir, Aprender de memoria, Escúchalo cantado"
-          }
-        }
-      }
-    },
     "Last updated: December 2026" : {
       "comment" : "Privacy Policy: a heading, or the date the policy was last changed",
       "localizations" : {
@@ -14105,17 +14023,6 @@
         }
       }
     },
-    "Make a playlist of the prayers you say together, with your own words and pictures." : {
-      "comment" : "Prayers tab, My Prayers shelf: the invitation shown while the reader has nothing of their own",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz una lista de las oraciones que rezas seguidas, con tus propias palabras e imágenes."
-          }
-        }
-      }
-    },
     "Make full width" : {
       "localizations" : {
         "es" : {
@@ -14821,17 +14728,6 @@
         }
       }
     },
-    "My Playlists" : {
-      "comment" : "Playlist editor: the small kicker over the sheet's title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mis listas"
-          }
-        }
-      }
-    },
     "My Prayers" : {
       "comment" : "Add Prayers sheet: the heading over the reader's own prayers\nPrayer editor: the small kicker over the sheet's title\nPrayers tab: the heading over the shelf of the reader's own prayers and playlists\nWhat's New sheet: name of a new feature, My Prayers, the reader's own prayers and playlists",
       "localizations" : {
@@ -15076,17 +14972,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre"
-          }
-        }
-      }
-    },
-    "Name and image" : {
-      "comment" : "Playlist editor: the heading over the playlist's name field and its image",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre e imagen"
           }
         }
       }
@@ -15752,16 +15637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no has elegido oraciones"
-          }
-        }
-      }
-    },
-    "No prayers yet. Add the book's, or write your own." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay oraciones. Agrega las del devocionario o escribe las tuyas."
           }
         }
       }
@@ -18825,17 +18700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oraciones para ofrecer el día a Dios"
-          }
-        }
-      }
-    },
-    "Prayers · %lld" : {
-      "comment" : "Playlist editor: the heading over the playlist's prayers, with how many it holds",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oraciones · %lld"
           }
         }
       }
@@ -28400,16 +28264,6 @@
         }
       }
     },
-    "Write a New Prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribir una oración nueva"
-          }
-        }
-      }
-    },
     "Write a note or choose a silence first" : {
       "localizations" : {
         "es" : {
@@ -29161,17 +29015,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus notas sobre este libro, %lld"
-          }
-        }
-      }
-    },
-    "Your own" : {
-      "comment" : "Add Prayers sheet: the note under a prayer the reader wrote",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tuya"
           }
         }
       }
@@ -31123,6 +30966,324 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regina Caeli"
+          }
+        }
+      }
+    },
+    "A Playlist" : {
+      "comment" : "My Prayers' +: the choice that makes a playlist",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista"
+          }
+        }
+      }
+    },
+    "A Prayer of My Own" : {
+      "comment" : "My Prayers' +: the choice that writes a prayer of one's own",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una oración mía"
+          }
+        }
+      }
+    },
+    "Add to a Playlist" : {
+      "comment" : "Pray-along screen, More menu: puts the prayer in one of the reader's own playlists",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar a una lista"
+          }
+        }
+      }
+    },
+    "Add to a playlist" : {
+      "comment" : "Add to a Playlist sheet: the small kicker over the prayer's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar a una lista"
+          }
+        }
+      }
+    },
+    "Added to %@." : {
+      "comment" : "Said for three seconds, and to VoiceOver, after a prayer is put in one of the reader's playlists",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregada a %@."
+          }
+        }
+      }
+    },
+    "Adds the prayer to this playlist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega la oración a esta lista"
+          }
+        }
+      }
+    },
+    "Begins with %@" : {
+      "comment" : "Add to a Playlist sheet: the note under New Playlist, naming the prayer it will begin with",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comienza con %@"
+          }
+        }
+      }
+    },
+    "CHANGE PICTURE" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CAMBIAR IMAGEN"
+          }
+        }
+      }
+    },
+    "Change Picture" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar imagen"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "comment" : "The alert that names a new playlist: the button that makes it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear"
+          }
+        }
+      }
+    },
+    "Delete Playlist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar lista"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
+    },
+    "Gather the prayers you say together, or write one of your own." : {
+      "comment" : "Prayers tab, My Prayers shelf: the invitation shown while the reader has nothing of their own",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reúne las oraciones que rezas seguidas, o escribe una tuya."
+          }
+        }
+      }
+    },
+    "Hold a prayer to move it. Swipe to take it out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionada una oración para moverla. Deslízala para quitarla."
+          }
+        }
+      }
+    },
+    "In your words, or your family's" : {
+      "comment" : "My Prayers' +: the note under A Prayer of My Own",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tus palabras, o las de tu familia"
+          }
+        }
+      }
+    },
+    "Language, Save, Share, Add to a playlist, Learn by heart, Hear it sung" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, Guardar, Compartir, Agregar a una lista, Aprender de memoria, Escúchalo cantado"
+          }
+        }
+      }
+    },
+    "My Own" : {
+      "comment" : "Add Prayers sheet: the heading over the prayers the reader wrote",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mías"
+          }
+        }
+      }
+    },
+    "My own" : {
+      "comment" : "A playlist's page: the note under a prayer the reader wrote\nPrayers tab, My Prayers shelf: the note under a prayer the reader wrote",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mía"
+          }
+        }
+      }
+    },
+    "NEW" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NUEVA"
+          }
+        }
+      }
+    },
+    "Name the prayers you say together." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponle nombre a las oraciones que rezas seguidas."
+          }
+        }
+      }
+    },
+    "New playlist or prayer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva lista u oración"
+          }
+        }
+      }
+    },
+    "Prayers you say together, in your order" : {
+      "comment" : "My Prayers' +: the note under A Playlist",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oraciones que rezas seguidas, en tu orden"
+          }
+        }
+      }
+    },
+    "Prays the playlist from here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reza la lista desde aquí"
+          }
+        }
+      }
+    },
+    "Rename Playlist" : {
+      "comment" : "A playlist's page: the title of the alert that renames it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renombrar lista"
+          }
+        }
+      }
+    },
+    "Rename, change picture, delete" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renombrar, cambiar imagen, eliminar"
+          }
+        }
+      }
+    },
+    "Renames the playlist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renombra la lista"
+          }
+        }
+      }
+    },
+    "Tap to add" : {
+      "comment" : "Add Prayers sheet: the small kicker over the title, before anything is added",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para agregar"
+          }
+        }
+      }
+    },
+    "Write One" : {
+      "comment" : "Add Prayers sheet: the row that writes a prayer of the reader's own and adds it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir una"
+          }
+        }
+      }
+    },
+    "%lld added" : {
+      "comment" : "Add Prayers sheet: the small kicker over the title, how many prayers were added",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld agregada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld agregadas"
+                }
+              }
+            }
           }
         }
       }

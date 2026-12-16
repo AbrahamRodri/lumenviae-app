@@ -417,11 +417,26 @@
   a photo from `PhotosPicker` scaled to 1600 px (`UserPhotoStore`); every
   by-name painting loader reads both (`PaintingSource`), and photos
   nothing hangs are swept at launch. The Prayers tab's My Prayers shelf
-  stands under the shortcuts (`MyPrayersShelf`) once it holds a playlist;
-  with none it is only an invitation and stands after Prayers to Mary
-  (Dec 2026), SEE ALL to `AppRoute.
-  myPrayers`; a playlist's page is `.myPlaylist(id:)`. The painting
+  (`MyPrayersShelf`; under the shortcuts once it holds anything, after
+  Prayers to Mary while it is only an invitation) sets the playlists, then the prayers the reader
+  wrote, as square covers (`MyPrayersCover`) in a row that scrolls, opening
+  on a + (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
+  or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
+  offers Pray and a prayer's Edit. SEE ALL goes to `AppRoute.myPrayers`.
+  A playlist is made in one alert that asks its name and keeps it at once
+  (`newPlaylistPrompt`), then opens on its page with Add Prayers up. A
+  playlist's page (`.myPlaylist(id:)`, `MyPlaylistView`) is changed where
+  it stands, with no editor and no Save: a tap on the name renames it,
+  Change Picture over the painting and the ··· menu (Rename, Change
+  Picture, Delete Playlist), a row held moves and swiped comes out, and
+  ADD PRAYERS opens `MyPrayersPrayerPicker`, whose every tap goes into the
+  playlist at once (its own, with Write One, then the orders, then the
+  book; Done only closes). Every prayer's More menu on the pray-along
+  holds Add to a Playlist (`AddToPlaylistSheet`): a tap puts the prayer
+  at the end of a playlist and the page says so; New Playlist begins one
+  with it. The painting
   picker's list is `MyPrayersPaintings`. TestFlight builds add the
   family's Family Morning Prayer once (`FamilyPrayersSeed`, App Store
   transaction environment `.sandbox`; Debug only with
-  `-seedFamilyPrayers`). The look is a first pass, to be redesigned.
+  `-seedFamilyPrayers`). Simplified in December 2026 (one shelf, Add to a
+  Playlist, the page edited in place).

@@ -23,6 +23,10 @@ final class MyPrayersStore {
     private(set) var prayers: [CustomPrayer] = []
     private(set) var playlists: [PrayerPlaylist] = []
 
+    /// Playlists made in this launch whose page has not yet been shown:
+    /// that page opens on Add Prayers once. Never kept.
+    @ObservationIgnored var unopenedPlaylists: Set<UUID> = []
+
     private let fileURL: URL
 
     /// False when the library file is there but could not be read (the
@@ -94,6 +98,37 @@ final class MyPrayersStore {
             playlists.append(playlist)
         }
         write()
+    }
+
+    /// Puts a prayer at the end of a playlist, where it is prayed last
+    func add(_ prayerIDs: [String], to playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }), !prayerIDs.isEmpty else { return }
+        playlists[index].prayerIDs.append(contentsOf: prayerIDs)
+        write()
+    }
+
+    /// Takes one place out of a playlist; the same prayer standing
+    /// elsewhere in it stays
+    func remove(at offsets: IndexSet, from playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }) else { return }
+        playlists[index].prayerIDs.remove(atOffsets: offsets)
+        write()
+    }
+
+    func move(from offsets: IndexSet, to destination: Int, in playlistID: UUID) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlistID }) else { return }
+        playlists[index].prayerIDs.move(fromOffsets: offsets, toOffset: destination)
+        write()
+    }
+
+    /// A new playlist by the name given, holding the prayers given, kept
+    /// at once
+    @discardableResult
+    func newPlaylist(named name: String, with prayerIDs: [String] = []) -> PrayerPlaylist {
+        let playlist = PrayerPlaylist(
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines), prayerIDs: prayerIDs)
+        save(playlist)
+        return playlist
     }
 
     func delete(_ playlist: PrayerPlaylist) {
