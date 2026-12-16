@@ -135,13 +135,11 @@ struct OrdoMissaeView: View {
 
     // MARK: - States
 
+    /// The Order of Mass's first page standing in faint lines while its
+    /// words travel, where the words will stand
     private var loadingState: some View {
-        VStack {
-            ProgressView()
-                .tint(AppColors.gold)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 80)
+        LoadingLines(lines: LoadingLines.page)
+            .padding(.top, 12)
     }
 
     private func errorState(_ error: String) -> some View {

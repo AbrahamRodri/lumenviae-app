@@ -36,6 +36,14 @@ final class ArtworkCache {
         return cache
     }()
 
+    /// When a URL last could not be had. A plate drawn again within
+    /// `failureMemory` of it starts on the category's painting rather
+    /// than passing through the empty card on its way back there
+    /// (offline, a shelf scrolled back and forth). It is never a reason
+    /// not to ask again.
+    private var failedAt: [String: Date] = [:]
+    private static let failureMemory: TimeInterval = 30
+
     /// The one load in flight per URL, shared by every view asking for it
     private var inFlight: [String: Task<UIImage?, Never>] = [:]
 
@@ -56,6 +64,12 @@ final class ArtworkCache {
     }()
 
     // MARK: - Reads
+
+    /// Whether a load of this URL failed a moment ago
+    func failedRecently(_ url: String) -> Bool {
+        guard let when = failedAt[url] else { return false }
+        return Date().timeIntervalSince(when) < Self.failureMemory
+    }
 
     /// The painting if it is already decoded this session
     func cached(_ url: String) -> UIImage? {
@@ -92,7 +106,12 @@ final class ArtworkCache {
         defer { inFlight[url] = nil }
 
         let image = await task.value
-        if let image { images.setObject(image, forKey: url as NSString, cost: Self.decodedBytes(of: image)) }
+        if let image {
+            images.setObject(image, forKey: url as NSString, cost: Self.decodedBytes(of: image))
+            failedAt[url] = nil
+        } else {
+            failedAt[url] = Date()
+        }
         return image
     }
 

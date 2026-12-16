@@ -96,7 +96,9 @@
   URL, a normalized focal point, pixel size, alt text, attribution — all null
   together when there is no painting. Read it through `SetArtwork`; draw it
   through `SetArtworkView` (the fallback chain: set painting → category
-  painting) and `FocalFill` (one crop rule for every size)
+  painting; while the set's painting travels the plate is an empty
+  `LoadingPlate`, never the category's painting) and `FocalFill` (one
+  crop rule for every size)
 - Meditation narration audio (presigned URLs, ~24h; the set says when they
   die in `audio_expires_at`, and `GET /meditations/:id/audio` re-signs one)
 - The spoken Rosary's and the Prayer Book's recordings, per voice (`GET /rosary/audio`)
