@@ -2276,46 +2276,6 @@
         }
       }
     },
-    "%lld ROSARIES PRAYED" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARY PRAYED"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIES PRAYED"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIO REZADO"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ROSARIOS REZADOS"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld bookmarks" : {
       "comment" : "VoiceOver, a book's contents sheet: how many bookmarks a chapter holds; a separate phrase",
       "localizations" : {
@@ -7879,7 +7839,7 @@
       }
     },
     "Close" : {
-      "comment" : "A meditation set's page: button that folds away the first meditation's preview\nKinds of Meditation sheet: header act that closes it\nPray-along screen, when its prayers could not be found: closes the screen",
+      "comment" : "A meditation set's page: button that folds away the first meditation's preview\nKinds of Meditation sheet: header act that closes it\nPray-along screen, when its prayers could not be found: closes the screen\nThe page after a finished Rosary, VoiceOver: the x that goes home",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14071,16 +14031,6 @@
         }
       }
     },
-    "MILESTONE REACHED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "META ALCANZADA"
-          }
-        }
-      }
-    },
     "MINUTES OF SILENCE" : {
       "localizations" : {
         "es" : {
@@ -14995,16 +14945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SIGUIENTE · LECCIÓN %@"
-          }
-        }
-      }
-    },
-    "NOT NOW" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AHORA NO"
           }
         }
       }
@@ -15962,16 +15902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin comenzar"
-          }
-        }
-      }
-    },
-    "Not now" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora no"
           }
         }
       }
@@ -19392,16 +19322,6 @@
         }
       }
     },
-    "RETURN HOME" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VOLVER AL INICIO"
-          }
-        }
-      }
-    },
     "Read" : {
       "comment" : "Consecration introduction, page 3: second of the day's three steps, the readings\nIn Scripture, Before each decade, step I: the verb that begins the step's phrase, set in brighter type; the rest follows it, the verse slowly, and let one phrase settle\nLearn by Heart sheet: the first of four steps, the whole prayer shown to read\nMarian Library, the next feast: button opening the library's reading of the feast; shown in small capitals",
       "localizations" : {
@@ -20182,16 +20102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reanudar"
-          }
-        }
-      }
-    },
-    "Return home" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver al inicio"
           }
         }
       }
@@ -23923,7 +23833,7 @@
       }
     },
     "The Glorious Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24076,7 +23986,7 @@
       }
     },
     "The Joyful Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24098,7 +24008,7 @@
       }
     },
     "The Luminous Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24373,7 +24283,7 @@
       }
     },
     "The Rosary" : {
-      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nSettings: a section heading",
+      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nSettings: a section heading\nThe page after a finished Rosary: its title when the mysteries prayed are not known",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24590,7 +24500,7 @@
       }
     },
     "The Seven Sorrows of Mary" : {
-      "comment" : "Daily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nHome, the featured card under TODAY'S MYSTERIES: the day's devotion with its article\nPray button tray and its editor: the name of a devotional act the Pray button can open",
+      "comment" : "Daily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nA set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary\nPray button tray and its editor: the name of a devotional act the Pray button can open",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24679,7 +24589,7 @@
       }
     },
     "The Sorrowful Mysteries" : {
-      "comment" : "Home, the featured card under TODAY'S MYSTERIES: the day's devotion with its article",
+      "comment" : "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28059,16 +27969,6 @@
         }
       }
     },
-    "What stayed with you in this prayer?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué se te quedó de esta oración?"
-          }
-        }
-      }
-    },
     "What sword has pierced your own heart?" : {
       "comment" : "Journal, empty page: a starter question on today's mysteries; tapped, it begins a reflection with the question as its title",
       "localizations" : {
@@ -28603,22 +28503,13 @@
         }
       }
     },
-    "YOU HAVE PRAYED THE ROSARY" : {
+    "YOU HAVE PRAYED" : {
+      "comment" : "The page after a finished Rosary: small capitals over the name of the mysteries prayed, like The Joyful Mysteries",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HAS REZADO EL ROSARIO"
-          }
-        }
-      }
-    },
-    "YOU HAVE PRAYED THE SEVEN SORROWS" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HAS REZADO LOS SIETE DOLORES"
+            "value" : "HAS REZADO"
           }
         }
       }

@@ -14,7 +14,9 @@
 //
 //  The pill is flat gold with a hairline and a steady halo — no keyline
 //  inside the rim, no top highlight, no vertical gradient, no rules
-//  flanking the label. Those were tried and set aside.
+//  flanking the label. Those were tried and set aside. One pill differs:
+//  DONE on the completion screen (`FinishDoneButton`) is lit from above,
+//  as Abraham chose it on 16 December 2026.
 //
 
 import SwiftUI

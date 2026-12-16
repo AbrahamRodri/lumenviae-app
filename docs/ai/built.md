@@ -23,17 +23,18 @@
 - **Journal** — entries after a Rosary or consecration day, written
   freely from the Journal page, or kept from a book as a note; searchable,
   editable, and entirely on device. It has no place in the bar (Prayers
-  took it): its main door is the completion screen — THE ROSARY IS
-  OFFERED over Amen (THE SEVEN SORROWS ARE OFFERED for the chaplet;
-  its streak chip reads "12 DAYS IN A ROW" or "1 DAY SO FAR" beside
-  "12 ROSARIES PRAYED") —
-  which asks "What stayed with you in this prayer?" over WRITE A
-  REFLECTION, an outlined gold pill, and NOT NOW; once a reflection is
-  kept (an entry written since the screen came up, so one opened and
-  cancelled does not count) NOT NOW reads RETURN HOME, and both go home
-  whatever tab the prayer began on. The screen scrolls only when it must,
-  on a small phone at the largest text size on a milestone day. The page
-  itself is pushed (`AppRoute.journal`, with the gold Back) from the
+  took it): its main door is the completion screen, WRITE A
+  REFLECTION under DONE. That screen (`PrayerCompletionView`, its page
+  `PrayerCompletionPage`; redrawn 16 Dec 2026, "less is more here") is the
+  first mystery's painting dissolving into the night, the logo's mark
+  drawing itself (`LogoMark`), YOU HAVE PRAYED over the mysteries' name,
+  "12 DAYS IN A ROW" or "1 DAY SO FAR" as a plain line with a milestone's
+  blessing under it on its day, and the line for after praying. It never
+  says Amen, and counts no Rosaries. DONE, WRITE A REFLECTION and the ✕
+  stand from the first frame, never animated in and outside the scroll;
+  DONE and the ✕ go home whatever tab the prayer began on. The words
+  scroll only when they must, on a small phone at the largest text size.
+  The Journal page itself is pushed (`AppRoute.journal`, with the gold Back) from the
   Chapel's Journal tile and the Library tile's YOUR PAGES, and from
   Explore's search, which finds it by name and does not list it in Learn
   More, as Progress does. The page and every door to it say **Journal**
