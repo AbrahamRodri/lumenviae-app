@@ -15,8 +15,9 @@
 //  and use for any purpose, no attribution required, so long as an
 //  adaptation carries the same licence. The files here are adaptations
 //  (the Ogg recordings re-encoded as AAC, the SVG scores rewritten as the
-//  drawing the app recolours), so they carry it, and the app says so
-//  wherever a chant plays (`ChantCatalog.credit`).
+//  drawing the app recolours), so they carry it: each chant's more menu
+//  links the licence, and the credit in words is on the library's page,
+//  the Lock Screen and in Sources & Credits (`ChantCatalog.credit`).
 //
 
 import Foundation
@@ -365,21 +366,19 @@ enum ChantCatalog {
 
     // MARK: Credit
 
-    /// Said wherever a chant plays. The licence asks for no attribution;
-    /// the app gives it anyway, and says the files are shared on the same
-    /// terms, which the licence does ask.
+    /// The Lock Screen's album line and the consecration's transport. The
+    /// licence asks for no attribution; the app gives it anyway. That the
+    /// files are shared on the same terms, which the licence does ask, is
+    /// said by the licence's link in each chant's more menu and in
+    /// Sources & Credits.
     static let credit = String(
         localized: "Recordings and sheet music by Verbum Gloriae",
-        comment: "Credit line on a chant's page and the Lock Screen; Verbum Gloriae is the name of a Spanish chant apostolate"
+        comment: "Credit line on the Lock Screen and the consecration's chant; Verbum Gloriae is the name of a Spanish chant apostolate"
     )
     /// The library page's one line of credit, a link to their site
     static let libraryCredit = String(
         localized: "Recordings and scores by Verbum Gloriae",
         comment: "Chant library page: its one line of credit, a link; Verbum Gloriae is the name of a Spanish chant apostolate"
-    )
-    static let licenceNote = String(
-        localized: "Shared under Verbum Gloriae's free licence, a copyleft licence. Our copies are compressed and recoloured, and they carry the same licence.",
-        comment: "Chant page: the note on the recordings' licence, under the credit"
     )
     static let sourceSite = URL(string: "https://www.verbumgloriae.es")!
     static let licenceURL = URL(string: "https://www.verbumgloriae.es/licencia-copyleft/")!

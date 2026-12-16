@@ -6,7 +6,8 @@
 Reads each chant's place.json (see check.py) and numbered words, and
 writes beside this folder:
 
-  ../places/<chant id>.json  {"lines": [[part, system] or null, ...]}
+  ../places/<chant id>.json  {"words": mark of the lines' Latin,
+                              "lines": [[part, system] or null, ...]}
   ../places/systems.json     {score file: [where each system ends, ...]}
 
 A system is one row of a score part, the staff with its words or a row
@@ -15,6 +16,7 @@ each is named by where it ends, as a fraction of the part's height from
 its top: the first begins at 0, the next where the one before it ended,
 the last ends at 1. A line's system is the row its first word stands on.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -39,6 +41,8 @@ def main(work, library):
             touched = set()
             for place in places:
                 if place and place[0] == n:
+                    if not (0 <= place[1] < len(words) and 0 <= place[2] < len(words)):
+                        sys.exit(f"{chant['id']}: part {n} has no word {place[1]} or {place[2]}")
                     touched.update((words[place[1]]["system"], words[place[2]]["system"]))
             kept = []
             for i, row in enumerate(rows):
@@ -50,8 +54,11 @@ def main(work, library):
             ends = [1.0 if at == len(kept) - 1 else round(min(1.0, rows[row]["bottom"] / height), 4)
                     for at, row in enumerate(kept)]
             if part["file"] in all_systems and all_systems[part["file"]] != ends:
-                # A score two chants share is one drawing: the fuller reading of it stands
-                ends = max(ends, all_systems[part["file"]], key=len)
+                # A score two chants share is one drawing with one set of rows. Each chant's
+                # lines are numbered against its own reading of them, so two readings would
+                # leave one chant's lines on the wrong rows
+                sys.exit(f"{chant['id']}: its rows of {part['file']} differ from another chant's that shares it; "
+                         "place both so that they keep the same rows")
             all_systems[part["file"]] = ends
         lines = []
         for line, place in zip(chant["lines"], places):
@@ -64,7 +71,10 @@ def main(work, library):
             if line["part"] is not None and line["part"] != part:
                 disagree += 1
                 print(f"{chant['id']}: the line \"{line['latin']}\" is on part {line['part']} in the library, placed on {part}")
-        (OUT / f"{chant['id']}.json").write_text(json.dumps({"lines": lines}, separators=(",", ":")) + "\n")
+        # The lines' Latin as one short mark (generate.py's words_of), so a chant whose lines
+        # change afterwards is placed again rather than kept on rows that were another's
+        mark = hashlib.sha256("\n".join(line["latin"] for line in chant["lines"]).encode("utf-8")).hexdigest()[:12]
+        (OUT / f"{chant['id']}.json").write_text(json.dumps({"words": mark, "lines": lines}, separators=(",", ":")) + "\n")
     (OUT / "systems.json").write_text(json.dumps(all_systems, indent=0, sort_keys=True) + "\n")
     print(f"{len(chants)} chants, {len(all_systems)} score parts, {disagree} lines on another part than the library says")
 

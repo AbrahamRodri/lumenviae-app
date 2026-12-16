@@ -161,7 +161,9 @@ struct ChantView: View {
     /// the phone's height leaves, evenly, so nothing is crowded on a
     /// short phone or stranded on a tall one.
     private func page(_ chant: Chant, size: CGSize, fills: Bool) -> some View {
-        let titleTop = Self.titleTop(pageHeight: fills ? size.height : nil)
+        // The same place for the title whether the page fits or scrolls,
+        // so a page that tips over the edge mid-chant does not jump
+        let titleTop = Self.titleTop(pageHeight: size.height)
         return VStack(spacing: 0) {
             // The title gives the column its height; the painting hangs
             // behind it and takes no room
@@ -576,10 +578,18 @@ private struct NowPlayingLine: View {
 
         VStack(spacing: 14) {
             lineSlot(line)
-            // The reader's turn stands under the line it asks for
-            if let turn = player.turn, player.holds(chant) {
-                ChantYourTurn(turn: turn)
-                    .transition(.opacity)
+            // The reader's turn stands under the line it asks for. While
+            // turns are being taken its room is kept between them too, so
+            // the score and the controls stay where they are as it comes
+            // and goes
+            if player.holds(chant), player.turn != nil || player.lineEnd == .takeTurns {
+                ZStack {
+                    if let turn = player.turn {
+                        ChantYourTurn(turn: turn)
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 56)
             }
         }
         .animation(Motion.crossfade, value: player.turn)

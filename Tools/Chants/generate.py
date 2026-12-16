@@ -546,6 +546,14 @@ def parts_of(lines, placed):
     return parts
 
 
+def words_of(lines):
+    """The Latin of a chant's lines as one short mark, kept with their
+    places (`words` in places/<chant id>.json, written by place/build.py),
+    so that lines cut or reworded since cannot keep rows that were theirs
+    no longer."""
+    return hashlib.sha256("\n".join(l["latin"] for l in lines).encode("utf-8")).hexdigest()[:12]
+
+
 def places_of(chant, score, lines):
     """Where the chant's lines stand on its score (Tools/ChantLines/place):
     where each of a part's systems ends (its rows from top to bottom, as
@@ -558,9 +566,11 @@ def places_of(chant, score, lines):
         return {}, nowhere
     systems = json.loads((PLACES_DIR / "systems.json").read_text("utf-8"))
     systems = {p["file"]: systems[p["file"]] for p in score if p["file"] in systems}
-    placed = json.loads(path.read_text("utf-8"))["lines"]
-    if len(placed) != len(lines):
-        sys.exit(f"{path.name}: {len(placed)} places for {len(lines)} lines; place the chant again")
+    places = json.loads(path.read_text("utf-8"))
+    placed = places["lines"]
+    if len(placed) != len(lines) or places.get("words") != words_of(lines):
+        sys.exit(f"{path.name}: the chant's lines have changed since they were placed "
+                 f"({len(placed)} places, {len(lines)} lines); place the chant again (Tools/ChantLines/place)")
     for line, place in zip(lines, placed):
         if place is None:
             continue

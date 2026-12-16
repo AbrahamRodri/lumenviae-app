@@ -65,6 +65,15 @@ struct ChantPageTests {
         return abs(window.top - top) < 0.001 && abs(window.height - height) < 0.001
     }
 
+    /// The title stands lower on a tall phone and never above the bar on a
+    /// short one, so the page under it has its room
+    @Test func theTitleStandsWhereThePagesHeightLeavesRoom() {
+        #expect(ChantView.titleTop(pageHeight: 667) == 107)
+        #expect(ChantView.titleTop(pageHeight: 568) == 96)
+        #expect(ChantView.titleTop(pageHeight: 874) == 240)
+        #expect(ChantView.titleTop(pageHeight: nil) == 200)
+    }
+
     @Test func theWindowShowsWholeRowsFromTheRowSung() {
         let room = ChantScoreWindow.room(ends: ends, partHeight: 200, limit: 132)
         #expect(abs(room - 122) < 0.001)

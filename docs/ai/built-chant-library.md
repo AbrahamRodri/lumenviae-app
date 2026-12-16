@@ -468,10 +468,12 @@
   gloss: CC "ShareAlike" 4.0 without BY). The app's files are
   adaptations — the Ogg recordings re-encoded as HE-AAC, the SVG scores
   rewritten as recolourable drawings — so they carry that licence, and
-  `ChantCatalog.credit` says so on the chant page, the consecration
-  transport and the Lock Screen (its album line), with `licenceNote` and
-  the licence's link beside it on the chant page; the library says it in
-  one linked line (`libraryCredit`); the Chapel's
+  each chant's more menu links the licence (`ChantCatalog.licenceURL`,
+  "Verbum Gloriae's Free Licence") and Sources & Credits names it as
+  share-alike; `ChantCatalog.credit` gives the credit in words on the
+  consecration transport and the Lock Screen (its album line), and the
+  library in one linked line (`libraryCredit`); the chant's own page
+  carries no credit at its foot; the Chapel's
   Chant tile and Explore's Chant section carry neither. Each chant's own
   source page is its `sourceURL`. Nothing else may be added to the library
   without the same record: the three chants the app sang before (Sept
