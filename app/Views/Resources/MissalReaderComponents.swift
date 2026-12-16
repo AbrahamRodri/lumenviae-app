@@ -738,6 +738,9 @@ struct ReaderHeaderGround: View {
                 endPoint: .bottom
             )
             .frame(height: Self.fade)
+            // The dissolve hangs over the page's first points, and
+            // must not take their touches
+            .allowsHitTesting(false)
         }
         .padding(.bottom, -Self.overhang)
         .ignoresSafeArea(edges: .top)
