@@ -418,7 +418,7 @@
   by-name painting loader reads both (`PaintingSource`), and photos
   nothing hangs are swept at launch. The Prayers tab's My Prayers shelf
   (`MyPrayersShelf`) sets the playlists, then the prayers the reader
-  wrote, as square covers (`MyPrayersCover`) in a row that scrolls, ending
+  wrote, as square covers (`MyPrayersCover`) in a row that scrolls, opening
   on a + (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
   or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
   offers Pray and a prayer's Edit. SEE ALL goes to `AppRoute.myPrayers`.

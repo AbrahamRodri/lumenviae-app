@@ -267,7 +267,7 @@ struct MyPrayersInvite: View {
 // MARK: - The shelf on the Prayers tab
 
 /// My Prayers on the Prayers tab: the reader's playlists and the prayers
-/// they wrote side by side as covers, and a + that asks which to make.
+/// they wrote side by side as covers after a + that asks which to make.
 /// SEE ALL opens the page. Before there are any, one line and the +.
 struct MyPrayersShelf: View {
     @Environment(AppRouter.self) private var router
@@ -304,6 +304,8 @@ struct MyPrayersShelf: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
+                        // First, so it is never a long swipe away
+                        MyPrayersNewCover { choosing = true }
                         ForEach(store.playlists) { playlist in
                             MyPrayersCover(
                                 painting: MyPlaylistView.painting(of: playlist),
@@ -336,7 +338,6 @@ struct MyPrayersShelf: View {
                                 }
                             }
                         }
-                        MyPrayersNewCover { choosing = true }
                     }
                     .padding(.horizontal, 20)
                 }
@@ -405,7 +406,7 @@ struct MyPrayersCover: View {
     }
 }
 
-/// The + at the end of the shelf
+/// The + that opens the shelf
 struct MyPrayersNewCover: View {
     let action: () -> Void
 
