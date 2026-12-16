@@ -15,8 +15,9 @@
 //  and use for any purpose, no attribution required, so long as an
 //  adaptation carries the same licence. The files here are adaptations
 //  (the Ogg recordings re-encoded as AAC, the SVG scores rewritten as the
-//  drawing the app recolours), so they carry it, and the app says so
-//  wherever a chant plays (`ChantCatalog.credit`).
+//  drawing the app recolours), so they carry it: each chant's more menu
+//  links the licence, and the credit in words is on the library's page,
+//  the Lock Screen and in Sources & Credits (`ChantCatalog.credit`).
 //
 
 import Foundation
@@ -33,6 +34,11 @@ struct ChantScorePart: Hashable {
     let caption: String
     /// Width over height of the engraving
     let aspectRatio: CGFloat
+    /// Where each row of the engraving ends (a staff with its words, or a
+    /// row of words alone), top to bottom, as a fraction of its height.
+    /// The rows tile the part: the first begins at 0, the last ends at 1.
+    /// Empty for a part whose rows have not been measured.
+    var systemEnds: [CGFloat] = []
     /// The drawing on the server, kept on the phone by `ChantAssetStore`
     let asset: ChantFile
 }
@@ -53,8 +59,78 @@ struct ChantLine: Hashable {
     let end: TimeInterval
     /// The score part the line is engraved on, when the file names one
     var part: Int? = nil
+    /// The row of that part its first word is engraved on (an index into
+    /// the part's `systemEnds`); nil for a line engraved nowhere, as a
+    /// litany's invocations after the first are
+    var system: Int? = nil
 
     var length: TimeInterval { max(0, end - start) }
+}
+
+// MARK: - ChantScorePlace
+
+/// A row of a chant's score: a part, and a row of it
+struct ChantScorePlace: Equatable {
+    var part: Int
+    var system: Int
+}
+
+extension Chant {
+    /// The row of the score to show while line `index` is sung: the row
+    /// its first word stands on; for a line engraved nowhere, the row of
+    /// the last line before it on the same part that is, so the score
+    /// stays where it was; the opening of its part failing that. The
+    /// opening of the score when no line is sung.
+    func scorePlace(atLine index: Int?) -> ChantScorePlace {
+        guard let index, lines.indices.contains(index) else { return ChantScorePlace(part: 0, system: 0) }
+        let part = lines[index].part
+        for earlier in stride(from: index, through: 0, by: -1) {
+            let line = lines[earlier]
+            if let part, let other = line.part, other != part { break }
+            if let system = line.system { return ChantScorePlace(part: line.part ?? 0, system: system) }
+        }
+        return ChantScorePlace(part: part ?? 0, system: 0)
+    }
+}
+
+// MARK: - ChantScoreWindow
+
+/// The rows of one score part a short window shows: whole rows only, from
+/// the row being sung down, as many as fit. Pure, so the page's window
+/// and its tests share it.
+struct ChantScoreWindow: Equatable {
+    /// How far down the part the window's top stands, in points
+    let top: CGFloat
+    /// How much of the part shows, in points: whole rows
+    let height: CGFloat
+
+    /// The window over `ends` (a part's `systemEnds`) for a part drawn
+    /// `partHeight` tall, opening on row `system`, no taller than `room`.
+    /// A row taller than the room is shown from its top and cut. Nil for
+    /// a part whose rows are not known.
+    static func over(ends: [CGFloat], system: Int, partHeight: CGFloat, room: CGFloat) -> ChantScoreWindow? {
+        guard !ends.isEmpty, partHeight > 0, room > 0 else { return nil }
+        let first = min(max(system, 0), ends.count - 1)
+        let top = (first == 0 ? 0 : ends[first - 1]) * partHeight
+        var last = first
+        while last + 1 < ends.count, ends[last + 1] * partHeight - top <= room { last += 1 }
+        return ChantScoreWindow(top: top, height: min(ends[last] * partHeight - top, room))
+    }
+
+    /// The room a part's window asks for: two rows of the usual height,
+    /// so the row sung and the one to come both show, within `limit`
+    static func room(ends: [CGFloat], partHeight: CGFloat, limit: CGFloat) -> CGFloat {
+        guard !ends.isEmpty, partHeight > 0 else { return limit }
+        var heights: [CGFloat] = []
+        var from: CGFloat = 0
+        for end in ends {
+            heights.append((end - from) * partHeight)
+            from = end
+        }
+        // Rows of words alone are short: measure by the tall ones, the staves
+        let usual = heights.sorted()[heights.count * 3 / 4]
+        return min(limit, max(usual, ends.count > 1 ? usual * 2 + 2 : usual))
+    }
 }
 
 // MARK: - ChantGroup
@@ -290,21 +366,19 @@ enum ChantCatalog {
 
     // MARK: Credit
 
-    /// Said wherever a chant plays. The licence asks for no attribution;
-    /// the app gives it anyway, and says the files are shared on the same
-    /// terms, which the licence does ask.
+    /// The Lock Screen's album line and the consecration's transport. The
+    /// licence asks for no attribution; the app gives it anyway. That the
+    /// files are shared on the same terms, which the licence does ask, is
+    /// said by the licence's link in each chant's more menu and in
+    /// Sources & Credits.
     static let credit = String(
         localized: "Recordings and sheet music by Verbum Gloriae",
-        comment: "Credit line on a chant's page and the Lock Screen; Verbum Gloriae is the name of a Spanish chant apostolate"
+        comment: "Credit line on the Lock Screen and the consecration's chant; Verbum Gloriae is the name of a Spanish chant apostolate"
     )
     /// The library page's one line of credit, a link to their site
     static let libraryCredit = String(
         localized: "Recordings and scores by Verbum Gloriae",
         comment: "Chant library page: its one line of credit, a link; Verbum Gloriae is the name of a Spanish chant apostolate"
-    )
-    static let licenceNote = String(
-        localized: "Shared under Verbum Gloriae's free licence, a copyleft licence. Our copies are compressed and recoloured, and they carry the same licence.",
-        comment: "Chant page: the note on the recordings' licence, under the credit"
     )
     static let sourceSite = URL(string: "https://www.verbumgloriae.es")!
     static let licenceURL = URL(string: "https://www.verbumgloriae.es/licencia-copyleft/")!
@@ -337,6 +411,7 @@ extension Chant {
             score: chant.score.map { part in
                 ChantScorePart(
                     file: part.file, caption: part.caption, aspectRatio: CGFloat(part.aspectRatio),
+                    systemEnds: part.systemEnds.map { CGFloat($0) },
                     asset: ChantFile(
                         url: part.url.flatMap(URL.init(string:)), bytes: part.bytes, sha256: part.sha256,
                         fileExtension: "lvscore", key: "score:\(part.file)")
@@ -347,7 +422,9 @@ extension Chant {
                 sha256: chant.audio.sha256, fileExtension: "m4a", key: "audio:\(chant.id)"),
             sourceURL: URL(string: chant.sourceURL) ?? ChantCatalog.sourceSite,
             lines: chant.lines.map {
-                ChantLine(latin: $0.latin, english: $0.english, start: $0.start, end: $0.end, part: $0.part)
+                ChantLine(
+                    latin: $0.latin, english: $0.english, start: $0.start, end: $0.end,
+                    part: $0.part, system: $0.system)
             }
         )
     }
