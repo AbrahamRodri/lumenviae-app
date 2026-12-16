@@ -272,7 +272,11 @@ enum. A motion that recurs — a press, a crossfade, a panel arriving,
 anything the prayer screens do — takes a named one; a choreographed
 one-off sequence (onboarding's slides, the Chapel's arrange mode, the
 completion screen's mark, a reader's fades) times itself with literal
-curves, as about a hundred call sites do. The named motions:
+curves, as about a hundred call sites do. `Stillness` is the quiet
+before a prayer said aloud begins: `risesFromStillness(.ground)` and
+`(.page)` fade a prayer's painting and then its page up as it opens,
+opacity only, and `Stillness.voiceAfter` is when the first word may come.
+The named motions:
 `beadSlide` and `beadSettle` (the strand), `words` (a bead's
 name, verse or cue changing), `decadeTurn` (painting, kicker and title
 crossfading to the next mystery), `chrome`, `panel` (a reader or tray

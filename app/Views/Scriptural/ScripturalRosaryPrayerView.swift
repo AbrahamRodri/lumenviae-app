@@ -598,6 +598,8 @@ extension ScripturalRosaryPrayerView {
             }
             .opacity(chromeHidden ? 0 : 1)
             .allowsHitTesting(!chromeHidden)
+            // The stillness as the Rosary opens (`Stillness`)
+            .risesFromStillness(.page)
             .background {
                 ZStack {
                     // As the meditation's player: the painting on every
@@ -631,6 +633,7 @@ extension ScripturalRosaryPrayerView {
                 }
                 .animation(Motion.decadeTurn, value: viewModel.spokenPendant == nil)
                 .animation(Motion.crossfade, value: showsWordsAndBeads)
+                .risesFromStillness(.ground)
             }
         }
     }

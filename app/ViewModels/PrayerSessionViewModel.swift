@@ -382,6 +382,12 @@ final class PrayerSessionViewModel {
     /// pray aloud: every later word is a change made mid-Rosary
     private var prayAloudSettled = false
 
+    /// When the Rosary's page opened, until the voice's first start
+    /// takes it: the first word waits out the stillness from here
+    /// (`Stillness`). Later starts (a voice changed, a retry) are not
+    /// an opening and have none.
+    @ObservationIgnored private var stillSince: Date? = Date()
+
     /// Whether the Rosary is being prayed aloud as it stands now: what the
     /// completion reports as `prayed_aloud`. Kept apart from `spoken`,
     /// which leaving the screen clears before the completion is sent.
@@ -1333,11 +1339,14 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             $0.mystery == currentMysteryIndex && $0.bead == currentBeadIndex ? $0 : nil
         }
         resumeStep = nil
+        let still = stillSince
+        stillSince = nil
         await player.start(
             mystery: currentMysteryIndex,
             bead: currentBeadIndex,
             autoplay: autoplay,
-            resumingAt: step
+            resumingAt: step,
+            stillSince: still
         )
 
         // No recordings to be had: the meditation is still a Rosary, so

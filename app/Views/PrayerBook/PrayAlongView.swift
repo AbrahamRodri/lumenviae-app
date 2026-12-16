@@ -64,6 +64,10 @@ struct PrayAlongView: View {
     /// with it; a later Audio only takes the voice up again
     @State private var hasSounded = false
 
+    /// When the page opened: a voice begun with it waits out the
+    /// stillness from here (`Stillness`)
+    @State private var openedAt = Date()
+
     /// A prayer named in a direction ("Our Father, Hail Mary"), opened to read
     @State private var saidPrayer: PrayerPage.SaidPrayer?
     /// A novena's twin read a day at a time: the page chosen, nil until
@@ -195,6 +199,7 @@ struct PrayAlongView: View {
                 // picture of its own
                 if !reduceTransparency, hangsPainting {
                     PrayAlongGround(painting: painting)
+                        .risesFromStillness(.ground)
                 }
 
                 // Under the Amen's veil the page is still drawn, but
@@ -204,6 +209,8 @@ struct PrayAlongView: View {
                     pageScroll(prayer)
                 }
                 .overlay(alignment: .top) { savedNoteCapsule }
+                // The stillness as the page opens (`Stillness`)
+                .risesFromStillness(.page)
                 // Gone from beneath the Amen rather than dimmed: under the
                 // cover alone the prayer's words showed through it
                 .opacity(finished ? 0 : 1)
@@ -213,6 +220,7 @@ struct PrayAlongView: View {
                     Spacer()
                     foot
                 }
+                .risesFromStillness(.page)
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(finished ? 0 : 1)
                 .accessibilityHidden(finished)
@@ -1063,17 +1071,21 @@ struct PrayAlongView: View {
         voice.onTransport = { transport($0) }
 
         // Silent until Audio is tapped; a reader who chose Audio before
-        // is read to at once, as they asked
-        startSounding()
+        // is read to as they asked, after the stillness the page opens in
+        // (Abraham, 16 Dec 2026: once, at the start; the prayers after it
+        // turn in with their usual breath)
+        openedAt = Date()
+        startSounding(opening: true)
     }
 
     /// The page's first sound, once the reader has said the book may
     /// make one: the Angelus's bell, then the voice. In silence, nothing.
-    private func startSounding() {
+    /// As the page opens, both wait out the stillness; Audio tapped later
+    /// is answered at once.
+    private func startSounding(opening: Bool = false) {
         guard isShowing, aloud, !finished else { return }
         hasSounded = true
-        if isAngelus { ringBell() }
-        startVoice()
+        startVoice(stillSince: opening ? openedAt : nil, ringsBell: isAngelus)
     }
 
     private func end() {
@@ -1095,16 +1107,30 @@ struct PrayAlongView: View {
         UIApplication.shared.isIdleTimerDisabled = awake
     }
 
-    private func startVoice() {
+    /// Sets the voice going on the prayer under the hand. Given when the
+    /// page opened, it first waits out what is left of the stillness,
+    /// fetching the recordings meanwhile; a pause in the stillness holds
+    /// the prayer as one asked for while it was on its way, and a page
+    /// turned in it is the turn's to say.
+    private func startVoice(stillSince: Date? = nil, ringsBell: Bool = false) {
         turn.turnBegan()
+        let page = index
         Task { @MainActor in
             if case .ready = voice.state {} else {
                 await voice.prepare(prayers)
+            }
+            if let stillSince {
+                let quiet = Stillness.remaining(since: stillSince)
+                if quiet > 0 { try? await Task.sleep(for: .seconds(quiet)) }
+                // Turned in the stillness: said by the turn, unless the
+                // recordings were not yet in hand for it to say
+                guard index == page || voice.currentPrayerID != prayer?.id else { return }
             }
             guard isShowing, aloud, !finished else {
                 turn.arrived()
                 return
             }
+            if ringsBell, turn.startsOnArrival { ringBell() }
             await playCurrent()
         }
     }
