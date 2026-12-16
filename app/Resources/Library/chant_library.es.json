@@ -73,7 +73,7 @@
       },
       {
         "id": "magnificat",
-        "setting": "Con aleluya",
+        "setting": null,
         "title": "Magnificat"
       },
       {
@@ -354,37 +354,37 @@
       {
         "id": "o_sapientia_magnificat",
         "setting": null,
-        "title": "Oh Sabiduría, con el Magnificat"
+        "title": "Oh Sabiduría"
       },
       {
         "id": "o_adonai_magnificat",
         "setting": null,
-        "title": "Oh Adonai, con el Magnificat"
+        "title": "Oh Adonai"
       },
       {
         "id": "o_radix_magnificat",
         "setting": null,
-        "title": "Oh Raíz de Jesé, con el Magnificat"
+        "title": "Oh Raíz de Jesé"
       },
       {
         "id": "o_clavis_magnificat",
         "setting": null,
-        "title": "Oh Llave de David, con el Magnificat"
+        "title": "Oh Llave de David"
       },
       {
         "id": "o_oriens_magnificat",
         "setting": null,
-        "title": "Oh Oriente, con el Magnificat"
+        "title": "Oh Oriente"
       },
       {
         "id": "o_rex_magnificat",
         "setting": null,
-        "title": "Oh Rey de las naciones, con el Magnificat"
+        "title": "Oh Rey de las naciones"
       },
       {
         "id": "o_emmanuel_magnificat",
         "setting": null,
-        "title": "Oh Emmanuel, con el Magnificat"
+        "title": "Oh Emmanuel"
       },
       {
         "id": "puer_natus",
@@ -635,6 +635,6 @@
       }
     ]
   },
-  "updated_at": "2026-11-25T17:40:00Z",
-  "version": "763cb2cc9b950a3c"
+  "updated_at": "2026-12-16T16:00:00Z",
+  "version": "94ae121ad6ca5743"
 }
