@@ -527,10 +527,23 @@ def doc_chant(e, duration, score, audio, source, lines):
         "duration": round(duration, 1), "source_url": source, "audio": audio,
         "score": [{**p, "system_ends": systems.get(p["file"], [])} for p in score],
         "lines": [{"latin": l["latin"], "english": l["english"], "start": round(l["start"], 2),
-                   "end": round(l["end"], 2), "part": l["part"] if place is None else place[0],
-                   "system": None if place is None else place[1]}
-                  for l, place in zip(lines, placed)],
+                   "end": round(l["end"], 2), "part": part, "system": None if place is None else place[1]}
+                  for l, place, part in zip(lines, placed, parts_of(lines, placed))],
     }
+
+
+def parts_of(lines, placed):
+    """The score part each line is sung from: where it is engraved; for a
+    line engraved nowhere, the part its line file names, else the part of
+    the line before it, so the page stays where it was. A litany's answers
+    are engraved once, and a build that turns to `part` (every build
+    before the score followed the voice) would otherwise go back to the
+    first page at each of them."""
+    parts, last = [], None
+    for l, place in zip(lines, placed):
+        last = place[0] if place is not None else l["part"] if l["part"] is not None else last
+        parts.append(last)
+    return parts
 
 
 def places_of(chant, score, lines):
