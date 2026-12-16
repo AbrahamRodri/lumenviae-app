@@ -314,8 +314,8 @@ struct DivineOfficeView: View {
                 }
                 .accessibilityElement(children: .combine)
             } else if viewModel.isLoadingDay {
-                ProgressView()
-                    .tint(AppColors.gold)
+                // The feast and its rank, waiting in their places
+                LoadingLines(lines: LoadingLines.feast, spacing: 9)
                     .padding(.vertical, 6)
             } else if viewModel.dayUnavailable {
                 VStack(alignment: .leading, spacing: 6) {

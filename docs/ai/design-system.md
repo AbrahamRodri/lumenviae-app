@@ -294,7 +294,21 @@ tap feels dead. A segment of a Rosary choice's pill is not a bare
 glyph: it takes `SacredCardButtonStyle`, since half the pill dipping to
 0.9 read as a jolt under the thumb.
 
-Four rules, learned the hard way:
+Five rules, learned the hard way:
+
+- **What is on its way stands empty in its own shape.** A painting, a
+  shelf or a page still travelling is the card already there, empty,
+  breathing a little light (`LoadingPlate`, `LoadingCard`,
+  `LoadingLines`; `Motion.loadingBreath`, still under Reduce Motion and
+  in snapshots), and what comes fades in once over it
+  (`Motion.paintingArrives`) with no drift, since nothing moves. Never a
+  stand-in painting that another replaces: the meditation shelf once
+  stood the mysteries' painting under each set's own, and the swap read
+  as a mistake (Abraham, 16 Dec 2026: "i like the look where the card is
+  there already but like loading empty"). The stand-in painting is only
+  for a picture that cannot come (offline). A spinner is left for a
+  control that waits (a play button) and for a download that says what
+  it is fetching.
 
 - **Words that change crossfade in place.** A `Text` whose value changes
   gets `.contentTransition(.opacity)` (or `.numericText()` for a count,
