@@ -146,4 +146,6 @@ bring the row being sung into view:
 
 `Tools/Chants/generate.py` reads `places/` into the document (`system`
 on a line, `system_ends` on a score part) and stops when a chant's
-places no longer match its lines: place that chant again.
+places no longer match its lines: place that chant again. A chant cut by
+`Tools/Chants/plain.py` takes its places from the full recording's, kept
+in `places/full/`; place the full recording again there, then cut.
