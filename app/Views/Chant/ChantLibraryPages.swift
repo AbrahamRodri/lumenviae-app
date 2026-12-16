@@ -72,7 +72,7 @@ enum ChantBrowseScope: Hashable {
     /// The section a scope of one topic lists
     var group: ChantGroup? {
         guard case .group(let id) = self else { return nil }
-        return ChantCatalog.groups.first { $0.id == id }
+        return ChantCatalog.shelf(id)
     }
 
     /// The chants in a scope of one list; nil for every topic
@@ -85,6 +85,8 @@ enum ChantBrowseScope: Hashable {
         case .massOfTheAngels:
             return massOfTheAngelsPart.map { ChantCatalog.chants(in: $0) } ?? []
         case .songsToMary:
+            // The shelf's own page keeps one order all year; only the Chant
+            // page's row leads with the season's song
             return ChantLibraryData.songsToMary.compactMap { ChantCatalog.chant($0) }
         }
     }
@@ -130,22 +132,12 @@ enum ChantBrowseScope: Hashable {
 
     // MARK: - The contents
 
-    /// A section's name on its card and its shelf. The book's own title
-    /// where it is short enough to read on a card; Our Lady's runs to
-    /// fifty letters, and Benediction's thirty-six take the name it is
-    /// known by. Not "Adoration and Blessing", the sung set's name, which
-    /// would stand twice in the library for two different things.
+    /// A shelf's name on its card and its page. Never "Adoration and
+    /// Blessing", the sung set's name, which would stand twice in the
+    /// library for two different things.
     nonisolated static func cardTitle(of group: ChantGroup) -> String {
-        switch group.id {
-        case "ourLady":
-            return String(localized: "Hymns to Our Lady", comment: "Chant book section card and shelf title: the hymns to Our Lady")
-        case "benediction":
-            return String(
-                localized: "Benediction",
-                comment: "Chant book section card and shelf title: chants for Benediction of the Blessed Sacrament"
-            )
-        default: return group.title
-        }
+        // A shelf's own title is written for its card (`ChantShelfPlan`)
+        group.title
     }
 
     /// Where a card or a shelf's head cuts its painting: the curation's
@@ -262,7 +254,7 @@ struct ChantSectionsGrid: View {
             alignment: .leading,
             spacing: 20
         ) {
-            ForEach(ChantCatalog.groups) { group in
+            ForEach(ChantCatalog.shelves) { group in
                 card(group)
             }
         }
