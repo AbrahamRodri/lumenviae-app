@@ -126,7 +126,7 @@ App Store Connect (Tools/AppStore/README.md)
 
 Git hooks (opt-in)
   hooks install     point git at Tools/hooks (pre-commit: lint and gen-check on
-                    what is staged; commit-msg: refuses AI attribution lines)
+                    what is staged)
   hooks uninstall   put git's hooks back
   hooks status
 
@@ -268,7 +268,7 @@ cmd_check() {
 cmd_hooks() {
   case "${1:-status}" in
     install)
-      run chmod +x Tools/hooks/pre-commit Tools/hooks/commit-msg
+      run chmod +x Tools/hooks/pre-commit
       run git config core.hooksPath Tools/hooks
       note "hooks installed (Tools/hooks); Tools/dev hooks uninstall removes them" ;;
     uninstall)

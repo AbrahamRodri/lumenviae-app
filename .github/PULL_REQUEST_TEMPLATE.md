@@ -1,28 +1,12 @@
-# Summary
+**What**
+- <!-- What a person notices, in their words. At most three short lines. "No visible change" when there is none. -->
 
-<!-- What does this PR do, and why? One or two sentences. -->
+**Check**
+- <!-- How to see it work, and what ran: tests, the build, the screens walked. Say what nobody checked. -->
 
-## Changes
-
-<!-- Bullet the notable changes. Call out anything a reviewer might not expect. -->
-
--
-
-## Screenshots
-
-<!-- For UI changes, add before/after screenshots or a screen recording. Delete this section if there are no visual changes. -->
+**Before and after**
+<!-- For a screen change: real app, main against this branch, same data and size, one pair per state the change touches. A short video for a flow. Delete this section when nothing on screen changed. -->
 
 | Before | After |
 | ------ | ----- |
 |        |       |
-
-## Testing
-
-<!-- How was this verified? e.g. built and ran on simulator/device, walked through the prayer flow, unit tests. -->
-
-- [ ] Builds without warnings (`app` scheme, iOS Simulator)
-- [ ] Manually tested the affected flow
-
-## Notes for reviewers
-
-<!-- Optional: open questions, follow-ups, areas that deserve extra scrutiny. Delete if empty. -->
