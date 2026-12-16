@@ -121,7 +121,9 @@ once; `WHISPER_THREADS=n` sets the number itself.
 
 ## Left out
 
-None. All 104 chants in Tools/Chants/chants.json passed (3,181 lines). If a
+None. All 104 chants in Tools/Chants/chants.json passed (3,181 lines; 2,770
+once Tools/Chants/plain.py cut 27 of them to the chant alone, their full
+recordings' lines kept in `full/`). If a
 recording or a score changes and a chant stops passing, `build` removes its
 json, and it belongs in this list with the reason.
 

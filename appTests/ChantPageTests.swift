@@ -129,7 +129,11 @@ struct ChantPageTests {
             }
         }
         let adoremus = ChantCatalog.chant("adoremus")
-        #expect(adoremus?.score.first?.systemEnds.count == 6)
-        #expect(adoremus?.lines.map(\.system) == [0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 3, 3, 4, 4, 0, 0])
+        // Sung once through, from its refrain cut to the one row it stands on
+        #expect(adoremus?.score.first?.systemEnds == [1.0])
+        #expect(adoremus?.lines.map(\.system) == [0, 0, 0, 0])
+        let daPacem = ChantCatalog.chant("da_pacem")
+        #expect(daPacem?.score.first?.systemEnds.count == 2)
+        #expect(daPacem?.lines.map(\.system) == [0, 0, 0, 1, 1])
     }
 }

@@ -83,15 +83,15 @@ struct ChantSavedTests {
         #expect(ChantSavedSetCover.summary(of: empty) == "No chants yet")
         #expect(ChantSavedSetCover.spoken(empty) == "Lauds, no chants yet")
 
-        // 66 + 264 + 600 of silence + 137.4 + 127.1 seconds
+        // 66 + 264 + 600 of silence + 81.1 + 127.1 seconds
         let hour = shelf.newSet(named: "Thursday holy hour", with: "o_salutaris")
         shelf.addChant("adoro_te", to: hour.id)
         shelf.addPause(note: "Silent prayer", seconds: 600, to: hour.id)
         shelf.addChant("tantum_ergo", to: hour.id)
         shelf.addChant("divine_praises", to: hour.id)
         let kept = try #require(shelf.set(hour.id))
-        #expect(ChantSavedSetCover.summary(of: kept) == "4 chants · 20 min")
-        #expect(ChantSavedSetCover.spoken(kept) == "Thursday holy hour, 4 chants, 20 minutes")
+        #expect(ChantSavedSetCover.summary(of: kept) == "4 chants · 19 min")
+        #expect(ChantSavedSetCover.spoken(kept) == "Thursday holy hour, 4 chants, 19 minutes")
 
         // The Pater Noster's 56 seconds
         let one = shelf.newSet(named: "Grace", with: "pater_noster")
