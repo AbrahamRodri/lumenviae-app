@@ -130,8 +130,7 @@ final class OfficeAPIService {
     }
 
     /// One retry for connection-shaped failures, mirroring APIService —
-    /// the first request often wakes the sleeping Fly.io machine just in
-    /// time for the second. A 404 or a decoding failure fails once.
+    /// a dropped connection is usually back in time for the second. A 404 or a decoding failure fails once.
     private func fetch<T: Codable>(url: @autoclosure () throws -> URL, responseType: T.Type) async throws -> T {
         let url = try url()
         do {

@@ -132,15 +132,25 @@ struct PrayerBookView: View {
 
     // MARK: - Home
 
+    /// The shelf holds the reader's playlists and own prayers alike, so
+    /// either one lifts it above the book's hour.
+    private var hasOwnPlaylists: Bool {
+        !MyPrayersStore.shared.playlists.isEmpty || !MyPrayersStore.shared.prayers.isEmpty
+    }
+
     private var home: some View {
         VStack(alignment: .leading, spacing: 36) {
             shortcuts
                 .padding(.horizontal, 18)
 
-            // The reader's own playlists, the family's morning prayer
-            // among them, before the book's hour
-            MyPrayersShelf()
-                .padding(.horizontal, 18)
+            // The reader's own playlists and prayers, the family's morning prayer
+            // among them, before the book's hour. With none made yet the
+            // shelf is only an invitation, and stands after the prayers
+            // people come for (below).
+            if hasOwnPlaylists {
+                MyPrayersShelf()
+                    .padding(.horizontal, 18)
+            }
 
             VStack(alignment: .leading, spacing: 12) {
                 PrayersShelfHeading(
@@ -167,6 +177,11 @@ struct PrayerBookView: View {
             // changes with the day, not the hour, so the hour's turn
             // leaves the shelf alone
             PrayersToMaryShelf(day: Calendar.current.startOfDay(for: now))
+
+            if !hasOwnPlaylists {
+                MyPrayersShelf()
+                    .padding(.horizontal, 18)
+            }
 
             PrayersAllTopics()
         }

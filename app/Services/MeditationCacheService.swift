@@ -3,9 +3,9 @@
 //  Lumen Viae
 //
 //  Prefetches and caches full meditation sets so the Pray button can start
-//  instantly. The API runs on Fly.io, where a cold machine can take many
-//  seconds to spin up — prefetching during the launch screen both warms
-//  the server and has today's sets ready before the home screen appears.
+//  instantly. On a slow connection the sets can take several seconds —
+//  prefetching during the launch screen has today's sets ready before the
+//  home screen appears.
 //
 
 import Foundation

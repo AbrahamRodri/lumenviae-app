@@ -417,7 +417,8 @@
   a photo from `PhotosPicker` scaled to 1600 px (`UserPhotoStore`); every
   by-name painting loader reads both (`PaintingSource`), and photos
   nothing hangs are swept at launch. The Prayers tab's My Prayers shelf
-  (`MyPrayersShelf`) sets the playlists, then the prayers the reader
+  (`MyPrayersShelf`; under the shortcuts once it holds anything, after
+  Prayers to Mary while it is only an invitation) sets the playlists, then the prayers the reader
   wrote, as square covers (`MyPrayersCover`) in a row that scrolls, opening
   on a + (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
   or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
