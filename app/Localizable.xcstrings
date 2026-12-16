@@ -4296,7 +4296,7 @@
       }
     },
     "A prayer no longer kept" : {
-      "comment" : "Playlist editor: a row whose prayer has been deleted or is no longer in the book",
+      "comment" : "A playlist's page: a row whose prayer has been deleted or is no longer in the book",
       "localizations" : {
         "es" : {
           "stringUnit" : {
