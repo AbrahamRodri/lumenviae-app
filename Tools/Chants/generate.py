@@ -756,9 +756,16 @@ def main():
     for b in built:
         plain = b["entry"].get("plain")
         if plain:
+            # A part plain.py cut from a sheet is no page's: the library has it
+            for name in plain["score"]:
+                kept = known_scores.get(name)
+                if name not in every_part and kept:
+                    from_library(kept, SCORES_OUT / f"{name}.lvscore")
+                    every_part[name] = dict(file=name, caption=kept["caption"], aspect=kept["aspect_ratio"])
             missing = [name for name in plain["score"] if name not in every_part]
             if missing:
-                sys.exit(f"{b['entry']['id']}: plain score parts no page has: {', '.join(missing)}")
+                sys.exit(f"{b['entry']['id']}: plain score parts neither a page nor the library has "
+                         f"(run plain.py first): {', '.join(missing)}")
             b["parts"] = [every_part[name] for name in plain["score"]]
 
     timed = read_lines(

@@ -24,6 +24,14 @@ are copied, so what is kept sounds exactly as it did.
   score   the score parts kept, by file name, in order
   parts   where the full recording's lines name their score part, the
           numbers of the parts kept, in the same order as "score"
+  crops   for a chant engraved on one sheet with what is cut away (the
+          refrain and its psalm): a new score part cut from the sheet,
+          { "<new file>": { "of": "<the sheet's file>", "height": 80 } },
+          everything below "height" (in the sheet's own units) left
+          out. Where the chant ends part way along a line, "end" says
+          where: { "below": 95, "ink": 356, "red": 340 } drops, on the
+          lines below y 95, the ink from x 356 and the red from x 340,
+          and ends the staff at the ink's x
 
 full.json names each full recording (its URL, SHA-256 and size on the
 server, where a file once stored is never removed) and the score parts
@@ -37,7 +45,8 @@ For each such chant this script:
   3. copies the stretch into out/<id>.m4a;
   4. writes Tools/ChantLines/<id>.json: the lines kept, timed from the
      cut's start, each on the score part it keeps;
-  5. writes out/chant_library.json as generate.py --text-only does, with
+  5. cuts each sheet named in "crops" into out/Scores/<new file>.lvscore;
+  6. writes out/chant_library.json as generate.py --text-only does, with
      each cut chant's recording, duration and score parts, and stages in
      out/ every other file the library has, which
      `mix lumen_viae.upload_chants --source <out> --from <out>/chant_library.json`
@@ -58,6 +67,7 @@ upload finds the library's own files and changes nothing.
 import json
 import re
 import shutil
+import zlib
 import subprocess
 import sys
 from pathlib import Path
@@ -199,6 +209,55 @@ def cut(entry: dict, index: dict, given) -> dict:
     return {"duration": duration}
 
 
+START = re.compile(r"\s*[Mm]\s*(-?[\d.]+)[ ,]+(-?[\d.]+)")
+STAFF = re.compile(r"M([\d.]+),([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+Z$")
+
+
+def crop(name: str, spec: dict, sheet: dict) -> dict:
+    """A score part cut from a sheet: the drawing operations that begin
+    above the cut (and, on the last lines, before the chant's end), on a
+    page that much shorter. Returns the part as the document names it."""
+    src = g.SCORES_OUT / f"{sheet['file']}.lvscore"
+    g.SCORES_OUT.mkdir(parents=True, exist_ok=True)
+    g.from_library(sheet, src)
+    lines = zlib.decompress(src.read_bytes(), -15).decode("utf-8").split("\n")
+    if lines[0] != "LVSCORE 1":
+        sys.exit(f"{sheet['file']}: not a score this script can cut")
+    x0, y0, width, full_height = (float(v) for v in lines[1].split())
+    height = float(spec["height"])
+    if not 0 < height < full_height:
+        sys.exit(f"{name}: a height of {height} on a sheet {full_height} high")
+    end = spec.get("end")
+    kept = [lines[0], f"{x0:g} {y0:g} {width:g} {height:g}"]
+    for op in lines[2:]:
+        if not op.strip():
+            continue
+        kind, data = op.split(" ", 1)
+        paths = []
+        for path in data.split("|"):
+            at = START.match(path)
+            if not at:
+                sys.exit(f"{sheet['file']}: a path with no starting point")
+            x, y = float(at.group(1)), float(at.group(2))
+            if y >= height:
+                continue
+            if end and y >= end["below"]:
+                staff = STAFF.match(path)
+                # A staff line: thin, and far wider than a bar or a ledger line
+                if staff and kind == "I" and float(staff.group(4)) < 2 and float(staff.group(3)) > 100:
+                    sx, sy, _, thick = staff.groups()
+                    reach = float(end["ink"]) - float(sx)
+                    path = f"M{sx},{sy}h{reach:g}v{thick}h-{reach:g}Z"
+                elif x >= float(end["red" if kind[0] in "RT" else "ink"]):
+                    continue
+            paths.append(path)
+        if paths:
+            kept.append(f"{kind} " + "|".join(paths))
+    g.write_score(name, "\n".join(kept))
+    part = g.asset_of(g.SCORES_OUT / f"{name}.lvscore")
+    return {"file": name, "caption": sheet["caption"], "aspect_ratio": round(width / height, 4), **part}
+
+
 def document(manifest: dict, cuts: dict) -> dict:
     """The server's document: chants.json's words, the line files, and
     each chant's files as the library has them or as they were cut."""
@@ -216,7 +275,18 @@ def document(manifest: dict, cuts: dict) -> dict:
         chant = e["id"]
         if "plain" in e:
             parts = []
+            crops = e["plain"].get("crops", {})
             for name in e["plain"]["score"]:
+                if name in crops:
+                    sheet = known_scores.get(crops[name]["of"]) or kept_scores.get(crops[name]["of"])
+                    if sheet is None:
+                        sys.exit(f"{chant}: no sheet named {crops[name]['of']} to cut {name} from")
+                    part = crop(name, crops[name], sheet)
+                    had = known_scores.get(name)
+                    if had and had["sha256"] == part["sha256"]:
+                        part["url"] = had["url"]
+                    parts.append(part)
+                    continue
                 part = known_scores.get(name) or kept_scores.get(name)
                 if part is None:
                     sys.exit(f"{chant}: no score part named {name} in the library or full.json")
@@ -247,7 +317,8 @@ def stage(doc: dict):
         if chant["audio"]["url"]:
             g.from_library(chant["audio"], recording)
         for part in chant["score"]:
-            g.from_library(part, g.SCORES_OUT / f"{part['file']}.lvscore")
+            if part["url"]:
+                g.from_library(part, g.SCORES_OUT / f"{part['file']}.lvscore")
     # A recording staged for a chant the document no longer cuts or holds
     names = {c["id"] for c in doc["chants"]}
     for stale in g.AUDIO_OUT.glob("*.m4a"):
