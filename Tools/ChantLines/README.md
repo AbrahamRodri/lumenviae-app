@@ -15,8 +15,13 @@ One file per chant, `<chant id>.json`, as Tools/Chants reads it:
                "start": 0.41, "end": 11.79 }, … ] }
 ```
 
-`part` is always null: every file covers the whole recording, the
-antiphon, its versicle and its collect alike, in the order they are sung.
+`part` is always null: every file covers the whole recording in the order
+it is sung. A chant the library keeps plain (`Tools/Chants/plain.py`) is
+the exception to how a file is made: its file here is written by plain.py
+from the full recording's lines, which stay in `full/<chant id>.json`
+(never read by the generator). Do not `build` such a chant from `src/`,
+whose words are the full recording's; change `plain` in chants.json and
+rerun plain.py.
 Times are seconds from the start of the chant's recording (the server's
 file, staged in `Tools/Chants/out/<id>.m4a`).
 

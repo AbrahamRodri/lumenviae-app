@@ -373,10 +373,22 @@
   `Tools/ChantLines/<chant id>.json`, derived from the chant's recording
   and checked before a file is added (its README says how), which the
   generator folds into the library's document (below). As of Oct 2026
-  all 104 chants are timed, 3,181 lines in all — each file covers its whole
-  recording, the versicles, collects and repeats included, and its words
+  all 104 chants are timed, 2,770 lines in all — each file covers its whole
+  recording, and its words
   follow the recording where it differs from the app's prayer text (the
   Litany of Loreto's later invocations, the 1909 Litany of St Joseph).
+  Verbum Gloriae records many chants in their liturgical form (a song
+  to Mary with its versicle, Oremus and collect, an "O" antiphon with the
+  whole Magnificat, the Magnificat with an Easter Alleluia round every
+  verse). Since Dec 2026 the library keeps the chant alone (Abraham:
+  "not just the plain chant ... Cut plain versions on the server"): 27
+  recordings are cut by `Tools/Chants/plain.py`, which copies the audio
+  between two silences without re-encoding it and writes the cut chant's
+  line file; `chants.json`'s `plain` says where, `Tools/Chants/full.json`
+  and `Tools/ChantLines/full/` keep what the full recordings were. The
+  Magnificat is the plain one sung inside "O Sapientia". Stabat Mater,
+  Veni Sancte Spiritus, Flos Carmeli and Lauda Sion keep their "Amen.
+  Alleluia.", sung in one breath with nowhere to cut.
   The whole-chant ways stay for a chant added before its timings;
   `ChantLibraryTests` names the 104 timed today, so a new chant without
   lines fails nothing, and checks every timed chant's lines run in order

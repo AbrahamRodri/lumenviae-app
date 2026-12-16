@@ -1,7 +1,7 @@
 {
   "id": "salve_regina_simple",
   "part": null,
-  "method": "breaths by loudness (under -18 dB for 0.3 s, phrases under 1.5 s merged) + text alignment; Whisper: 15 of 19 breaks heard",
+  "method": "breaths by loudness (under -18 dB for 0.3 s, phrases under 1.5 s merged) + text alignment; Whisper: 15 of 19 breaks heard; cut from the full recording, lines 1 to 13",
   "lines": [
     {
       "latin": "Salve, Regína, Mater misericórdiæ:",
@@ -80,48 +80,6 @@
       "english": "Virgin Mary.",
       "start": 121.89,
       "end": 128.3
-    },
-    {
-      "latin": "Ora pro nobis, sancta Dei Génitrix.",
-      "english": "Pray for us, O holy Mother of God.",
-      "start": 130.73,
-      "end": 135.41
-    },
-    {
-      "latin": "Ut digni efficiámur promissiónibus Christi.",
-      "english": "That we may be made worthy of the promises of Christ.",
-      "start": 135.41,
-      "end": 141.5
-    },
-    {
-      "latin": "Orémus.",
-      "english": "Let us pray.",
-      "start": 141.63,
-      "end": 144.79
-    },
-    {
-      "latin": "Omnípotens sempitérne Deus, qui gloriósæ Vírginis Matris Maríæ corpus et ánimam, ut dignum Fílii tui habitáculum éffici mererétur, Spíritu Sancto cooperánte præparásti:",
-      "english": "Almighty, everlasting God, who by the co-operation of the Holy Ghost didst prepare the body and soul of the glorious Virgin Mother Mary to become a worthy dwelling for Thy Son:",
-      "start": 144.79,
-      "end": 158.77
-    },
-    {
-      "latin": "da, ut cujus commemoratióne lætámur, ejus pia intercessióne ab instántibus malis et a morte perpétua liberémur.",
-      "english": "grant that we who rejoice in her commemoration may by her loving intercession be delivered from present evils and from everlasting death.",
-      "start": 158.77,
-      "end": 171.85
-    },
-    {
-      "latin": "Per eumdem Christum Dóminum nostrum.",
-      "english": "Through the same Christ our Lord.",
-      "start": 171.85,
-      "end": 177.38
-    },
-    {
-      "latin": "Amen.",
-      "english": "Amen.",
-      "start": 177.45,
-      "end": 182.0
     }
   ]
 }

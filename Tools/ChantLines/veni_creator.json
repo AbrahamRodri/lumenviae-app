@@ -1,7 +1,7 @@
 {
   "id": "veni_creator",
   "part": null,
-  "method": "breaths by loudness (under -16 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 25 of 34 breaks heard",
+  "method": "breaths by loudness (under -16 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 25 of 34 breaks heard; cut from the full recording, lines 1 to 27",
   "lines": [
     {
       "latin": "Veni Creátor Spíritus,",
@@ -164,54 +164,6 @@
       "english": "Amen.",
       "start": 190.35,
       "end": 199.1
-    },
-    {
-      "latin": "Emítte Spíritum tuum et creabúntur.",
-      "english": "Send forth Thy Spirit, and they shall be created.",
-      "start": 201.49,
-      "end": 207.21
-    },
-    {
-      "latin": "Et renovábis fáciem terræ.",
-      "english": "And Thou shalt renew the face of the earth.",
-      "start": 207.21,
-      "end": 212.19
-    },
-    {
-      "latin": "Orémus.",
-      "english": "Let us pray.",
-      "start": 212.19,
-      "end": 215.15
-    },
-    {
-      "latin": "Deus, qui corda fidélium Sancti Spíritus illustratióne docuísti:",
-      "english": "O God, who didst instruct the hearts of the faithful by the light of the Holy Ghost,",
-      "start": 215.15,
-      "end": 222.91
-    },
-    {
-      "latin": "da nobis in eódem Spíritu recta sápere,",
-      "english": "grant us in the same Spirit to be truly wise,",
-      "start": 222.91,
-      "end": 228.49
-    },
-    {
-      "latin": "et de ejus semper consolatióne gaudére.",
-      "english": "and ever to rejoice in His consolation.",
-      "start": 228.53,
-      "end": 235.27
-    },
-    {
-      "latin": "Per Christum Dóminum nostrum.",
-      "english": "Through Christ our Lord.",
-      "start": 235.27,
-      "end": 241.45
-    },
-    {
-      "latin": "Amen.",
-      "english": "Amen.",
-      "start": 241.45,
-      "end": 246.02
     }
   ]
 }

@@ -87,6 +87,11 @@ a line past the recording's end, a part the score lacks — stops the
 build. A chant with no file has no lines, and the app steps it by ten
 seconds and repeats it whole.
 
+PLAIN. A chant whose entry carries "plain" is kept without the versicle,
+prayer or canticle its full recording goes on to: plain.py cuts it from
+the full recording and writes its line file, and this script then keeps
+the library's cut and only the score parts the entry names.
+
 Never hand-edit out/; edit chants.json and rerun.
 """
 
@@ -743,6 +748,18 @@ def main():
             parts.append(dict(file=name, caption=shown, aspect=written_assets[name]))
         built.append(dict(entry=entry, duration=duration, parts=parts, source=page_url(entry)))
         print(f"{entry['id']:24} {duration:6.1f}s  {len(parts)} score part(s)")
+
+    # A chant kept plain (plain.py) keeps only the score parts its entry
+    # names, which may be another chant's: the Magnificat's is the part
+    # the "O" antiphons' pages carry
+    every_part = {p["file"]: p for b in built for p in b["parts"]}
+    for b in built:
+        plain = b["entry"].get("plain")
+        if plain:
+            missing = [name for name in plain["score"] if name not in every_part]
+            if missing:
+                sys.exit(f"{b['entry']['id']}: plain score parts no page has: {', '.join(missing)}")
+            b["parts"] = [every_part[name] for name in plain["score"]]
 
     timed = read_lines(
         set(ids),

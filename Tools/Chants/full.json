@@ -1,0 +1,803 @@
+{
+  "_about": "The full recordings the plain chants were cut from (Tools/Chants/plain.py), and the score parts they had. The server never removes a stored file, so each URL stays good.",
+  "recordings": {
+    "adoremus": {
+      "bytes": 409492,
+      "duration": 101.0,
+      "score": [
+        "chant-adoremus-in-aeternum-1"
+      ],
+      "sha256": "b237f0bce7e12acc7f982781074ebe269d09c0fb1e47b9eba35dcdca31af8339",
+      "url": "https://media.lumenviae.org/chants/audio/adoremus-b237f0bce7e1.m4a"
+    },
+    "alma_redemptoris": {
+      "bytes": 859677,
+      "duration": 210.0,
+      "score": [
+        "chant-alma-redemptoris-mater-solemne",
+        "chant-vers-alt-angelus-domini",
+        "chant-or-gratiam-tuam",
+        "chant-vers-alt-post-partum",
+        "chant-or-deus-qui-salutis"
+      ],
+      "sha256": "14bbe1ca4dd1c75e84cbf0ff38fd902a89a4bccd309d643aa58b409328299d2c",
+      "url": "https://media.lumenviae.org/chants/audio/alma_redemptoris-14bbe1ca4dd1.m4a"
+    },
+    "alma_redemptoris_simple": {
+      "bytes": 725373,
+      "duration": 177.7,
+      "score": [
+        "chant-alma-redemptoris-mater-simple",
+        "chant-vers-alt-angelus-domini",
+        "chant-or-gratiam-tuam",
+        "chant-vers-alt-post-partum",
+        "chant-or-deus-qui-salutis"
+      ],
+      "sha256": "83baae3a2cae5a542a8530b374f7f85ed9ac88c1f4eff6f4d743f2b8d9ed63ca",
+      "url": "https://media.lumenviae.org/chants/audio/alma_redemptoris_simple-83baae3a2cae.m4a"
+    },
+    "angelus": {
+      "bytes": 973317,
+      "duration": 234.9,
+      "score": [
+        "chant-angelus-domini",
+        "chant-ave-maria",
+        "chant-ecce-ancilla-domini",
+        "chant-et-verbum-caro",
+        "chant-vers-alt-ora-pro-nobis",
+        "chant-or-gratiam-tuam",
+        "chant-gloria-patri-ii-mon"
+      ],
+      "sha256": "2c89f63ac3df1667af26b7f63df68cb024cb8ac9e021ca99c44c00e2715d2475",
+      "url": "https://media.lumenviae.org/chants/audio/angelus-2c89f63ac3df.m4a"
+    },
+    "ave_regina_simple": {
+      "bytes": 400477,
+      "duration": 96.5,
+      "score": [
+        "chant-ave-regina-caelorum-simple",
+        "chant-vers-alt-dignare-me",
+        "chant-or-concede-misericors"
+      ],
+      "sha256": "e7685c48949d0125c5201bac0413fcbc61211fa51a2fb51d7d167ff895a3f9c3",
+      "url": "https://media.lumenviae.org/chants/audio/ave_regina_simple-e7685c48949d.m4a"
+    },
+    "ave_regina_solemn": {
+      "bytes": 564491,
+      "duration": 138.0,
+      "score": [
+        "chant-ave-regina-caelorum",
+        "chant-vers-alt-dignare-me",
+        "chant-or-concede-misericors"
+      ],
+      "sha256": "6a36034bcf9d3fba45424325f47d919156f253192c0254d36c296f41b74bb9c3",
+      "url": "https://media.lumenviae.org/chants/audio/ave_regina_solemn-6a36034bcf9d.m4a"
+    },
+    "da_pacem": {
+      "bytes": 539773,
+      "duration": 132.0,
+      "score": [
+        "chant-da-pacem-domine"
+      ],
+      "sha256": "10c466bca23fef7f39af0c560af4cd7b20a79e712c66405fafe1fe75ce806abb",
+      "url": "https://media.lumenviae.org/chants/audio/da_pacem-10c466bca23f.m4a"
+    },
+    "litany_loreto": {
+      "bytes": 3196160,
+      "duration": 784.1,
+      "score": [
+        "chant-litaniae-lauretanae-1-kyrie",
+        "chant-litaniae-lauretanae-2-pater",
+        "chant-litaniae-lauretanae-3-sancta-maria",
+        "chant-litaniae-lauretanae-4-mater-christi",
+        "chant-litaniae-lauretanae-5-agnus",
+        "chant-vers-alt-ora-pro-nobis",
+        "chant-or-concede-nos-famulos",
+        "chant-vers-alt-angelus-domini",
+        "chant-litaniae-lauretanae-9-oratio-adventu-nativitatem",
+        "chant-vers-alt-post-partum",
+        "chant-or-deus-qui-salutis",
+        "chant-vers-alt-gaude-et-laetare"
+      ],
+      "sha256": "a4251d69a659412d7f834383552bdf21d31fd5186264ea0e5bc67a22abe18a03",
+      "url": "https://media.lumenviae.org/chants/audio/litany_loreto-a4251d69a659.m4a"
+    },
+    "magnificat": {
+      "bytes": 1277645,
+      "duration": 314.1,
+      "score": [
+        "chant-magnificat-cum-alleluia"
+      ],
+      "sha256": "fd308a83223195b2c7245d771b62e68032ffe6e4dfd2f67fab01f8c2a29a45bd",
+      "url": "https://media.lumenviae.org/chants/audio/magnificat-fd308a832231.m4a"
+    },
+    "o_adonai_magnificat": {
+      "bytes": 982804,
+      "duration": 241.1,
+      "score": [
+        "chant-o-adonai-magnificat-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-adonai-magnificat-3"
+      ],
+      "sha256": "8d81acb95d8e02da7adaf9c44fd63a00968881a51406924fa915e1201ed22ef3",
+      "url": "https://media.lumenviae.org/chants/audio/o_adonai_magnificat-8d81acb95d8e.m4a"
+    },
+    "o_clavis_magnificat": {
+      "bytes": 1109471,
+      "duration": 271.1,
+      "score": [
+        "chant-o-clavis-david-magnificat-web-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-clavis-david-magnificat-web-3"
+      ],
+      "sha256": "7a2cc9789f5e43d1aa9fef206fcbbd6b15fe15e84ceed118b71411d7e6251778",
+      "url": "https://media.lumenviae.org/chants/audio/o_clavis_magnificat-7a2cc9789f5e.m4a"
+    },
+    "o_emmanuel_magnificat": {
+      "bytes": 940816,
+      "duration": 232.1,
+      "score": [
+        "chant-o-emmanuel-magnificat-web-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-emmanuel-magnificat-web-3"
+      ],
+      "sha256": "d74bdaba46e387d64a0438e8d739622d9ee34717dcdf6ddf8d54c73c0892dfe7",
+      "url": "https://media.lumenviae.org/chants/audio/o_emmanuel_magnificat-d74bdaba46e3.m4a"
+    },
+    "o_oriens_magnificat": {
+      "bytes": 968010,
+      "duration": 237.0,
+      "score": [
+        "chant-o-oriens-magnificat-web-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-oriens-magnificat-web-3"
+      ],
+      "sha256": "053115738409e57265c9b8ac6651d8a0c8abf6640b11a4debe19dbbfe149f0c5",
+      "url": "https://media.lumenviae.org/chants/audio/o_oriens_magnificat-053115738409.m4a"
+    },
+    "o_radix_magnificat": {
+      "bytes": 1005516,
+      "duration": 246.0,
+      "score": [
+        "chant-o-radix-jesse-magnificat-web-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-radix-jesse-magnificat-web-3"
+      ],
+      "sha256": "9fe009856326a8593ad76a0501ec3236ff5a5862362bf5f4239e502c7ffe9d5d",
+      "url": "https://media.lumenviae.org/chants/audio/o_radix_magnificat-9fe009856326.m4a"
+    },
+    "o_rex_magnificat": {
+      "bytes": 962238,
+      "duration": 237.0,
+      "score": [
+        "chant-o-rex-gentium-magnificat-web-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-rex-gentium-magnificat-web-3"
+      ],
+      "sha256": "2b426c6c7b6f6dfa5beff5f242ecd09e689fe25c59e9cde487006e327fd638aa",
+      "url": "https://media.lumenviae.org/chants/audio/o_rex_magnificat-2b426c6c7b6f.m4a"
+    },
+    "o_sapientia_magnificat": {
+      "bytes": 968009,
+      "duration": 238.1,
+      "score": [
+        "chant-o-sapientia-magnificat-1",
+        "chant-o-sapientia-magnificat-2",
+        "chant-o-sapientia-magnificat-3"
+      ],
+      "sha256": "67bc5efa81323c9e25f244ee773133b0ef86b4dd5f7ec1a6350665e5dd568ea9",
+      "url": "https://media.lumenviae.org/chants/audio/o_sapientia_magnificat-67bc5efa8132.m4a"
+    },
+    "pange_lingua": {
+      "bytes": 1132809,
+      "duration": 276.0,
+      "score": [
+        "chant-pange-lingua",
+        "chant-vers-panem-de-caelo",
+        "chant-or-deus-qui-nobis"
+      ],
+      "sha256": "069d3001ad52889a3c29538aedff7bf38c7fec97b9a7f088de76af8df8159866",
+      "url": "https://media.lumenviae.org/chants/audio/pange_lingua-069d3001ad52.m4a"
+    },
+    "regina_caeli_simple": {
+      "bytes": 376990,
+      "duration": 91.0,
+      "score": [
+        "chant-regina-caeli-simple",
+        "chant-vers-alt-gaude-et-laetare",
+        "chant-or-deus-qui-per-web"
+      ],
+      "sha256": "0f08c4f495066dec1e5ac39f097df876b543d86b65632173db92951535ace2dd",
+      "url": "https://media.lumenviae.org/chants/audio/regina_caeli_simple-0f08c4f49506.m4a"
+    },
+    "regina_caeli_solemn": {
+      "bytes": 588773,
+      "duration": 144.0,
+      "score": [
+        "chant-regina-caeli-solemne",
+        "chant-vers-alt-gaude-et-laetare",
+        "chant-or-deus-qui-per-web"
+      ],
+      "sha256": "b172ee616ce45109800d6f585d6ddd6585f56c0212cd261cff75fbf35ab357bc",
+      "url": "https://media.lumenviae.org/chants/audio/regina_caeli_solemn-b172ee616ce4.m4a"
+    },
+    "salve_regina_simple": {
+      "bytes": 760764,
+      "duration": 185.0,
+      "score": [
+        "chant-salve-regina-simple",
+        "chant-vers-alt-ora-pro-nobis",
+        "chant-or-omnipotens-sempiterne"
+      ],
+      "sha256": "3d83eac83eca27c02e9c565e8b8e50a4a9fff7e55c66ce967489cd4bcaaa9bfe",
+      "url": "https://media.lumenviae.org/chants/audio/salve_regina_simple-3d83eac83eca.m4a"
+    },
+    "salve_regina_solemn": {
+      "bytes": 1027526,
+      "duration": 250.1,
+      "score": [
+        "chant-salve-regina-solemne",
+        "chant-vers-alt-ora-pro-nobis",
+        "chant-or-omnipotens-sempiterne"
+      ],
+      "sha256": "4ef8bfb6afc85780468161180b7a8a2857522f7c08c397f937a4ceb88e1a3a2d",
+      "url": "https://media.lumenviae.org/chants/audio/salve_regina_solemn-4ef8bfb6afc8.m4a"
+    },
+    "sub_tuum": {
+      "bytes": 422322,
+      "duration": 104.1,
+      "score": [
+        "chant-sub-tuum-praesidium",
+        "chant-vers-alt-ora-pro-nobis",
+        "chant-or-concede-nos-famulos"
+      ],
+      "sha256": "27e259673e11dfc3fcef142b6fe627d9996feb80bc4045ade596e065b747e2c5",
+      "url": "https://media.lumenviae.org/chants/audio/sub_tuum-27e259673e11.m4a"
+    },
+    "tantum_ergo": {
+      "bytes": 559542,
+      "duration": 137.4,
+      "score": [
+        "chant-tantum-ergo-i",
+        "chant-vers-panem-de-caelo",
+        "chant-or-deus-qui-nobis"
+      ],
+      "sha256": "5c5e4e008a4a595904d4634e359919256f4e5a155a1d3382770e15657e8de96d",
+      "url": "https://media.lumenviae.org/chants/audio/tantum_ergo-5c5e4e008a4a.m4a"
+    },
+    "te_deum": {
+      "bytes": 1846050,
+      "duration": 451.1,
+      "score": [
+        "chant-te-deum-solemne",
+        "chant-versos-del-te-deum",
+        "chant-oracion-del-te-deum"
+      ],
+      "sha256": "b84d15ef0591f2ed37bfb1db5400dcec23a137b853b8c54cf46d03fc0fdeb079",
+      "url": "https://media.lumenviae.org/chants/audio/te_deum-b84d15ef0591.m4a"
+    },
+    "te_deum_simple": {
+      "bytes": 1687103,
+      "duration": 412.1,
+      "score": [
+        "chant-te-deum-simple",
+        "chant-versos-del-te-deum",
+        "chant-oracion-del-te-deum"
+      ],
+      "sha256": "526b7c10ba84ebd3a7687741070a2ba9d9db7fec53d690fa68e352e98b428240",
+      "url": "https://media.lumenviae.org/chants/audio/te_deum_simple-526b7c10ba84.m4a"
+    },
+    "veni_creator": {
+      "bytes": 1015281,
+      "duration": 248.1,
+      "score": [
+        "chant-veni-creator-spiritus",
+        "chant-vers-emitte-spiritum",
+        "chant-or-deus-qui-corda"
+      ],
+      "sha256": "0b20cdf757b6f42adb951362a259780956952a120bccfcd85d4cf6fe7e77f0a8",
+      "url": "https://media.lumenviae.org/chants/audio/veni_creator-0b20cdf757b6.m4a"
+    },
+    "veni_sancte_reple": {
+      "bytes": 348180,
+      "duration": 88.1,
+      "score": [
+        "chant-veni-sancte-spiritus-reple",
+        "chant-vers-emitte-spiritum",
+        "chant-or-deus-qui-corda"
+      ],
+      "sha256": "7e7c00945767c8e2a63583001d1dea2c4f447860fea0622c09fb6fc01bdb9ccb",
+      "url": "https://media.lumenviae.org/chants/audio/veni_sancte_reple-7e7c00945767.m4a"
+    }
+  },
+  "scores": {
+    "chant-adoremus-in-aeternum-1": {
+      "aspect_ratio": 1.1634,
+      "bytes": 54219,
+      "caption": "Adoremus in aeternum",
+      "file": "chant-adoremus-in-aeternum-1",
+      "sha256": "f12719f7c76d488adb680e102b8290fe020da00bbc9d1aaeee13e509cd8b5b12",
+      "url": "https://media.lumenviae.org/chants/scores/chant-adoremus-in-aeternum-1-f12719f7c76d.lvscore"
+    },
+    "chant-alma-redemptoris-mater-simple": {
+      "aspect_ratio": 1.6513,
+      "bytes": 42913,
+      "caption": "Alma Redemptoris Mater",
+      "file": "chant-alma-redemptoris-mater-simple",
+      "sha256": "aa4d18d74483fd408b9eda208156e127dbc2afd9cb633523d3ebab322aeeaef4",
+      "url": "https://media.lumenviae.org/chants/scores/chant-alma-redemptoris-mater-simple-aa4d18d74483.lvscore"
+    },
+    "chant-alma-redemptoris-mater-solemne": {
+      "aspect_ratio": 1.4196,
+      "bytes": 46287,
+      "caption": "Alma Redemptoris Mater",
+      "file": "chant-alma-redemptoris-mater-solemne",
+      "sha256": "7b512ac4f59487ad0886202e6a8f59577860b999d744d4a7188959bdefbdd004",
+      "url": "https://media.lumenviae.org/chants/scores/chant-alma-redemptoris-mater-solemne-7b512ac4f594.lvscore"
+    },
+    "chant-angelus-domini": {
+      "aspect_ratio": 3.8909,
+      "bytes": 17555,
+      "caption": "Angelus Domini",
+      "file": "chant-angelus-domini",
+      "sha256": "48d60901ec81e5208c09a949fb95307d8cc4e932a09f53d051771bf6660eddbb",
+      "url": "https://media.lumenviae.org/chants/scores/chant-angelus-domini-48d60901ec81.lvscore"
+    },
+    "chant-ave-maria": {
+      "aspect_ratio": 2.52,
+      "bytes": 32144,
+      "caption": "Ave Maria",
+      "file": "chant-ave-maria",
+      "sha256": "c38b60d6a70a6f402a248bb4209ca882180ff0d69e0f04b0cb4b711111c6b6e4",
+      "url": "https://media.lumenviae.org/chants/scores/chant-ave-maria-c38b60d6a70a.lvscore"
+    },
+    "chant-ave-regina-caelorum": {
+      "aspect_ratio": 1.6306,
+      "bytes": 40734,
+      "caption": "Ave Regina caelorum",
+      "file": "chant-ave-regina-caelorum",
+      "sha256": "f27bb3c8c8e50c29781e5a0522d4f8fa087d51434aba8617203b2118fa6cd8b2",
+      "url": "https://media.lumenviae.org/chants/scores/chant-ave-regina-caelorum-f27bb3c8c8e5.lvscore"
+    },
+    "chant-ave-regina-caelorum-simple": {
+      "aspect_ratio": 2.1857,
+      "bytes": 35196,
+      "caption": "Ave Regina caelorum",
+      "file": "chant-ave-regina-caelorum-simple",
+      "sha256": "40aa2ca1c5b1f6a35f669a79e765ea8e05d0bb3b4ef664072457956d86fd04ac",
+      "url": "https://media.lumenviae.org/chants/scores/chant-ave-regina-caelorum-simple-40aa2ca1c5b1.lvscore"
+    },
+    "chant-da-pacem-domine": {
+      "aspect_ratio": 1.1404,
+      "bytes": 54679,
+      "caption": "Da pacem Domine",
+      "file": "chant-da-pacem-domine",
+      "sha256": "aa19301a2075e22c663a22ac81bff8c02f2d22784d309b090f8046537f8645bd",
+      "url": "https://media.lumenviae.org/chants/scores/chant-da-pacem-domine-aa19301a2075.lvscore"
+    },
+    "chant-ecce-ancilla-domini": {
+      "aspect_ratio": 7.7402,
+      "bytes": 13674,
+      "caption": "Ecce ancilla Domini",
+      "file": "chant-ecce-ancilla-domini",
+      "sha256": "dc5ee87d6ee6806015b5e5948af11b8fa3f8f478221153e7f4a6095ca6843747",
+      "url": "https://media.lumenviae.org/chants/scores/chant-ecce-ancilla-domini-dc5ee87d6ee6.lvscore"
+    },
+    "chant-et-verbum-caro": {
+      "aspect_ratio": 7.8438,
+      "bytes": 13619,
+      "caption": "Et Verbum",
+      "file": "chant-et-verbum-caro",
+      "sha256": "8aa790f135b40ae4f6f7d4d537efcb6066bb0360198be144c324cb0dbf45f919",
+      "url": "https://media.lumenviae.org/chants/scores/chant-et-verbum-caro-8aa790f135b4.lvscore"
+    },
+    "chant-gloria-patri-ii-mon": {
+      "aspect_ratio": 3.8498,
+      "bytes": 20628,
+      "caption": "Gloria Patri",
+      "file": "chant-gloria-patri-ii-mon",
+      "sha256": "6a9c5988ebc95990bb1f60a2437efdccf2afdd5656b44ef14c22972408d0e840",
+      "url": "https://media.lumenviae.org/chants/scores/chant-gloria-patri-ii-mon-6a9c5988ebc9.lvscore"
+    },
+    "chant-litaniae-lauretanae-1-kyrie": {
+      "aspect_ratio": 3.6695,
+      "bytes": 16712,
+      "caption": "Kyrie eleison",
+      "file": "chant-litaniae-lauretanae-1-kyrie",
+      "sha256": "0917c1e17dbd4cf7591db9d7586de1fb8d1acaebf4c45368c1465cbb826ddd52",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-1-kyrie-0917c1e17dbd.lvscore"
+    },
+    "chant-litaniae-lauretanae-2-pater": {
+      "aspect_ratio": 7.4264,
+      "bytes": 9448,
+      "caption": "Pater de caelis",
+      "file": "chant-litaniae-lauretanae-2-pater",
+      "sha256": "22b9fe76aab9386eeb17d5820736eb29516990b1408b7ae42ac33e9b8ffeb179",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-2-pater-22b9fe76aab9.lvscore"
+    },
+    "chant-litaniae-lauretanae-3-sancta-maria": {
+      "aspect_ratio": 7.4265,
+      "bytes": 8142,
+      "caption": "Sancta Maria",
+      "file": "chant-litaniae-lauretanae-3-sancta-maria",
+      "sha256": "207b627c36c7f6905f9dc1f2cc4e77542a167cf4d3fbc9964b4f00e5462d924a",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-3-sancta-maria-207b627c36c7.lvscore"
+    },
+    "chant-litaniae-lauretanae-4-mater-christi": {
+      "aspect_ratio": 7.4265,
+      "bytes": 5314,
+      "caption": "Mater Christi",
+      "file": "chant-litaniae-lauretanae-4-mater-christi",
+      "sha256": "30e00beae91cecd7eb788122925e998410252695b2f84415a44a3352950e9d33",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-4-mater-christi-30e00beae91c.lvscore"
+    },
+    "chant-litaniae-lauretanae-5-agnus": {
+      "aspect_ratio": 2.4138,
+      "bytes": 29694,
+      "caption": "Agnus Dei",
+      "file": "chant-litaniae-lauretanae-5-agnus",
+      "sha256": "d3fe68e87372272497446b029bd81fc105fae22320eaed3dd9e43121656456cc",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-5-agnus-d3fe68e87372.lvscore"
+    },
+    "chant-litaniae-lauretanae-9-oratio-adventu-nativitatem": {
+      "aspect_ratio": 1.8202,
+      "bytes": 43729,
+      "caption": "Oremus. Deus qui de beatae",
+      "file": "chant-litaniae-lauretanae-9-oratio-adventu-nativitatem",
+      "sha256": "da8e206d42967d245f35a7d45e142d10ebf5b018bcfb2c38ba3c1d87eedfb3ee",
+      "url": "https://media.lumenviae.org/chants/scores/chant-litaniae-lauretanae-9-oratio-adventu-nativitatem-da8e206d4296.lvscore"
+    },
+    "chant-magnificat-cum-alleluia": {
+      "aspect_ratio": 0.2752,
+      "bytes": 185113,
+      "caption": "Magnificat cum Alleluia",
+      "file": "chant-magnificat-cum-alleluia",
+      "sha256": "7b935c87c1532a48dd0a8e10cd5523dfdd6ad72b09ec9d74380d894f0f8a7a93",
+      "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-cum-alleluia-7b935c87c153.lvscore"
+    },
+    "chant-o-adonai-magnificat-1": {
+      "aspect_ratio": 2.2729,
+      "bytes": 33539,
+      "caption": "O Adonai",
+      "file": "chant-o-adonai-magnificat-1",
+      "sha256": "de517293a5211eb82bfe5f3d4ba2a2a663213e45daf175bf46eda1c14da9295c",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-adonai-magnificat-1-de517293a521.lvscore"
+    },
+    "chant-o-adonai-magnificat-3": {
+      "aspect_ratio": 2.2729,
+      "bytes": 29271,
+      "caption": "O Adonai",
+      "file": "chant-o-adonai-magnificat-3",
+      "sha256": "b66f938edef3911ed0095385c85b6d68636668e85b9e5df97bb8226b1f1231bf",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-adonai-magnificat-3-b66f938edef3.lvscore"
+    },
+    "chant-o-clavis-david-magnificat-web-1": {
+      "aspect_ratio": 2.2534,
+      "bytes": 33339,
+      "caption": "O Clavis David",
+      "file": "chant-o-clavis-david-magnificat-web-1",
+      "sha256": "fcefd1285a7c66627e1e426fa145764bde2899d9cc448b389a152e5aa0600e20",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-clavis-david-magnificat-web-1-fcefd1285a7c.lvscore"
+    },
+    "chant-o-clavis-david-magnificat-web-3": {
+      "aspect_ratio": 2.2534,
+      "bytes": 29928,
+      "caption": "O Clavis David",
+      "file": "chant-o-clavis-david-magnificat-web-3",
+      "sha256": "b8af704db0a7a3cd39a55178b54ce24e2cbd9d65c89490fbbad7599087b41add",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-clavis-david-magnificat-web-3-b8af704db0a7.lvscore"
+    },
+    "chant-o-emmanuel-magnificat-web-1": {
+      "aspect_ratio": 3.4364,
+      "bytes": 26374,
+      "caption": "O Emmanuel",
+      "file": "chant-o-emmanuel-magnificat-web-1",
+      "sha256": "60c489a76bf783e93a450fdba99d60c2f3584a1a511732824c3a9d914a2a44b9",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-emmanuel-magnificat-web-1-60c489a76bf7.lvscore"
+    },
+    "chant-o-emmanuel-magnificat-web-3": {
+      "aspect_ratio": 3.1964,
+      "bytes": 23982,
+      "caption": "O Emmanuel",
+      "file": "chant-o-emmanuel-magnificat-web-3",
+      "sha256": "4658df590ee39740447fd569efbfc93657c8d4ca459dbc050aa6824a3c6459f0",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-emmanuel-magnificat-web-3-4658df590ee3.lvscore"
+    },
+    "chant-o-oriens-magnificat-web-1": {
+      "aspect_ratio": 3.1826,
+      "bytes": 23565,
+      "caption": "O Oriens",
+      "file": "chant-o-oriens-magnificat-web-1",
+      "sha256": "da78e45fa19aa11af585475ec9b312578ef94717c134e5cc6299a4c38856f4f6",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-oriens-magnificat-web-1-da78e45fa19a.lvscore"
+    },
+    "chant-o-oriens-magnificat-web-3": {
+      "aspect_ratio": 3.1826,
+      "bytes": 19857,
+      "caption": "O Oriens",
+      "file": "chant-o-oriens-magnificat-web-3",
+      "sha256": "597735c8a5df38c4f241e97f32f4ff2a1ed32dec2cb21af48db361110b6999f8",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-oriens-magnificat-web-3-597735c8a5df.lvscore"
+    },
+    "chant-o-radix-jesse-magnificat-web-1": {
+      "aspect_ratio": 2.2608,
+      "bytes": 33631,
+      "caption": "O Radix Jesse",
+      "file": "chant-o-radix-jesse-magnificat-web-1",
+      "sha256": "abfeef4313ddbe2c908957f74be71b0818ad39aefbca8a3299577d645cb0e3fa",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-radix-jesse-magnificat-web-1-abfeef4313dd.lvscore"
+    },
+    "chant-o-radix-jesse-magnificat-web-3": {
+      "aspect_ratio": 2.2607,
+      "bytes": 29661,
+      "caption": "O Radix Jesse",
+      "file": "chant-o-radix-jesse-magnificat-web-3",
+      "sha256": "cdc39f56ec6cfd05419bc4050e5daf10ac6277f0af7c8c3ebbfd19502f0c649f",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-radix-jesse-magnificat-web-3-cdc39f56ec6c.lvscore"
+    },
+    "chant-o-rex-gentium-magnificat-web-1": {
+      "aspect_ratio": 2.2623,
+      "bytes": 27854,
+      "caption": "O Rex Gentium",
+      "file": "chant-o-rex-gentium-magnificat-web-1",
+      "sha256": "e6db0531b1c949fb5cf69333aee60bca11afeb854e3df2fed9f18e3f65de1924",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-rex-gentium-magnificat-web-1-e6db0531b1c9.lvscore"
+    },
+    "chant-o-rex-gentium-magnificat-web-3": {
+      "aspect_ratio": 3.1826,
+      "bytes": 25262,
+      "caption": "O Rex Gentium",
+      "file": "chant-o-rex-gentium-magnificat-web-3",
+      "sha256": "9b2f6d76e24e418f4ff10d0a7daf76accd7c47b0219d4430823396989152ba11",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-rex-gentium-magnificat-web-3-9b2f6d76e24e.lvscore"
+    },
+    "chant-o-sapientia-magnificat-1": {
+      "aspect_ratio": 2.2318,
+      "bytes": 34217,
+      "caption": "O Sapientia",
+      "file": "chant-o-sapientia-magnificat-1",
+      "sha256": "e92a91e1e5c043da5d179bff70186dd1343a8617bf71d31e515144a0255c0576",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-sapientia-magnificat-1-e92a91e1e5c0.lvscore"
+    },
+    "chant-o-sapientia-magnificat-2": {
+      "aspect_ratio": 3.806,
+      "bytes": 19295,
+      "caption": "Magnificat",
+      "file": "chant-o-sapientia-magnificat-2",
+      "sha256": "282596698eb6452cbc4907531f6452c002976bf63b80e6bdd397ba5480977eef",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-sapientia-magnificat-2-282596698eb6.lvscore"
+    },
+    "chant-o-sapientia-magnificat-3": {
+      "aspect_ratio": 2.2518,
+      "bytes": 31645,
+      "caption": "O Sapientia",
+      "file": "chant-o-sapientia-magnificat-3",
+      "sha256": "522df423efec58441dc9b1b7192b4eb62adfaa26c24b9bb46e36e8c681a79d36",
+      "url": "https://media.lumenviae.org/chants/scores/chant-o-sapientia-magnificat-3-522df423efec.lvscore"
+    },
+    "chant-or-concede-misericors": {
+      "aspect_ratio": 1.9585,
+      "bytes": 39582,
+      "caption": "Oremus. Concede misericors Deus",
+      "file": "chant-or-concede-misericors",
+      "sha256": "1beecdb0fbad7cb1c97ec77956fcae0c677f2496bf748e772bcee617a506daa3",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-concede-misericors-1beecdb0fbad.lvscore"
+    },
+    "chant-or-concede-nos-famulos": {
+      "aspect_ratio": 1.9268,
+      "bytes": 43870,
+      "caption": "Oremus. Concede nos famulos tuos",
+      "file": "chant-or-concede-nos-famulos",
+      "sha256": "53ebb57f8600f2cfae697bbedc95ab9b7ab72cb9c2875e5c06bbe3c46ed20ef2",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-concede-nos-famulos-53ebb57f8600.lvscore"
+    },
+    "chant-or-deus-qui-corda": {
+      "aspect_ratio": 2.4607,
+      "bytes": 33859,
+      "caption": "Oremus. Deus qui corda",
+      "file": "chant-or-deus-qui-corda",
+      "sha256": "bb196f2216981191aeb8cc0bb395720920de3d53adfafbc5d7dc5468a0414e64",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-deus-qui-corda-bb196f221698.lvscore"
+    },
+    "chant-or-deus-qui-nobis": {
+      "aspect_ratio": 1.8202,
+      "bytes": 44332,
+      "caption": "Oremus. Deus qui nobis",
+      "file": "chant-or-deus-qui-nobis",
+      "sha256": "d7fe784de65c39022109a518a524fea1168e92ffa63fd2edb7a0d3f516ed75f6",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-deus-qui-nobis-d7fe784de65c.lvscore"
+    },
+    "chant-or-deus-qui-per-web": {
+      "aspect_ratio": 1.8735,
+      "bytes": 40325,
+      "caption": "Oremus. Deus qui per resurrectionem",
+      "file": "chant-or-deus-qui-per-web",
+      "sha256": "b7065f588858fe2aa859f54abccfdcbb398d086c845c29eac9710d09fdcb542b",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-deus-qui-per-web-b7065f588858.lvscore"
+    },
+    "chant-or-deus-qui-salutis": {
+      "aspect_ratio": 1.8951,
+      "bytes": 41480,
+      "caption": "Oremus. Deus qui salutis",
+      "file": "chant-or-deus-qui-salutis",
+      "sha256": "f7a16c6747f73c120e825219abb2583efb0285208f2814f7a108cc8d799f8f0b",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-deus-qui-salutis-f7a16c6747f7.lvscore"
+    },
+    "chant-or-gratiam-tuam": {
+      "aspect_ratio": 1.9104,
+      "bytes": 43938,
+      "caption": "Oremus. Gratiam tuam quaesumus",
+      "file": "chant-or-gratiam-tuam",
+      "sha256": "0e59cd635480522649a5c9ab0bc28d49b0dbc0d3c3869607c2b157d86b6acd51",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-gratiam-tuam-0e59cd635480.lvscore"
+    },
+    "chant-or-omnipotens-sempiterne": {
+      "aspect_ratio": 1.5328,
+      "bytes": 53717,
+      "caption": "Oremus. Omnipotens… qui gloriosae",
+      "file": "chant-or-omnipotens-sempiterne",
+      "sha256": "20e0cb95b1a9f8b86d93b360ca954c9704d1fa753681f31365bbb46f912cd501",
+      "url": "https://media.lumenviae.org/chants/scores/chant-or-omnipotens-sempiterne-20e0cb95b1a9.lvscore"
+    },
+    "chant-oracion-del-te-deum": {
+      "aspect_ratio": 1.4494,
+      "bytes": 48581,
+      "caption": "Closing prayer",
+      "file": "chant-oracion-del-te-deum",
+      "sha256": "4f8398cf94bae07d0430e7374c2bb8c8656d03c09c5db58b1b00b844209546cc",
+      "url": "https://media.lumenviae.org/chants/scores/chant-oracion-del-te-deum-4f8398cf94ba.lvscore"
+    },
+    "chant-pange-lingua": {
+      "aspect_ratio": 0.5695,
+      "bytes": 128737,
+      "caption": "Pange lingua",
+      "file": "chant-pange-lingua",
+      "sha256": "e1a133b147b9c3d94d8d0cdc685d3ebe52964b7eb84599135c9701553caa7fa3",
+      "url": "https://media.lumenviae.org/chants/scores/chant-pange-lingua-e1a133b147b9.lvscore"
+    },
+    "chant-regina-caeli-simple": {
+      "aspect_ratio": 3.6863,
+      "bytes": 23024,
+      "caption": "Regina caeli",
+      "file": "chant-regina-caeli-simple",
+      "sha256": "d5a87d073db84374f2977309e7116d810e45f3d55bdc3ae50fd60e658cea0327",
+      "url": "https://media.lumenviae.org/chants/scores/chant-regina-caeli-simple-d5a87d073db8.lvscore"
+    },
+    "chant-regina-caeli-solemne": {
+      "aspect_ratio": 1.8462,
+      "bytes": 30128,
+      "caption": "Regina caeli",
+      "file": "chant-regina-caeli-solemne",
+      "sha256": "137e6e7cd792c91467588468ba8932597d051a376e8138328a201f63947b1dd8",
+      "url": "https://media.lumenviae.org/chants/scores/chant-regina-caeli-solemne-137e6e7cd792.lvscore"
+    },
+    "chant-salve-regina-simple": {
+      "aspect_ratio": 1.0797,
+      "bytes": 62390,
+      "caption": "Salve Regina",
+      "file": "chant-salve-regina-simple",
+      "sha256": "8748a1058c7c12afcabf9907ac73228d90bed77f0596a4b8ddde475d23f8e441",
+      "url": "https://media.lumenviae.org/chants/scores/chant-salve-regina-simple-8748a1058c7c.lvscore"
+    },
+    "chant-salve-regina-solemne": {
+      "aspect_ratio": 1.0723,
+      "bytes": 63975,
+      "caption": "Salve Regina",
+      "file": "chant-salve-regina-solemne",
+      "sha256": "221f557e4e7401be435472d3fba5903c8f2abb98fb977846dd227f3e4dfd0555",
+      "url": "https://media.lumenviae.org/chants/scores/chant-salve-regina-solemne-221f557e4e74.lvscore"
+    },
+    "chant-sub-tuum-praesidium": {
+      "aspect_ratio": 2.3434,
+      "bytes": 30291,
+      "caption": "Sub tuum praesidium",
+      "file": "chant-sub-tuum-praesidium",
+      "sha256": "18ae73f5fd0c0c84e89c3efd751b9f78dccde52beb4353b0062adaff4e4a01ff",
+      "url": "https://media.lumenviae.org/chants/scores/chant-sub-tuum-praesidium-18ae73f5fd0c.lvscore"
+    },
+    "chant-tantum-ergo-i": {
+      "aspect_ratio": 1.3729,
+      "bytes": 45732,
+      "caption": "Tantum ergo",
+      "file": "chant-tantum-ergo-i",
+      "sha256": "4cac5d7c7d69824649fedfb3da15348ce84a0b72290f83c733565920094439c5",
+      "url": "https://media.lumenviae.org/chants/scores/chant-tantum-ergo-i-4cac5d7c7d69.lvscore"
+    },
+    "chant-te-deum-simple": {
+      "aspect_ratio": 0.312,
+      "bytes": 232043,
+      "caption": "Te Deum",
+      "file": "chant-te-deum-simple",
+      "sha256": "a6b9eb8a90cba23ba79053a74a8b3f45bb446a044d00497f91e3d2c0cec04dcd",
+      "url": "https://media.lumenviae.org/chants/scores/chant-te-deum-simple-a6b9eb8a90cb.lvscore"
+    },
+    "chant-te-deum-solemne": {
+      "aspect_ratio": 0.3275,
+      "bytes": 238641,
+      "caption": "Te Deum",
+      "file": "chant-te-deum-solemne",
+      "sha256": "db0165361956cf8e020e875fada5db5dfa97f688c9762cfeefb6102326c5e004",
+      "url": "https://media.lumenviae.org/chants/scores/chant-te-deum-solemne-db0165361956.lvscore"
+    },
+    "chant-veni-creator-spiritus": {
+      "aspect_ratio": 0.6219,
+      "bytes": 110719,
+      "caption": "Veni Creator Spiritus",
+      "file": "chant-veni-creator-spiritus",
+      "sha256": "6bad46334f607b58e4b0bec09ab261306cbf0a332cb43dd18b8b5dba3e7dc599",
+      "url": "https://media.lumenviae.org/chants/scores/chant-veni-creator-spiritus-6bad46334f60.lvscore"
+    },
+    "chant-veni-sancte-spiritus-reple": {
+      "aspect_ratio": 2.3688,
+      "bytes": 32418,
+      "caption": "Veni Sancte Spiritus reple",
+      "file": "chant-veni-sancte-spiritus-reple",
+      "sha256": "6bca3d6b0a71815514a7782e39a655a538bdae90b00f4d85a313009cd289be6d",
+      "url": "https://media.lumenviae.org/chants/scores/chant-veni-sancte-spiritus-reple-6bca3d6b0a71.lvscore"
+    },
+    "chant-vers-alt-angelus-domini": {
+      "aspect_ratio": 3.9357,
+      "bytes": 14826,
+      "caption": "Angelus Domini",
+      "file": "chant-vers-alt-angelus-domini",
+      "sha256": "f2d79e339077c816f137df1631afd9f8537e6944af31b61a9757689efc64da64",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-angelus-domini-f2d79e339077.lvscore"
+    },
+    "chant-vers-alt-dignare-me": {
+      "aspect_ratio": 3.9357,
+      "bytes": 14160,
+      "caption": "Dignare me",
+      "file": "chant-vers-alt-dignare-me",
+      "sha256": "75ff3c2319325fcdb839486e510b4f006fb1d70ad040f050fead9680ba74b3af",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-dignare-me-75ff3c231932.lvscore"
+    },
+    "chant-vers-alt-gaude-et-laetare": {
+      "aspect_ratio": 3.9357,
+      "bytes": 15887,
+      "caption": "Gaude et laetare",
+      "file": "chant-vers-alt-gaude-et-laetare",
+      "sha256": "c5651d59b0f9a3d1bb5f15fde9812b4b592e272506b1f45562fdb4fb7e316fcc",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-gaude-et-laetare-c5651d59b0f9.lvscore"
+    },
+    "chant-vers-alt-ora-pro-nobis": {
+      "aspect_ratio": 3.9357,
+      "bytes": 16519,
+      "caption": "Ora pro nobis",
+      "file": "chant-vers-alt-ora-pro-nobis",
+      "sha256": "26838831a84d31456c94a479a5b5f3784f5b7c6bd8e5dbca5b1e96ec057094f2",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-ora-pro-nobis-26838831a84d.lvscore"
+    },
+    "chant-vers-alt-post-partum": {
+      "aspect_ratio": 3.9357,
+      "bytes": 15890,
+      "caption": "Post partum",
+      "file": "chant-vers-alt-post-partum",
+      "sha256": "1fc44cf8666c642d330070773d2c4a6ec3b52b3cb2d06ded7fa4d15546502bd4",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-alt-post-partum-1fc44cf8666c.lvscore"
+    },
+    "chant-vers-emitte-spiritum": {
+      "aspect_ratio": 3.9167,
+      "bytes": 19975,
+      "caption": "Emitte Spiritum tuum",
+      "file": "chant-vers-emitte-spiritum",
+      "sha256": "4862faec31c878e92a016c905a347bdb69af041f525de2a35ebdde1103e20858",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-emitte-spiritum-4862faec31c8.lvscore"
+    },
+    "chant-vers-panem-de-caelo": {
+      "aspect_ratio": 3.9357,
+      "bytes": 18563,
+      "caption": "Panem de caelo",
+      "file": "chant-vers-panem-de-caelo",
+      "sha256": "47b33c5049e86f8928db1193a7aedbf2fe66f1f22d14638c28fa72623f7b1416",
+      "url": "https://media.lumenviae.org/chants/scores/chant-vers-panem-de-caelo-47b33c5049e8.lvscore"
+    },
+    "chant-versos-del-te-deum": {
+      "aspect_ratio": 1.0171,
+      "bytes": 59659,
+      "caption": "Verse and response",
+      "file": "chant-versos-del-te-deum",
+      "sha256": "cc2b03cb698b97a94f615cc0a4ab7d7ec030aae54bb8327543e54eef6ecb4c01",
+      "url": "https://media.lumenviae.org/chants/scores/chant-versos-del-te-deum-cc2b03cb698b.lvscore"
+    }
+  }
+}

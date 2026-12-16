@@ -1,7 +1,7 @@
 {
   "id": "salve_regina_solemn",
   "part": null,
-  "method": "breaths by loudness (under -20 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 10 of 23 breaks heard",
+  "method": "breaths by loudness (under -20 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 10 of 23 breaks heard; cut from the full recording, lines 1 to 17",
   "lines": [
     {
       "latin": "Salve, Regína,",
@@ -104,48 +104,6 @@
       "english": "Virgin Mary.",
       "start": 180.39,
       "end": 189.7
-    },
-    {
-      "latin": "Ora pro nobis, sancta Dei Génitrix.",
-      "english": "Pray for us, O holy Mother of God.",
-      "start": 191.95,
-      "end": 196.75
-    },
-    {
-      "latin": "Ut digni efficiámur promissiónibus Christi.",
-      "english": "That we may be made worthy of the promises of Christ.",
-      "start": 196.75,
-      "end": 202.58
-    },
-    {
-      "latin": "Orémus.",
-      "english": "Let us pray.",
-      "start": 202.75,
-      "end": 206.09
-    },
-    {
-      "latin": "Omnípotens sempitérne Deus, qui gloriósæ Vírginis Matris Maríæ corpus et ánimam, ut dignum Fílii tui habitáculum éffici mererétur, Spíritu Sancto cooperánte præparásti:",
-      "english": "Almighty, everlasting God, who by the co-operation of the Holy Ghost didst prepare the body and soul of the glorious Virgin Mother Mary to become a worthy dwelling for Thy Son:",
-      "start": 206.09,
-      "end": 220.68
-    },
-    {
-      "latin": "da, ut cujus commemoratióne lætámur, ejus pia intercessióne ab instántibus malis et a morte perpétua liberémur.",
-      "english": "grant that we who rejoice in her commemoration may by her loving intercession be delivered from present evils and from everlasting death.",
-      "start": 220.79,
-      "end": 235.03
-    },
-    {
-      "latin": "Per eumdem Christum Dóminum nostrum.",
-      "english": "Through the same Christ our Lord.",
-      "start": 235.03,
-      "end": 241.02
-    },
-    {
-      "latin": "Amen.",
-      "english": "Amen.",
-      "start": 241.33,
-      "end": 246.24
     }
   ]
 }

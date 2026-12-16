@@ -1,7 +1,7 @@
 {
   "id": "pange_lingua",
   "part": null,
-  "method": "breaths by loudness (under -16 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 38 of 42 breaks heard",
+  "method": "breaths by loudness (under -16 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 38 of 42 breaks heard; cut from the full recording, lines 1 to 34",
   "lines": [
     {
       "latin": "Pange lingua gloriósi",
@@ -240,69 +240,6 @@
       "start": 209.25,
       "end": 217.42,
       "part": 0
-    },
-    {
-      "latin": "Panem de cælo præstitísti eis.",
-      "english": "Thou didst give them bread from heaven.",
-      "start": 219.71,
-      "end": 225.03,
-      "part": 1
-    },
-    {
-      "latin": "Omne delectaméntum in se habéntem.",
-      "english": "Containing in itself all delight.",
-      "start": 225.03,
-      "end": 230.97,
-      "part": 1
-    },
-    {
-      "latin": "Orémus.",
-      "english": "Let us pray.",
-      "start": 230.97,
-      "end": 234.43,
-      "part": 2
-    },
-    {
-      "latin": "Deus, qui nobis sub Sacraménto mirábili passiónis tuæ memóriam reliquísti:",
-      "english": "O God, Who under a wonderful Sacrament hast left us a memorial of Thy Passion,",
-      "start": 234.43,
-      "end": 242.99,
-      "part": 2
-    },
-    {
-      "latin": "tríbue, quǽsumus,",
-      "english": "grant us, we beseech Thee,",
-      "start": 242.99,
-      "end": 245.73,
-      "part": 2
-    },
-    {
-      "latin": "ita nos córporis et sánguinis tui sacra mystéria venerári;",
-      "english": "so to venerate the sacred mysteries of Thy Body and Blood,",
-      "start": 245.75,
-      "end": 252.49,
-      "part": 2
-    },
-    {
-      "latin": "ut redemptiónis tuæ fructum in nobis júgiter sentiámus.",
-      "english": "that we may continually feel within ourselves the fruit of Thy redemption.",
-      "start": 252.49,
-      "end": 260.03,
-      "part": 2
-    },
-    {
-      "latin": "Qui vivis et regnas in sǽcula sæculórum.",
-      "english": "Who livest and reignest world without end.",
-      "start": 260.03,
-      "end": 267.31,
-      "part": 2
-    },
-    {
-      "latin": "Amen.",
-      "english": "Amen.",
-      "start": 267.31,
-      "end": 272.56,
-      "part": 2
     }
   ]
 }
