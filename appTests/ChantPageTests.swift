@@ -2,10 +2,12 @@
 //  ChantPageTests.swift
 //  appTests
 //
-//  A chant's own page: the Learn card's words for each place a learner
-//  can stand, the tools capsule's tools, and what the ⋯ menu offers.
+//  A chant's own page: Learn's words for each place a learner can stand,
+//  the tools capsule's tools, what the ⋯ menu offers, and the score's
+//  window: the rows it shows and the row each line is sung from.
 //
 
+import CoreGraphics
 import Testing
 
 @testable import app
@@ -31,19 +33,94 @@ struct ChantPageTests {
     @Test func takeTurnsOnlyForTimedChants() throws {
         let timed = try #require(ChantCatalog.chant("salve_regina_simple"))
         #expect(timed.hasLines)
-        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns, .sleep])
+        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns, .sleep, .learn])
 
         var untimed = timed
         untimed.lines = []
-        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed, .sleep])
+        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed, .sleep, .learn])
     }
 
     @Test func stopLearningOnlyWhileUnderWay() {
         #expect(
             ChantView.MoreItem.items(stepUnderWay: false)
-                == [.favourite, .addToSet, .words, .enlargeScore, .source])
+                == [.favourite, .addToSet, .words, .enlargeScore, .source, .licence])
         #expect(
             ChantView.MoreItem.items(stepUnderWay: true)
-                == [.favourite, .addToSet, .words, .enlargeScore, .stopLearning, .source])
+                == [.favourite, .addToSet, .words, .enlargeScore, .stopLearning, .source, .licence])
+    }
+
+    @Test func thePrayerAndOtherSettingsOnlyWhereTheChantHasThem() {
+        #expect(
+            ChantView.MoreItem.items(stepUnderWay: false, singsPrayer: true, hasOtherSettings: true)
+                == [.favourite, .addToSet, .words, .enlargeScore, .prayer, .otherSettings, .source, .licence])
+    }
+
+    // MARK: The score's window
+
+    /// Three staves of 60 points and a short row of words, on a part 200 tall
+    private let ends: [CGFloat] = [0.3, 0.6, 0.9, 1.0]
+
+    private func near(_ window: ChantScoreWindow?, top: CGFloat, height: CGFloat) -> Bool {
+        guard let window else { return false }
+        return abs(window.top - top) < 0.001 && abs(window.height - height) < 0.001
+    }
+
+    @Test func theWindowShowsWholeRowsFromTheRowSung() {
+        let room = ChantScoreWindow.room(ends: ends, partHeight: 200, limit: 132)
+        #expect(abs(room - 122) < 0.001)
+
+        // Two staves fit; the third would be cut, so it waits
+        #expect(near(ChantScoreWindow.over(ends: ends, system: 0, partHeight: 200, room: room), top: 0, height: 120))
+        // The last stave brings the row of words under it, which fits
+        #expect(near(ChantScoreWindow.over(ends: ends, system: 2, partHeight: 200, room: room), top: 120, height: 80))
+    }
+
+    @Test func theWindowIsNeverTallerThanItsLimit() {
+        #expect(ChantScoreWindow.room(ends: ends, partHeight: 400, limit: 132) == 132)
+        // A row taller than the room is shown from its top and cut
+        #expect(near(ChantScoreWindow.over(ends: ends, system: 1, partHeight: 400, room: 100), top: 120, height: 100))
+    }
+
+    @Test func aPartWithoutRowsHasNoWindow() {
+        #expect(ChantScoreWindow.over(ends: [], system: 0, partHeight: 200, room: 132) == nil)
+        #expect(ChantScoreWindow.room(ends: [], partHeight: 200, limit: 132) == 132)
+        // A row past the last is the last
+        #expect(near(ChantScoreWindow.over(ends: ends, system: 9, partHeight: 200, room: 132), top: 180, height: 20))
+    }
+
+    // MARK: The row a line is sung from
+
+    @Test func aLineEngravedNowhereKeepsTheRowBeforeIt() throws {
+        var chant = try #require(ChantCatalog.chant("salve_regina_simple"))
+        chant.lines = [
+            ChantLine(latin: "a", english: "a", start: 0, end: 1, part: 0, system: 0),
+            ChantLine(latin: "b", english: "b", start: 1, end: 2, part: 0, system: 2),
+            ChantLine(latin: "c", english: "c", start: 2, end: 3),
+            ChantLine(latin: "d", english: "d", start: 3, end: 4, part: 1),
+            ChantLine(latin: "e", english: "e", start: 4, end: 5, part: 1, system: 1)
+        ]
+        #expect(chant.scorePlace(atLine: nil) == ChantScorePlace(part: 0, system: 0))
+        #expect(chant.scorePlace(atLine: 1) == ChantScorePlace(part: 0, system: 2))
+        #expect(chant.scorePlace(atLine: 2) == ChantScorePlace(part: 0, system: 2))
+        // A new part with no row of its own opens at its top
+        #expect(chant.scorePlace(atLine: 3) == ChantScorePlace(part: 1, system: 0))
+        #expect(chant.scorePlace(atLine: 4) == ChantScorePlace(part: 1, system: 1))
+        #expect(chant.scorePlace(atLine: 99) == ChantScorePlace(part: 0, system: 0))
+    }
+
+    @Test func theBundledLibraryPlacesItsLinesOnRowsItsScoresHave() {
+        for chant in ChantCatalog.all {
+            for line in chant.lines {
+                guard let system = line.system else { continue }
+                let part = line.part ?? -1
+                #expect(chant.score.indices.contains(part), "\(chant.id): a placed line names its part")
+                if chant.score.indices.contains(part) {
+                    #expect(chant.score[part].systemEnds.indices.contains(system), "\(chant.id): \(line.latin)")
+                }
+            }
+        }
+        let adoremus = ChantCatalog.chant("adoremus")
+        #expect(adoremus?.score.first?.systemEnds.count == 6)
+        #expect(adoremus?.lines.map(\.system) == [0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 3, 3, 4, 4, 0, 0])
     }
 }

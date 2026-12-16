@@ -111,6 +111,7 @@ SCORES_OUT = OUT / "Scores"
 DOCUMENT_OUT = OUT / "chant_library.json"
 SEED = ROOT / "app" / "Resources" / "Library" / "chant_library.json"
 LINES_DIR = ROOT / "Tools" / "ChantLines"
+PLACES_DIR = LINES_DIR / "places"
 SITE = "https://www.verbumgloriae.es"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh) LumenViae/1.0 (chant library build)"}
 CODEC = "aach"      # HE-AAC: built for one voice at a low rate
@@ -519,13 +520,43 @@ def doc_groups(manifest):
 
 
 def doc_chant(e, duration, score, audio, source, lines):
+    systems, placed = places_of(e["id"], score, lines)
     return {
         "id": e["id"], "group_id": e["group"], "latin_title": e["latin"], "english_title": e["english"],
         "setting": e.get("setting"), "detail": e["detail"], "prayer_ids": e["prayers"],
-        "duration": round(duration, 1), "source_url": source, "audio": audio, "score": score,
+        "duration": round(duration, 1), "source_url": source, "audio": audio,
+        "score": [{**p, "system_ends": systems.get(p["file"], [])} for p in score],
         "lines": [{"latin": l["latin"], "english": l["english"], "start": round(l["start"], 2),
-                   "end": round(l["end"], 2), "part": l["part"]} for l in lines],
+                   "end": round(l["end"], 2), "part": l["part"] if place is None else place[0],
+                   "system": None if place is None else place[1]}
+                  for l, place in zip(lines, placed)],
     }
+
+
+def places_of(chant, score, lines):
+    """Where the chant's lines stand on its score (Tools/ChantLines/place):
+    where each of a part's systems ends (its rows from top to bottom, as
+    fractions of its height), and for each line its part and system, or None for a line
+    engraved nowhere. A chant not placed, or whose lines have changed
+    since, has none: a place is never guessed."""
+    path = PLACES_DIR / f"{chant}.json"
+    nowhere = [None] * len(lines)
+    if not path.exists() or not (PLACES_DIR / "systems.json").exists():
+        return {}, nowhere
+    systems = json.loads((PLACES_DIR / "systems.json").read_text("utf-8"))
+    systems = {p["file"]: systems[p["file"]] for p in score if p["file"] in systems}
+    placed = json.loads(path.read_text("utf-8"))["lines"]
+    if len(placed) != len(lines):
+        sys.exit(f"{path.name}: {len(placed)} places for {len(lines)} lines; place the chant again")
+    for line, place in zip(lines, placed):
+        if place is None:
+            continue
+        part, system = place
+        if not 0 <= part < len(score) or not 0 <= system < len(systems.get(score[part]["file"], [])):
+            sys.exit(f"{path.name}: \"{line['latin']}\" is placed on a part or system the score lacks")
+        if line["part"] is not None and line["part"] != part:
+            sys.exit(f"{path.name}: \"{line['latin']}\" is placed on part {part}, its line file says {line['part']}")
+    return systems, placed
 
 
 def write_document(document):
