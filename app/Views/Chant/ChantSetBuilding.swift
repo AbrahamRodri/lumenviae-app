@@ -270,6 +270,10 @@ extension ChantGroup {
     /// Baptism for the holy water, the Trinity for the Creed, the
     /// Visitation for Mary's Magnificat, All Saints for the litanies.
     var painting: String {
+        // A shelf of the app's own hangs the painting chosen for it
+        if let plan = ChantLibraryData.shelfPlans.first(where: { $0.id == id }) {
+            return plan.painting
+        }
         switch id {
         case "asperges":  return "luminous_baptism"
         case "creed":     return "devotion_holy_trinity"
@@ -284,6 +288,7 @@ extension ChantGroup {
     /// The section's name in the picker's strip, where the book's whole
     /// title has no room
     var shortTitle: String {
+        if let plan = ChantLibraryData.shelfPlans.first(where: { $0.id == id }) { return plan.shortTitle }
         switch id {
         case "asperges": return String(localized: "Asperges", comment: "Add a chant sheet: short name of a section of the chant book in the jump strip; the sprinkling of holy water before Sunday Mass (Asperges me)")
         case "mass": return String(localized: "Mass", comment: "Add a chant sheet: short name of a section of the chant book in the jump strip; the chants of the Mass's Ordinary")

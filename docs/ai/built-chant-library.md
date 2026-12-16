@@ -84,6 +84,30 @@
   the Prayers page, where they once waited behind BROWSE ALL 104 CHANTS,
   and Songs to Mary and Sung sets had SEE ALL doors.
 
+  **All Chants is read by what is being prayed** (Dec 2026; Abraham: "a
+  lot of the chants seem to be more for the mass"). The server's
+  document still files the chants as the Parish Book of Chant does
+  (`ChantCatalog.groups`, which the Mass of the Angels and a chant's
+  fallback painting still read), but the page, a shelf's address
+  (`.chantBrowse(.group(id))`) and the Add a chant sheet read
+  `ChantCatalog.shelves` (`Data/ChantShelves.swift`,
+  `ChantLibraryData.shelfPlans`): To Our Lady, The Blessed Sacrament, To
+  Our Lord, The Holy Spirit, Praise and Thanksgiving, Angels and Saints,
+  Advent and Christmas, Lent and Holy Week, Easter, Litanies, The Rosary
+  in Latin, and From the Mass, which holds every Mass chant (the
+  sprinkling, both Masses, the Creed, the Dies Irae) and nothing else.
+  A plan's run is chants named one by one, a part of the document (with
+  the server's title and note), or a whole section. A chant no plan
+  names stands on the shelf that `takes` its section, and an address
+  from before (`ourLady`, `seasons`) opens the shelf that took it. Where
+  this file says "section" or "the book's twelve sections" of All Chants
+  below, read these shelves. The Chant page's Songs to Mary shelf puts
+  the season's song first (`ChantLibraryData.songsToMary(on:)`), and its
+  square cards show the chant's own name alone on two lines, with SIMPLE
+  or SOLEMN on the painting where a work has two melodies (Abraham, 16
+  Dec 2026: "i also don't need for example the sub line just have it be
+  latin names first if latin song").
+
   It replaced a strip of six sections (Today, Seasons, Occasions, Types,
   Learn, Saved); the day's arc, the year wheel, the kinds and the
   learning course went with them, and a chant is learned from its own

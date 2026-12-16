@@ -303,7 +303,7 @@ struct ChantLibraryView: View {
     private var songsToMary: some View {
         ChantSideScroll {
             HStack(alignment: .top, spacing: 14) {
-                ForEach(ChantLibraryData.songsToMary.compactMap { ChantCatalog.chant($0) }) {
+                ForEach(ChantLibraryData.songsToMary(on: ScheduleService.today).compactMap { ChantCatalog.chant($0) }) {
                     chant in
                     ChantSquareCard(chant: chant, player: player) { openChant(chant) }
                 }
@@ -578,6 +578,24 @@ struct ChantSquareCard: View {
                     // A tap on the length falls to the painting beneath
                     .allowsHitTesting(false)
             }
+            .overlay(alignment: .topTrailing) {
+                // Which melody, only where the work is sung more than one
+                // way: two cards of one name and one painting were told
+                // apart by nothing
+                if chant.settings.count > 1, let setting = chant.settingName {
+                    Text(setting.uppercased())
+                        .font(AppFonts.labelFont(9))
+                        .tracking(1.4)
+                        .foregroundColor(AppColors.goldLight)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(AppColors.background.opacity(0.78)))
+                        .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.45), lineWidth: AppLine.hairline))
+                        .padding(8)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
                 ChantPlayDisc(
                     isPlaying: player.isPlaying(chant),
@@ -591,20 +609,17 @@ struct ChantSquareCard: View {
             }
 
             Button(action: open) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(chant.latinTitle)
-                        .font(AppFonts.readingFont(15.5))
-                        .foregroundColor(player.isPlaying(chant) ? AppColors.goldLight : AppColors.cream)
-                        .lineLimit(1)
-                    if let line = chant.subtitleLine {
-                        Text(line)
-                            .font(AppFonts.readingItalicFont(13))
-                            .foregroundColor(AppColors.textSecondary)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(width: 142, alignment: .leading)
+                // The chant's own name alone, the Latin for a Latin song,
+                // whole on two lines (Abraham, 16 Dec 2026: "i also don't
+                // need for example the sub line just have it be latin
+                // names first if latin song"). VoiceOver still hears both.
+                Text(chant.latinTitle)
+                    .font(AppFonts.readingFont(15.5))
+                    .foregroundColor(player.isPlaying(chant) ? AppColors.goldLight : AppColors.cream)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 142, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

@@ -72,7 +72,7 @@ enum ChantBrowseScope: Hashable {
     /// The section a scope of one topic lists
     var group: ChantGroup? {
         guard case .group(let id) = self else { return nil }
-        return ChantCatalog.groups.first { $0.id == id }
+        return ChantCatalog.shelf(id)
     }
 
     /// The chants in a scope of one list; nil for every topic
@@ -262,7 +262,7 @@ struct ChantSectionsGrid: View {
             alignment: .leading,
             spacing: 20
         ) {
-            ForEach(ChantCatalog.groups) { group in
+            ForEach(ChantCatalog.shelves) { group in
                 card(group)
             }
         }
