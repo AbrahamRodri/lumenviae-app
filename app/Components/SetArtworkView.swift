@@ -71,6 +71,10 @@ struct SetArtworkView: View {
         let hit = artwork?.urls.lazy.compactMap { url in ArtworkCache.shared.cached(url).map { (url, $0) } }.first
         _loaded = State(initialValue: hit?.1)
         _loadedURL = State(initialValue: hit?.0)
+        // A painting that could not be had a moment ago (offline) starts
+        // on the category's painting rather than the empty card; the task
+        // still asks again
+        _failed = State(initialValue: hit == nil && (artwork.map { $0.urls.contains { url in ArtworkCache.shared.failedRecently(url) } } ?? false))
     }
 
     var body: some View {
@@ -114,10 +118,14 @@ struct SetArtworkView: View {
                 loaded = nil
                 self.loadedURL = nil
             }
-            failed = false
+            // A painting that failed a moment ago (offline) stays on the
+            // category's painting while it is asked for again, rather than
+            // passing through the empty card on its way back there
+            if !ArtworkCache.shared.failedRecently(wanted) { failed = false }
             if let hit = ArtworkCache.shared.cached(wanted) {
                 loaded = hit
                 loadedURL = wanted
+                failed = false
                 return
             }
 
@@ -126,6 +134,7 @@ struct SetArtworkView: View {
             if let image {
                 loaded = image
                 loadedURL = wanted
+                failed = false
             } else if loaded == nil {
                 failed = true
             }
