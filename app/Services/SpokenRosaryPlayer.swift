@@ -526,6 +526,7 @@ final class SpokenRosaryPlayer {
             advanceTask?.cancel()
             inPause = false
             heldInPause = false
+            isStill = false
             clearHold()
             if audio.isPlaying { audio.pause() }
             index = target
