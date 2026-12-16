@@ -80,6 +80,13 @@ struct MyPrayersTests {
         #expect(book.playlist(playlist.id)?.prayerIDs == ["sign_of_cross", "sign_of_cross"])
     }
 
+    @Test func aPrayerStandingTwiceKeepsAKeyForEachPlace() {
+        let playlist = PrayerPlaylist(name: "Bookends", prayerIDs: ["sign_of_cross", "glory_be", "sign_of_cross"])
+        let places = MyPlaylistView.places(of: playlist)
+        #expect(places.map(\.key) == ["sign_of_cross#0", "glory_be#0", "sign_of_cross#1"])
+        #expect(places.map(\.index) == [0, 1, 2])
+    }
+
     @Test func aCustomPrayersIDNeverMeetsTheBooks() {
         let prayer = CustomPrayer(title: "T", text: "W")
         #expect(PrayerBook.prayer(prayer.prayerID) == nil)

@@ -211,6 +211,7 @@ private struct NewPlaylistPrompt: ViewModifier {
             }
             Button(String(localized: "Create", comment: "The alert that names a new playlist: the button that makes it")) {
                 let playlist = MyPrayersStore.shared.newPlaylist(named: name, with: prayerIDs)
+                if prayerIDs.isEmpty { MyPrayersStore.shared.unopenedPlaylists.insert(playlist.id) }
                 name = ""
                 created(playlist)
             }

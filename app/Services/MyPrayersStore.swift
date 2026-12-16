@@ -23,6 +23,10 @@ final class MyPrayersStore {
     private(set) var prayers: [CustomPrayer] = []
     private(set) var playlists: [PrayerPlaylist] = []
 
+    /// Playlists made in this launch whose page has not yet been shown:
+    /// that page opens on Add Prayers once. Never kept.
+    @ObservationIgnored var unopenedPlaylists: Set<UUID> = []
+
     private let fileURL: URL
 
     /// False when the library file is there but could not be read (the

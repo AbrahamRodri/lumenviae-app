@@ -275,6 +275,7 @@ struct MyPrayersShelf: View {
     private let store = MyPrayersStore.shared
 
     @State private var choosing = false
+    @State private var chosen: MyPrayersNewChoice.Kind?
     @State private var newPlaylist = false
     @State private var newPrayer = false
     @State private var editing: CustomPrayer?
@@ -315,7 +316,7 @@ struct MyPrayersShelf: View {
                                 router.push(.myPlaylist(id: playlist.id))
                             }
                             .contextMenu {
-                                if !playlist.prayerIDs.isEmpty {
+                                if !MyPrayersStore.shared.resolvedPrayers(of: playlist).isEmpty {
                                     Button {
                                         router.push(.prayAlong(.playlist(playlist)))
                                     } label: {
@@ -344,13 +345,19 @@ struct MyPrayersShelf: View {
                 .padding(.horizontal, -20)
             }
         }
-        .sheet(isPresented: $choosing) {
+        // What was chosen is shown once the choice's sheet is down: a
+        // sheet or alert asked for while another closes is dropped
+        .sheet(isPresented: $choosing, onDismiss: {
+            switch chosen {
+            case .playlist: newPlaylist = true
+            case .prayer: newPrayer = true
+            case nil: break
+            }
+            chosen = nil
+        }) {
             MyPrayersNewChoice { kind in
+                chosen = kind
                 choosing = false
-                switch kind {
-                case .playlist: newPlaylist = true
-                case .prayer: newPrayer = true
-                }
             }
         }
         .newPlaylistPrompt(isPresented: $newPlaylist) { playlist in
@@ -469,7 +476,7 @@ struct MyPrayersNewChoice: View {
         .padding(.horizontal, 20)
         .padding(.top, 24)
         .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.height(200)])
+        .presentationDetents([.height(200), .medium])
         .presentationDragIndicator(.visible)
         .presentationBackground(AppColors.cardBackground)
         .dynamicTypeSize(...DynamicTypeSize.appMaximum)

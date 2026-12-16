@@ -26,9 +26,6 @@ struct MyPlaylistView: View {
     @State private var renaming = false
     @State private var draftName = ""
     @State private var confirmingDelete = false
-    /// A new playlist opens on its picker once, so its first prayers are
-    /// a tap away
-    @State private var offeredPicker = false
 
     /// The image a playlist hangs: the one chosen, else its first
     /// prayer's painting
@@ -78,10 +75,12 @@ struct MyPlaylistView: View {
                 .accessibilityHint("Rename, change picture, delete")
             }
         }
-        .onAppear {
-            guard !offeredPicker else { return }
-            offeredPicker = true
-            if store.playlist(playlistID)?.prayerIDs.isEmpty == true { adding = true }
+        // A playlist just made opens on its picker once, after the push
+        // has settled, so its first prayers are a tap away
+        .task {
+            guard store.unopenedPlaylists.remove(playlistID) != nil else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            adding = true
         }
         .sheet(isPresented: $adding) {
             MyPrayersPrayerPicker { ids in
@@ -122,6 +121,24 @@ struct MyPlaylistView: View {
         }
     }
 
+    /// A place in the playlist, keyed by its prayer and which time it
+    /// stands there (a prayer may stand twice), so a row swiped or moved
+    /// is the row that goes
+    struct Place {
+        let key: String
+        let index: Int
+        let prayerID: String
+    }
+
+    static func places(of playlist: PrayerPlaylist) -> [Place] {
+        var seen: [String: Int] = [:]
+        return playlist.prayerIDs.enumerated().map { i, id in
+            let n = seen[id, default: 0]
+            seen[id] = n + 1
+            return Place(key: "\(id)#\(n)", index: i, prayerID: id)
+        }
+    }
+
     private func startRenaming() {
         draftName = store.playlist(playlistID)?.name ?? ""
         renaming = true
@@ -141,9 +158,16 @@ struct MyPlaylistView: View {
                     .plainListRow(top: 18)
             }
 
-            ForEach(Array(playlist.prayerIDs.enumerated()), id: \.offset) { i, prayerID in
-                itemRow(playlist, index: i, prayerID: prayerID)
+            ForEach(Self.places(of: playlist), id: \.key) { place in
+                let i = place.index
+                itemRow(playlist, index: i, prayerID: place.prayerID)
                     .plainListRow(top: 0)
+                    .accessibilityAction(named: Text("Move up")) {
+                        if i > 0 { store.move(from: IndexSet(integer: i), to: i - 1, in: playlistID) }
+                    }
+                    .accessibilityAction(named: Text("Move down")) {
+                        if i < playlist.prayerIDs.count - 1 { store.move(from: IndexSet(integer: i), to: i + 2, in: playlistID) }
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             store.remove(at: IndexSet(integer: i), from: playlistID)
@@ -274,7 +298,7 @@ struct MyPlaylistView: View {
                 title: prayer?.listTitle
                     ?? String(
                         localized: "A prayer no longer kept",
-                        comment: "Playlist editor: a row whose prayer has been deleted or is no longer in the book"
+                        comment: "A playlist's page: a row whose prayer has been deleted or is no longer in the book"
                     ),
                 note: CustomPrayer.uuid(in: prayerID) != nil
                     ? String(localized: "My own", comment: "A playlist's page: the note under a prayer the reader wrote")
