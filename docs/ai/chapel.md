@@ -316,8 +316,8 @@ OFFERED ("3 of 5 prayed", "Prayed today"; "offer" stays only where it
 means offering to God, as in the Morning Offering); the streak's figure
 is "N days in a row", "1 day so far", or "Pray today to begin", and a
 milestone leads with its number ("9 days · a novena",
-`StreakMilestone.title`; the completion card sets `name`, "9 days",
-over a blessing that says what the Church calls it). The forms are
+`StreakMilestone.title`; the completion screen sets the blessing, which
+says what the Church calls it, under "9 DAYS IN A ROW"). The forms are
 named as everywhere else — the Audio Rosary, the Seven Sorrows of
 Mary, Consecration to Mary, Queen of Heaven (Regina Cæli) in
 Eastertide — and the focus block's gold act names the prayer without

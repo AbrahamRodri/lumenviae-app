@@ -83,7 +83,7 @@ SECTIONS = [
          "A leaf. Now the grain that bore fruit a hundredfold (Mt 13:8)."),
         ("A Year of Grace (365 days)", "ph-sparkle", "ch-chi-rho",
          "Sparkle. Now Christ's monogram, for “the acceptable year of the Lord” (Lk 4:19)."),
-        ("MILESTONE REACHED flourishes", "ph-sparkle-fill", "lv-lozenge",
+        ("Ornament beside a word (unused since Dec 2026)", "ph-sparkle-fill", "lv-lozenge",
          "Sparkles. Now the diamond studs of the app's ornament rule: an ornament, not a sign."),
     ]),
     ("Elsewhere", [

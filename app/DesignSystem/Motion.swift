@@ -63,6 +63,14 @@ enum Motion {
     static let pageFadeIn = Animation.easeOut(duration: 0.24)
     static let pageFadeGap: Duration = .milliseconds(150)
 
+    /// A painting arriving over the empty card that waited for it: one
+    /// slow fade, the only change the reader sees
+    static let paintingArrives = Animation.easeOut(duration: 0.5)
+
+    /// An empty card breathing while what fills it is on its way
+    /// (`LoadingPlate`): slow enough to read as calm, not as busy
+    static let loadingBreath = Animation.easeInOut(duration: 1.1)
+
     /// Chrome following a page that is still moving: a reader's rail
     /// keeping the section being read in view, its progress line. A
     /// spring with no bounce, because a spring keeps its speed when its

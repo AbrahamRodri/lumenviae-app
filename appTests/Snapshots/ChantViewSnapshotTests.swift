@@ -4,10 +4,11 @@
 //
 //  A chant's own page, its Now Playing, drawn with the player at rest on
 //  a shelf of the test's own, so nothing the simulator has learned or
-//  kept shows through: the top of the page, its foot, a chant under way
-//  and a favourite, one learned, a chant with no prayer and no other
-//  setting, the page for a chant that cannot be found, and the top at
-//  the app's largest text. The bar's Back and ⋯ are not drawn here.
+//  kept shows through: the page at rest, a chant under way and a
+//  favourite, one learned, a chant of one part, the page for a chant that
+//  cannot be found, and the page at the app's largest text. The page is
+//  one screen, so each is the whole of it. The bar's Back and ⋯ are not
+//  drawn here.
 //
 
 import SwiftUI
@@ -43,46 +44,29 @@ struct ChantViewSnapshotTests {
     /// Drawn without its NavigationStack, as an order's page is: in the
     /// test's hosting controller a stack under this page's painted head
     /// drew nothing below the bar, so the bar's Back and ⋯ are not drawn
-    private func page(_ chantID: String, shelf: ChantShelfStore, atFoot: Bool = false) -> some View {
-        ChantView(chantID: chantID, shelf: shelf, opensAtFoot: atFoot)
+    private func page(_ chantID: String, shelf: ChantShelfStore) -> some View {
+        ChantView(chantID: chantID, shelf: shelf)
     }
 
-    @Test func top() throws {
-        ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: try shelf("top")), named: "chant-page-top")
-    }
-
-    @Test func foot() throws {
-        ScreenSnapshot.assertScreen(
-            page("salve_regina_simple", shelf: try shelf("foot"), atFoot: true),
-            named: "chant-page-foot"
-        )
+    @Test func atRest() throws {
+        ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: try shelf("top")), named: "chant-page")
     }
 
     @Test func underWayAndFavourite() throws {
         let shelf = try shelf("underWay")
         shelf.setStep(.readAlong, for: "salve_regina_simple")
         shelf.toggleFavorite("salve_regina_simple")
-        ScreenSnapshot.assertScreen(
-            page("salve_regina_simple", shelf: shelf, atFoot: true),
-            named: "chant-page-under-way-foot"
-        )
-        ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: shelf), named: "chant-page-favourite-top")
+        ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: shelf), named: "chant-page-under-way-favourite")
     }
 
     @Test func learned() throws {
         let shelf = try shelf("learned")
         shelf.markLearned("salve_regina_simple")
-        ScreenSnapshot.assertScreen(
-            page("salve_regina_simple", shelf: shelf, atFoot: true),
-            named: "chant-page-learned-foot"
-        )
+        ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: shelf), named: "chant-page-learned")
     }
 
-    @Test func noPrayerNoOtherSetting() throws {
-        ScreenSnapshot.assertScreen(
-            page("quem_terra", shelf: try shelf("bare"), atFoot: true),
-            named: "chant-page-no-doors-foot"
-        )
+    @Test func aChantWithOnePart() throws {
+        ScreenSnapshot.assertScreen(page("quem_terra", shelf: try shelf("bare")), named: "chant-page-one-part")
     }
 
     @Test func notFound() throws {
@@ -93,7 +77,7 @@ struct ChantViewSnapshotTests {
         ScreenSnapshot.assertScreen(
             page("salve_regina_simple", shelf: try shelf("large"))
                 .dynamicTypeSize(DynamicTypeSize.appMaximum),
-            named: "chant-page-top-xlarge"
+            named: "chant-page-xlarge"
         )
     }
 }
