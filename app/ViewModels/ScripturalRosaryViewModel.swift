@@ -719,6 +719,12 @@ final class ScripturalRosaryViewModel {
     /// taken from the resume snapshot and used once, by the first start
     fileprivate var resumeStep: SpokenStep?
 
+    /// When the Rosary's page opened, until the voice's first start
+    /// takes it: the first word waits out the stillness from here
+    /// (`Stillness`). Later starts (a voice changed) are not an opening
+    /// and have none.
+    @ObservationIgnored fileprivate var stillSince: Date? = Date()
+
     /// Takes a novena day up where it was left today: the hand on the
     /// step's bead, and the voice at the step itself
     func resumeNovena(at step: SpokenStep) {
@@ -790,11 +796,14 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
                 $0.mystery == currentMysteryIndex && $0.bead == currentBeadIndex ? $0 : nil
             }
             resumeStep = nil
+            let still = stillSince
+            stillSince = nil
             await player.start(
                 mystery: currentMysteryIndex,
                 bead: currentBeadIndex,
                 autoplay: autoplay,
-                resumingAt: step
+                resumingAt: step,
+                stillSince: still
             )
         } else if !on, let spoken {
             spoken.stop()

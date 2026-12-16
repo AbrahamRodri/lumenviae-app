@@ -102,6 +102,74 @@ extension EnvironmentValues {
     @Entry var drawsMotionAtRest = false
 }
 
+// MARK: - Stillness
+
+/// The stillness before the first word of a prayer said aloud (Abraham,
+/// 16 Dec 2026: "lets start with just the stillness before"; starting
+/// had felt "so sudden"). The page opens dark, the painting comes up,
+/// then the words and their controls, and the voice begins only once
+/// `voiceAfter` has passed since the page opened. Once, as a prayer is
+/// begun: never between the prayers of a Rosary, an order or a
+/// playlist, which keep their own short breath.
+///
+/// Only opacity moves, so Reduce Motion changes nothing here: a fade is
+/// not motion, and the quiet is the point.
+enum Stillness {
+
+    /// From the page opening to the first word
+    static let voiceAfter: Double = 3
+
+    /// The time left of the stillness that began at `opened`, never
+    /// below zero: recordings that took longer to arrive than the
+    /// stillness lasts are said as soon as they are in hand
+    static func remaining(since opened: Date, now: Date = Date()) -> Double {
+        max(0, voiceAfter - now.timeIntervalSince(opened))
+    }
+
+    /// The two things that come up out of the dark, in order
+    enum Part {
+        /// The painting behind the page
+        case ground
+        /// The words and every control over them
+        case page
+
+        var animation: Animation {
+            switch self {
+            case .ground: .easeOut(duration: 2.0).delay(0.1)
+            case .page: .easeOut(duration: 1.1).delay(1.3)
+            }
+        }
+    }
+}
+
+/// Brings a part of a prayer's page up out of the stillness, once, as
+/// the page opens. Drawn at rest for the snapshot tests.
+private struct StillnessReveal: ViewModifier {
+
+    @Environment(\.drawsMotionAtRest) private var drawsMotionAtRest
+
+    let part: Stillness.Part
+
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown || drawsMotionAtRest ? 1 : 0)
+            .onAppear {
+                guard !shown else { return }
+                withAnimation(part.animation) { shown = true }
+            }
+    }
+}
+
+extension View {
+    /// Comes up out of the stillness as a prayer's page opens
+    /// (`Stillness`)
+    func risesFromStillness(_ part: Stillness.Part) -> some View {
+        modifier(StillnessReveal(part: part))
+    }
+}
+
 // MARK: - Devotional Entrance
 
 /// Fades content in with a gentle upward drift. Stagger sections by

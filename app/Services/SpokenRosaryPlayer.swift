@@ -159,6 +159,10 @@ final class SpokenRosaryPlayer {
     /// Between two segments, in the breath before the next begins
     private(set) var inPause = false
 
+    /// In the stillness before the first word (`Stillness`): the Rosary
+    /// has begun, and nothing is said yet
+    private(set) var isStill = false
+
     // MARK: Held Words
 
     /// On words with no recording (`HeldWords`): when the hold ends and
@@ -274,7 +278,7 @@ final class SpokenRosaryPlayer {
     /// button shows.
     var isPlaying: Bool {
         guard phase == .running else { return false }
-        return isFetching || holdEnds != nil || (inPause && !heldInPause) || (ownsPlayer && audio.isPlaying)
+        return isStill || isFetching || holdEnds != nil || (inPause && !heldInPause) || (ownsPlayer && audio.isPlaying)
     }
 
     // MARK: - Dependencies
@@ -337,8 +341,18 @@ final class SpokenRosaryPlayer {
     ///
     /// A Rosary resumed after an interruption passes the step it stopped
     /// on, and begins there when the script still has it.
+    ///
+    /// A Rosary just opened passes when its page opened, `stillSince`,
+    /// and the first word waits until the stillness has passed
+    /// (`Stillness`); the recordings are fetched during it.
     @MainActor
-    func start(mystery: Int, bead: Int, autoplay: Bool = true, resumingAt step: SpokenStep? = nil) async {
+    func start(
+        mystery: Int,
+        bead: Int,
+        autoplay: Bool = true,
+        resumingAt step: SpokenStep? = nil,
+        stillSince: Date? = nil
+    ) async {
         generation &+= 1
         let started = generation
         advanceTask?.cancel()
@@ -387,7 +401,12 @@ final class SpokenRosaryPlayer {
 
         phase = .running
         if autoplay {
-            await sayCurrent()
+            let quiet = stillSince.map { Stillness.remaining(since: $0) } ?? 0
+            if quiet > 0 {
+                keepStill(for: quiet)
+            } else {
+                await sayCurrent()
+            }
         } else {
             restartOnResume = true
         }
@@ -400,7 +419,12 @@ final class SpokenRosaryPlayer {
     @MainActor
     func pause() {
         guard phase == .running else { return }
-        if let ends = holdEnds {
+        if isStill {
+            // Paused in the stillness: play says the first prayer
+            advanceTask?.cancel()
+            isStill = false
+            restartOnResume = true
+        } else if let ends = holdEnds {
             // Words being held: the time left is kept for play
             advanceTask?.cancel()
             holdPausedRemaining = max(0, ends.timeIntervalSinceNow)
@@ -466,6 +490,7 @@ final class SpokenRosaryPlayer {
         advanceTask?.cancel()
         inPause = false
         heldInPause = false
+        isStill = false
         clearHold()
         index = SpokenRosaryScript.startIndex(in: script, mystery: mystery, bead: bead, includingOpening: false)
         // The lines timed for the prayer left behind are not this one's
@@ -501,6 +526,7 @@ final class SpokenRosaryPlayer {
             advanceTask?.cancel()
             inPause = false
             heldInPause = false
+            isStill = false
             clearHold()
             if audio.isPlaying { audio.pause() }
             index = target
@@ -513,6 +539,7 @@ final class SpokenRosaryPlayer {
         advanceTask?.cancel()
         inPause = false
         heldInPause = false
+        isStill = false
         clearHold()
         index = target
         // The lines timed for the prayer left behind are not this one's:
@@ -541,6 +568,7 @@ final class SpokenRosaryPlayer {
         advanceTask = nil
         inPause = false
         heldInPause = false
+        isStill = false
         isFetching = false
         clearHold()
         letAppSleep()
@@ -579,6 +607,7 @@ final class SpokenRosaryPlayer {
         let saying = generation
         inPause = false
         heldInPause = false
+        isStill = false
 
         guard let segment = currentSegment else {
             finish()
@@ -731,6 +760,21 @@ final class SpokenRosaryPlayer {
             guard let self, !Task.isCancelled, saying == self.generation else { return }
             self.clearHold()
             self.index += 1
+            await self.sayCurrent()
+        }
+    }
+
+    /// The stillness before the first word, then the first prayer said
+    /// where the Rosary stands
+    @MainActor
+    private func keepStill(for seconds: Double) {
+        let saying = generation
+        isStill = true
+        keepAppAwake()
+        advanceTask?.cancel()
+        advanceTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, !Task.isCancelled, saying == self.generation else { return }
             await self.sayCurrent()
         }
     }

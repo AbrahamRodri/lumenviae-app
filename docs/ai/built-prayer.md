@@ -165,6 +165,15 @@
   hand has moved; opened and backed out of, the Rosary pins nothing. The
   painting, its frost and its scrim are `PrayerPaintingStage`, shared by
   both players.
+
+  The stillness (Abraham, 16 Dec 2026: "lets start with just the
+  stillness before"): both players open dark, the painting comes up, then
+  the words and controls (`risesFromStillness`), and the voice's first
+  word waits until three seconds after the page opened
+  (`Stillness.voiceAfter`; the view model's `stillSince`, passed once to
+  `SpokenRosaryPlayer.start`, whose `isStill` counts as playing and holds
+  on a pause). The recordings are fetched during it. Only the first start
+  of a page has it: a voice changed or a retry speaks at once.
 - **Audio** — narration for meditations, and chant from the Chant
   Library (below).
 

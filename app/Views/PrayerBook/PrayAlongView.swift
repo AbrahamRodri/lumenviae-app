@@ -64,6 +64,21 @@ struct PrayAlongView: View {
     /// with it; a later Audio only takes the voice up again
     @State private var hasSounded = false
 
+    /// When the page opened: a voice begun with it waits out the
+    /// stillness from here (`Stillness`)
+    @State private var openedAt = Date()
+
+    /// The voice's first start, waiting out the stillness: let go by any
+    /// move that sets the voice going itself (a turn, the switch, the
+    /// page's end, the Amen), so no prayer starts twice
+    @State private var stillTask: Task<Void, Never>?
+
+    /// A turn let go of the waiting start before the recordings were in
+    /// hand: the turn that lands starts the voice. Kept apart from the
+    /// turn's own task, so a second turn inside the page's fade gap
+    /// still owes the start.
+    @State private var startOwed = false
+
     /// A prayer named in a direction ("Our Father, Hail Mary"), opened to read
     @State private var saidPrayer: PrayerPage.SaidPrayer?
     /// A novena's twin read a day at a time: the page chosen, nil until
@@ -195,6 +210,7 @@ struct PrayAlongView: View {
                 // picture of its own
                 if !reduceTransparency, hangsPainting {
                     PrayAlongGround(painting: painting)
+                        .risesFromStillness(.ground)
                 }
 
                 // Under the Amen's veil the page is still drawn, but
@@ -204,6 +220,8 @@ struct PrayAlongView: View {
                     pageScroll(prayer)
                 }
                 .overlay(alignment: .top) { savedNoteCapsule }
+                // The stillness as the page opens (`Stillness`)
+                .risesFromStillness(.page)
                 // Gone from beneath the Amen rather than dimmed: under the
                 // cover alone the prayer's words showed through it
                 .opacity(finished ? 0 : 1)
@@ -213,6 +231,7 @@ struct PrayAlongView: View {
                     Spacer()
                     foot
                 }
+                .risesFromStillness(.page)
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(finished ? 0 : 1)
                 .accessibilityHidden(finished)
@@ -1063,21 +1082,28 @@ struct PrayAlongView: View {
         voice.onTransport = { transport($0) }
 
         // Silent until Audio is tapped; a reader who chose Audio before
-        // is read to at once, as they asked
-        startSounding()
+        // is read to as they asked, after the stillness the page opens in
+        // (Abraham, 16 Dec 2026: once, at the start; the prayers after it
+        // turn in with their usual breath)
+        openedAt = Date()
+        startSounding(opening: true)
     }
 
     /// The page's first sound, once the reader has said the book may
     /// make one: the Angelus's bell, then the voice. In silence, nothing.
-    private func startSounding() {
+    /// As the page opens, both wait out the stillness; Audio tapped later
+    /// is answered at once.
+    private func startSounding(opening: Bool = false) {
         guard isShowing, aloud, !finished else { return }
         hasSounded = true
-        if isAngelus { ringBell() }
-        startVoice()
+        startVoice(stillSince: opening ? openedAt : nil, ringsBell: isAngelus)
     }
 
     private func end() {
         isShowing = false
+        stillTask?.cancel()
+        stillTask = nil
+        startOwed = false
         store.prayAlongClosed(screenID)
         advanceTask?.cancel()
         advanceTask = nil
@@ -1095,18 +1121,42 @@ struct PrayAlongView: View {
         UIApplication.shared.isIdleTimerDisabled = awake
     }
 
-    private func startVoice() {
+    /// Sets the voice going on the prayer under the hand. Given when the
+    /// page opened, it first waits out what is left of the stillness,
+    /// fetching the recordings meanwhile; a pause in the stillness holds
+    /// the prayer as one asked for while it was on its way, and a page
+    /// turned in it is the turn's to say.
+    private func startVoice(stillSince: Date? = nil, ringsBell: Bool = false) {
+        startOwed = false
         turn.turnBegan()
-        Task { @MainActor in
+        let task = Task { @MainActor in
             if case .ready = voice.state {} else {
                 await voice.prepare(prayers)
+            }
+            if let stillSince {
+                let quiet = Stillness.remaining(since: stillSince)
+                if quiet > 0 { try? await Task.sleep(for: .seconds(quiet)) }
+                guard !Task.isCancelled else { return }
+                stillTask = nil
             }
             guard isShowing, aloud, !finished else {
                 turn.arrived()
                 return
             }
+            if ringsBell, turn.startsOnArrival { ringBell() }
             await playCurrent()
         }
+        if stillSince != nil { stillTask = task }
+    }
+
+    /// Lets go of the voice's first start while it waits out the
+    /// stillness; whether it was waiting
+    @discardableResult
+    private func letGoOfStillness() -> Bool {
+        guard let stillTask else { return false }
+        stillTask.cancel()
+        self.stillTask = nil
+        return true
     }
 
     private func playCurrent() async {
@@ -1132,6 +1182,7 @@ struct PrayAlongView: View {
     private func setAloud(_ chosen: Bool) {
         let firstSound = !hasSounded
         store.chooseAloud(chosen)
+        letGoOfStillness()
         advanceTask?.cancel()
         advanceTask = nil
         turn.reset()
@@ -1199,6 +1250,9 @@ struct PrayAlongView: View {
         guard prayers.indices.contains(target) else { return }
         advanceTask?.cancel()
         advanceTask = nil
+        // A turn in the stillness is the voice's start: said with the turn
+        // if the recordings are in hand, else once they are
+        if letGoOfStillness() { startOwed = true }
         // A turn asked for is a turn wanted sounding, whatever was held
         turn.reset()
         if aloud { turn.turnBegan() }
@@ -1212,7 +1266,10 @@ struct PrayAlongView: View {
             index = target
             withAnimation(Motion.pageFadeIn) { pageOpacity = 1 }
             if isShowing, aloud, case .ready = voice.state {
+                startOwed = false
                 await playCurrent()
+            } else if isShowing, aloud, startOwed {
+                startVoice()
             } else {
                 turn.arrived()
             }
@@ -1222,6 +1279,7 @@ struct PrayAlongView: View {
     private func finish() {
         // A tap on AMEN as the voice ends it by itself is one Amen
         guard !finished else { return }
+        letGoOfStillness()
         advanceTask?.cancel()
         advanceTask = nil
         turn.reset()

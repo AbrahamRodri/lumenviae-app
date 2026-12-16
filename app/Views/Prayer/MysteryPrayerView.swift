@@ -904,6 +904,9 @@ extension MysteryPrayerView {
             }
             .opacity(chromeHidden ? 0 : 1)
             .allowsHitTesting(!chromeHidden)
+            // The stillness as the Rosary opens: the painting first, then
+            // the words and the controls, the voice after (`Stillness`)
+            .risesFromStillness(.page)
             .background {
                 ZStack {
                     // One stage on every step: the mystery's painting. On
@@ -939,6 +942,7 @@ extension MysteryPrayerView {
                 }
                 .animation(Motion.decadeTurn, value: viewModel.pendant == nil)
                 .animation(Motion.crossfade, value: showsWordsAndBeads)
+                .risesFromStillness(.ground)
             }
         }
     }

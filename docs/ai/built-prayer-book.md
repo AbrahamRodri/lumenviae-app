@@ -331,7 +331,10 @@
   each prayer is the server's ElevenLabs
   recording in the chosen narration voice (below), the stanza being said
   lit and followed by proportion, the next prayer turning in after a
-  breath; the Angelus rings `church_bell.caf` — aloud only, since in
+  breath; opened aloud, the page waits out the stillness first (as the
+  Rosary does, `Stillness`), once, never between its prayers (Abraham's
+  pick, 16 Dec 2026), and Audio tapped later speaks at once; the Angelus
+  rings `church_bell.caf` as the voice begins — aloud only, since in
   silence the book makes no sound at all. The page's words dissolve
   under its head and beads (`topChromeFade`) rather than being
   cut mid-line. An order prayed to its Amen is offered for the prayer
