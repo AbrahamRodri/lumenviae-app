@@ -389,8 +389,8 @@ struct ChantLibraryView: View {
 
     // MARK: - Foot
 
-    /// One line of credit, a link to the singers' site. The licence stands
-    /// in full on every chant's own page (`ChantCredit`).
+    /// One line of credit, a link to the singers' site. The licence is a
+    /// link in every chant's ⋯ menu.
     private var footer: some View {
         Link(destination: ChantCatalog.sourceSite) {
             (Text(ChantCatalog.libraryCredit).underline(color: AppColors.gold.opacity(0.5))

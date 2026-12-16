@@ -27,9 +27,13 @@ struct ReviewPrompt {
     /// system's three a year
     static let spacing: TimeInterval = 120 * 24 * 60 * 60
 
-    /// How long the completion screen stands before the ask, so the seal,
-    /// the streak and the acts arrive first and the prayer is felt as done
-    static let delay: Duration = .seconds(3)
+    /// How long the completion screen stands before the ask: until
+    /// the last of it, the line for after praying, has arrived (5 seconds)
+    /// and stood a moment, so the ask never covers it. Sooner under Reduce
+    /// Motion, where the page stands at once
+    static func delay(reduceMotion: Bool) -> Duration {
+        .seconds(reduceMotion ? 3 : 6)
+    }
 
     static let lastAskedKey = "reviewPrompt.lastAsked"
     static let lastVersionKey = "reviewPrompt.lastVersion"

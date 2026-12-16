@@ -59,4 +59,11 @@ struct ReviewPromptTests {
         let three = [evening, evening.addingTimeInterval(600), evening.addingTimeInterval(1200)]
         #expect(PrayerHistoryService.prayerDays(of: three, calendar: calendar).count == 1)
     }
+
+    /// The finish page's last line has arrived by 5 seconds, and at once
+    /// under Reduce Motion
+    @Test func waitsUntilTheFinishPageHasArrived() {
+        #expect(ReviewPrompt.delay(reduceMotion: false) == .seconds(6))
+        #expect(ReviewPrompt.delay(reduceMotion: true) == .seconds(3))
+    }
 }
