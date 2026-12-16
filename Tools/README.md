@@ -131,10 +131,10 @@ every worktree of this clone.
   fail the commit). Runs gen-check when a generator, its inputs or its
   outputs are staged.
 
+Skip a hook once with `git commit --no-verify`.
+
 Commits and pull requests made with Claude keep their AI attribution (the
 co-author line, and "Generated with Claude Code" at the end of a PR).
-
-Skip a hook once with `git commit --no-verify`.
 
 ## Releasing: Tools/AppStore
 
