@@ -473,7 +473,7 @@ struct ChantSongRow: View {
                             .font(AppFonts.readingFont(16.5))
                             .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream)
                             .lineLimit(1)
-                        if let line = chant.subtitleLine {
+                        if let line = chant.rowLine {
                             Text(line)
                                 .font(AppFonts.readingItalicFont(13.5))
                                 .foregroundColor(AppColors.textSecondary)

@@ -15,8 +15,13 @@ One file per chant, `<chant id>.json`, as Tools/Chants reads it:
                "start": 0.41, "end": 11.79 }, … ] }
 ```
 
-`part` is always null: every file covers the whole recording, the
-antiphon, its versicle and its collect alike, in the order they are sung.
+`part` is always null: every file covers the whole recording in the order
+it is sung. A chant the library keeps plain (`Tools/Chants/plain.py`) is
+the exception to how a file is made: its file here is written by plain.py
+from the full recording's lines, which stay in `full/<chant id>.json`
+(never read by the generator). Do not `build` such a chant from `src/`,
+whose words are the full recording's; change `plain` in chants.json and
+rerun plain.py.
 Times are seconds from the start of the chant's recording (the server's
 file, staged in `Tools/Chants/out/<id>.m4a`).
 
@@ -116,7 +121,9 @@ once; `WHISPER_THREADS=n` sets the number itself.
 
 ## Left out
 
-None. All 104 chants in Tools/Chants/chants.json passed (3,181 lines). If a
+None. All 104 chants in Tools/Chants/chants.json passed (3,181 lines; 2,770
+once Tools/Chants/plain.py cut 27 of them to the chant alone, their full
+recordings' lines kept in `full/`). If a
 recording or a score changes and a chant stops passing, `build` removes its
 json, and it belongs in this list with the reason.
 
@@ -141,4 +148,6 @@ bring the row being sung into view:
 
 `Tools/Chants/generate.py` reads `places/` into the document (`system`
 on a line, `system_ends` on a score part) and stops when a chant's
-places no longer match its lines: place that chant again.
+places no longer match its lines: place that chant again. A chant cut by
+`Tools/Chants/plain.py` takes its places from the full recording's, kept
+in `places/full/`; place the full recording again there, then cut.

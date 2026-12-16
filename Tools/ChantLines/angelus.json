@@ -1,7 +1,7 @@
 {
   "id": "angelus",
   "part": null,
-  "method": "breaths by loudness (under -20 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 19 of 33 breaks heard",
+  "method": "breaths by loudness (under -20 dB for 0.2 s, phrases under 1.5 s merged) + text alignment; Whisper: 19 of 33 breaks heard; cut from the full recording, lines 1 to 25",
   "lines": [
     {
       "latin": "Ángelus Dómini nuntiávit Maríæ.",
@@ -152,60 +152,6 @@
       "english": "Amen.",
       "start": 165.37,
       "end": 170.18
-    },
-    {
-      "latin": "Glória Patri, et Fílio, et Spirítui Sancto.",
-      "english": "Glory be to the Father, and to the Son, and to the Holy Ghost.",
-      "start": 171.25,
-      "end": 179.28
-    },
-    {
-      "latin": "Sicut erat in princípio, et nunc, et semper,",
-      "english": "As it was in the beginning, is now, and ever shall be,",
-      "start": 179.57,
-      "end": 185.53
-    },
-    {
-      "latin": "et in sǽcula sæculórum. Amen.",
-      "english": "world without end. Amen.",
-      "start": 185.53,
-      "end": 190.62
-    },
-    {
-      "latin": "Glória Patri, et Fílio, et Spirítui Sancto.",
-      "english": "Glory be to the Father, and to the Son, and to the Holy Ghost.",
-      "start": 191.87,
-      "end": 199.46
-    },
-    {
-      "latin": "Sicut erat in princípio, et nunc, et semper,",
-      "english": "As it was in the beginning, is now, and ever shall be,",
-      "start": 199.95,
-      "end": 206.19
-    },
-    {
-      "latin": "et in sǽcula sæculórum. Amen.",
-      "english": "world without end. Amen.",
-      "start": 206.19,
-      "end": 210.8
-    },
-    {
-      "latin": "Glória Patri, et Fílio, et Spirítui Sancto.",
-      "english": "Glory be to the Father, and to the Son, and to the Holy Ghost.",
-      "start": 212.65,
-      "end": 220.46
-    },
-    {
-      "latin": "Sicut erat in princípio, et nunc, et semper,",
-      "english": "As it was in the beginning, is now, and ever shall be,",
-      "start": 221.03,
-      "end": 227.35
-    },
-    {
-      "latin": "et in sǽcula sæculórum. Amen.",
-      "english": "world without end. Amen.",
-      "start": 227.35,
-      "end": 232.68
     }
   ]
 }

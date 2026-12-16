@@ -70,19 +70,43 @@ struct ChantAddRing: View {
 struct ChantAddRow: View {
     let chant: Chant
     let count: Int
+    /// Where it stands among the melodies of one chant
+    var place: ChantMelodyPlace = .alone
     let add: () -> Void
 
+    /// Under the name its melodies share, the row is the melody
+    private var melody: String? { place == .alone ? nil : chant.melody }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if place == .first {
+                HStack(spacing: 12) {
+                    ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 44, radius: 8)
+                    ChantMelodyHead(chant: chant)
+                        .padding(.top, -12)
+                }
+                .padding(.horizontal, SheetMetrics.gutter)
+                .padding(.top, 9)
+            }
+            line
+        }
+    }
+
+    private var line: some View {
         Button(action: add) {
             HStack(spacing: 12) {
-                ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 44, radius: 8)
+                if melody == nil {
+                    ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 44, radius: 8)
+                } else {
+                    Color.clear.frame(width: 44, height: 1)
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(chant.latinTitle)
-                        .font(AppFonts.readingFont(16.5))
+                    Text(melody ?? chant.latinTitle)
+                        .font(melody == nil ? AppFonts.readingFont(16.5) : AppFonts.readingItalicFont(15.5))
                         .foregroundColor(count > 0 ? AppColors.goldLight : AppColors.cream)
                         .lineLimit(1)
-                    if let line = chant.subtitleLine {
+                    if melody == nil, let line = chant.rowLine {
                         Text(line)
                             .font(AppFonts.readingItalicFont(13.5))
                             .foregroundColor(AppColors.textSecondary)

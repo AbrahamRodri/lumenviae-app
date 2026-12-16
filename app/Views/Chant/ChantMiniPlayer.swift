@@ -138,10 +138,10 @@ struct ChantMiniPlayer: View {
         } else if let queue = player.queue {
             Text("\(queue.shownTitle) · \(queue.position)")
         } else if let time = player.timeLabel {
-            // The English name beside the Latin title above, and the time
+            // The melody, or the English name, beside the Latin title above, and the time
             // kept whole however long the name runs
             HStack(spacing: 0) {
-                if let second = chant.secondTitle {
+                if let second = chant.melody ?? chant.secondTitle {
                     Text(second)
                         .truncationMode(.tail)
                     Text(" · \(time)")
@@ -151,9 +151,9 @@ struct ChantMiniPlayer: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([chant.secondTitle, player.spokenTimeLabel].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel([chant.melody ?? chant.secondTitle, player.spokenTimeLabel].compactMap { $0 }.joined(separator: ", "))
         } else {
-            Text(chant.secondTitle ?? chant.latinTitle)
+            Text(chant.melody ?? chant.secondTitle ?? chant.latinTitle)
         }
     }
 }

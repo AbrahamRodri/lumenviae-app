@@ -44,9 +44,9 @@ struct ChantLibraryTests {
     }
 
     @Test func theLengthsAreTheBoardsCounts() {
-        #expect(ChantLength.underAMinute.chants.count == 8)
-        #expect(ChantLength.aFewMinutes.chants.count == 87)
-        #expect(ChantLength.aLongWhile.chants.count == 9)
+        #expect(ChantLength.underAMinute.chants.count == 20)
+        #expect(ChantLength.aFewMinutes.chants.count == 76)
+        #expect(ChantLength.aLongWhile.chants.count == 8)
     }
 
     @Test func everyIdTheCurationNamesIsAChant() {
@@ -198,10 +198,10 @@ struct ChantLibraryTests {
 
     // MARK: - Occasions
 
-    @Test func aSungRosaryIsFiftyThreeMinutes() {
+    @Test func aSungRosaryIsFiftyTwoMinutes() {
         let rosary = ChantOccasion.occasion("sung_rosary")!
         let minutes = rosary.duration() / 60
-        #expect(minutes > 52 && minutes < 54)
+        #expect(minutes > 51 && minutes < 53)
         #expect(rosary.sequence().filter { $0.id == "ave_maria" }.count == 53)
     }
 

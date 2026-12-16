@@ -177,8 +177,9 @@ struct ChantPickerSheet: View {
                                 .padding(.bottom, 2)
                                 .id("h:\(group.id):\(index)")
                         }
-                        ForEach(ChantCatalog.chants(in: part)) { chant in
-                            row(chant)
+                        let partChants = ChantCatalog.chants(in: part)
+                        ForEach(Array(partChants.enumerated()), id: \.element.id) { number, chant in
+                            row(chant, place: .of(number, in: partChants))
                                 .id("c:\(chant.id)")
                         }
                     }
@@ -195,8 +196,8 @@ struct ChantPickerSheet: View {
         let found = ChantCatalog.search(trimmed)
         return ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(found) { chant in
-                    row(chant)
+                ForEach(Array(found.enumerated()), id: \.element.id) { index, chant in
+                    row(chant, place: .of(index, in: found))
                 }
                 if found.isEmpty {
                     Text("No chant matches \u{201C}\(trimmed)\u{201D}.")
@@ -213,8 +214,8 @@ struct ChantPickerSheet: View {
         .scrollDismissesKeyboard(.immediately)
     }
 
-    private func row(_ chant: Chant) -> some View {
-        ChantAddRow(chant: chant, count: current.count(of: chant.id)) {
+    private func row(_ chant: Chant, place: ChantMelodyPlace) -> some View {
+        ChantAddRow(chant: chant, count: current.count(of: chant.id), place: place) {
             shelf.addChant(chant.id, to: set.id)
             adds += 1
         }

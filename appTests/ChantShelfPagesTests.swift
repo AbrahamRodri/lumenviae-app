@@ -25,6 +25,20 @@ struct ChantShelfPagesTests {
         }
     }
 
+    // MARK: - Melodies under one name
+
+    @Test func melodiesStandingTogetherShareTheName() throws {
+        let simple = try #require(ChantCatalog.chant("salve_regina_simple"))
+        let solemn = try #require(ChantCatalog.chant("salve_regina_solemn"))
+        let other = try #require(ChantCatalog.chant("sub_tuum"))
+        #expect(simple.melody == "Simple melody")
+        #expect(other.melody == nil)
+
+        let list: [Chant?] = [other, simple, solemn, nil, simple, other, solemn]
+        let places = list.indices.map { ChantMelodyPlace.of($0, in: list) }
+        #expect(places == [.alone, .first, .following, .alone, .alone, .alone, .alone])
+    }
+
     @Test func everyChantIsBehindOneCard() {
         let behindCards = ChantCatalog.shelves.flatMap { ChantBrowseScope.group($0.id).chants ?? [] }
         #expect(behindCards.count == ChantCatalog.all.count, "A chant stands on two shelves, or on none")

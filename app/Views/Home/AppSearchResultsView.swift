@@ -83,8 +83,10 @@ struct AppSearchResultsView: View {
             AppSearchSectionHeading(title: section.kind.title, count: filter != nil ? total : nil)
 
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(section.hits.prefix(limit)) { hit in
-                    row(hit)
+                let shown = Array(section.hits.prefix(limit))
+                let chants = shown.map(Self.chant)
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, hit in
+                    row(hit, place: .of(index, in: chants))
                 }
             }
 
@@ -127,8 +129,14 @@ struct AppSearchResultsView: View {
 
 // MARK: Rows
 
+    /// The chant a hit is, for setting one chant's melodies together
+    private static func chant(_ hit: AppSearch.Hit) -> Chant? {
+        if case .chant(let chant) = hit { return chant }
+        return nil
+    }
+
     @ViewBuilder
-    private func row(_ hit: AppSearch.Hit) -> some View {
+    private func row(_ hit: AppSearch.Hit, place: ChantMelodyPlace) -> some View {
         switch hit {
         case .prayer(let prayer):
             PrayersPictureRow(
@@ -137,7 +145,7 @@ struct AppSearchResultsView: View {
                 note: Self.note(for: prayer)
             ) { open(hit) }
         case .chant(let chant):
-            ChantLibraryRow(chant: chant, player: ChantPlayer.shared) { open(hit) }
+            ChantLibraryRow(chant: chant, player: ChantPlayer.shared, place: place) { open(hit) }
         case .topic(let chapter):
             AppSearchPictureRow(
                 title: chapter.topic,

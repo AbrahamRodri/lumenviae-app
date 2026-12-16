@@ -666,6 +666,16 @@ extension Chant {
         ChantCatalog.index.settings[workKey] ?? []
     }
 
+    /// Its melody, where the same name is sung to more than one ("Simple
+    /// melody", "Solemn melody", "Saturday melody"): what its row says
+    /// under the name the melodies share. Nil for any other setting
+    /// ("Mass of the Angels", "Short chant"), which is no second melody
+    /// of one chant.
+    var melody: String? {
+        guard settings.count > 1, let setting, setting.hasSuffix(" melody") else { return nil }
+        return setting
+    }
+
     /// "Simple", "Solemn": the setting without its "melody", for a pill;
     /// none where the title already says it, so Credo III never plays as
     /// "Credo III · Credo III"
@@ -740,5 +750,32 @@ extension ChantCatalog {
     /// How the Today board introduces tonight's antiphon
     static func tonightLine(for chant: Chant) -> String {
         ChantLibraryData.tonightLines[chant.workKey] ?? chant.detail
+    }
+}
+
+// MARK: - Melodies of one chant
+
+/// Where a chant stands among the melodies of one chant in a list: a
+/// list sets melodies that stand together under the name once, each
+/// row saying its melody alone (Abraham, 16 Dec 2026: "need an easier
+/// way to see that solemn and simple distinguish", then "lets do c").
+enum ChantMelodyPlace: Equatable {
+    /// A row of its own: the name, and its setting under it
+    case alone
+    /// The first of the melodies: the name stands over it
+    case first
+    /// A melody after the first
+    case following
+
+    /// The place of the chant at `index` of a list; nil stands for a
+    /// row that is no chant
+    static func of(_ index: Int, in chants: [Chant?]) -> ChantMelodyPlace {
+        guard chants.indices.contains(index), let chant = chants[index], chant.melody != nil else { return .alone }
+        func isSame(_ other: Int) -> Bool {
+            guard chants.indices.contains(other), let near = chants[other] else { return false }
+            return near.melody != nil && near.workKey == chant.workKey
+        }
+        if isSame(index - 1) { return .following }
+        return isSame(index + 1) ? .first : .alone
     }
 }
