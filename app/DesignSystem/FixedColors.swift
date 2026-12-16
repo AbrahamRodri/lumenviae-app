@@ -142,6 +142,15 @@ enum StCarloPalette {
     static let poloDark = Color(hex: "8E2F28")
 }
 
+// MARK: - The Logo's Gold
+
+/// The gold of the logo's own art, the same on every theme's ground, as
+/// `LaunchMark` is: the art is never recoloured
+enum LogoPalette {
+    static let goldLight = Color(hex: "F3D89A")
+    static let gold = Color(hex: "E3BC5B")
+}
+
 // MARK: - Rubric, for Words
 
 extension Rubric {

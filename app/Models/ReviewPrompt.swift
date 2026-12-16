@@ -27,8 +27,9 @@ struct ReviewPrompt {
     /// system's three a year
     static let spacing: TimeInterval = 120 * 24 * 60 * 60
 
-    /// How long the completion screen stands before the ask, so the seal,
-    /// the streak and the acts arrive first and the prayer is felt as done
+    /// How long the completion screen stands before the ask, so the
+    /// logo's mark and the mysteries' name arrive first and the prayer is
+    /// felt as done
     static let delay: Duration = .seconds(3)
 
     static let lastAskedKey = "reviewPrompt.lastAsked"

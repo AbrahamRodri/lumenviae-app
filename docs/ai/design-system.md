@@ -148,7 +148,9 @@ The app icon is the painted Madonna with the Miraculous Medal's
 monogram and a rosary (`AppIcon.appiconset`: `AppIcon-1024.png`; the
 dark and tinted appearances are left empty, so iOS derives them). The
 logo suite's arch and star (Oct 2026) is everywhere else: the launch
-mark, the in-app splash, the website, and the four alternate icons in
+mark, the in-app splash, the website, the completion screen (`LogoMark`,
+the designer's own paths, so the arch can draw itself; a test holds it to
+`LaunchMark`), and the four alternate icons in
 the same mark on other grounds (`AppIconMarianBlue`, `AppIconMidnight`,
 `AppIconSorrowful`, `AppIconVellum`, named in
 `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`), each with a 180px
@@ -189,7 +191,7 @@ Begin in the course that did. A Latin cross once led
 every page-level act and named nothing; the cross now stands on the tab
 bar's Pray medallion alone. The `OrnamentDivider`'s centre cross is an
 ornament, not a control, and stays; `lv-lozenge` is its diamond stud,
-for a flourish set beside a word (MILESTONE REACHED), and means nothing.
+for a flourish set beside a word, and means nothing (nothing wears it now).
 
 One glyph per door. The same door wears the same icon everywhere it
 appears:
@@ -269,7 +271,7 @@ speaker is `ph-speaker-high`, and `ph-speaker-slash` while muted.
 enum. A motion that recurs — a press, a crossfade, a panel arriving,
 anything the prayer screens do — takes a named one; a choreographed
 one-off sequence (onboarding's slides, the Chapel's arrange mode, the
-completion screen's seal, a reader's fades) times itself with literal
+completion screen's mark, a reader's fades) times itself with literal
 curves, as about a hundred call sites do. The named motions:
 `beadSlide` and `beadSettle` (the strand), `words` (a bead's
 name, verse or cue changing), `decadeTurn` (painting, kicker and title
@@ -282,8 +284,8 @@ card under Reduce Motion — with `pageFadeGap` between), and
 `ease(_:)`/`travel(_:)` — the design system's
 cubic-bezier curves the missal and office readers use. Springs settle:
 the named ones damp at 0.74–0.86 and any other at 0.7 or more, so they
-barely overshoot. Only a celebration bounces — the milestone card and
-the seal's check on the completion screen, the consecration's
+barely overshoot. Only a celebration bounces — the star of the mark on
+the completion screen, the consecration's
 completion, the streak widget's flame (damping 0.5–0.65); nothing a
 person uses to pray does. The two press styles (`SacredCardButtonStyle`,
 `GoldCTAButtonStyle`) share one beat, and bare glyphs — the header's
@@ -323,10 +325,8 @@ Four rules, learned the hard way:
   the Consecration tab arrives whole under a veil of the gradient that
   lifts (`consecrationArrivals`) instead.
 - **Reduce Motion is honoured** at every scripted sequence (the completion
-  seal, the rail's descent, a lit line's crossfade) and every drift: scale, blur and offset
-  fall away, timings shorten, crossfades remain. (The
-  completion screen's `MilestoneCelebrationCard` still ignores Reduce
-  Motion; it is the one to fix.)
+  screen's, the rail's descent, a lit line's crossfade) and every drift: scale, blur and offset
+  fall away, timings shorten, crossfades remain.
 
 The player's motion: the rail slides a bead at a time on
 `Motion.beadSlide` as the voice, Back, Next or a tap moves the hand, the

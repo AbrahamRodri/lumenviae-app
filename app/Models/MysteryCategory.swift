@@ -52,6 +52,18 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
         }
     }
 
+    /// The devotion's name with its article, one sentence per set, so a
+    /// translation gives each its own article
+    var devotionTitleWithArticle: String {
+        switch self {
+        case .joyful: return String(localized: "The Joyful Mysteries", comment: "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary")
+        case .sorrowful: return String(localized: "The Sorrowful Mysteries", comment: "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary")
+        case .glorious: return String(localized: "The Glorious Mysteries", comment: "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary")
+        case .luminous: return String(localized: "The Luminous Mysteries", comment: "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary")
+        case .sevenSorrows: return String(localized: "The Seven Sorrows of Mary", comment: "A set of mysteries' full name with its article: Home's featured card, and the title of the page after a finished Rosary")
+        }
+    }
+
     /// The label for one decade by position: "The First Joyful Mystery",
     /// or, for the chaplet, "The First Sorrow of Mary". Callers uppercase
     /// or trim the article as their surface needs.
