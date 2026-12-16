@@ -2,19 +2,22 @@
 //  ChantView.swift
 //  Lumen Viae
 //
-//  One chant on a page of its own, its Now Playing: the chant's painting
-//  at the head of the page, dissolving into it, its name in Latin and in
-//  English over it; then what is being sung, the score and the line with
-//  its English beneath when the chant's lines have been timed; the
-//  scrubber and three controls around the gold play, back and on by the
-//  line (or by ten seconds); and one quiet capsule of the tools used
-//  less, the line or the chant again, a slower pace, the singer and the
-//  reader taking turns, and a sleep timer. The words, favourite, a set,
-//  the score enlarged and the source stand in the ⋯ menu.
-//
-//  A scroll away: learning the chant by heart, as a card; the prayer the
-//  chant sings and its other settings, as the library's rows; the credit
-//  at the foot, as the recordings' licence asks.
+//  One chant on a page of its own, its Now Playing, on one screen with
+//  nothing to scroll to (Abraham, 16 Dec 2026: "should not need to scroll
+//  rid of the credits and the learn should be simple icon"): the chant's
+//  painting at the head of the page, dissolving into it, its Latin name
+//  over it, once; then the score, whole rows of it, gliding to the row
+//  being sung where the chant's lines have been placed on it (nothing is
+//  lit or dimmed: "Follow only, nothing lit"), and under it one line of
+//  English, the name's meaning at rest and the sung line's while it
+//  sounds; the scrubber and three controls around the gold play, back and
+//  on by the line (or by ten seconds); and one quiet capsule of the tools
+//  used less, the line or the chant again, a slower pace, the singer and
+//  the reader taking turns, a sleep timer, and learning it by heart. The
+//  words, favourite, a set, the score enlarged, the prayer the chant
+//  sings, its other settings, the source and its licence stand in the ⋯
+//  menu; the credit in words is on the library's page and in Sources &
+//  Credits.
 //
 //  Every line-by-line control stands only for a chant that has lines
 //  (`Chant.hasLines`). The rest step by ten seconds and repeat the whole
@@ -37,84 +40,48 @@ struct ChantView: View {
     @State private var showsSleep = false
     @State private var addingToSet = false
     @State private var practicing: Chant?
-    @State private var wordsUnderBar = false
     /// Where the bar ends, measured: the top safe area, which inside the
     /// navigation stack runs past the status bar to the bar's foot
     @State private var barFoot: CGFloat = 110
 
     private var shelf: ChantShelfStore
-    /// Opens scrolled to the foot, for a snapshot of what stands there
-    private let opensAtFoot: Bool
 
-    init(chantID: String, shelf: ChantShelfStore = .shared, opensAtFoot: Bool = false) {
+    init(chantID: String, shelf: ChantShelfStore = .shared) {
         self.chantID = chantID
         self.shelf = shelf
-        self.opensAtFoot = opensAtFoot
     }
 
     private var chant: Chant? { ChantCatalog.chant(chantID) }
 
-    /// How tall the painting hangs, from the top of the glass
-    static let heroHeight: CGFloat = 330
+    /// How far under the title's top the painting has dissolved away
+    static let heroFoot: CGFloat = 130
+
     /// Where the title begins, measured from the top of the glass, so it
-    /// stands on the painting's dissolving foot
-    static let titleTop: CGFloat = 200
+    /// stands on the painting's dissolving foot: as low as the page's
+    /// height leaves room for once everything under it has its place, so
+    /// a short phone gets a shorter painting and never a scroll
+    static func titleTop(pageHeight: CGFloat?) -> CGFloat {
+        guard let pageHeight else { return 200 }
+        return min(240, max(96, pageHeight - 560))
+    }
 
     var body: some View {
         ZStack {
             AppColors.appGradient.ignoresSafeArea()
 
             if let chant {
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        // The title gives the column its height; the
-                        // painting hangs behind it and takes no room, so
-                        // the score stands 22 points under the subtitle
-                        // however many lines the names take
-                        titleBlock(chant)
-                            .padding(.horizontal, 28)
-                            // Measured on the names themselves, before the
-                            // room above them: under the bar once they rise
-                            // past its foot
-                            .onGeometryChange(for: Bool.self) { proxy in
-                                proxy.frame(in: .global).minY < barFoot
-                            } action: { under in
-                                withAnimation(Motion.crossfade) { wordsUnderBar = under }
-                            }
-                            .padding(.top, Self.titleTop)
-                            .devotionalEntrance()
-
-                        scorePanel(chant)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 22)
-
-                        NowPlayingLine(chant: chant)
-                            .padding(.horizontal, 26)
-                            .padding(.top, 14)
-
-                        NowPlayingTransport(chant: chant)
-                            .padding(.horizontal, 22)
-                            .padding(.top, 18)
-
-                        NowPlayingTools(chant: chant, showSleep: { showsSleep = true })
-                            .padding(.top, 20)
-
-                        learnCard(chant)
-                            .padding(.horizontal, 22)
-                            .padding(.top, 32)
-
-                        doors(chant)
-                            .padding(.horizontal, 22)
-
-                        ChantCredit()
-                            .padding(.horizontal, 36)
-                            .padding(.top, 36)
-                            .padding(.bottom, 48)
+                GeometryReader { geo in
+                    // One screen. Only where the page cannot hold it all
+                    // (the largest text on the smallest phone) does it
+                    // scroll, rather than lose a control
+                    ViewThatFits(in: .vertical) {
+                        page(chant, size: geo.size, fills: true)
+                        ScrollView(showsIndicators: false) {
+                            page(chant, size: geo.size, fills: false)
+                        }
                     }
-                    .background(alignment: .top) { ChantHero(chant: chant) }
                 }
                 .ignoresSafeArea(edges: .top)
-                .defaultScrollAnchor(opensAtFoot ? .bottom : .top)
                 .overlay(alignment: .top) { barVeil }
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.safeAreaInsets.top
@@ -188,62 +155,105 @@ struct ChantView: View {
         #endif
     }
 
+    // MARK: - Page
+
+    /// The page top to bottom. The gaps between its parts take up what
+    /// the phone's height leaves, evenly, so nothing is crowded on a
+    /// short phone or stranded on a tall one.
+    private func page(_ chant: Chant, size: CGSize, fills: Bool) -> some View {
+        // The same place for the title whether the page fits or scrolls,
+        // so a page that tips over the edge mid-chant does not jump
+        let titleTop = Self.titleTop(pageHeight: size.height)
+        return VStack(spacing: 0) {
+            // The title gives the column its height; the painting hangs
+            // behind it and takes no room
+            titleBlock(chant)
+                .padding(.horizontal, 28)
+                .padding(.top, titleTop)
+                .devotionalEntrance()
+
+            Spacer(minLength: 14)
+
+            scorePanel(chant, width: max(0, size.width - 40))
+
+            Spacer(minLength: 10)
+
+            NowPlayingLine(chant: chant)
+                .padding(.horizontal, 26)
+
+            Spacer(minLength: 10)
+
+            NowPlayingTransport(chant: chant)
+                .padding(.horizontal, 22)
+
+            Spacer(minLength: 14)
+
+            NowPlayingTools(
+                chant: chant, shelf: shelf, showSleep: { showsSleep = true }, learn: { practicing = chant }
+            )
+            .padding(.bottom, 14)
+        }
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) { ChantHero(chant: chant, height: titleTop + Self.heroFoot) }
+    }
+
     // MARK: - Chrome
 
-    /// A veil under the status bar and the bar's Back and ⋯: light over
-    /// the painting at rest, and near opaque down past the bar once the
-    /// title travels under it, so no word of the page stands inside them
-    /// Both layers are sized from the bar's measured foot, so a phone with
-    /// a shorter or a taller bar gets the same veil, never a solid band
-    /// over words still in view below the bar.
+    /// A light veil under the status bar and the bar's Back and ⋯, so
+    /// both read over any painting. Sized from the bar's measured foot.
     private var barVeil: some View {
-        let veilHeight = barFoot + 60
-        return ZStack(alignment: .top) {
-            LinearGradient(
-                colors: [AppColors.background.opacity(0.55), AppColors.background.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: barFoot)
-
-            // Opaque to a little past the bar's foot, clear by 60 points
-            // past it
-            LinearGradient(
-                stops: [
-                    .init(color: AppColors.background.opacity(0.99), location: 0),
-                    .init(color: AppColors.background.opacity(0.99), location: (barFoot + 20) / veilHeight),
-                    .init(color: AppColors.background.opacity(0), location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: veilHeight)
-            .opacity(wordsUnderBar ? 1 : 0)
-        }
+        LinearGradient(
+            colors: [AppColors.background.opacity(0.55), AppColors.background.opacity(0)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .frame(height: barFoot)
         .ignoresSafeArea(edges: .top)
         .allowsHitTesting(false)
     }
 
     /// What the ⋯ menu holds, in its order: everything used less, in one
-    /// place. Stop Learning stands only while a step is under way.
+    /// place. Stop Learning stands only while a step is under way; the
+    /// prayer the chant sings and its other settings only where it has
+    /// them. The source and its licence close it: the adapted recordings
+    /// and scores are shared on the licence's terms, and the page that
+    /// plays them is where that is said, now that no credit stands at
+    /// its foot.
     enum MoreItem: Equatable {
         case favourite
         case addToSet
         case words
         case enlargeScore
+        case prayer
+        case otherSettings
         case stopLearning
         case source
+        case licence
 
-        static func items(stepUnderWay: Bool) -> [MoreItem] {
+        static func items(stepUnderWay: Bool, singsPrayer: Bool = false, hasOtherSettings: Bool = false) -> [MoreItem] {
             [.favourite, .addToSet, .words, .enlargeScore]
+                + (singsPrayer ? [.prayer] : [])
+                + (hasOtherSettings ? [.otherSettings] : [])
                 + (stepUnderWay ? [.stopLearning] : [])
-                + [.source]
+                + [.source, .licence]
+        }
+    }
+
+    /// The prayers the chant sings, as the Prayer Book has them
+    private func prayers(of chant: Chant) -> [BookPrayer] {
+        chant.prayerIDs.compactMap { id in
+            PrayerBook.prayer(id) ?? BookPrayer.bundled(id, origin: nil, note: nil)
         }
     }
 
     private func moreMenu(_ chant: Chant) -> some View {
-        Menu {
-            ForEach(MoreItem.items(stepUnderWay: shelf.step(of: chant.id) != nil), id: \.self) { item in
+        let items = MoreItem.items(
+            stepUnderWay: shelf.step(of: chant.id) != nil,
+            singsPrayer: !prayers(of: chant).isEmpty,
+            hasOtherSettings: !ChantCatalog.otherSettings(of: chant).isEmpty
+        )
+        return Menu {
+            ForEach(items, id: \.self) { item in
                 moreButton(item, chant: chant)
             }
         } label: {
@@ -287,6 +297,35 @@ struct ChantView: View {
             } label: {
                 Label("Enlarge the Sheet Music", systemImage: "arrow.up.left.and.arrow.down.right")
             }
+        case .prayer:
+            // The prayer the chant sings, in words
+            ForEach(prayers(of: chant), id: \.id) { prayer in
+                Button {
+                    router.push(.devotionPrayer(id: prayer.id))
+                } label: {
+                    Label(
+                        String(
+                            localized: "Read \(prayer.title)",
+                            comment: "Chant page, the more menu: opens the prayer this chant sings, named, in words"
+                        ),
+                        systemImage: "text.book.closed"
+                    )
+                }
+            }
+        case .otherSettings:
+            // The same chant to another melody
+            Menu {
+                ForEach(ChantCatalog.otherSettings(of: chant)) { other in
+                    Button(other.spokenNameAndSetting) {
+                        router.push(.chant(id: other.id))
+                    }
+                }
+            } label: {
+                Label(
+                    String(localized: "Also Sung", comment: "Chant page, the more menu: other musical settings of the same chant"),
+                    systemImage: "music.note.list"
+                )
+            }
         case .stopLearning:
             // A chant under way can be put down, and nothing then says it
             // was ever begun
@@ -298,6 +337,16 @@ struct ChantView: View {
         case .source:
             Link(destination: chant.sourceURL) {
                 Label("Open on Verbum Gloriae's Site", systemImage: "safari")
+            }
+        case .licence:
+            Link(destination: ChantCatalog.licenceURL) {
+                Label(
+                    String(
+                        localized: "Verbum Gloriae's Free Licence",
+                        comment: "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under"
+                    ),
+                    systemImage: "doc.text"
+                )
             }
         }
     }
@@ -324,9 +373,12 @@ struct ChantView: View {
                 }
             }
 
-            if let line = subtitle(chant) {
-                Text(line)
-                    .font(AppFonts.readingItalicFont(16))
+            // The melody, where the chant has more than one: the one
+            // thing the Latin name does not say. Its English stands once,
+            // under the score.
+            if let setting = chant.distinctSetting {
+                Text(setting)
+                    .font(AppFonts.readingItalicFont(15))
                     .foregroundColor(AppColors.cream.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -336,44 +388,16 @@ struct ChantView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func subtitle(_ chant: Chant) -> String? {
-        chant.subtitleLine
-    }
-
     // MARK: - Score
 
-    /// The score, unboxed: the part being sung when the lines say which,
-    /// the opening part otherwise, its foot dissolving, and beneath the
-    /// dissolve a small mark that says a tap enlarges it.
-    private func scorePanel(_ chant: Chant) -> some View {
+    /// The score, unboxed: whole rows of the part being sung, the row
+    /// sung at the top (`NowPlayingScore`). A tap enlarges it.
+    private func scorePanel(_ chant: Chant, width: CGFloat) -> some View {
         Button {
             showsScore = true
         } label: {
-            VStack(spacing: 2) {
-                NowPlayingScore(chant: chant)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 132, alignment: .top)
-                    .clipped()
-                    .mask(
-                        LinearGradient(
-                            stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black, location: 0.7),
-                                .init(color: .clear, location: 1)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                HStack {
-                    Spacer()
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.system(size: 13, weight: .light))
-                        .foregroundColor(AppColors.gold.opacity(0.75))
-                        .accessibilityHidden(true)
-                }
-            }
-            .contentShape(Rectangle())
+            NowPlayingScore(chant: chant, width: width)
+                .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel("The sheet music")
@@ -382,119 +406,32 @@ struct ChantView: View {
 
     // MARK: - Learn
 
-    /// The Learn card's words: what a tap does, and where the learner
-    /// stands. The three labels are the ones the page has always used.
+    /// Learn's words, as VoiceOver says its icon: what a tap does, and
+    /// where the learner stands. The three labels are the ones the page
+    /// has always used.
     static func learnWords(learned: Bool, step: ChantLearningStep?) -> (title: String, note: String) {
         if learned {
             return (
-                String(localized: "Practise again", comment: "Chant page, the Learn card's title once the chant is learned by heart"),
-                String(localized: "Learned", comment: "Chant page, the Learn card's note: the reader has marked this chant learned by heart")
+                String(localized: "Practise again", comment: "Chant page, Learn's label once the chant is learned by heart"),
+                String(localized: "Learned", comment: "Chant page, Learn's note: the reader has marked this chant learned by heart")
             )
         }
         if let step {
             return (
-                String(localized: "Continue learning", comment: "Chant page, the Learn card's title while a practice is under way"),
+                String(localized: "Continue learning", comment: "Chant page, Learn's label while a practice is under way"),
                 String(
                     localized: "Step \(step.rawValue) of 4 · \(step.title)",
-                    comment: "Chant page, the Learn card's note: which of the four practice steps the learner is on, then that step's name"
+                    comment: "Chant page, Learn's note: which of the four practice steps the learner is on, then that step's name"
                 )
             )
         }
         return (
-            String(localized: "Learn this chant", comment: "Chant page, the Learn card's title before any practice"),
+            String(localized: "Learn this chant", comment: "Chant page, Learn's label before any practice"),
             String(
                 localized: "Four steps: listen, read along, sing along, on your own",
-                comment: "Chant page, the Learn card's note naming the practice's four steps"
+                comment: "Chant page, Learn's note naming the practice's four steps"
             )
         )
-    }
-
-    private func learnCard(_ chant: Chant) -> some View {
-        let learned = shelf.isLearned(chant.id)
-        let step = shelf.step(of: chant.id)
-        let words = Self.learnWords(learned: learned, step: step)
-        return Button {
-            practicing = chant
-        } label: {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ChantStepBeads(step: step, learned: learned)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(words.title)
-                            .font(AppFonts.titleFont(16))
-                            .foregroundColor(AppColors.cream)
-                        Text(words.note)
-                            .font(AppFonts.readingItalicFont(14))
-                            .foregroundColor(AppColors.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                AppIcon("ph-caret-right", size: 13)
-                    .foregroundColor(AppColors.gold)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(AppColors.gold.opacity(0.28), lineWidth: AppLine.hairline)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 16))
-            // One label for the whole card, set on what the button draws
-            // so the button stays the one element: set on the button, the
-            // beads' own label was read as a second
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(words.title). \(words.note)")
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityHint("Opens a practice, step by step")
-    }
-
-    // MARK: - Doors
-
-    @ViewBuilder
-    private func doors(_ chant: Chant) -> some View {
-        let prayers = chant.prayerIDs.compactMap { id in
-            PrayerBook.prayer(id) ?? BookPrayer.bundled(id, origin: nil, note: nil)
-        }
-        let others = ChantCatalog.otherSettings(of: chant)
-
-        if !prayers.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                ChantSectionHeading(
-                    kicker: nil,
-                    title: String(localized: "The prayer it sings", comment: "Chant page, heading over the prayer whose words this chant sings"),
-                    titleSize: 17
-                )
-                VStack(spacing: 0) {
-                    ForEach(prayers, id: \.id) { prayer in
-                        ChantPrayerRow(prayer: prayer) {
-                            router.push(.devotionPrayer(id: prayer.id))
-                        }
-                    }
-                }
-            }
-            .padding(.top, 36)
-        }
-
-        if !others.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                ChantSectionHeading(
-                    kicker: nil,
-                    title: String(localized: "Also sung", comment: "Chant page, heading over other musical settings of the same chant"),
-                    titleSize: 17
-                )
-                VStack(spacing: 0) {
-                    ForEach(others) { other in
-                        ChantSongRow(chant: other, player: ChantPlayer.shared) {
-                            router.push(.chant(id: other.id))
-                        }
-                    }
-                }
-            }
-            .padding(.top, prayers.isEmpty ? 36 : 28)
-        }
     }
 }
 
@@ -526,12 +463,14 @@ struct BarControlGround<S: Shape>: ViewModifier {
 /// top of the glass and dissolving into the page beneath the title
 private struct ChantHero: View {
     let chant: Chant
+    /// How tall the painting hangs, from the top of the glass
+    let height: CGFloat
 
     var body: some View {
         let name = ChantCatalog.painting(for: chant)
         CachedAssetImage(name, focal: ChantThumbnail.focalPoint(for: name))
             .frame(maxWidth: .infinity)
-            .frame(height: ChantView.heroHeight)
+            .frame(height: height)
             .clipped()
             .mask(
                 LinearGradient(
@@ -549,91 +488,81 @@ private struct ChantHero: View {
     }
 }
 
-// MARK: - ChantPrayerRow
-
-/// The prayer a chant sings, as a row beside the library's song rows: its
-/// glyph where they hang a painting, its name over its Latin, a caret
-private struct ChantPrayerRow: View {
-    let prayer: BookPrayer
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: 12) {
-                AppIcon("ch-praying-hands", size: 20)
-                    .foregroundColor(AppColors.gold)
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
-                    )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(prayer.title)
-                        .font(AppFonts.readingFont(16.5))
-                        .foregroundColor(AppColors.cream)
-                        .lineLimit(1)
-                    if let latin = prayer.secondTitle {
-                        Text(latin)
-                            .font(AppFonts.readingItalicFont(13.5))
-                            .foregroundColor(AppColors.textSecondary)
-                            .lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 8)
-                AppIcon("ph-caret-right", size: 12)
-                    .foregroundColor(AppColors.gold)
-            }
-            .padding(.vertical, 9)
-            .frame(minHeight: 56)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(AppColors.gold.opacity(0.12))
-                .frame(height: AppLine.hairline)
-        }
-        .accessibilityHint("Opens the prayer in words")
-    }
-}
-
 // MARK: - NowPlayingScore
 
-/// The score part the line under the hand is engraved on — or the first,
-/// for a chant whose lines name no part
+/// The score following the voice: the part the line under the hand is
+/// engraved on, drawn at the window's width, and of it whole rows only,
+/// from the row being sung down. As the singing reaches a new row the
+/// score glides up to it. Nothing is lit or dimmed. A part whose rows
+/// are not known (a library from before they were served) shows its
+/// opening, its foot dissolving, as the page always did.
 private struct NowPlayingScore: View {
     let chant: Chant
+    let width: CGFloat
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var player = ChantPlayer.shared
 
-    init(chant: Chant) {
+    init(chant: Chant, width: CGFloat) {
         self.chant = chant
+        self.width = width
     }
 
+    /// The tallest the window stands
+    private static let limit: CGFloat = 132
+
     var body: some View {
-        let index = player.holds(chant) ? (player.currentLine?.part ?? 0) : 0
-        let part = chant.score.indices.contains(index) ? chant.score[index] : chant.score.first
+        let place = chant.scorePlace(atLine: player.holds(chant) ? player.lineIndex : nil)
+        let part = chant.score.indices.contains(place.part) ? chant.score[place.part] : chant.score.first
+        let partHeight = part.map { width / max($0.aspectRatio, 0.01) } ?? 0
+        let ends = part?.systemEnds ?? []
+        let room = ChantScoreWindow.room(ends: ends, partHeight: partHeight, limit: Self.limit)
+        let window = ChantScoreWindow.over(ends: ends, system: place.system, partHeight: partHeight, room: room)
+
         ZStack(alignment: .top) {
             if let part {
                 // Drawn at the window's full width and its own height, so a
                 // tall score is cut by the window rather than shrunk to fit
                 // inside it
                 ChantScoreImage(part: part)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: width, height: partHeight)
+                    .offset(y: -(window?.top ?? 0))
                     .id(part.file)
                     .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(width: width, height: room, alignment: .top)
+        .mask(alignment: .top) {
+            if let window {
+                // Whole rows: the window ends where a row does
+                Rectangle().frame(height: window.height)
+            } else {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.7),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        }
+        .clipped()
+        .animation(reduceMotion ? nil : Motion.decadeTurn, value: window)
         .animation(Motion.crossfade, value: part?.file)
     }
 }
 
 // MARK: - NowPlayingLine
 
-/// The line being sung, the Latin over its English, crossfading whole
-/// as the next comes; or, for a chant whose lines have not been timed,
-/// when it is sung. The reader's turn, while it lasts, is said here.
+/// One line under the score: at rest the name's meaning, in English,
+/// said once on the page; while the chant sounds, the English of the
+/// line being sung, crossfading whole as the next comes. The Latin is
+/// on the score above, so it is set here only where it is not: a line
+/// engraved nowhere, a score whose rows are not known, or a reader who
+/// asked for the Latin alone. A chant whose lines have not been timed
+/// says when it is sung. The reader's turn, while it lasts, is said here.
 private struct NowPlayingLine: View {
     let chant: Chant
 
@@ -645,35 +574,49 @@ private struct NowPlayingLine: View {
     }
 
     var body: some View {
-        let line = chant.hasLines
-            ? (player.holds(chant) ? player.currentLine : chant.lines.first)
-            : nil
+        let line = chant.hasLines && player.holds(chant) ? player.currentLine : nil
 
         VStack(spacing: 14) {
             lineSlot(line)
-            // The reader's turn stands under the line it asks for
-            if let turn = player.turn, player.holds(chant) {
-                ChantYourTurn(turn: turn)
-                    .transition(.opacity)
+            // The reader's turn stands under the line it asks for. While
+            // turns are being taken its room is kept between them too, so
+            // the score and the controls stay where they are as it comes
+            // and goes
+            if player.holds(chant), player.turn != nil || player.lineEnd == .takeTurns {
+                ZStack {
+                    if let turn = player.turn {
+                        ChantYourTurn(turn: turn)
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 56)
             }
         }
         .animation(Motion.crossfade, value: player.turn)
     }
 
+    /// Whether the line's Latin can be read off the score's window
+    private func scoreShows(_ line: ChantLine) -> Bool {
+        guard line.system != nil else { return false }
+        let part = line.part ?? 0
+        return chant.score.indices.contains(part) && !chant.score[part].systemEnds.isEmpty
+    }
+
     private func lineSlot(_ line: ChantLine?) -> some View {
         ZStack {
             if let line {
+                let latin = shelf.words.showsLatin && (!shelf.words.showsEnglish || !scoreShows(line))
                 VStack(spacing: 5) {
-                    if shelf.words.showsLatin {
+                    if latin {
                         Text(line.latin)
-                            .font(AppFonts.readingFont(21))
+                            .font(AppFonts.readingFont(20))
                             .foregroundColor(AppColors.goldLight)
                             .lineSpacing(3)
                     }
                     if shelf.words.showsEnglish {
                         Text(line.english)
-                            .font(AppFonts.readingItalicFont(16))
-                            .foregroundColor(AppColors.cream.opacity(0.72))
+                            .font(AppFonts.readingItalicFont(17))
+                            .foregroundColor(AppColors.cream.opacity(0.78))
                     }
                 }
                 .multilineTextAlignment(.center)
@@ -682,15 +625,16 @@ private struct NowPlayingLine: View {
                 .transition(.opacity)
                 .accessibilityElement(children: .combine)
             } else {
-                Text(chant.detail)
-                    .font(AppFonts.readingItalicFont(16.5))
-                    .foregroundColor(AppColors.cream.opacity(0.8))
+                Text(chant.secondTitle ?? chant.detail)
+                    .font(AppFonts.readingItalicFont(17))
+                    .foregroundColor(AppColors.cream.opacity(0.78))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: chant.hasLines ? 76 : 0)
+        .frame(maxWidth: .infinity, minHeight: 48)
         .animation(Motion.words, value: line)
     }
 }
@@ -770,12 +714,6 @@ private struct NowPlayingTransport: View {
                     Text(ChantPlayer.clock(elapsed))
                         .contentTransition(.chantCount(reduceMotion: reduceMotion))
                     Spacer()
-                    if lines {
-                        Text("Line \((holds ? player.lineIndex ?? 0 : 0) + 1) of \(chant.lines.count)")
-                            .font(AppFonts.readingItalicFont(13))
-                            .contentTransition(.chantCount(reduceMotion: reduceMotion))
-                        Spacer()
-                    }
                     Text(ChantPlayer.clock(total))
                 }
                 .font(AppFonts.labelFont(9))
@@ -849,16 +787,24 @@ private struct NowPlayingTransport: View {
 
 /// The tools used less, in one quiet capsule under the transport: the
 /// line (or the chant) again, the slower pace, taking turns with the
-/// singer, and the sleep timer. Each a button of its own to VoiceOver.
+/// singer, the sleep timer, and learning the chant by heart. Each a
+/// button of its own to VoiceOver.
 struct NowPlayingTools: View {
     let chant: Chant
     let showSleep: () -> Void
+    let learn: () -> Void
 
     private var player = ChantPlayer.shared
+    private var shelf: ChantShelfStore
 
-    init(chant: Chant, showSleep: @escaping () -> Void) {
+    init(
+        chant: Chant, shelf: ChantShelfStore = .shared,
+        showSleep: @escaping () -> Void, learn: @escaping () -> Void
+    ) {
         self.chant = chant
+        self.shelf = shelf
         self.showSleep = showSleep
+        self.learn = learn
     }
 
     enum Tool: Equatable {
@@ -866,12 +812,13 @@ struct NowPlayingTools: View {
         case speed
         case takeTurns
         case sleep
+        case learn
     }
 
     /// The capsule's tools, in order. Taking turns asks for the chant's
     /// lines, so it stands only where they are timed.
     static func tools(for chant: Chant) -> [Tool] {
-        chant.hasLines ? [.again, .speed, .takeTurns, .sleep] : [.again, .speed, .sleep]
+        chant.hasLines ? [.again, .speed, .takeTurns, .sleep, .learn] : [.again, .speed, .sleep, .learn]
     }
 
     var body: some View {
@@ -882,6 +829,7 @@ struct NowPlayingTools: View {
                 case .speed: speedButton
                 case .takeTurns: takeTurnsButton
                 case .sleep: sleepButton
+                case .learn: learnButton
                 }
             }
         }
@@ -961,12 +909,38 @@ struct NowPlayingTools: View {
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 
+    /// Learning the chant by heart: one glyph, lit once it is learned,
+    /// with a small bead under it while a practice is under way
+    private var learnButton: some View {
+        let learned = shelf.isLearned(chant.id)
+        let step = shelf.step(of: chant.id)
+        let words = ChantView.learnWords(learned: learned, step: step)
+        return Button(action: learn) {
+            segment(isOn: learned) {
+                AppIcon("ph-graduation-cap", size: 20)
+                    .overlay(alignment: .bottom) {
+                        if step != nil && !learned {
+                            Circle()
+                                .fill(AppColors.goldLight)
+                                .frame(width: 4, height: 4)
+                                .offset(y: 8)
+                        }
+                    }
+            }
+        }
+        .buttonStyle(QuietGlyphButtonStyle())
+        .accessibilityLabel(words.title)
+        .accessibilityValue(words.note)
+        .accessibilityHint("Opens a practice, step by step")
+        .accessibilityAddTraits(learned ? [.isSelected] : [])
+    }
+
     /// One segment: a 44-point touch, lit on a wash of gold while on,
     /// never filled
     private func segment(isOn: Bool, @ViewBuilder content: () -> some View) -> some View {
         content()
             .foregroundColor(isOn ? AppColors.goldLight : AppColors.gold)
-            .frame(minWidth: 52, minHeight: 44)
+            .frame(minWidth: 50, minHeight: 44)
             .padding(.horizontal, 2)
             .background(Capsule().fill(AppColors.gold.opacity(isOn ? 0.15 : 0)))
             .contentShape(Capsule())

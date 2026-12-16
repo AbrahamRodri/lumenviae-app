@@ -72,7 +72,7 @@ GENERATORS = [
     Generator(
         "chants",
         inputs=["Tools/Chants/generate.py", "Tools/Chants/chants.json", "Tools/ChantLines/*.json",
-                "app/Resources/Library/chant_library.json"],
+                "Tools/ChantLines/places/*.json", "app/Resources/Library/chant_library.json"],
         outputs=[],
         steps=[["python3", "Tools/Chants/generate.py", "--check"]],
         regenerate="python3 Tools/Chants/generate.py --text-only, take out/chant_library.json to the server, "

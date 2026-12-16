@@ -5719,17 +5719,6 @@
         }
       }
     },
-    "Also sung" : {
-      "comment" : "Chant page, heading over other musical settings of the same chant",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otras melodías"
-          }
-        }
-      }
-    },
     "Also what a tap on the Pray button does" : {
       "localizations" : {
         "es" : {
@@ -13693,22 +13682,6 @@
         }
       }
     },
-    "Line %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Line %1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Línea %1$lld de %2$lld"
-          }
-        }
-      }
-    },
     "Line by line" : {
       "comment" : "The Mass layout choice: each Latin line with its English under it",
       "localizations" : {
@@ -13878,16 +13851,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando el canto"
-          }
-        }
-      }
-    },
-    "Loading the reading" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargando la lectura"
           }
         }
       }
@@ -17092,16 +17055,6 @@
         }
       }
     },
-    "Opens the prayer in words" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre la oración en texto"
-          }
-        }
-      }
-    },
     "Opens the publisher's page" : {
       "comment" : "VoiceOver: a novena's credit line, which opens the page its words were printed on",
       "localizations" : {
@@ -17763,16 +17716,6 @@
       }
     },
     "Pause the reading" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pausar la lectura"
-          }
-        }
-      }
-    },
-    "Pause the reading" : {
       "comment" : "VoiceOver, book reader: pauses the recording\nVoiceOver, the reading's player: pauses the recording",
       "localizations" : {
         "es" : {
@@ -18090,6 +18033,7 @@
       }
     },
     "Play the reading" : {
+      "comment" : "VoiceOver, the reading's player: plays the recording",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18106,17 +18050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar la línea otra vez"
-          }
-        }
-      }
-    },
-    "Play the reading" : {
-      "comment" : "VoiceOver, the reading's player: plays the recording",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir la lectura"
           }
         }
       }
@@ -19390,17 +19323,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cita: %1$@. %2$@"
-          }
-        }
-      }
-    },
-    "READ THE LICENCE" : {
-      "comment" : "Chant credit: link to the chant recordings' copyleft licence, in small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LEER LA LICENCIA"
           }
         }
       }
@@ -21470,17 +21392,6 @@
         }
       }
     },
-    "Shared under Verbum Gloriae's free licence, a copyleft licence. Our copies are compressed and recoloured, and they carry the same licence." : {
-      "comment" : "Chant page: the note on the recordings' licence, under the credit",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartido bajo la licencia libre de Verbum Gloriae, una licencia copyleft. Nuestras copias están comprimidas y recoloreadas, y llevan la misma licencia."
-          }
-        }
-      }
-    },
     "She has all the time in the world for you." : {
       "comment" : "Daily prayer reminder notification for readers wanting to grow closer to Mary: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {
@@ -21569,7 +21480,7 @@
       }
     },
     "Show words and beads" : {
-      "comment" : "The Rosary's player, text sheet: switch that shows the prayer's words and the beads at the edge",
+      "comment" : "A meditation set's page, its settings card: the switch for the player's words and beads",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21669,17 +21580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar la partitura"
-          }
-        }
-      }
-    },
-    "Show words and beads" : {
-      "comment" : "A meditation set's page, its settings card: the switch for the player's words and beads",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar palabras y cuentas"
           }
         }
       }
@@ -25687,17 +25587,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El poema que se canta en la Misa de difuntos."
-          }
-        }
-      }
-    },
-    "The prayer it sings" : {
-      "comment" : "Chant page, heading over the prayer whose words this chant sings",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La oración que canta"
           }
         }
       }
@@ -31321,6 +31210,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regina Caeli"
+          }
+        }
+      }
+    },
+    "Read %@" : {
+      "comment" : "Chant page, the more menu: opens the prayer this chant sings, named, in words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer %@"
+          }
+        }
+      }
+    },
+    "Also Sung" : {
+      "comment" : "Chant page, the more menu: other musical settings of the same chant",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras melodías"
+          }
+        }
+      }
+    },
+    "Verbum Gloriae's Free Licence" : {
+      "comment" : "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La licencia libre de Verbum Gloriae"
           }
         }
       }
