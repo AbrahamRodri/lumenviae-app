@@ -347,14 +347,18 @@ private struct ChantShelf: View {
                                     let showsSetting = ChantBrowseScope.rowSaysSetting(
                                         of: chant, under: [scope.title, part.title, part.note]
                                     )
+                                    let place = ChantMelodyPlace.of(number, in: partChants)
                                     if numbered {
                                         ChantNumberedRow(
-                                            number: number + 1, chant: chant, showsSetting: showsSetting, player: player
+                                            number: number + 1, chant: chant, showsSetting: showsSetting,
+                                            place: place, player: player
                                         ) {
                                             open(chant)
                                         }
                                     } else {
-                                        ChantPaintedRow(chant: chant, showsSetting: showsSetting, player: player) {
+                                        ChantPaintedRow(
+                                            chant: chant, showsSetting: showsSetting, place: place, player: player
+                                        ) {
                                             open(chant)
                                         }
                                     }
@@ -560,35 +564,34 @@ private struct ChantShelfPlayAll: View {
 
 // MARK: - Rows
 
-/// A chant's Latin name, lit while it sounds, and the melody's badge
-/// beside it where the shelf holds more than one. A setting too long for
-/// a badge is a line under the name.
+/// A chant's Latin name, lit while it sounds, and its setting under it
+/// where the shelf holds more than one; under the name its melodies
+/// share, the melody alone
 private struct ChantShelfNames: View {
     let chant: Chant
     let showsSetting: Bool
+    var place: ChantMelodyPlace = .alone
     let sounding: Bool
 
+    private var melody: String? { place == .alone ? nil : chant.melody }
+
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(chant.latinTitle)
-                    .font(AppFonts.readingFont(16.5))
-                    .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(melody ?? chant.latinTitle)
+                .font(melody == nil ? AppFonts.readingFont(16.5) : AppFonts.readingItalicFont(15.5))
+                .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .animation(Motion.crossfade, value: sounding)
+            if melody == nil, showsSetting, let line = chant.rowLine {
+                Text(line)
+                    .font(AppFonts.readingItalicFont(13.5))
+                    .foregroundColor(AppColors.textSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .animation(Motion.crossfade, value: sounding)
-                if showsSetting, let line = chant.rowLine {
-                    Text(line)
-                        .font(AppFonts.readingItalicFont(13.5))
-                        .foregroundColor(AppColors.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if showsSetting { ChantMelodyBadge(chant: chant) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// What VoiceOver says after the Latin name: the second title, and
@@ -620,14 +623,33 @@ private struct ChantShelfLength: View {
 private struct ChantPaintedRow: View {
     let chant: Chant
     let showsSetting: Bool
+    var place: ChantMelodyPlace = .alone
     let player: ChantPlayer
     let open: () -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if place == .first {
+                HStack(spacing: 12) {
+                    ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 46, radius: 8)
+                    ChantMelodyHead(chant: chant)
+                        .padding(.top, -12)
+                }
+                .padding(.top, 9)
+            }
+            line
+        }
+    }
+
+    private var line: some View {
         let sounding = player.isPlaying(chant)
-        HStack(spacing: 12) {
+        return HStack(spacing: 12) {
             ZStack {
-                ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 46, radius: 8)
+                if place == .alone {
+                    ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 46, radius: 8)
+                } else {
+                    Color.clear.frame(width: 46, height: 30)
+                }
                 ChantPlayDisc(
                     isPlaying: sounding,
                     isLoading: player.current.id == chant.id && player.isLoading,
@@ -640,11 +662,11 @@ private struct ChantPaintedRow: View {
 
             Button(action: open) {
                 HStack(spacing: 10) {
-                    ChantShelfNames(chant: chant, showsSetting: showsSetting, sounding: sounding)
+                    ChantShelfNames(chant: chant, showsSetting: showsSetting, place: place, sounding: sounding)
                     ChantShelfLength(chant: chant, sounding: sounding)
                 }
-                .padding(.vertical, 9)
-                .frame(minHeight: 56)
+                .padding(.vertical, place == .alone ? 9 : 4)
+                .frame(minHeight: place == .alone ? 56 : 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -664,12 +686,23 @@ private struct ChantNumberedRow: View {
     let number: Int
     let chant: Chant
     let showsSetting: Bool
+    var place: ChantMelodyPlace = .alone
     let player: ChantPlayer
     let open: () -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if place == .first {
+                ChantMelodyHead(chant: chant)
+                    .padding(.leading, 36)
+            }
+            line
+        }
+    }
+
+    private var line: some View {
         let sounding = player.isPlaying(chant)
-        HStack(spacing: 12) {
+        return HStack(spacing: 12) {
             Button(action: open) {
                 HStack(spacing: 12) {
                     Text("\(number)")
@@ -677,11 +710,11 @@ private struct ChantNumberedRow: View {
                         .foregroundColor(sounding ? AppColors.goldLight : AppColors.textSecondary)
                         .monospacedDigit()
                         .frame(width: 24)
-                    ChantShelfNames(chant: chant, showsSetting: showsSetting, sounding: sounding)
+                    ChantShelfNames(chant: chant, showsSetting: showsSetting, place: place, sounding: sounding)
                     ChantShelfLength(chant: chant, sounding: sounding)
                 }
-                .padding(.vertical, 11)
-                .frame(minHeight: 56)
+                .padding(.vertical, place == .alone ? 11 : 4)
+                .frame(minHeight: place == .alone ? 56 : 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

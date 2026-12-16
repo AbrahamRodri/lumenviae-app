@@ -36,6 +36,8 @@ struct ChantLibraryRow: View {
     /// The line under the names, when the board says something of its
     /// own there ("for Easter", "Corpus Christi")
     var note: String? = nil
+    /// Where it stands among the melodies of one chant
+    var place: ChantMelodyPlace = .alone
     let open: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -48,6 +50,16 @@ struct ChantLibraryRow: View {
     private var lengthBelow: Bool { dynamicTypeSize >= .accessibility1 }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if place == .first { ChantMelodyHead(chant: chant) }
+            line
+        }
+    }
+
+    /// Under the name its melodies share, the row is the melody
+    private var melody: String? { place == .alone ? nil : chant.melody }
+
+    private var line: some View {
         HStack(spacing: 12) {
             ChantPlayDisc(
                 isPlaying: sounding,
@@ -61,8 +73,8 @@ struct ChantLibraryRow: View {
             Button(action: open) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(chant.latinTitle)
-                            .font(AppFonts.readingFont(17))
+                        Text(melody ?? chant.latinTitle)
+                            .font(melody == nil ? AppFonts.readingFont(17) : AppFonts.readingItalicFont(15.5))
                             .foregroundColor(sounding ? AppColors.goldLight : AppColors.cream.opacity(0.94))
                             .fixedSize(horizontal: false, vertical: true)
                             .animation(Motion.crossfade, value: sounding)
@@ -78,8 +90,6 @@ struct ChantLibraryRow: View {
                     }
 
                     Spacer(minLength: 8)
-
-                    if note == nil { ChantMelodyBadge(chant: chant) }
 
                     if !lengthBelow { length }
 
@@ -115,34 +125,25 @@ struct ChantLibraryRow: View {
     }
 
     private var subtitle: String? {
-        note ?? chant.rowLine
+        melody == nil ? note ?? chant.rowLine : nil
     }
 }
 
-// MARK: - Melody badge
+// MARK: - Melodies under one name
 
-/// SIMPLE outlined, SOLEMN filled: which melody a row sings, where one
-/// name stands on two rows (Abraham, 16 Dec 2026: "need an easier way to
-/// see that solemn and simple distinguish"). Nothing where the chant has
-/// one melody.
-struct ChantMelodyBadge: View {
+/// The name the melodies of one chant share, standing once over their
+/// rows
+struct ChantMelodyHead: View {
     let chant: Chant
 
     var body: some View {
-        if let name = chant.melodyBadge {
-            let solemn = chant.isSolemnMelody
-            Text(name.uppercased())
-                .font(AppFonts.labelFont(9))
-                .tracking(1.4)
-                .foregroundColor(solemn ? AppColors.background : AppColors.gold)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(solemn ? AppColors.gold : Color.clear))
-                .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.6), lineWidth: AppLine.hairline))
-                .accessibilityHidden(true)
-        }
+        Text(chant.latinTitle)
+            .font(AppFonts.readingFont(17))
+            .foregroundColor(AppColors.cream.opacity(0.94))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

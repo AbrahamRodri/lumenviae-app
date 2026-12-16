@@ -481,7 +481,6 @@ struct ChantSongRow: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    ChantMelodyBadge(chant: chant)
                     if sounding {
                         ChantSoundingBars()
                     } else {
