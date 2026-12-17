@@ -139,7 +139,8 @@ struct ChantSidewaysScore: View {
 
                 Spacer(minLength: 6)
 
-                rows(width: size.width, room: max(80, size.height - 150))
+                // Inside the side room, so the island never covers the clef
+                rows(width: size.width - Self.sideInset * 2, room: max(80, size.height - 150))
 
                 Spacer(minLength: 8)
 
