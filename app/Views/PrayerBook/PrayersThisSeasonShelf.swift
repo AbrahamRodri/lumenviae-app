@@ -69,9 +69,10 @@ struct PrayersSeasonCard: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            // Clear of the face, which the words run up to but not over
-            .frame(maxWidth: 240, alignment: .leading)
-            .padding(.horizontal, 18)
+            // Clear of the face on the narrowest phone: the words stop
+            // where the painting is still mostly dissolved
+            .padding(.leading, 18)
+            .padding(.trailing, 18 + Self.paintingWidth * 0.55)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .leading)
             .background(alignment: .trailing) {
@@ -81,7 +82,7 @@ struct PrayersSeasonCard: View {
                         .scaleEffect(shown || reduceMotion ? 1 : 1.06, anchor: .trailing)
                         .animation(reduceMotion ? nil : Motion.paintingSettles, value: shown)
                         .opacity(shown ? 1 : 0)
-                        .animation(reduceMotion ? .easeOut(duration: 0.3) : Motion.paintingSettlesFade, value: shown)
+                        .animation(reduceMotion ? Motion.words : Motion.paintingSettlesFade, value: shown)
                         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .trailing)
                 }
                 .accessibilityHidden(true)
@@ -97,9 +98,9 @@ struct PrayersSeasonCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text([prayer.listTitle, note].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityAddTraits(.isButton)
-        // Once each time the tab shows it; with Reduce Motion, the fade alone
+        // Once, the first time the page shows it; with Reduce Motion, the
+        // fade alone
         .onAppear { shown = true }
-        .onDisappear { shown = false }
     }
 }
 
