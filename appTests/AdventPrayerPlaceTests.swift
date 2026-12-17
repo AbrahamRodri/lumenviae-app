@@ -97,13 +97,17 @@ struct AdventPrayerPlaceTests {
             == "December 21")
     }
 
-    @Test func theWreathCardReadsThisSundaysCollectOnSundayAndItsEve() throws {
-        let wreath = AdventPrayerPlace.wreathID
-        #expect(PrayersThisSeasonShelf.action(for: wreath, on: try day(2026, 11, 28)) == "Read this Sunday's collect")
-        #expect(PrayersThisSeasonShelf.action(for: wreath, on: try day(2026, 11, 29)) == "Read this Sunday's collect")
-        #expect(PrayersThisSeasonShelf.action(for: wreath, on: try day(2026, 12, 2)) == "Read this week's collect")
-        #expect(PrayersThisSeasonShelf.action(for: AdventPrayerPlace.antiphonsID, on: try day(2026, 12, 21))
-            == "Read today's antiphon")
+    @Test func theAntiphonsLineIsTodaysAntiphonByItsOpeningWords() throws {
+        let antiphons = try stanzas(AdventPrayerPlace.antiphonsID, .english)
+        let expected = [17: "O Wisdom", 18: "O Adonai", 19: "O Root of Jesse", 20: "O Key of David", 23: "O Emmanuel"]
+        for (date, words) in expected {
+            #expect(AdventPrayerPlace.shelfNote(of: AdventPrayerPlace.antiphonsID, in: antiphons, on: try day(2026, 12, date))
+                == words)
+        }
+        // The wreath's line is today's part, as the book prints it
+        let wreath = try stanzas(AdventPrayerPlace.wreathID, .english)
+        #expect(AdventPrayerPlace.shelfNote(of: AdventPrayerPlace.wreathID, in: wreath, on: try day(2026, 12, 13))
+            == "The Third Sunday of Advent")
     }
 
     @Test func anyOtherPrayerOpensAtTheTop() throws {

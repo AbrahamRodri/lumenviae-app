@@ -83,6 +83,13 @@ struct AccountView: View {
                             // stands in the player's playback sheet, so a
                             // Rosary need not be left to change it
                             NarrationVoiceRow()
+
+                            Divider()
+                                .background(AppColors.gold.opacity(0.2))
+
+                            // The music beneath the Rosary said aloud. The
+                            // same choice stands in the player's Voice sheet
+                            BackgroundMusicRow()
                         }
                     }
                     .padding(.top, 30)
@@ -1091,6 +1098,43 @@ struct PrayerLanguageRow: View {
     /// What a language is called here: the one name onboarding uses too
     static func displayName(of language: PrayerLanguage) -> String {
         language.displayName
+    }
+}
+
+// MARK: - Music Row
+
+/// The music beneath the Rosary said aloud (`BackgroundMusic`), the same
+/// capsules the player's Voice sheet shows
+struct BackgroundMusicRow: View {
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 16) {
+                AppIcon("ph-music-note", size: 18)
+                    .foregroundColor(AppColors.textSecondary)
+                    .frame(width: 24)
+
+                Text(String(localized: "Music", comment: "Settings: the row choosing the music played beneath the Rosary said aloud"))
+                    .font(AppFonts.bodyFont(16))
+                    .foregroundColor(AppColors.cream)
+
+                Spacer()
+            }
+
+            Text(String(
+                localized: "Quiet music beneath the Rosary said aloud.",
+                comment: "Settings: the line under Music, saying what it is"
+            ))
+            .font(AppFonts.italicFont(13))
+            .foregroundColor(AppColors.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 40)
+
+            BackgroundMusicChoice()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
     }
 }
 

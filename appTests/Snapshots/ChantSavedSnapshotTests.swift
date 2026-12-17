@@ -82,12 +82,13 @@ struct ChantSavedSnapshotTests {
         ScreenSnapshot.assertScreen(page(.favorites, shelf: shelf("favourites")), named: "chant-saved-favourites")
     }
 
-    @Test func startsOnLearned() {
+    // Learned's shelf is put away with learning (`ArchivedPages.chantLearning`)
+    @Test(.enabled(if: !ArchivedPages.chantLearning)) func startsOnLearned() {
         ScreenSnapshot.assertScreen(page(.learned, shelf: shelf("learned")), named: "chant-saved-learned")
     }
 
     /// No shelf named, Favourites empty: the page opens on Learned
-    @Test func learnedWhenNoFavourites() {
+    @Test(.enabled(if: !ArchivedPages.chantLearning)) func learnedWhenNoFavourites() {
         let view = page(nil, shelf: shelf("noFavourites", favorites: false))
         ScreenSnapshot.assertScreen(view, named: "chant-saved-no-favourites")
     }

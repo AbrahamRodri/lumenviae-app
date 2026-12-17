@@ -1023,6 +1023,12 @@ TEXTS = [
          detail="The Hours of Prayer, fetched when opened", source="divinumofficium.com, MIT licence, by way of Lumen Viae's own server", licence="MIT"),
     dict(title="Gregorian chant: recordings and scores", maker="Verbum Gloriae (verbumgloriae.es)",
          detail="The Chant Library's 104 recordings and their scores", source="verbumgloriae.es, copyleft licence", licence="Copyleft (share alike, no attribution required)"),
+    # The music beneath the Rosary said aloud (Abraham, 16 Dec 2026: "piano and
+    # strings 20db and soft pad 18db no dip"), credited as incompetech asks;
+    # each file is looped with its seam crossfaded, which CC BY asks us to say
+    dict(title="Music beneath the Rosary", maker="Kevin MacLeod (incompetech.com)",
+         detail="\"Immersed\" (Piano and Strings) and \"Soaring\" (Soft Pad), looped for the Rosary said aloud",
+         source="incompetech.com, Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0)", licence="CC BY 4.0"),
     # Credited by source, not called public domain as a whole: several
     # novenas are modern publishers' texts, used with their credit under
     # each prayer (product-research's credits audit, 15 Nov 2026)

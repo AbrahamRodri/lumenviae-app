@@ -117,6 +117,44 @@ struct ChantScoreWindow: Equatable {
         return ChantScoreWindow(top: top, height: min(ends[last] * partHeight - top, room))
     }
 
+    /// The one row `system` of a part drawn `partHeight` tall, whole,
+    /// for the score turned sideways (`ChantSidewaysScore`). Nil for a
+    /// part whose rows are not known.
+    static func row(ends: [CGFloat], system: Int, partHeight: CGFloat) -> ChantScoreWindow? {
+        guard !ends.isEmpty, partHeight > 0 else { return nil }
+        let row = min(max(system, 0), ends.count - 1)
+        let top = (row == 0 ? 0 : ends[row - 1]) * partHeight
+        return ChantScoreWindow(top: top, height: ends[row] * partHeight - top)
+    }
+
+    /// Row `system` and the row after it, where the part has one, for the
+    /// score turned sideways: the sung row on top and the next arriving
+    /// under it. `rows` is how many it holds, 1 on the part's last row.
+    static func rowAndNext(ends: [CGFloat], system: Int, partHeight: CGFloat) -> (window: ChantScoreWindow, rows: Int)? {
+        guard !ends.isEmpty, partHeight > 0 else { return nil }
+        let row = min(max(system, 0), ends.count - 1)
+        let last = min(row + 1, ends.count - 1)
+        let top = (row == 0 ? 0 : ends[row - 1]) * partHeight
+        return (ChantScoreWindow(top: top, height: ends[last] * partHeight - top), last - row + 1)
+    }
+
+    /// The share of a part's height that rows `system` through `system +
+    /// count - 1` take, 1 for a part whose rows are not known
+    static func rowsShare(ends: [CGFloat], system: Int, count: Int) -> CGFloat {
+        guard !ends.isEmpty else { return 1 }
+        let row = min(max(system, 0), ends.count - 1)
+        let last = min(row + max(count, 1) - 1, ends.count - 1)
+        return max(ends[last] - (row == 0 ? 0 : ends[row - 1]), 0.01)
+    }
+
+    /// The share of a part's height that row `system` takes, 1 for a part
+    /// whose rows are not known
+    static func rowShare(ends: [CGFloat], system: Int) -> CGFloat {
+        guard !ends.isEmpty else { return 1 }
+        let row = min(max(system, 0), ends.count - 1)
+        return max(ends[row] - (row == 0 ? 0 : ends[row - 1]), 0.01)
+    }
+
     /// The room a part's window asks for: two rows of the usual height,
     /// so the row sung and the one to come both show, within `limit`
     static func room(ends: [CGFloat], partHeight: CGFloat, limit: CGFloat) -> CGFloat {

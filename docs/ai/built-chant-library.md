@@ -61,7 +61,8 @@
   recordings" with the glass beside them, the Prayers page's head
   (`PageSearchHead`), set in the page under the bar, the glass opening
   the app's one search with chants leading. Then, 40 points apart: six tiles, two by three — the chant
-  sounding or sung last (Learned until anything has been), Your
+  sounding or sung last (until anything has been, Learned, or tonight's
+  song to Mary while learning is put away), Your
   favourites, A Sung Rosary, Adoration and Blessing, the Mass of the
   Angels, Before Bed; PLAYED LATELY, the last three as a song list (painting,
   names, length, and moving bars, `ChantSoundingBars`, on the one
@@ -209,7 +210,8 @@
   the shelf shown hangs at the head and dissolves into the page (an empty
   shelf's own painting until something is kept); under it a pill of two
   halves, Favourites | Learned with their counts (`ChantShelfSwitch`),
-  the tile's shelf lit (`ChantSavedShelf.shown`); the shelf as the
+  the tile's shelf lit (`ChantSavedShelf.shown`), and while learning is
+  put away no pill and Favourites alone; the shelf as the
   library's song rows with a play disc laid over each row's painting, or, empty, a faded
   painting and one line; Your sets as square covers ending on a dashed
   New set (`ChantSavedSetCover`, `ChantNewSetCover`, "+ NEW SET" in the
@@ -305,14 +307,42 @@
   who chose the Latin alone); the scrubber with its two times; three
   controls, back, the gold play and forward; and one quiet hairline
   capsule of the tools used less (`NowPlayingTools`): repeat, speed
-  (1× | ¾×), Take turns (two arrows passing, since nothing listens;
-  timed chants only), the sleep timer (`ChantSleepSheet`) and Learn, a
-  cap, lit once learned, a bead under it while a practice is under way
-  (`ChantView.learnWords` is its VoiceOver). The ⋯ holds Favourites, Add
-  to a Set, Words (`ChantWordsSheet`), Enlarge the Sheet Music, the
-  prayer it sings ("Read …") and Also Sung where the chant has them,
-  Stop Learning while under way, the source and Verbum Gloriae's licence
-  (`ChantView.MoreItem`). Nothing stands below the capsule: the page's
+  (1× | ¾×) and Take turns (timed chants only; the cap while Learn is put
+  away, `NowPlayingTools.takeTurnsGlyph`, else two arrows passing). The
+  sleep timer (`ChantSleepSheet`) and Learn (a cap, lit once learned, a
+  bead under it while a practice is under way; `ChantView.learnWords` is
+  its VoiceOver) are archived (Abraham, 17 Dec 2026: "get rid of sleep
+  time chant and the learning part archive it however make the back and
+  fourth the learning logo for now"): `ArchivedPages.chantSleepTimer`
+  and `.chantLearning` keep them, the Learned tile and shelf, and Stop
+  Learning out, their code, practice and tests kept. The ⋯ holds
+  Favourites, Add to a Set and Words (`ChantWordsSheet`), and Stop
+  Learning while under way when learning is back (`ChantView.MoreItem`).
+  Enlarge the Sheet Music, the prayer it sings, Also Sung, the source and
+  the licence left it the same day ("remove all of these"): the score
+  opens with a tap, and the credit and the licence stand on the
+  library's page and in Sources & Credits.
+
+  **The score sideways** (`ChantSidewaysScore`; Abraham, 17 Dec 2026: "lets
+  have a rotated view so that we can show one score line at a time pretty
+  big"; he chose design C, the row and the next): on an iPhone, turning
+  the phone on its side over a chant's page shows the row being sung
+  across the whole width (about twice its upright size), and under it the
+  next row fading toward the foot (`ChantScoreWindow.rowAndNext`, narrower
+  only where tall rows would not fit), so a singer reads across the
+  break; no English line. Back and back, the gold play and on
+  (`NowPlayingTransport`, `compact`) stand at rest; while the chant sings
+  they leave three seconds after it begins or after a tap, and a tap
+  anywhere brings them back (never under VoiceOver). The app stays upright, so the view is a
+  full-screen cover drawn a quarter turned (`ChantSideways`), shown and
+  put away by the phone's own orientation (`WatchesPhoneTurn`, UIDevice);
+  Back while the phone lies on its side keeps it away until the phone is
+  upright. An iPad turns itself and never shows it. Once, the first time
+  a chant's page opens, `ChantTurnHint` stands in the English line's place
+  for four seconds (`chant.sidewaysHintSeen`): a small phone turning on
+  its side, "Turn your phone for a larger score"; a tap opens the view,
+  for a phone whose rotation is locked. A debug launch with
+  `SIMCTL_CHILD_LUMEN_VIAE_SIDEWAYS=left` opens it, for screenshots. Nothing stands below the capsule: the page's
   gaps take up what the phone's height leaves (`ChantView.titleTop`
   gives a short phone a shorter painting), and only where it cannot all
   fit (the largest text on the smallest phone) does `ViewThatFits` fall
@@ -492,8 +522,8 @@
   gloss: CC "ShareAlike" 4.0 without BY). The app's files are
   adaptations — the Ogg recordings re-encoded as HE-AAC, the SVG scores
   rewritten as recolourable drawings — so they carry that licence, and
-  each chant's more menu links the licence (`ChantCatalog.licenceURL`,
-  "Verbum Gloriae's Free Licence") and Sources & Credits names it as
+  the library page's credit links the licence (`ChantCatalog.licenceURL`;
+  each chant's more menu did until 17 Dec 2026) and Sources & Credits names it as
   share-alike; `ChantCatalog.credit` gives the credit in words on the
   consecration transport and the Lock Screen (its album line), and the
   library in one linked line (`libraryCredit`); the chant's own page

@@ -9,6 +9,7 @@
 
 import CoreGraphics
 import Testing
+import UIKit
 
 @testable import app
 
@@ -33,26 +34,59 @@ struct ChantPageTests {
     @Test func takeTurnsOnlyForTimedChants() throws {
         let timed = try #require(ChantCatalog.chant("salve_regina_simple"))
         #expect(timed.hasLines)
-        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns, .sleep, .learn])
+        #expect(ArchivedPages.chantLearning && ArchivedPages.chantSleepTimer)
+        // The sleep timer and Learn are put away (17 Dec 2026)
+        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns])
 
         var untimed = timed
         untimed.lines = []
-        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed, .sleep, .learn])
+        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed])
     }
 
-    @Test func stopLearningOnlyWhileUnderWay() {
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: false)
-                == [.favourite, .addToSet, .words, .enlargeScore, .source, .licence])
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: true)
-                == [.favourite, .addToSet, .words, .enlargeScore, .stopLearning, .source, .licence])
+    @Test func takeTurnsWearsTheCapWhileLearnIsPutAway() {
+        #expect(NowPlayingTools.takeTurnsGlyph == "ph-graduation-cap")
     }
 
-    @Test func thePrayerAndOtherSettingsOnlyWhereTheChantHasThem() {
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: false, singsPrayer: true, hasOtherSettings: true)
-                == [.favourite, .addToSet, .words, .enlargeScore, .prayer, .otherSettings, .source, .licence])
+    @Test func theMoreMenuIsTheFavouriteASetAndTheWords() {
+        // Stop Learning stays out while learning is put away
+        #expect(ChantView.MoreItem.items(stepUnderWay: false) == [.favourite, .addToSet, .words])
+        #expect(ChantView.MoreItem.items(stepUnderWay: true) == [.favourite, .addToSet, .words])
+    }
+
+    // MARK: The score sideways
+
+    @Test func sidewaysShowsOneWholeRow() throws {
+        let ends: [CGFloat] = [0.3, 0.6, 1]
+        #expect(ChantScoreWindow.row(ends: ends, system: 0, partHeight: 200) == ChantScoreWindow(top: 0, height: 60))
+        let second = try #require(ChantScoreWindow.row(ends: ends, system: 1, partHeight: 200))
+        #expect(abs(second.top - 60) < 0.001 && abs(second.height - 60) < 0.001)
+        // A row past the last is the last
+        let last = try #require(ChantScoreWindow.row(ends: ends, system: 7, partHeight: 200))
+        #expect(abs(last.top - 120) < 0.001 && abs(last.height - 80) < 0.001)
+        #expect(ChantScoreWindow.row(ends: [], system: 0, partHeight: 200) == nil)
+        #expect(abs(ChantScoreWindow.rowShare(ends: ends, system: 2) - 0.4) < 0.001)
+        #expect(ChantScoreWindow.rowShare(ends: [], system: 0) == 1)
+    }
+
+    @Test func sidewaysShowsTheRowAndTheNext() throws {
+        let ends: [CGFloat] = [0.3, 0.6, 1]
+        let first = try #require(ChantScoreWindow.rowAndNext(ends: ends, system: 0, partHeight: 200))
+        #expect(first.rows == 2 && abs(first.window.top) < 0.001 && abs(first.window.height - 120) < 0.001)
+        // The last row has no next
+        let last = try #require(ChantScoreWindow.rowAndNext(ends: ends, system: 2, partHeight: 200))
+        #expect(last.rows == 1 && abs(last.window.top - 120) < 0.001 && abs(last.window.height - 80) < 0.001)
+        #expect(abs(ChantScoreWindow.rowsShare(ends: ends, system: 1, count: 2) - 0.7) < 0.001)
+        #expect(abs(ChantScoreWindow.rowsShare(ends: ends, system: 2, count: 2) - 0.4) < 0.001)
+        #expect(ChantScoreWindow.rowAndNext(ends: [], system: 0, partHeight: 200) == nil)
+    }
+
+    @Test func thePhonesSideTurnsTheScore() {
+        #expect(ChantSideways.from(.landscapeLeft, current: nil) == .left)
+        #expect(ChantSideways.from(.landscapeRight, current: .left) == .right)
+        #expect(ChantSideways.from(.portrait, current: .left) == nil)
+        // Lying flat says nothing of a side
+        #expect(ChantSideways.from(.faceUp, current: .right) == .right)
+        #expect(ChantSideways.left.degrees == 90 && ChantSideways.right.degrees == -90)
     }
 
     // MARK: The score's window

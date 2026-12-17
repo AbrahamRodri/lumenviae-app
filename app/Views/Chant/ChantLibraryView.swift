@@ -170,7 +170,8 @@ struct ChantLibraryView: View {
     // MARK: - Tiles
 
     /// The six quick ways in. The first is the chant sounding, or the one
-    /// last sung, or until anything has been sung the chants learned.
+    /// last sung, or until anything has been sung the chants learned (or,
+    /// while learning is put away, tonight's song to Mary).
     private var tiles: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             if let chant = lastChant {
@@ -178,6 +179,14 @@ struct ChantLibraryView: View {
                     chant.latinTitle,
                     painting: ChantCatalog.painting(for: chant),
                     sounding: player.isPlaying(chant),
+                    spoken: chant.spokenName
+                ) { openChant(chant) }
+            } else if ArchivedPages.chantLearning, let chant = tonightsSong {
+                // Learning put away: tonight's song to Mary until anything
+                // has been sung
+                tile(
+                    chant.latinTitle,
+                    painting: ChantCatalog.painting(for: chant),
                     spoken: chant.spokenName
                 ) { openChant(chant) }
             } else {
@@ -239,6 +248,11 @@ struct ChantLibraryView: View {
     private var lastChant: Chant? {
         if player.holdsAChant { return player.current }
         return shelf.recent.lazy.compactMap { ChantCatalog.chant($0.chantID) }.first
+    }
+
+    /// The season's song to Mary for tonight, the first of Songs to Mary
+    private var tonightsSong: Chant? {
+        ChantLibraryData.songsToMary(on: ScheduleService.today).lazy.compactMap { ChantCatalog.chant($0) }.first
     }
 
     private var favouritesPainting: String {
@@ -389,20 +403,36 @@ struct ChantLibraryView: View {
 
     // MARK: - Foot
 
-    /// One line of credit, a link to the singers' site. The licence is a
-    /// link in every chant's ⋯ menu.
+    /// One line of credit, a link to the singers' site, and under it
+    /// their licence, which the app's adapted recordings and scores carry.
+    /// The licence was a link in every chant's ⋯ menu until 17 Dec 2026.
     private var footer: some View {
-        Link(destination: ChantCatalog.sourceSite) {
-            (Text(ChantCatalog.libraryCredit).underline(color: AppColors.gold.opacity(0.5))
-                + Text(" ↗").foregroundColor(AppColors.gold))
-                .font(AppFonts.readingItalicFont(14))
-                .foregroundColor(AppColors.cream.opacity(0.72))
-                .multilineTextAlignment(.center)
-                .frame(minHeight: 44)
+        VStack(spacing: 0) {
+            Link(destination: ChantCatalog.sourceSite) {
+                (Text(ChantCatalog.libraryCredit).underline(color: AppColors.gold.opacity(0.5))
+                    + Text(" ↗").foregroundColor(AppColors.gold))
+                    .font(AppFonts.readingItalicFont(14))
+                    .foregroundColor(AppColors.cream.opacity(0.72))
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityLabel(ChantCatalog.libraryCredit)
+            .accessibilityHint("Opens Verbum Gloriae's website")
+
+            Link(destination: ChantCatalog.licenceURL) {
+                (Text(String(
+                    localized: "Shared under their free licence",
+                    comment: "Chant page's foot: link to the copyleft licence the chant recordings and scores are shared under"
+                )).underline(color: AppColors.gold.opacity(0.5))
+                    + Text(" ↗").foregroundColor(AppColors.gold))
+                    .font(AppFonts.readingItalicFont(13))
+                    .foregroundColor(AppColors.cream.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityHint("Opens Verbum Gloriae's licence")
         }
         .frame(maxWidth: .infinity)
-        .accessibilityLabel(ChantCatalog.libraryCredit)
-        .accessibilityHint("Opens Verbum Gloriae's website")
     }
 
     // MARK: - Doors

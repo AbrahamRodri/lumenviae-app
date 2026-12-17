@@ -18,8 +18,9 @@ The 33-day Consecration read aloud, and Advent in the Prayers tab.
 
 - Let each reading of the 33-day Consecration be heard, read in the
   male voice (#233)
-- Show Advent under This Season on the Prayers tab, and open the wreath's
-  collects and the O Antiphons at the current day's part (#205, #207, #208)
+- Show Advent on the Prayers tab as a card for each prayer, its painting's
+  face dissolving into it, and open the wreath's collects and the O
+  Antiphons at the current day's part (#205, #207, #208)
 
 ### Changed
 

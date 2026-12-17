@@ -67,6 +67,12 @@ enum Motion {
     /// slow fade, the only change the reader sees
     static let paintingArrives = Animation.easeOut(duration: 0.5)
 
+    /// A painting settling into its card as the shelf first shows it: a
+    /// slow push-out from just above its size (the Prayers tab's Advent
+    /// card), and the fade that brings it in
+    static let paintingSettles = Animation.easeOut(duration: 1.6)
+    static let paintingSettlesFade = Animation.easeOut(duration: 0.9)
+
     /// An empty card breathing while what fills it is on its way
     /// (`LoadingPlate`): slow enough to read as calm, not as busy
     static let loadingBreath = Animation.easeInOut(duration: 1.1)
