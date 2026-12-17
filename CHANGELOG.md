@@ -10,7 +10,55 @@ entries are written in the imperative and carry a commit reference, and a
 change that was made and then undone inside the same release is not listed
 at all — only the net difference from the version before it.
 
-## 4.5 - Unreleased
+## 4.6 - Unreleased
+
+A moment of stillness before the prayers begin, a simpler My Prayers,
+and the chants on one screen.
+
+### Added
+
+- Open the Rosary and every prayer said aloud in stillness: the page
+  comes up dark, the painting, then the words, and the first word three
+  seconds later (#250)
+- Add any prayer to a playlist from its More menu (#247)
+- Play quiet music beneath the Rosary said aloud, Piano and Strings or
+  Soft Pad, off by default and bundled for offline (#256)
+- Turn the phone sideways on a chant's page to read its score one large
+  row at a time, with a hint the first time (#255)
+
+### Changed
+
+- Redraw the page after a finished Rosary: its painting, the logo drawing
+  itself, the mysteries, the streak and the quote (#246)
+- Make My Prayers simpler: one shelf of covers, a playlist named in one
+  step and changed where it stands (#247)
+- Set a chant's page on one screen, its score following the voice and
+  nearly edge to edge (#248, #255)
+- Trim a chant's More menu to Favourites, Add to a Set and Words (#255)
+- Group All Chants by what is prayed, and name the melody on the Songs to
+  Mary cards (#244)
+- Sing 27 chants on their own, cut from their liturgical recordings, and
+  set one chant's melodies under its name once (#249)
+- Show Advent on the Prayers tab as quiet cards, each prayer's painting
+  dissolving in (#253)
+- Show a loading page as its empty cards, and fade a painting in once
+  (#245)
+- Open the Consecration day page on its painting with no words over it,
+  and polish its cards (#258)
+- Name Fulton J. Sheen Blessed (#240)
+
+### Removed
+
+- Put away learning a chant by heart and the chant sleep timer for now
+  (#255)
+
+### Fixed
+
+- Keep the Mass and Hours readers' header steady while the page scrolls
+  (#242)
+- Build on Xcode 27.3 (30e5fce)
+
+## 4.5 - 2026-12-14
 
 The 33-day Consecration read aloud, and Advent in the Prayers tab.
 
