@@ -21,6 +21,8 @@ and the chants on one screen.
   comes up dark, the painting, then the words, and the first word three
   seconds later (#250)
 - Add any prayer to a playlist from its More menu (#247)
+- Play quiet music beneath the Rosary said aloud, Piano and Strings or
+  Soft Pad, off by default and bundled for offline (#256)
 - Turn the phone sideways on a chant's page to read its score one large
   row at a time, with a hint the first time (#255)
 
