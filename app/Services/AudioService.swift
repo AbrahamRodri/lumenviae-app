@@ -53,12 +53,59 @@ final class AudioService {
     /// go when the player is put down for good, so no other flow is ever
     /// silent for it.
     var isMuted = false {
-        didSet { player?.isMuted = isMuted || SilentTesting.isOn }
+        didSet {
+            guard isMuted != oldValue else { return }
+            easeMute(to: isMuted)
+        }
+    }
+
+    /// The speaker eases the voice out and back rather than cutting it:
+    /// a voice stopped mid-word reads as a fault, one let down over a
+    /// fifth of a second as a choice. Only while it is heard; a player
+    /// paused or not yet made takes the mute at once.
+    private func easeMute(to muted: Bool) {
+        guard let player else { return }
+        let silent = SilentTesting.isOn
+        guard isPlaying, !silent else {
+            settleVolume()
+            return
+        }
+        if muted {
+            rampVolume(of: player, to: 0, over: Self.easeOutSeconds) { player in
+                player.isMuted = true
+                player.volume = 1
+            }
+        } else {
+            player.volume = 0
+            player.isMuted = false
+            rampVolume(of: player, to: 1, over: Self.easeInSeconds)
+        }
     }
 
     // MARK: - Private Properties
 
     private var player: AVPlayer?
+
+    /// The volume moving between quiet and heard (`rampVolume`): a pause
+    /// let down, a resume or an unmute brought up. One at a time; a new
+    /// one, a reset or the sleep timer's own fade calls it off.
+    private var volumeRamp: Task<Void, Never>?
+
+    /// A gentle pause is letting the voice down and has not stopped the
+    /// player yet. Whatever calls the fade off stops the player at once
+    /// (`settleVolume`), and the player's own "playing" is not believed
+    /// meanwhile, so a pause can never be lost and the voice left running
+    /// unheard.
+    private var gentlePausePending = false
+
+    /// The recording reached its end while a gentle pause let it down: its
+    /// end is told on the next play, never under a paused transport
+    private var endedWhileLettingDown = false
+
+    /// How long the voice takes to go quiet when paused or muted by hand,
+    /// and to come back when resumed mid-prayer or unmuted
+    static let easeOutSeconds = 0.18
+    static let easeInSeconds = 0.28
 
     /// Token for the periodic time observer (must be removed on cleanup)
     private var timeObserver: Any?
@@ -987,6 +1034,7 @@ final class AudioService {
     /// `pause()` here stopped a reading a second after the reader had
     /// explicitly asked it to keep going.
     private func fadeOutAndPause() async {
+        settleVolume()
         let steps = 16
         for step in 0..<steps {
             guard !Task.isCancelled, sleepTimer != nil else {
@@ -1320,6 +1368,12 @@ final class AudioService {
             nowPlayingAlbum = album ?? nowPlayingAlbum
             nowPlayingQueueIndex = queueIndex ?? nowPlayingQueueIndex
             nowPlayingQueueCount = queueCount ?? nowPlayingQueueCount
+            // An end held under a gentle pause belongs to the last hearing
+            // of this track, not this one: it starts again from the top
+            if endedWhileLettingDown {
+                endedWhileLettingDown = false
+                seek(to: 0)
+            }
             // The same track handed over again with a place to resume
             // from still has to go there. This branch never touches the
             // transport, so without the seek a resume into the track
@@ -1476,23 +1530,132 @@ final class AudioService {
     func play() {
         guard let player, !isPlaying else { return }
         userIntendsPlayback = true
+        if endedWhileLettingDown {
+            // Its end was held back by the pause: told now, so the flow
+            // goes on to what comes next
+            endedWhileLettingDown = false
+            itemDidPlayToEnd()
+            return
+        }
         if rewindOnResume {
             rewindOnResume = false
             rewindAfterInterruption()
+        }
+        // A play over a pause still letting the voice down takes it back:
+        // the fade is called off before the session is asked, so a retry
+        // that plays later is never paused by the fade's end
+        let wasLettingDown = gentlePausePending
+        if wasLettingDown {
+            gentlePausePending = false
+            volumeRamp?.cancel()
+            volumeRamp = nil
         }
         guard reactivateSessionIfNeeded() else {
             // Don't claim a playing state the session never granted, but do
             // keep trying in the background — this is usually a phone call
             // still letting go, and it resolves within a second.
+            if wasLettingDown {
+                // The fade was called off: the pause it owed is made now
+                player.pause()
+                player.volume = 1
+            }
             isPlaying = false
             retryActivationThenPlay()
             updateNowPlayingPlaybackState()
             return
         }
         errorMessage = nil
+        if Self.easesIn(resumingAt: currentTime, rampRunning: wasLettingDown || volumeRamp != nil),
+           !isMuted, !SilentTesting.isOn {
+            // Resumed in the middle of a recording: the voice comes back
+            // over a breath instead of mid-syllable at full strength. A
+            // recording begun from its start opens on its own silence.
+            // (from where a fade let it down to, when one was called off)
+            if volumeRamp == nil, !wasLettingDown { player.volume = 0 }
+            player.isMuted = false
+            rampVolume(of: player, to: 1, over: Self.easeInSeconds)
+        } else {
+            settleVolume()
+        }
         player.rate = Float(playbackRate)
         isPlaying = true
         updateNowPlayingPlaybackState()
+    }
+
+    /// Whether a play eases the voice in: a resume partway through a
+    /// recording, or a play that interrupts a pause still letting the
+    /// voice down
+    static func easesIn(resumingAt time: Double, rampRunning: Bool) -> Bool {
+        rampRunning || time > 0.5
+    }
+
+    /// Pauses as a person pauses: the voice let down over a fifth of a
+    /// second, then stopped. The transport says paused at once, so the
+    /// play button, the Lock Screen and the Rosary's own state change on
+    /// the tap; only the sound trails it. Near a recording's end, or with
+    /// nothing heard, it pauses at once, so the end of a track is never
+    /// reached inside the fade.
+    func pauseGently() {
+        // Read live: the published time is half a second old, and at 1.3×
+        // a clip's last moments pass faster than the fade
+        let now = player?.currentTime().seconds ?? currentTime
+        let margin = max(0.6, Self.easeOutSeconds * playbackRate + 0.4)
+        guard let player, isPlaying, !SilentTesting.isOn, !player.isMuted,
+              now.isFinite, duration - now > margin
+        else {
+            pause()
+            return
+        }
+        userIntendsPlayback = false
+        activationRetryTask?.cancel()
+        pendingResumeTask?.cancel()
+        isPlaying = false
+        isBuffering = false
+        updateNowPlayingPlaybackState()
+        gentlePausePending = true
+        rampVolume(of: player, to: 0, over: Self.easeOutSeconds) { [weak self] player in
+            guard let self, self.player === player, self.gentlePausePending else { return }
+            self.gentlePausePending = false
+            player.pause()
+            player.volume = 1
+        }
+    }
+
+    /// Calls off any ramp and puts the player where the state says: full
+    /// volume, muted only if the speaker is off. What every ramp cut
+    /// short ends on, so a mute interrupted halfway is never left heard.
+    private func settleVolume() {
+        volumeRamp?.cancel()
+        volumeRamp = nil
+        if gentlePausePending {
+            gentlePausePending = false
+            player?.pause()
+        }
+        player?.volume = 1
+        player?.isMuted = isMuted || SilentTesting.isOn
+    }
+
+    /// Moves `player`'s volume to `target` over `seconds` in small steps,
+    /// then runs `then` with it. Cancelled by the next ramp, a reset or a
+    /// play that does not ease, which leave the volume where they want it.
+    private func rampVolume(
+        of player: AVPlayer,
+        to target: Float,
+        over seconds: Double,
+        then: (@MainActor (AVPlayer) -> Void)? = nil
+    ) {
+        volumeRamp?.cancel()
+        let from = player.volume
+        let steps = max(1, Int(seconds / 0.02))
+        volumeRamp = Task { @MainActor [weak self] in
+            for step in 1 ... steps {
+                try? await Task.sleep(for: .milliseconds(20))
+                if Task.isCancelled { return }
+                player.volume = from + (target - from) * Float(step) / Float(steps)
+            }
+            self?.volumeRamp = nil
+            then?(player)
+        }
     }
 
     /// Pauses playback (no-op if already paused)
@@ -1501,6 +1664,12 @@ final class AudioService {
         // A user pause outranks any resume still waiting on the session.
         activationRetryTask?.cancel()
         pendingResumeTask?.cancel()
+        if volumeRamp != nil {
+            // A gentle pause still letting the voice down is made a plain
+            // one: stopped now, the volume put back for next time
+            player?.pause()
+            settleVolume()
+        }
         guard let player, isPlaying else { return }
         player.pause()
         isPlaying = false
@@ -1584,6 +1753,7 @@ final class AudioService {
         guard let player else { return }
         // A place chosen after an interruption is the place to resume
         rewindOnResume = false
+        endedWhileLettingDown = false
         let cmTime = CMTime(seconds: time, preferredTimescale: 600)
         player.seek(to: cmTime)
         currentTime = time
@@ -1639,6 +1809,7 @@ final class AudioService {
         isBuffering = false
         errorMessage = nil
         rewindOnResume = false
+        endedWhileLettingDown = false
         nowPlayingTimeline = nil
         if !preservingNowPlaying {
             publish(nil)
@@ -1684,6 +1855,9 @@ final class AudioService {
 
                 switch player.timeControlStatus {
                 case .playing:
+                    // Still sounding under a gentle pause's fade: paused
+                    // as far as anyone is told
+                    guard !self.gentlePausePending else { break }
                     self.isBuffering = false
                     if !self.isPlaying { self.isPlaying = true }
                 case .paused:
@@ -1773,6 +1947,19 @@ final class AudioService {
 
     /// The item in the player played to its end.
     func itemDidPlayToEnd() {
+        if gentlePausePending {
+            // Reached inside a pause's fade: stopped where it is, and its
+            // end held for the next play rather than moving the flow on
+            // under a paused transport
+            gentlePausePending = false
+            volumeRamp?.cancel()
+            volumeRamp = nil
+            player?.pause()
+            player?.volume = 1
+            endedWhileLettingDown = true
+            return
+        }
+        endedWhileLettingDown = false
         isPlaying = false
         isBuffering = false
         currentTime = 0

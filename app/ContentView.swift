@@ -222,6 +222,8 @@ struct ContentView: View {
         // only needs to be animated; each side carries its own timing
         .animation(.easeOut(duration: 0.2), value: router.selectedTab)
         .environment(router)
+        // One touch for anything kept, from whichever door kept it
+        .keepingTouch()
         .onChange(of: router.selectedTab) { _, newTab in
             if newTab != .consecration {
                 isConsecrationNavigating = false

@@ -83,7 +83,7 @@ struct MeditationSetTile: View {
 
                 Spacer(minLength: 0)
 
-                Text(title)
+                BalancedText(title)
                     .font(AppFonts.headlineFont(15))
                     .foregroundColor(AppColors.cream)
                     .lineSpacing(1)
