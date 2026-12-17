@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The line before" : {
+      "comment" : "Share a Line sheet, VoiceOver: button to the previous line",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea anterior"
+          }
+        }
+      }
+    },
+    "The next line" : {
+      "comment" : "Share a Line sheet, VoiceOver: button to the next line",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea siguiente"
+          }
+        }
+      }
+    },
     "To Our Lady" : {
       "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
       "localizations" : {
@@ -30,6 +52,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El Santísimo Sacramento"
+          }
+        }
+      }
+    },
+    "Share a Line" : {
+      "comment" : "Sheet that shares one line of a meditation or prayer as a picture: title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir una línea"
+          }
+        }
+      }
+    },
+    "Share a line as a picture" : {
+      "comment" : "Prayer screen, More menu: row that opens the sheet sharing one line on its painting",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir una línea como imagen"
           }
         }
       }

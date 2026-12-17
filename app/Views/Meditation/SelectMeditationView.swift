@@ -516,8 +516,9 @@ struct SelectMeditationView: View {
                                     viewModel.togglePin(meditationSet)
                                 }
                             },
-                            onTap: { open(meditationSet) }
+                            onTap: { open(meditationSet, from: PaintingDoor.meditationSet(meditationSet.id)) }
                         )
+                        .paintingDoor(PaintingDoor.meditationSet(meditationSet.id))
                         .transition(.opacity)
                     }
                 }
@@ -597,10 +598,10 @@ struct SelectMeditationView: View {
     }
 
     /// Opens a set's detail once per visit to the shelf
-    private func open(_ meditationSet: MeditationSetSummary) {
+    private func open(_ meditationSet: MeditationSetSummary, from door: String? = nil) {
         guard !isOpeningSet else { return }
         isOpeningSet = true
-        router.navigateToMeditationSetDetail(meditationSet)
+        router.navigateToMeditationSetDetail(meditationSet, from: door)
     }
 
     /// Opens one of the Rosary's other forms, once per visit to the page

@@ -351,6 +351,15 @@ struct MysteryPrayerView: View {
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
 
+            case .line:
+                if let lineShare {
+                    LineShareSheet(share: lineShare)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                        .presentationBackground(AppColors.backgroundDeep)
+                        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                }
+
             case .stops:
                 RosaryStopsSheet(
                     title: (meditationSet.mysteryCategory ?? .joyful).devotionTitle,
@@ -505,6 +514,16 @@ struct MysteryPrayerView: View {
         )
     }
 
+    /// The meditation on screen, a line of it at a time, on its painting
+    private var lineShare: LineShare? {
+        guard let meditation = viewModel.currentMeditation else { return nil }
+        return LineShare(
+            text: meditation.content,
+            name: viewModel.currentMystery?.name ?? meditation.displayTitle,
+            byline: meditation.author ?? meditationSet.author ?? meditationSet.name,
+            painting: painting?.uiImage, focal: painting?.focal ?? .center)
+    }
+
     /// What the ⋯ menus can do with the meditation on screen. Assembled
     /// here so the player and the reader offer exactly the same acts.
     private var trackActions: PrayerTrackActions {
@@ -521,6 +540,7 @@ struct MysteryPrayerView: View {
                 source: meditation?.source ?? meditationSet.source,
                 setName: meditationSet.name
             ),
+            onShareLine: viewModel.currentMeditation == nil ? nil : { if lineShare != nil { activeSheet = .line } },
             feedbackContext: FeedbackContext(
                 meditationTitle: title,
                 setName: meditationSet.name
@@ -1196,6 +1216,8 @@ private enum PlayerSheet: String, Identifiable {
     case text
     /// The simple Rosary: every part of the Rosary, to go to
     case stops
+    /// One line on its painting, to share
+    case line
 
     var id: String { rawValue }
 }

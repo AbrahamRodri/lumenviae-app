@@ -655,13 +655,21 @@ final class AppRouter {
         append(route)
     }
 
-    func navigateToMeditationSelection(category: MysteryCategory) {
+    /// The card each page on the stack grew out of (`PaintingDoor`); none
+    /// for a page opened any other way
+    private(set) var doors: [AppRoute: String] = [:]
+
+    func navigateToMeditationSelection(category: MysteryCategory, from door: String? = nil) {
         selectedCategory = category
-        append(AppRoute.meditationSelection(category: category))
+        let route = AppRoute.meditationSelection(category: category)
+        doors[route] = door
+        append(route)
     }
 
-    func navigateToMeditationSetDetail(_ summary: MeditationSetSummary) {
-        append(AppRoute.meditationSetDetail(summary: summary))
+    func navigateToMeditationSetDetail(_ summary: MeditationSetSummary, from door: String? = nil) {
+        let route = AppRoute.meditationSetDetail(summary: summary)
+        doors[route] = door
+        append(route)
     }
 
     func navigateToPrayerSession(

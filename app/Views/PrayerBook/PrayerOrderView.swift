@@ -181,6 +181,7 @@ struct PrayerOrderView: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: Self.heroHeight)
             .accessibilityHidden(true)
     }
 

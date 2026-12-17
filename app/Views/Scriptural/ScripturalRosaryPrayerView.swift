@@ -224,6 +224,15 @@ struct ScripturalRosaryPrayerView: View {
                 .presentationBackground(AppColors.backgroundDeep)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
+            case .line:
+                if let lineShare {
+                    LineShareSheet(share: lineShare)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                        .presentationBackground(AppColors.backgroundDeep)
+                        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                }
+
             case .stops:
                 RosaryStopsSheet(
                     title: viewModel.novena.map(\.goToTitle) ?? viewModel.category.devotionTitle,
@@ -267,6 +276,17 @@ struct ScripturalRosaryPrayerView: View {
         ).flatMap { PrayerPainting.bundled($0) }
     }
 
+    /// The verse on screen on its painting; the Audio Rosary shows none
+    private var lineShare: LineShare? {
+        guard !viewModel.isPlain else { return nil }
+        let reading = viewModel.reading
+        return LineShare(
+            text: reading.text,
+            name: viewModel.currentMystery?.name ?? viewModel.mysteryKicker,
+            byline: reading.reference,
+            painting: painting?.uiImage, focal: painting?.focal ?? .center)
+    }
+
     /// What the ⋯ tray can do here. The player's own tray, given a
     /// devotion with no narration: it offers a reflection, feedback and
     /// a share, and never a download of silence.
@@ -284,6 +304,7 @@ struct ScripturalRosaryPrayerView: View {
             shareText: viewModel.isPlain
                 ? ShareText.compose(title: viewModel.displayName, body: mysteryName, byline: nil)
                 : ShareText.compose(title: mysteryName, body: reading.text, byline: reading.reference),
+            onShareLine: viewModel.isPlain ? nil : { if lineShare != nil { activeSheet = .line } },
             feedbackContext: FeedbackContext(
                 meditationTitle: mysteryName,
                 setName: viewModel.displayName
@@ -985,6 +1006,8 @@ private enum ScripturalSheet: String, Identifiable {
     case feedback
     /// The simple Rosary: every part of the Rosary, to go to
     case stops
+    /// One line on its painting, to share
+    case line
 
     var id: String { rawValue }
 }

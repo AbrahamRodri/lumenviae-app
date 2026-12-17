@@ -59,6 +59,9 @@ struct ContentView: View {
     /// Computed, so the memberwise init keeps its one argument.
     private var firstUseTour: FirstUseTour { FirstUseTour.shared }
 
+    /// What a painted card and the page it opens share (`PaintingDoor`)
+    @Namespace private var paintingDoors
+
     /// The mini player's height and the tab bar's, so pages make room for
     /// the one standing over them
     @State private var chantPlayerHeight: CGFloat = 0
@@ -108,8 +111,10 @@ struct ContentView: View {
                 .navigationDestination(for: AppRoute.self) { route in
                     destinationView(for: route)
                         .modifier(ChantPlayerRoom(height: chantPlayerRoom))
+                        .opensFromPainting(router.doors[route])
                 }
             }
+            .environment(\.paintingDoors, paintingDoors)
             // Up only when a keyboard stands that tall on the glass: with
             // a hardware keyboard iOS still shows its shortcut bar, and
             // the player is not under that
