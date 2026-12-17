@@ -105,28 +105,34 @@ struct PrayersSeasonCard: View {
 }
 
 /// A painting drawn into a box past the size that would fill it, so the
-/// face alone shows (cut about its focal point, as `FocalFill` cuts, so no
+/// face alone shows (cut about a focal point, as `FocalFill` cuts, so no
 /// edge of it can come inside the box), its leading part dissolving away
 private struct SeasonFace: View {
     let painting: PrayerBookPainting
     let box: CGSize
 
-    /// How far past filling the box each painting is drawn: King David's
-    /// head and crown, Mary's face; any other the server hangs, as it fills
-    private static let zooms: [String: CGFloat] = ["psalm_king_david": 1.25, "season_advent": 1.9]
+    /// How far past filling the box each painting is drawn, and how far
+    /// down it the box is cut: King David's head and crown, Mary's head. So
+    /// shallow a box cut at the painting's own focal point loses the top of
+    /// the head. Any other the server hangs is drawn as it fills, there.
+    private static let faces: [String: (zoom: CGFloat, focalY: CGFloat)] = [
+        "psalm_king_david": (1.25, 0.15),
+        "season_advent": (1.9, 0.12),
+    ]
 
     var body: some View {
         let image = ImageCacheService.shared.image(named: painting.resolvedAsset)
         ZStack(alignment: .topLeading) {
             if let image, image.size.width > 0, image.size.height > 0 {
                 let fill = FocalFill.drawnSize(filling: box, intrinsic: image.size)
-                let zoom = Self.zooms[painting.resolvedAsset] ?? 1
+                let face = Self.faces[painting.resolvedAsset]
+                let zoom = face?.zoom ?? 1
                 let drawn = CGSize(width: fill.width * zoom, height: fill.height * zoom)
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: drawn.width, height: drawn.height)
                     .offset(x: -painting.focal.x * (drawn.width - box.width),
-                            y: -painting.focal.y * (drawn.height - box.height))
+                            y: -(face?.focalY ?? painting.focal.y) * (drawn.height - box.height))
             }
         }
         .frame(width: box.width, height: box.height, alignment: .topLeading)

@@ -141,7 +141,8 @@
   antiphon by its opening words, "O Wisdom"), and opens the prayer at
   today's part. At the trailing edge its painting's face (the server
   hangs King David and Murillo's Immaculate Conception, drawn 1.25 and
-  1.9 past filling) dissolves into the card toward the words, so no edge
+  1.9 past filling and cut high enough to keep the whole head,
+  `SeasonFace.faces`) dissolves into the card toward the words, so no edge
   of it shows, and settles from 1.06 as the tab shows it
   (`Motion.paintingSettles`; the fade alone under Reduce Motion). No
   kicker, no action line. Then **Everyday Prayers** (the Our Father, the Hail Mary,
