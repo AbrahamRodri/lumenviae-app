@@ -80,12 +80,24 @@ enum AdventPrayerPlace {
         return words.isEmpty ? nil : words
     }
 
-    /// Whether the wreath's card reads "this Sunday's collect": on a
-    /// Sunday of Advent and on its Saturday eve; on the other days, this
-    /// week's
-    static func isSundayOrEve(_ date: Date, calendar: Calendar = .current) -> Bool {
-        let weekday = calendar.component(.weekday, from: date)
-        return weekday == 1 || weekday == 7
+    /// The line under a prayer's row on the Prayers tab's Advent shelf:
+    /// for the O Antiphons, today's antiphon by its own opening words, as
+    /// the text prints them up to the first comma ("O Wisdom", "O Key of
+    /// David"), since its heading only repeats the date; for the wreath,
+    /// today's part ("The Third Sunday of Advent")
+    static func shelfNote(of prayerID: String, in stanzas: [String], on date: Date, calendar: Calendar = .current) -> String? {
+        if prayerID == antiphonsID,
+           let place = stanza(of: prayerID, in: stanzas, on: date, calendar: calendar),
+           stanzas.indices.contains(place + 1) {
+            let line = stanzas[place + 1].components(separatedBy: "\n").first?
+                .components(separatedBy: "|||").first?
+                .trimmingCharacters(in: .whitespaces) ?? ""
+            if let comma = line.firstIndex(of: ",") {
+                let opening = line[..<comma].trimmingCharacters(in: .whitespaces)
+                if !opening.isEmpty { return opening }
+            }
+        }
+        return todaysPart(of: prayerID, in: stanzas, on: date, calendar: calendar)
     }
 
     /// A stanza that is only a rubric, "[December 18.]", in one language

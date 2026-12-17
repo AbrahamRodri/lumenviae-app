@@ -2,11 +2,12 @@
 //  PrayersThisSeasonShelf.swift
 //  Lumen Viae
 //
-//  This Season on the Prayers tab: in Advent, the wreath's Sunday collects
-//  and, from 17 to 23 December, the O Antiphons before them, each a card
-//  naming today's part, opening the prayer at it. Out of season the shelf
-//  is absent. Design's "This Season" frame (reports/design/
-//  advent-this-season/BUILD.md), Abraham's "Looks right", 23 Nov 2026.
+//  Advent on the Prayers tab: the wreath's Sunday collects and, from 17 to
+//  23 December, the O Antiphons before them, each a card naming the
+//  prayer and today's part beside its painting's face, which dissolves in
+//  from the card's trailing edge. A card opens its prayer at today's part.
+//  Out of season the shelf is absent. Abraham, 17 Dec 2026, of the card it
+//  replaces: "too cluttered bad image"; he picked design's B, "as picked".
 //
 
 import SwiftUI
@@ -18,108 +19,73 @@ struct PrayersThisSeasonShelf: View {
 
     var body: some View {
         let cards = AdventPrayerPlace.seasonPrayers(on: day).compactMap { id in
-            PrayerBook.prayer(id).map { ($0, AdventPrayerPlace.todaysPart(
+            PrayerBook.prayer(id).map { ($0, AdventPrayerPlace.shelfNote(
                 of: id, in: PrayAlongView.stanzas($0.english), on: day)) }
         }
         if !cards.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 PrayersShelfHeading(
-                    title: String(localized: "This Season", comment: "Prayers tab: the heading over the Advent prayers' cards"),
-                    label: String(localized: "ADVENT", comment: "Prayers tab: the season named at the right of This Season, in small gold capitals")
+                    title: String(localized: "Advent", comment: "Prayers tab: the heading over the Advent prayers, in season")
                 )
-                ForEach(cards, id: \.0.id) { prayer, part in
-                    PrayersSeasonCard(
-                        prayer: prayer,
-                        part: part,
-                        action: Self.action(for: prayer.id, on: day)
-                    ) {
-                        router.push(.devotionPrayer(id: prayer.id))
+                VStack(spacing: 10) {
+                    ForEach(cards, id: \.0.id) { prayer, note in
+                        PrayersSeasonCard(prayer: prayer, note: note) {
+                            router.push(.devotionPrayer(id: prayer.id))
+                        }
                     }
                 }
             }
         }
-    }
-
-    /// The card's quiet gold line, saying what a tap reads
-    static func action(for prayerID: String, on day: Date) -> String {
-        if prayerID == AdventPrayerPlace.antiphonsID {
-            return String(localized: "Read today's antiphon", comment: "Prayers tab, This Season: the O Antiphons card's action line")
-        }
-        return AdventPrayerPlace.isSundayOrEve(day)
-            ? String(localized: "Read this Sunday's collect", comment: "Prayers tab, This Season: the Advent wreath card on a Sunday of Advent or its Saturday eve")
-            : String(localized: "Read this week's collect", comment: "Prayers tab, This Season: the Advent wreath card on a weekday")
     }
 }
 
-/// One of This Season's cards, in the Your Novena card's look: the
-/// prayer's painting at the left edge, today's part, the prayer's name and
-/// what a tap reads; the whole card is the button
+/// One of the season's prayers: its name and today's part, and its
+/// painting's face at the trailing edge, dissolving into the card toward
+/// the words so no edge of it shows. The whole card is the button; no
+/// kicker, no action line.
 struct PrayersSeasonCard: View {
     let prayer: BookPrayer
-    let part: String?
-    let action: String
+    let note: String?
     let open: () -> Void
 
-    private static let paintingWidth: CGFloat = 108
-    /// Past this height a painting cut 108 wide loses half its scene (the
-    /// wreath's Mary, when a Spanish title or the largest text wraps the
-    /// card to four lines): it is drawn this tall from the card's top and
-    /// dissolves into the card beneath
-    private static let paintingMaxHeight: CGFloat = 128
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
 
-    /// The prayer's own painting, the one its reader and Explore hang:
-    /// Fra Angelico's Annunciation for the wreath, cut between the angel
-    /// and Mary, and Isaiah for the O Antiphons (PrayerBookPainting.prayer)
-    static func painting(for prayerID: String) -> PrayerBookPainting {
-        PrayerBookPainting.prayer(prayerID)
-    }
+    private static let height: CGFloat = 92
+    private static let paintingWidth: CGFloat = 168
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: 0) {
-                GeometryReader { proxy in
-                    let height = max(proxy.size.height, 120)
-                    let drawn = min(height, Self.paintingMaxHeight)
-                    PrayersPaintingThumb(
-                        painting: Self.painting(for: prayer.id),
-                        width: Self.paintingWidth,
-                        height: drawn)
-                        .mask(
-                            LinearGradient(
-                                stops: [
-                                    .init(color: .black, location: 0),
-                                    .init(color: .black, location: height > drawn ? 0.7 : 1),
-                                    .init(color: height > drawn ? .clear : .black, location: 1),
-                                ],
-                                startPoint: .top, endPoint: .bottom)
-                        )
-                        .frame(height: height, alignment: .top)
-                }
-                .frame(width: Self.paintingWidth)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    if let part {
-                        Text(part.uppercased())
-                            .font(AppFonts.labelFont(12))
-                            .tracking(1.7)
-                            .foregroundColor(AppColors.gold)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(prayer.listTitle)
-                        .font(AppFonts.titleFont(19))
-                        .foregroundColor(AppColors.cream)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(action.uppercased())
-                        .font(AppFonts.labelFont(12))
-                        .tracking(1.5)
-                        .foregroundColor(AppColors.gold)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(prayer.listTitle)
+                    .font(AppFonts.titleFont(17))
+                    .foregroundColor(AppColors.cream)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    Text(note)
+                        .font(AppFonts.readingItalicFont(14.5))
+                        .foregroundColor(AppColors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+            // Clear of the face, which the words run up to but not over
+            .frame(maxWidth: 240, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .leading)
+            .background(alignment: .trailing) {
+                GeometryReader { proxy in
+                    SeasonFace(painting: .prayer(prayer.id),
+                               box: CGSize(width: Self.paintingWidth, height: proxy.size.height))
+                        .scaleEffect(shown || reduceMotion ? 1 : 1.06, anchor: .trailing)
+                        .animation(reduceMotion ? nil : Motion.paintingSettles, value: shown)
+                        .opacity(shown ? 1 : 0)
+                        .animation(reduceMotion ? .easeOut(duration: 0.3) : Motion.paintingSettlesFade, value: shown)
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .trailing)
+                }
+                .accessibilityHidden(true)
+            }
             .background(AppColors.cardBackground)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
@@ -129,7 +95,50 @@ struct PrayersSeasonCard: View {
         }
         .buttonStyle(SacredCardButtonStyle(scales: false))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text([prayer.listTitle, part, action].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text([prayer.listTitle, note].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityAddTraits(.isButton)
+        // Once each time the tab shows it; with Reduce Motion, the fade alone
+        .onAppear { shown = true }
+        .onDisappear { shown = false }
+    }
+}
+
+/// A painting drawn into a box past the size that would fill it, so the
+/// face alone shows (cut about its focal point, as `FocalFill` cuts, so no
+/// edge of it can come inside the box), its leading part dissolving away
+private struct SeasonFace: View {
+    let painting: PrayerBookPainting
+    let box: CGSize
+
+    /// How far past filling the box each painting is drawn: King David's
+    /// head and crown, Mary's face; any other the server hangs, as it fills
+    private static let zooms: [String: CGFloat] = ["psalm_king_david": 1.25, "season_advent": 1.9]
+
+    var body: some View {
+        let image = ImageCacheService.shared.image(named: painting.resolvedAsset)
+        ZStack(alignment: .topLeading) {
+            if let image, image.size.width > 0, image.size.height > 0 {
+                let fill = FocalFill.drawnSize(filling: box, intrinsic: image.size)
+                let zoom = Self.zooms[painting.resolvedAsset] ?? 1
+                let drawn = CGSize(width: fill.width * zoom, height: fill.height * zoom)
+                Image(uiImage: image)
+                    .resizable()
+                    .frame(width: drawn.width, height: drawn.height)
+                    .offset(x: -painting.focal.x * (drawn.width - box.width),
+                            y: -painting.focal.y * (drawn.height - box.height))
+            }
+        }
+        .frame(width: box.width, height: box.height, alignment: .topLeading)
+        .clipped()
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black.opacity(0.35), location: 0.3),
+                    .init(color: .black, location: 0.62),
+                    .init(color: .black, location: 1),
+                ],
+                startPoint: .leading, endPoint: .trailing)
+        )
     }
 }

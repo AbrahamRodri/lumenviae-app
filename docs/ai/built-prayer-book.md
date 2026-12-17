@@ -132,7 +132,19 @@
   (`PrayerBook.isOfferedNow`, read from `PrayerBookStore.lastOffered`),
   so one said at noon leaves the evening's still to pray, while
   `wasOffered`, which the Chapel's rule reads, counts an order once a
-  prayer day. Then **Everyday Prayers** (the Our Father, the Hail Mary,
+  prayer day. In Advent (`AdventPrayerPlace.seasonPrayers`), after Your
+  Novena, **Advent** (`PrayersThisSeasonShelf`, Abraham's pick of 17 Dec
+  2026, design's B "as picked"): a hairline card for each prayer,
+  `PrayersSeasonCard`, the O Antiphons first from 17 to 23 December. Each
+  holds the prayer's name in Cinzel and one italic line from
+  `AdventPrayerPlace.shelfNote` (the wreath's Sunday; the O Antiphons'
+  antiphon by its opening words, "O Wisdom"), and opens the prayer at
+  today's part. At the trailing edge its painting's face (the server
+  hangs King David and Murillo's Immaculate Conception, drawn 1.25 and
+  1.9 past filling) dissolves into the card toward the words, so no edge
+  of it shows, and settles from 1.06 as the tab shows it
+  (`Motion.paintingSettles`; the fade alone under Reduce Motion). No
+  kicker, no action line. Then **Everyday Prayers** (the Our Father, the Hail Mary,
   the Glory Be, the Apostles' Creed, each a row with its painting,
   `PrayersPictureRow`, SEE ALL to The First Prayers); **Prayers to Mary**, a
   shelf of square cards that scrolls sideways, the season's song to Mary
