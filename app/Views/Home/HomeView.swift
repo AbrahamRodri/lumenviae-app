@@ -199,7 +199,7 @@ struct HomeView: View {
         case .devotion(.sevenSorrows):
             router.navigateToMeditationSelection(category: .sevenSorrows)
         case .devotion(.novena):
-            if NovenaProgress.novena(PrayersNovenaShelf.featuredID) != nil {
+            if NovenaDayContext.novena(PrayersNovenaShelf.featuredID) != nil {
                 router.push(.novena(id: PrayersNovenaShelf.featuredID))
             } else {
                 router.push(.prayerBook)

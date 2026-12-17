@@ -21,7 +21,7 @@ struct HomeLeadCard: View {
     /// A novena is named by itself: "Mary, Undoer of Knots"
     private var title: String {
         if case .devotion(.novena) = lead,
-           let novena = NovenaProgress.novena(PrayersNovenaShelf.featuredID) {
+           let novena = NovenaDayContext.novena(PrayersNovenaShelf.featuredID) {
             return novena.listTitle ?? novena.title
         }
         return lead.title

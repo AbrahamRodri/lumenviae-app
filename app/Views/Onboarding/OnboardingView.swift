@@ -430,7 +430,7 @@ struct OnboardingView: View {
     /// The novena offered, or nil where this launch has none to offer (a
     /// Spanish app whose novena is not yet in Spanish): its choices are
     /// then left out
-    private let novena = NovenaProgress.novena(PrayersNovenaShelf.featuredID)
+    private let novena = NovenaDayContext.novena(PrayersNovenaShelf.featuredID)
 
     var body: some View {
         ZStack {
