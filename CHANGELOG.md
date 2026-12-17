@@ -21,6 +21,8 @@ and the chants on one screen.
   comes up dark, the painting, then the words, and the first word three
   seconds later (#250)
 - Add any prayer to a playlist from its More menu (#247)
+- Turn the phone sideways on a chant's page to read its score one large
+  row at a time, with a hint the first time (#255)
 
 ### Changed
 
@@ -28,7 +30,9 @@ and the chants on one screen.
   itself, the mysteries, the streak and the quote (#246)
 - Make My Prayers simpler: one shelf of covers, a playlist named in one
   step and changed where it stands (#247)
-- Set a chant's page on one screen, its score following the voice (#248)
+- Set a chant's page on one screen, its score following the voice and
+  nearly edge to edge (#248, #255)
+- Trim a chant's More menu to Favourites, Add to a Set and Words (#255)
 - Group All Chants by what is prayed, and name the melody on the Songs to
   Mary cards (#244)
 - Sing 27 chants on their own, cut from their liturgical recordings, and
@@ -38,6 +42,11 @@ and the chants on one screen.
 - Show a loading page as its empty cards, and fade a painting in once
   (#245)
 - Name Fulton J. Sheen Blessed (#240)
+
+### Removed
+
+- Put away learning a chant by heart and the chant sleep timer for now
+  (#255)
 
 ### Fixed
 
