@@ -4690,16 +4690,6 @@
         }
       }
     },
-    "A renewal of the promises of your baptism" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una renovación de las promesas de tu bautismo"
-          }
-        }
-      }
-    },
     "A saint of our day" : {
       "comment" : "Chapel, Library tile: line under the Carlo Acutis door",
       "localizations" : {
@@ -7585,17 +7575,6 @@
         }
       }
     },
-    "Choose my consecration day" : {
-      "comment" : "Consecration introduction, page 4: button to the feast chooser",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir mi día de consagración"
-          }
-        }
-      }
-    },
     "Choose none and your reminders use a general set of words." : {
       "comment" : "Settings, What Brings You to the Rosary sheet: the note at its foot",
       "localizations" : {
@@ -7670,16 +7649,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige tus oraciones diarias"
-          }
-        }
-      }
-    },
-    "Choose your feast" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige tu fiesta"
           }
         }
       }
@@ -10091,16 +10060,6 @@
         }
       }
     },
-    "Everything you are, given to Jesus through Mary" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo que eres, entregado a Jesús por María"
-          }
-        }
-      }
-    },
     "Everything you need to begin is here." : {
       "comment" : "Onboarding, What the app holds slide: the line under its title for a reader who came to learn the Rosary",
       "localizations" : {
@@ -11255,16 +11214,6 @@
         }
       }
     },
-    "Goes to choosing your feast" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Va a la elección de tu fiesta"
-          }
-        }
-      }
-    },
     "Goes to its chants" : {
       "localizations" : {
         "es" : {
@@ -11781,16 +11730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí"
-          }
-        }
-      }
-    },
-    "Here is what your first day looks like." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Así se ve tu primer día."
           }
         }
       }
@@ -13210,17 +13149,6 @@
         }
       }
     },
-    "Learn how it works" : {
-      "comment" : "Consecration introduction, welcome page: button to the next page",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver cómo funciona"
-          }
-        }
-      }
-    },
     "Learn this chant" : {
       "comment" : "Chant page, the Learn card's title before any practice",
       "localizations" : {
@@ -14427,16 +14355,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximas metas"
-          }
-        }
-      }
-    },
-    "Miss a day? Every day stays open. Return whenever you can." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Faltaste un día? Todos los días siguen abiertos. Vuelve cuando puedas."
           }
         }
       }
@@ -16410,17 +16328,6 @@
         }
       }
     },
-    "One question to sit with, and a journal to answer it in." : {
-      "comment" : "Consecration introduction, page 3: what the day's third step, Reflect, holds",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una pregunta para meditar, y un diario para responderla."
-          }
-        }
-      }
-    },
     "One screen that prays aloud and lights each line; tap a mystery to move, mute the voice to read along, or choose No Meditation" : {
       "comment" : "What's New sheet: one plain line under A Simpler Rosary, saying what it is; No Meditation is the way to pray named on the mysteries' page",
       "localizations" : {
@@ -17305,22 +17212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Página"
-          }
-        }
-      }
-    },
-    "Page %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Page %1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Página %1$lld de %2$lld"
           }
         }
       }
@@ -22631,17 +22522,6 @@
         }
       }
     },
-    "THE JOURNEY" : {
-      "comment" : "Consecration introduction, page 4: kicker over the title The Path to Consecration",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EL CAMINO"
-          }
-        }
-      }
-    },
     "THE MASS IS ENDED" : {
       "localizations" : {
         "es" : {
@@ -24060,16 +23940,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las pinturas"
-          }
-        }
-      }
-    },
-    "The Path to Consecration" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El camino a la consagración"
           }
         }
       }
@@ -25554,16 +25424,6 @@
         }
       }
     },
-    "The same three steps each day" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los mismos tres pasos cada día"
-          }
-        }
-      }
-    },
     "The scene, the scripture, and the prayers, all in one place." : {
       "comment" : "Daily prayer reminder notification for readers learning the Rosary: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {
@@ -25787,16 +25647,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La voz la lee en inglés."
-          }
-        }
-      }
-    },
-    "The way St. Louis de Montfort taught in his book %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Como lo enseñó san Luis María Grignion de Montfort en su libro %@"
           }
         }
       }
@@ -28428,16 +28278,6 @@
         }
       }
     },
-    "You completed this consecration. Many renew it each year." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completaste esta consagración. Muchos la renuevan cada año."
-          }
-        }
-      }
-    },
     "You do not need to know anything by heart. Every step will tell you where you are and what to do, and every word is written out." : {
       "comment" : "Guided Rosary welcome: the opening paragraph",
       "localizations" : {
@@ -29019,16 +28859,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu lugar quedará guardado. Puedes volver a él desde Cómo rezar."
-          }
-        }
-      }
-    },
-    "Your prayers, works, joys and sufferings, placed in her hands" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus oraciones, obras, alegrías y sufrimientos, puestos en sus manos"
           }
         }
       }
