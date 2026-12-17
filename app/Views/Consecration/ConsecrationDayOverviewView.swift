@@ -849,11 +849,13 @@ struct ConsecrationDayOverviewView: View {
                     .minimumScaleFactor(0.85)
                     .contentTransition(.opacity)
 
-                Text(periodSpan(shown))
-                    .font(AppFonts.italicFont(12.5))
-                    .foregroundColor(AppColors.textSecondary)
-                    .lineLimit(1)
-                    .contentTransition(.opacity)
+                if !periodSpan(shown).isEmpty {
+                    Text(periodSpan(shown))
+                        .font(AppFonts.italicFont(12.5))
+                        .foregroundColor(AppColors.textSecondary)
+                        .lineLimit(1)
+                        .contentTransition(.opacity)
+                }
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -885,9 +887,7 @@ struct ConsecrationDayOverviewView: View {
         )
     }
 
-    /// "Days 13–19 · 3 of 7 prayed" — the period's span, and what has been
-    /// kept in it. A period still ahead says so, and never counts days no
-    /// one has yet reached.
+    /// "Days 13–19" — the period's span. A period still ahead says so.
     private func periodSpan(_ phase: ConsecrationPhase) -> String {
         let range = phase.dayRange
         let span: String
@@ -907,21 +907,11 @@ struct ConsecrationDayOverviewView: View {
                 comment: "Consecration, Your journey card: a period not yet reached; the span comes first, like Days 20–26 · still ahead"
             )
         }
-        let kept = range.filter { viewModel.isDayCompleted($0) }.count
-        // The preparatory period is named by its days ("Days 1–12"), so
-        // the line over its title has said the span already
-        if phase == .preparatory {
-            return String(
-                localized: "\(kept) of \(range.count) days prayed",
-                comment: "Consecration, Your journey card: how many days of the first period are prayed, like 11 of 12 prayed; the English says prayed alone"
-            )
-        }
-        return kept > 0
-            ? String(
-                localized: "\(span) · \(kept) of \(range.count) prayed",
-                comment: "Consecration, Your journey card: a period's span and how many of its days are prayed, like Days 13–19 · 3 of 7 prayed"
-            )
-            : span
+        // No count of the period's days prayed: the days themselves are
+        // under this line, filled in gold ("in your journey get rid of 11
+        // of 12 days prayed", Abraham, 17 Dec 2026). And the first period
+        // is named by its days, so the line over its title has said them.
+        return phase == .preparatory ? "" : span
     }
 
     /// Opens another day of the 33 *in place of* the day being read

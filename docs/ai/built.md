@@ -57,8 +57,9 @@
   journey** is one of them: the road of the five periods across the top,
   each segment as long as its days (the day of consecration given the
   width of three) with the days kept filled in gold and today's period
-  marked beneath, then one period at a time — its name, its title, "Days
-  13–19 · 3 of 7 prayed", and its days seven to a row. It opens on the
+  marked beneath, then one period at a time — its name, its title, its span ("Days
+  13–19", with no count of days prayed: Abraham, 17 Dec 2026, "in your
+  journey get rid of 11 of 12 days prayed"), and its days seven to a row. It opens on the
   period of the day being read; the others are a tap away on the road or
   the arrows beside the name. It replaced five stacked rows on the bare
   page, which crowded it. **The book** (the card was headed "The book behind this consecration", which wrapped) is Montfort's
