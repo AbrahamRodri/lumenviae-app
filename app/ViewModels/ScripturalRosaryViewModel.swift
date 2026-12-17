@@ -1015,6 +1015,11 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         Constants.mysteryImageURL(category: category.rawValue, index: decade)
     }
 
+    /// A novena day keeps no place in the Rosary left off: its page does
+    var spokenRosaryLink: String {
+        novena.map { "lumenviae://novena/\($0.novenaID)" } ?? "lumenviae://rosary/continue"
+    }
+
     func spokenRosaryReached(_ step: SpokenStep) {
         // A novena day keeps its own place, never the Rosary's snapshot
         if let novena {

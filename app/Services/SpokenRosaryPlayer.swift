@@ -54,6 +54,10 @@ protocol SpokenRosaryHost: AnyObject {
     /// simple Rosary to light its words by; nil when that recording has
     /// not been timed
     func spokenMeditationTimings(decade: Int, url: String) -> [TimedLine]?
+
+    /// The app's link back to this Rosary, for the Lock Screen's Live
+    /// Activity once the Rosary is no longer open
+    var spokenRosaryLink: String { get }
 }
 
 extension SpokenRosaryHost {
@@ -63,6 +67,9 @@ extension SpokenRosaryHost {
 
     /// A Rosary with no meditations has none to time
     func spokenMeditationTimings(decade: Int, url: String) -> [TimedLine]? { nil }
+
+    /// The Rosary left off today, where it stopped
+    var spokenRosaryLink: String { "lumenviae://rosary/continue" }
 }
 
 @Observable
@@ -641,6 +648,7 @@ final class SpokenRosaryPlayer {
         isFetching = false
         clearHold()
         letAppSleep()
+        RosaryLiveActivity.shared.stop()
         // The Rosary closing ends the music, even mid-fade after the Amen:
         // the caller lets the audio session go next, and music still
         // playing would keep it
@@ -820,6 +828,26 @@ final class SpokenRosaryPlayer {
     private func reportStep() {
         guard let step = currentStep else { return }
         host?.spokenRosaryReached(step)
+        followOnLockScreen()
+    }
+
+    /// Moves the Lock Screen's Live Activity to where the Rosary stands
+    @MainActor
+    private func followOnLockScreen() {
+        guard let segment = currentSegment, let host else { return }
+        let hailMarys = isChaplet ? 7 : 10
+        RosaryLiveActivity.shared.follow(
+            .make(
+                segment: segment,
+                mysteryName: host.spokenMysteryName(decade: segment.mystery),
+                painting: host.spokenArtwork(decade: segment.mystery),
+                hailMarys: hailMarys),
+            attributes: RosaryActivityAttributes(
+                hailMarys: hailMarys,
+                link: host.spokenRosaryLink,
+                continueWord: String(localized: "Continue")),
+            paintings: Set((0...(script.last?.mystery ?? 0)).compactMap { host.spokenArtwork(decade: $0) })
+        )
     }
 
     /// Holds on the words being shown for `seconds`, then goes on to the
@@ -877,6 +905,7 @@ final class SpokenRosaryPlayer {
         inPause = false
         isFetching = false
         phase = .finished
+        RosaryLiveActivity.shared.finish()
         letAppSleep()
         if let last = script.last {
             host?.spokenRosaryMoved(mystery: last.mystery, bead: last.bead)

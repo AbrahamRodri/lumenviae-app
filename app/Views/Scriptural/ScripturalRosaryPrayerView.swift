@@ -950,12 +950,15 @@ extension ScripturalRosaryPrayerView {
             .padding(.top, 16)
             .onPreferenceChange(OneRosaryWayWidthKey.self) { footWayWidth = $0 }
 
-            // The meditation's player's row, the same three
-            OneRosaryUtilityRow(items: [
-                OneRosaryUtilityRow.voice { activeSheet = .playback },
-                OneRosaryUtilityRow.text { activeSheet = .text },
-                OneRosaryUtilityRow.more { activeSheet = .tray },
-            ], columnWidth: footWayWidth)
+            // The meditation's player's row, without READ
+            OneRosaryUtilityRow(
+                items: [OneRosaryUtilityRow.voice { activeSheet = .playback }]
+                    + (aloud ? [OneRosaryUtilityRow.airPlay] : [])
+                    + [
+                        OneRosaryUtilityRow.text { activeSheet = .text },
+                        OneRosaryUtilityRow.more { activeSheet = .tray },
+                    ],
+                columnWidth: footWayWidth)
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)

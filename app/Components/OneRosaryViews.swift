@@ -1400,12 +1400,14 @@ struct OneRosaryUtility: Identifiable {
     let label: String
     /// Drawn in gold, as this step's own act (READ), where the rest are cream
     var isAccent: Bool = false
+    /// The system's AirPlay button stands in the cell, and answers its tap
+    var isAirPlay: Bool = false
     let action: () -> Void
 }
 
 /// The row under Back and Next, the same on both players and on every
-/// step: each glyph with its name beneath (VOICE, TEXT, MORE), quieter
-/// than the prayer above it. Through a mystery with a meditation, READ
+/// step: a glyph each (VOICE, AIRPLAY, TEXT, MORE), quieter than the
+/// prayer above it; AIRPLAY only where there is a voice to send. Through a mystery with a meditation, READ
 /// leads the row in gold and opens the meditation as text.
 struct OneRosaryUtilityRow: View {
     let items: [OneRosaryUtility]
@@ -1429,26 +1431,49 @@ struct OneRosaryUtilityRow: View {
                 cell(items[2]).frame(width: columnWidth)
             }
         } else {
-            // Four (READ first) share the width evenly: at 80 apiece
-            // with gaps they ran 344 points, past a 375 pt phone's room
+            // Four, or five with READ first, share the width evenly: at
+            // 80 apiece with gaps four ran 344 points, past a 375 pt
+            // phone's room
             HStack(spacing: 0) {
                 ForEach(items) { item in cell(item).frame(maxWidth: .infinity) }
             }
         }
     }
 
+    /// Five at 72 apiece would run past the same phone
+    private var cellWidth: CGFloat { items.count > 4 ? 60 : 72 }
+
+    @ViewBuilder
     private func cell(_ item: OneRosaryUtility) -> some View {
+        if item.isAirPlay {
+            AirPlayButton()
+                .frame(minWidth: cellWidth, minHeight: 44)
+                .accessibilityLabel(item.label)
+        } else {
                 // The glyph alone: the words READ, VOICE, TEXT and MORE
                 // under them went (Abraham, 17 Nov 2026: "just get rid of
                 // that we don't need that"); VoiceOver still hears the name
                 Button(action: item.action) {
                     AppIcon(item.icon, size: min(glyphSize, 32))
                         .foregroundColor(item.isAccent ? AppColors.goldLight : AppColors.cream.opacity(0.8))
-                        .frame(minWidth: 72, minHeight: 44)
+                        .frame(minWidth: cellWidth, minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(GoldCTAButtonStyle())
                 .accessibilityLabel(item.label)
+        }
+    }
+
+    /// The speaker or television the voice is heard on
+    static var airPlay: OneRosaryUtility {
+        OneRosaryUtility(
+            id: "airplay",
+            icon: "",
+            title: "AirPlay",
+            label: String(localized: "AirPlay", comment: "Prayer screen: VoiceOver name of the system's AirPlay button, which chooses the speaker; Apple's name, not translated"),
+            isAirPlay: true,
+            action: {}
+        )
     }
 
     /// The mystery's meditation, opened as text over the player
