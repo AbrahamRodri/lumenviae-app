@@ -53,6 +53,10 @@ struct ChantView: View {
 
     private var chant: Chant? { ChantCatalog.chant(chantID) }
 
+    /// The score's margin at each side: the engraving's rows are drawn
+    /// to the width they are given, so a narrow margin is a larger score
+    static let scoreInset: CGFloat = 8
+
     /// How far under the title's top the painting has dissolved away
     static let heroFoot: CGFloat = 130
 
@@ -174,7 +178,10 @@ struct ChantView: View {
 
             Spacer(minLength: 14)
 
-            scorePanel(chant, width: max(0, size.width - 40))
+            // Nearly edge to edge, so the notes stand as large as the
+            // phone's width lets them (Abraham, 17 Dec 2026: "is there a
+            // way to have the score bigger so its easier to follow")
+            scorePanel(chant, width: max(0, size.width - Self.scoreInset * 2))
 
             Spacer(minLength: 10)
 
@@ -441,8 +448,9 @@ private struct NowPlayingScore: View {
         self.width = width
     }
 
-    /// The tallest the window stands
-    private static let limit: CGFloat = 132
+    /// The tallest the window stands: grown with the score's width, so
+    /// as many rows stand in it as before
+    private static let limit: CGFloat = 144
 
     var body: some View {
         let place = chant.scorePlace(atLine: player.holds(chant) ? player.lineIndex : nil)
