@@ -51,11 +51,34 @@ enum DailyReminder {
         guard let content = given.mutableCopy() as? UNMutableNotificationContent else { return }
         // The attachment's file belongs to the notification answered, so
         // the new one brings its own
-        content.attachments = await attachments(for: [given.userInfo[paintingKey] as? String])[0]
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(
+        content.attachments = []
+        let painting = await attachments(for: [given.userInfo[paintingKey] as? String])[0]
+        let request = UNNotificationRequest(
             identifier: laterIdentifier,
             content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: laterDelay, repeats: false)))
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: laterDelay, repeats: false))
+        await send(request, with: painting) { try await UNUserNotificationCenter.current().add($0) }
+    }
+
+    /// Hands the system a reminder with its painting; without it if the
+    /// painting is refused, since the reminder matters more
+    nonisolated static func send(
+        _ request: UNNotificationRequest, with painting: [UNNotificationAttachment],
+        add: (UNNotificationRequest) async throws -> Void
+    ) async {
+        defer { discard(painting) }
+        if !painting.isEmpty, let content = request.content.mutableCopy() as? UNMutableNotificationContent {
+            content.attachments = painting
+            let painted = UNNotificationRequest(
+                identifier: request.identifier, content: content, trigger: request.trigger)
+            if (try? await add(painted)) != nil { return }
+        }
+        try? await add(request)
+    }
+
+    /// Removes the files made for the system, which keeps copies of its own
+    nonisolated static func discard(_ painting: [UNNotificationAttachment]) {
+        for attachment in painting { try? FileManager.default.removeItem(at: attachment.url) }
     }
 
     /// A Rosary has been prayed, or reminders were turned off: the one

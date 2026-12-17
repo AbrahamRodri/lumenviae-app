@@ -1092,13 +1092,15 @@ final class UserSettings {
         reminderSchedule = Task {
             let paintings = await DailyReminder.attachments(
                 for: requests.map { $0.content.userInfo[DailyReminder.paintingKey] as? String })
-            guard !Task.isCancelled else { return }
-            center.removePendingNotificationRequests(withIdentifiers: reminderIdentifiers)
+            // Each takes the place of the one standing under its name: the
+            // week is never taken down first, or an app left at that
+            // moment would leave days with no reminder
             for (request, painting) in zip(requests, paintings) {
-                guard let content = request.content.mutableCopy() as? UNMutableNotificationContent else { continue }
-                content.attachments = painting
-                try? await center.add(
-                    UNNotificationRequest(identifier: request.identifier, content: content, trigger: request.trigger))
+                if Task.isCancelled {
+                    DailyReminder.discard(painting)
+                } else {
+                    await DailyReminder.send(request, with: painting) { try await center.add($0) }
+                }
             }
         }
     }

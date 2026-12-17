@@ -70,4 +70,25 @@ struct DailyReminderTests {
         #expect(attached.map(\.count) == Array(repeating: 1, count: names.count) + [0, 0])
         #expect(Set(attached.flatMap { $0 }.map(\.url)).count == names.count, "A file each")
     }
+
+    private let reminder = UNNotificationRequest(
+        identifier: "test", content: UNMutableNotificationContent(), trigger: nil)
+
+    @Test func aReminderGoesWithItsPaintingAndLeavesNoFile() async {
+        let painting = await DailyReminder.attachments(for: [MysteryCategory.joyful.cardImageName])[0]
+        var sent: [Int] = []
+        await DailyReminder.send(reminder, with: painting) { sent.append($0.content.attachments.count) }
+        #expect(sent == [1])
+        #expect(!FileManager.default.fileExists(atPath: painting[0].url.path))
+    }
+
+    @Test func aPaintingRefusedNeverCostsTheReminder() async {
+        let painting = await DailyReminder.attachments(for: [MysteryCategory.joyful.cardImageName])[0]
+        var sent: [Int] = []
+        await DailyReminder.send(reminder, with: painting) { request in
+            guard request.content.attachments.isEmpty else { throw CocoaError(.fileReadUnknown) }
+            sent.append(0)
+        }
+        #expect(sent == [0])
+    }
 }
