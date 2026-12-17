@@ -1101,12 +1101,8 @@ struct PrayerLanguageRow: View {
     }
 }
 
-// MARK: - Narration Voice Row
+// MARK: - Music Row
 
-/// The voice the meditations are read in, set like the prayer language:
-/// the name over the choices, each a row with a check on the chosen one.
-/// The list is the server's (`NarrationVoiceCatalog`), so a voice added
-/// there appears here without an app update.
 /// The music beneath the Rosary said aloud (`BackgroundMusic`), the same
 /// capsules the player's Voice sheet shows
 struct BackgroundMusicRow: View {
@@ -1142,6 +1138,12 @@ struct BackgroundMusicRow: View {
     }
 }
 
+// MARK: - Narration Voice Row
+
+/// The voice the meditations are read in, set like the prayer language:
+/// the name over the choices, each a row with a check on the chosen one.
+/// The list is the server's (`NarrationVoiceCatalog`), so a voice added
+/// there appears here without an app update.
 struct NarrationVoiceRow: View {
 
     private var catalog: NarrationVoiceCatalog { .shared }

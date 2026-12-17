@@ -289,7 +289,7 @@ final class SpokenRosaryPlayer {
     var musicCue: BackgroundMusic.Cue {
         BackgroundMusic.Cue(
             track: UserSettings.shared.backgroundMusic,
-            playing: isPlaying,
+            playing: isPlayingOrAboutTo,
             muted: isMuted,
             finished: phase == .finished
         )
@@ -299,6 +299,9 @@ final class SpokenRosaryPlayer {
     /// never builds the music's player
     private var musicStarted = false
     private var watchingMusic = false
+    /// The cue last told to the music: the observation fires on every
+    /// write to what the cue reads, and a fade must not restart for those
+    private var lastMusicCue: BackgroundMusic.Cue?
 
     /// Follows `musicCue` for as long as this player lives: every change
     /// to what it reads tells the music, and watches again
@@ -326,8 +329,9 @@ final class SpokenRosaryPlayer {
     @MainActor
     private func syncMusic() {
         let cue = musicCue
-        guard cue.audible || musicStarted else { return }
+        guard cue.audible || musicStarted, cue != lastMusicCue else { return }
         musicStarted = true
+        lastMusicCue = cue
         BackgroundMusicPlayer.shared.follow(cue)
     }
 
@@ -623,8 +627,13 @@ final class SpokenRosaryPlayer {
         isFetching = false
         clearHold()
         letAppSleep()
-        // After the last Amen the music is already fading out; leave it to end
-        if musicStarted, phase != .finished { BackgroundMusicPlayer.shared.stop() }
+        // The Rosary closing ends the music, even mid-fade after the Amen:
+        // the caller lets the audio session go next, and music still
+        // playing would keep it
+        if musicStarted {
+            BackgroundMusicPlayer.shared.stop()
+            lastMusicCue = nil
+        }
         if phase != .finished { phase = .idle }
         if isMuted {
             isMuted = false

@@ -6,8 +6,7 @@
 //  and strings 20db and soft pad 18db no dip"). Two of Kevin MacLeod's
 //  tracks (CC BY 4.0, credited in Sources & Credits), each a loop whose
 //  seam is crossfaded into the file, carried in the app so it plays offline
-//  from the first launch. Off until chosen; Finding Peace in the
-//  introduction chooses the Soft Pad.
+//  from the first launch. Off until chosen.
 //
 //  The level is fixed and never dips under the words. The files are
 //  levelled to -16 LUFS and the voice's recordings sit near -21, so
