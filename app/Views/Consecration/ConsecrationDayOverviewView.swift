@@ -560,8 +560,6 @@ struct ConsecrationDayOverviewView: View {
             )
 
             languageSelector
-                // Its 44-point rows reach past the 38-point track
-                .padding(.vertical, -3)
 
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.prayer.id) { index, row in
@@ -687,9 +685,11 @@ struct ConsecrationDayOverviewView: View {
                 .background(
                     Capsule().fill(isSelected ? AppColors.gold.opacity(0.16) : Color.clear)
                 )
-                // The track is slim; the finger's room is not
+                // The track is slim; the finger's room is not: 44 points to
+                // the touch, reaching past the 38-point track on both sides
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
+                .padding(.vertical, -6)
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
