@@ -166,9 +166,12 @@ logo's flat gold with a soft glow, centred over the top of the Nativity
 (`joyful_nativity`: the angels above the arch, the Child at its foot).
 It is the one alternate the picker offers, beside the painted Madonna
 ("in the app allow users to switch between the two"), and it is meant
-for a Product Page test against her. It was drawn from the logo's own
-paths, with the glow he chose; the four grounds are no longer offered
-and a device left on one is put back (`appApp.keepsAlternateIcon`). The Gothic, Monstrance and
+for a Product Page test against her. It is named in `appApp.storeTestIcons` too, so a
+reader who arrives from the test's page keeps it whatever becomes of
+the picker. It was drawn from the logo's own paths, with the glow he
+chose; the four grounds are no longer offered, their `icon-preview-*`
+are unused until they are, and a device left on one is put back
+(`appApp.keepsAlternateIcon`). The Gothic, Monstrance and
 Wreath alternates are retired, and so are the scripts that made the
 painted icon; its original stays in `Tools/IconAudit/app-icon/` for the
 audit's contact sheet.

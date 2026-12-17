@@ -175,8 +175,10 @@ struct appApp: App {
     }
 
     /// Alternate icons in the binary for an App Store product page test,
-    /// never offered by the picker and never reset at launch
-    static let storeTestIcons: Set<String> = ["AppIconGilded"]
+    /// never reset at launch. The picker never offers the gilded one;
+    /// the Nativity is also the picker's, and is named here so that it
+    /// stays a test's icon whatever becomes of the picker.
+    static let storeTestIcons: Set<String> = ["AppIconGilded", "AppIconNativity"]
 
     /// Whether an alternate icon found set at launch is left as it is
     static func keepsAlternateIcon(_ name: String) -> Bool {

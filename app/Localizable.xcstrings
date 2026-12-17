@@ -14087,7 +14087,7 @@
       }
     },
     "Marian Blue" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14428,7 +14428,7 @@
       }
     },
     "Midnight" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17354,7 +17354,7 @@
       }
     },
     "Painting" : {
-      "comment" : "Settings, App Icon: the name of an icon",
+      "comment" : "My Prayers, picture picker: VoiceOver's name for a painting to choose",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21875,7 +21875,7 @@
       }
     },
     "Sorrowful" : {
-      "comment" : "Settings, App Icon: the name of an icon\nShort name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
+      "comment" : "Short name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27304,17 +27304,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VOZ"
-          }
-        }
-      }
-    },
-    "Vellum" : {
-      "comment" : "Settings, App Icon: the name of an icon",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pergamino"
           }
         }
       }
