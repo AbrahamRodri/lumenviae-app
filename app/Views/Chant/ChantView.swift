@@ -38,6 +38,14 @@ struct ChantView: View {
     @State private var showsScore = false
     @State private var showsWords = false
     @State private var showsSleep = false
+    /// The side the phone lies on while the score is shown turned large
+    /// (`ChantSidewaysScore`), nil upright
+    @State private var sideways: ChantSideways?
+    /// Back pressed while the phone still lies on its side: the score
+    /// stays upright until the phone is upright again
+    @State private var sidewaysPutAway = false
+    /// The first-time hint to turn the phone, in the English line's place
+    @State private var showsTurnHint = false
     @State private var addingToSet = false
     @State private var practicing: Chant?
     /// Where the bar ends, measured: the top safe area, which inside the
@@ -151,12 +159,70 @@ struct ChantView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 .presentationBackground(AppColors.background)
         }
+        .modifier(WatchesPhoneTurn { turn(to: $0) })
+        .fullScreenCover(isPresented: Binding(
+            get: { sideways != nil },
+            set: { if !$0 { setSideways(nil) } }
+        )) {
+            if let chant {
+                ChantSidewaysScore(chant: chant, side: sideways ?? .left) {
+                    sidewaysPutAway = UIDevice.current.orientation.isLandscape
+                    setSideways(nil)
+                }
+                .modifier(WatchesPhoneTurn { turn(to: $0) })
+                .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
+                .presentationBackground(AppColors.background)
+            }
+        }
+        .task(id: chantID) {
+            // Once, the first time a chant's page opens on an iPhone
+            guard chant != nil, ChantTurnHint.isOwed() else { return }
+            UserDefaults.standard.set(true, forKey: ChantTurnHint.seenKey)
+            showsTurnHint = true
+            try? await Task.sleep(for: .seconds(ChantTurnHint.seconds))
+            showsTurnHint = false
+        }
         #if DEBUG
+        .task {
+            // The score sideways at launch, for a screenshot (LUMEN_VIAE_SIDEWAYS=left or right)
+            switch ProcessInfo.processInfo.environment["LUMEN_VIAE_SIDEWAYS"] {
+            case "left": setSideways(.left)
+            case "right": setSideways(.right)
+            default: break
+            }
+        }
         .task {
             // The practice named at launch, for a screenshot (`AppRouter.launchRoute`)
             if AppRouter.launchPracticeID == chantID { practicing = chant }
         }
         #endif
+    }
+
+    // MARK: - Sideways
+
+    /// The phone turned: on its side shows the score turned large, unless
+    /// Back put it away; upright puts it away
+    private func turn(to orientation: UIDeviceOrientation) {
+        guard chant != nil else { return }
+        switch orientation {
+        case .portrait, .portraitUpsideDown:
+            sidewaysPutAway = false
+            setSideways(nil)
+        case .landscapeLeft, .landscapeRight:
+            guard !sidewaysPutAway else { return }
+            setSideways(ChantSideways.from(orientation, current: sideways))
+        default:
+            break
+        }
+    }
+
+    /// Shown and put away at once: the view fades itself in, and the
+    /// cover's slide would carry it in sideways
+    private func setSideways(_ side: ChantSideways?) {
+        guard side != sideways else { return }
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { sideways = side }
     }
 
     // MARK: - Page
@@ -185,8 +251,17 @@ struct ChantView: View {
 
             Spacer(minLength: 10)
 
-            NowPlayingLine(chant: chant)
-                .padding(.horizontal, 26)
+            ZStack {
+                if showsTurnHint {
+                    ChantTurnHint { setSideways(.left) }
+                        .transition(.opacity)
+                } else {
+                    NowPlayingLine(chant: chant)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, 26)
+            .animation(Motion.crossfade, value: showsTurnHint)
 
             Spacer(minLength: 10)
 
@@ -504,7 +579,7 @@ private struct NowPlayingScore: View {
 /// engraved nowhere, a score whose rows are not known, or a reader who
 /// asked for the Latin alone. A chant whose lines have not been timed
 /// says when it is sung. The reader's turn, while it lasts, is said here.
-private struct NowPlayingLine: View {
+struct NowPlayingLine: View {
     let chant: Chant
 
     private var player = ChantPlayer.shared
@@ -629,14 +704,17 @@ struct ChantYourTurn: View {
 /// back, the gold play and on. A view of its own so that the recording's
 /// progress, read twice a second, redraws the transport alone — read in
 /// the page's body, it redrew the title, the doors and the score with it.
-private struct NowPlayingTransport: View {
+struct NowPlayingTransport: View {
     let chant: Chant
+    /// Sideways, the score turned large: no scrubber, a smaller disc
+    var compact = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var player = ChantPlayer.shared
 
-    init(chant: Chant) {
+    init(chant: Chant, compact: Bool = false) {
         self.chant = chant
+        self.compact = compact
     }
 
     var body: some View {
@@ -647,21 +725,23 @@ private struct NowPlayingTransport: View {
         let lines = chant.hasLines
 
         return VStack(spacing: 16) {
-            VStack(spacing: 4) {
-                ChantScrubber(progress: progress, duration: total, isEnabled: holds) { fraction in
-                    player.seek(toFraction: fraction)
+            if !compact {
+                VStack(spacing: 4) {
+                    ChantScrubber(progress: progress, duration: total, isEnabled: holds) { fraction in
+                        player.seek(toFraction: fraction)
+                    }
+                    HStack {
+                        Text(ChantPlayer.clock(elapsed))
+                            .contentTransition(.chantCount(reduceMotion: reduceMotion))
+                        Spacer()
+                        Text(ChantPlayer.clock(total))
+                    }
+                    .font(AppFonts.labelFont(9))
+                    .tracking(1.5)
+                    .foregroundColor(AppColors.textSecondary)
+                    .monospacedDigit()
+                    .accessibilityHidden(true)
                 }
-                HStack {
-                    Text(ChantPlayer.clock(elapsed))
-                        .contentTransition(.chantCount(reduceMotion: reduceMotion))
-                    Spacer()
-                    Text(ChantPlayer.clock(total))
-                }
-                .font(AppFonts.labelFont(9))
-                .tracking(1.5)
-                .foregroundColor(AppColors.textSecondary)
-                .monospacedDigit()
-                .accessibilityHidden(true)
             }
 
             HStack(spacing: 34) {
@@ -671,7 +751,7 @@ private struct NowPlayingTransport: View {
                 ChantGoldPlayButton(
                     isPlaying: player.holds(chant) && player.chantGoesOn,
                     isLoading: player.current.id == chant.id && player.isLoading,
-                    size: 68,
+                    size: compact ? 52 : 68,
                     label: chant.spokenNameAndSetting
                 ) {
                     player.toggle(chant)

@@ -321,7 +321,25 @@
   Enlarge the Sheet Music, the prayer it sings, Also Sung, the source and
   the licence left it the same day ("remove all of these"): the score
   opens with a tap, and the credit and the licence stand on the
-  library's page and in Sources & Credits. Nothing stands below the capsule: the page's
+  library's page and in Sources & Credits.
+
+  **The score sideways** (`ChantSidewaysScore`; Abraham, 17 Dec 2026: "lets
+  have a rotated view so that we can show one score line at a time pretty
+  big", design A, the row alone): on an iPhone, turning the phone on its
+  side over a chant's page shows the row being sung across the whole
+  width (about twice its upright size; `ChantScoreWindow.row`, narrower
+  only where a tall row would not fit), the sung line's English
+  (`NowPlayingLine`) and back, the gold play and on (`NowPlayingTransport`,
+  `compact`), with Back. The app stays upright, so the view is a
+  full-screen cover drawn a quarter turned (`ChantSideways`), shown and
+  put away by the phone's own orientation (`WatchesPhoneTurn`, UIDevice);
+  Back while the phone lies on its side keeps it away until the phone is
+  upright. An iPad turns itself and never shows it. Once, the first time
+  a chant's page opens, `ChantTurnHint` stands in the English line's place
+  for four seconds (`chant.sidewaysHintSeen`): a small phone turning on
+  its side, "Turn your phone for a larger score"; a tap opens the view,
+  for a phone whose rotation is locked. A debug launch with
+  `SIMCTL_CHILD_LUMEN_VIAE_SIDEWAYS=left` opens it, for screenshots. Nothing stands below the capsule: the page's
   gaps take up what the phone's height leaves (`ChantView.titleTop`
   gives a short phone a shorter painting), and only where it cannot all
   fit (the largest text on the smallest phone) does `ViewThatFits` fall

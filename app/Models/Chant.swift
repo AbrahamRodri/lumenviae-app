@@ -117,6 +117,24 @@ struct ChantScoreWindow: Equatable {
         return ChantScoreWindow(top: top, height: min(ends[last] * partHeight - top, room))
     }
 
+    /// The one row `system` of a part drawn `partHeight` tall, whole,
+    /// for the score turned sideways (`ChantSidewaysScore`). Nil for a
+    /// part whose rows are not known.
+    static func row(ends: [CGFloat], system: Int, partHeight: CGFloat) -> ChantScoreWindow? {
+        guard !ends.isEmpty, partHeight > 0 else { return nil }
+        let row = min(max(system, 0), ends.count - 1)
+        let top = (row == 0 ? 0 : ends[row - 1]) * partHeight
+        return ChantScoreWindow(top: top, height: ends[row] * partHeight - top)
+    }
+
+    /// The share of a part's height that row `system` takes, 1 for a part
+    /// whose rows are not known
+    static func rowShare(ends: [CGFloat], system: Int) -> CGFloat {
+        guard !ends.isEmpty else { return 1 }
+        let row = min(max(system, 0), ends.count - 1)
+        return max(ends[row] - (row == 0 ? 0 : ends[row - 1]), 0.01)
+    }
+
     /// The room a part's window asks for: two rows of the usual height,
     /// so the row sung and the one to come both show, within `limit`
     static func room(ends: [CGFloat], partHeight: CGFloat, limit: CGFloat) -> CGFloat {
