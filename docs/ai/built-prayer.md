@@ -40,6 +40,10 @@
     Nov 2026: "you shouldn't need to click the amen button it should just
     finish"); a Rosary read as text, or stepped to its end by hand, is
     finished by a tap on AMEN.
+  - **The small row under the foot** (`OneRosaryUtilityRow`), a glyph
+    each: READ in gold through a mystery with a meditation, the voice, the
+    system's AirPlay button (`AirPlayButton`) while there is a voice to
+    send, the text's size, and more.
   - **The pill at the top** (`RosaryStopsPill`) names the part of the
     Rosary the hand is in, and opens `RosaryStopsSheet`, which goes to any
     part: the opening prayers, a mystery (with its meditation, named with

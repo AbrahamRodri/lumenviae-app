@@ -343,8 +343,8 @@ final class PrayerBookStore {
 // MARK: - Opening the Angelus from its bell
 
 /// Hears a tap on the Angelus bell's notification and leaves word for
-/// ContentView to open the Angelus. It claims the Angelus's own
-/// notifications only: every other notification is presented and
+/// ContentView to open the Angelus; hears a novena's and the daily
+/// reminder's answers too. Every other notification is presented and
 /// answered exactly as it was before there was a delegate — not shown
 /// while the app is open, and opening the app where it was.
 final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate {
@@ -363,6 +363,18 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
         {
             let day = content.userInfo[NovenaStore.dayKey] as? Int ?? 0
             await MainActor.run { NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day) }
+            return
+        }
+        // The daily reminder's two answers; a plain tap opens the app where it was
+        if content.categoryIdentifier == DailyReminder.category {
+            switch response.actionIdentifier {
+            case DailyReminder.prayNowAction:
+                await MainActor.run { AppLinkInbox.shared.receive(DailyReminder.prayNowLink) }
+            case DailyReminder.laterAction:
+                await DailyReminder.remindLater(content)
+            default:
+                break
+            }
             return
         }
         guard content.categoryIdentifier == Self.angelusCategory else { return }

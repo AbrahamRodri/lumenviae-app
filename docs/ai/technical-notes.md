@@ -8,8 +8,10 @@
 - **Minimum iOS:** 17.0 (uses `@Observable`); newer APIs are gated behind
   `#available`. Building needs Xcode 26 (Swift 6.2 toolchain:
   `@concurrent`, approachable concurrency).
-- **Framework:** SwiftUI throughout; the one UIKit view is the system mail
-  composer (`MailComposeSheet` in the feedback form). UIKit is imported
+- **Framework:** SwiftUI throughout; the UIKit views are the system's own:
+  the mail composer (`MailComposeSheet` in the feedback form) and the
+  AirPlay button (`AirPlayButton`). `AppDelegate` is there only to hear the
+  icon's quick actions, which SwiftUI cannot. UIKit is imported
   elsewhere only for values and services (`UIImage`, `UIApplication`,
   `UIPasteboard`, `UIFont`, `UIColor`, `UIDevice`, the image renderer), never a view.
 - **State Management:** `@State`, `@Observable`, `@Environment`
@@ -28,7 +30,10 @@
   (`AppRouter.destination(of:)`, the paths the widgets use):
   `rosary/today` (today's mysteries' page), `rosary/continue` (the
   Rosary left off today, as the Pray button takes it up, else today's
-  mysteries' page), `novena/<id>`, `missal/today`, `prayer/<id>` (or `prayers/<id>`)
+  mysteries' page), `rosary/pray` (today's Rosary straight to prayer, as
+  the Pray button begins it), `rosary/pray/<category>` (those mysteries
+  straight to prayer), `mysteries/<category>` (that set's page),
+  `prayers` (the Prayers tab), `novena/<id>`, `missal/today`, `prayer/<id>` (or `prayers/<id>`)
   (`angelus` as the bell opens it; an unknown prayer stays Home),
   `record`, `office/now`, `consecration/today` (the tab), `chant` (the
   Chant Library) and `chant/<id>` (that chant's page over the library;

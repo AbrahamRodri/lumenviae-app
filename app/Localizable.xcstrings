@@ -17989,6 +17989,149 @@
         }
       }
     },
+    "Pray Now" : {
+      "comment" : "Daily prayer reminder notification: the button under it that opens today's Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar ahora"
+          }
+        }
+      }
+    },
+    "Remind Me in an Hour" : {
+      "comment" : "Daily prayer reminder notification: the button under it that sends the reminder again an hour later",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordármelo en una hora"
+          }
+        }
+      }
+    },
+    "AirPlay" : {
+      "comment" : "Prayer screen: VoiceOver name of the system's AirPlay button, which chooses the speaker; Apple's name, not translated",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPlay"
+          }
+        }
+      }
+    },
+    "Opens the day's mysteries, straight to prayer." : {
+      "comment" : "Shortcuts: the line saying what the Pray Today's Rosary action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los misterios del día, directamente a la oración."
+          }
+        }
+      }
+    },
+    "Pray the Mysteries" : {
+      "comment" : "Siri and Shortcuts: the action that prays the set of mysteries chosen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar los Misterios"
+          }
+        }
+      }
+    },
+    "Opens the mysteries you choose, straight to prayer." : {
+      "comment" : "Shortcuts: the line saying what the Pray the Mysteries action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los misterios que elijas, directamente a la oración."
+          }
+        }
+      }
+    },
+    "Pray ${mysteries}" : {
+      "comment" : "Shortcuts: the action's sentence; ${mysteries} is the set chosen, as Joyful Mysteries, and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar ${mysteries}"
+          }
+        }
+      }
+    },
+    "Open a Prayer" : {
+      "comment" : "Siri and Shortcuts: the action that opens a prayer from the Prayer Book",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir una oración"
+          }
+        }
+      }
+    },
+    "Opens a prayer from the Prayer Book." : {
+      "comment" : "Shortcuts: the line saying what the Open a Prayer action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una oración del devocionario."
+          }
+        }
+      }
+    },
+    "Open ${prayer}" : {
+      "comment" : "Shortcuts: the action's sentence; ${prayer} is the prayer chosen and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${prayer}"
+          }
+        }
+      }
+    },
+    "Open a Chant" : {
+      "comment" : "Siri and Shortcuts: the action that opens a chant",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir un canto"
+          }
+        }
+      }
+    },
+    "Opens a chant with its score." : {
+      "comment" : "Shortcuts: the line saying what the Open a Chant action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un canto con su partitura."
+          }
+        }
+      }
+    },
+    "Open ${chant}" : {
+      "comment" : "Shortcuts: the action's sentence; ${chant} is the chant chosen and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${chant}"
+          }
+        }
+      }
+    },
     "Pray a decade by the Advent candle." : {
       "comment" : "Daily prayer reminder notification in Advent: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {

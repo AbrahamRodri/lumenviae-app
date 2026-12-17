@@ -1,0 +1,106 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Pray today's Rosary in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pray today's Rosary in ${applicationName}",
+              "Pray the Rosary in ${applicationName}",
+              "Pray the Rosary with ${applicationName}",
+              "Start the Rosary in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Rezar el Rosario de hoy en ${applicationName}",
+              "Rezar el Rosario en ${applicationName}",
+              "Rezar el Rosario con ${applicationName}",
+              "Empezar el Rosario en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Pray the ${mysteries} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pray the ${mysteries} in ${applicationName}",
+              "Pray the ${mysteries} with ${applicationName}",
+              "Pray the mysteries in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Rezar los ${mysteries} en ${applicationName}",
+              "Rezar los ${mysteries} con ${applicationName}",
+              "Rezar los misterios en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Open ${prayer} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open ${prayer} in ${applicationName}",
+              "Pray ${prayer} in ${applicationName}",
+              "Open a prayer in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abrir ${prayer} en ${applicationName}",
+              "Rezar ${prayer} en ${applicationName}",
+              "Abrir una oración en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Open the chant ${chant} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open the chant ${chant} in ${applicationName}",
+              "Open a chant in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abrir el canto ${chant} en ${applicationName}",
+              "Abrir un canto en ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

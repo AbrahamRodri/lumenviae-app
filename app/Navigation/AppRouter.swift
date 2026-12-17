@@ -689,10 +689,30 @@ final class AppRouter {
     /// finished Rosary can't be navigated back into and recorded twice.
     func navigateToCompletion(_ completed: CompletedPrayer) {
         completedPrayer = completed
+        DailyReminder.cancelLater()
         if !path.isEmpty {
             path.removeLast()
         }
         append(AppRoute.completion)
+    }
+
+    /// The mysteries named, straight to prayer: the Rosary of theirs left
+    /// off today, else a new one with a set the app picks, as the Pray
+    /// button begins today's
+    func pray(_ category: MysteryCategory) {
+        let act: PrayerShortcut = category == .sevenSorrows ? .sevenSorrows : .todaysRosary
+        let leftOff = PrayerResumeService.shared.continuation(for: act)
+        if category == .sevenSorrows || leftOff?.category == category.rawValue {
+            run(act)
+            return
+        }
+        guard path.isEmpty else { return }
+        let asked = generation
+        Task {
+            let set = await MeditationCacheService.shared.randomSet(for: category)
+            guard asked == generation else { return }
+            navigateToPrayerSession(meditationSet: set)
+        }
     }
 
     /// A learner's Rosary straight to prayer, with no page between: St.
@@ -782,6 +802,16 @@ final class AppRouter {
         /// `rosary/continue`: the Rosary left off today, where it stopped;
         /// with none, today's mysteries' page
         case continueRosary
+        /// `rosary/pray`: today's Rosary straight to prayer, as the Pray
+        /// button begins it, taking up one left off today
+        case prayTodaysRosary
+        /// `rosary/pray/<category>`: those mysteries straight to prayer,
+        /// taking up one of theirs left off today
+        case pray(MysteryCategory)
+        /// `mysteries/<category>`: that set of mysteries' page
+        case mysteries(MysteryCategory)
+        /// `prayers`: the Prayers tab
+        case prayers
         /// `novena/<id>`: the novena's own page
         case novena(id: String)
         /// `missal/today`: today's Mass
@@ -815,6 +845,12 @@ final class AppRouter {
         switch words.first {
         case "rosary" where words.count == 2 && words[1] == "today": return .todaysMysteries
         case "rosary" where words.count == 2 && words[1] == "continue": return .continueRosary
+        case "rosary" where words.count == 2 && words[1] == "pray": return .prayTodaysRosary
+        case "rosary" where words.count == 3 && words[1] == "pray":
+            return MysteryCategory(rawValue: words[2]).map(LinkDestination.pray) ?? .home
+        case "mysteries" where words.count == 2:
+            return MysteryCategory(rawValue: words[1]).map(LinkDestination.mysteries) ?? .home
+        case "prayers" where words.count == 1: return .prayers
         case "novena" where parts.count == 2: return .novena(id: parts[1])
         case "missal" where words.count == 2 && words[1] == "today": return .missalToday
         // `prayers/<id>` too, the plural the Advent row named
@@ -854,6 +890,14 @@ final class AppRouter {
             } else {
                 navigateToMeditationSelection(category: ScheduleService.categoryForToday())
             }
+        case .prayTodaysRosary:
+            run(.todaysRosary)
+        case .pray(let category):
+            pray(category)
+        case .mysteries(let category):
+            navigateToMeditationSelection(category: category)
+        case .prayers:
+            switchTo(.prayers)
         case .novena(let id):
             // A novena with no page of its own stays Home, as an unknown prayer does
             if NovenaDayContext.novena(id) != nil { push(.novena(id: id)) }
