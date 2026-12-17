@@ -478,7 +478,12 @@ struct OnboardingView: View {
             HStack(spacing: 0) {
                 ForEach(stage.sequence, id: \.self) { page in
                     slide(page)
-                        .containerRelativeFrame([.horizontal, .vertical])
+                        // The width alone: measured against the container,
+                        // the height came out as the whole screen's, the
+                        // head's share included, and the act at the foot
+                        // ran off the glass of a short phone
+                        .containerRelativeFrame(.horizontal)
+                        .frame(maxHeight: .infinity)
                         .id(page.rawValue)
                 }
             }
@@ -592,9 +597,8 @@ struct OnboardingView: View {
         // the head shrank to the strand on the last slide and the strand
         // rose eight points as the page arrived.
         .frame(minHeight: 44)
-        // Clear of the clock and the island above it: at 18 the strand
-        // was crowded against the status bar rather than standing under it.
-        .padding(.top, 34)
+        // Skip's height is room enough between the strand and the status
+        // bar, so nothing is added above it
         .padding(.bottom, 10)
     }
 
@@ -1452,16 +1456,10 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
             // No ground of its own. A fade to the page colour used to sit
             // behind the buttons and showed as a band across every slide:
             // the page beneath is darker than that colour at the foot.
-            //
-            // The slide is sized to the paging scroll view's container,
-            // which runs under the home indicator, so the act has to ask
-            // for that clearance itself: without it the button sat on the
-            // very edge of the glass with the indicator across its foot.
             bottomContent()
                 .padding(.horizontal, 28)
                 .padding(.top, 12)
-                .padding(.bottom, 10)
-                .safeAreaPadding(.bottom)
+                .padding(.bottom, 12)
                 .staggeredReveal(revealed, delay: 0.3)
         }
         .onAppear {
@@ -1757,7 +1755,7 @@ private struct OnboardingActPair: View {
             Button(action: onQuiet) {
                 words(quiet)
                     .foregroundColor(AppColors.goldLight)
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 14)
                     .frame(minHeight: 50)
                     .background(Capsule().fill(AppColors.background.opacity(0.5)))
                     .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.75), lineWidth: 1))
@@ -1777,7 +1775,9 @@ private struct OnboardingActPair: View {
                     }
                 }
                 .foregroundColor(AppColors.background)
-                .padding(.horizontal, 18)
+                // Narrow enough that "Choose the Feast" is whole on the
+                // smallest phone
+                .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(Capsule().fill(AppColors.goldCTAGradient))
                 .overlay(Capsule().strokeBorder(AppColors.goldLight.opacity(0.6), lineWidth: AppLine.hairline))
