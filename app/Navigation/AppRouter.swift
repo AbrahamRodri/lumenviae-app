@@ -341,11 +341,6 @@ final class AppRouter {
     /// `LUMEN_VIAE_BOOK=imitation-of-christ`.
     init() {
         #if DEBUG
-        // The Consecration tab's introduction shows from its welcome
-        // (the progress itself is cleared by ConsecrationViewModel)
-        if AppRouter.launchConsecration == "none" {
-            UserDefaults.standard.removeObject(forKey: "hasSeenConsecrationOnboarding")
-        }
         if let id = ProcessInfo.processInfo.environment["LUMEN_VIAE_CHANT"], !id.isEmpty {
             path.append(AppRoute.chant(id: id))
             routes = [.chant(id: id)]

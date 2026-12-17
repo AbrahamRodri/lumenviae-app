@@ -78,22 +78,19 @@
   1×, as a meditation is read. In Spanish a line under it says the voice
   reads in English.
 
-  **The introduction** (`ConsecrationOnboardingView`, the "Consecration
-  intro" handoff for pages 2, 3 and 5) is five pages under one bar: a
-  44pt round Back, five capsules (the page you are on drawn long), Skip
-  until the chooser. The tab bar steps aside while the introduction is
-  walked and stands on the page the tab opens on — the welcome for a
-  first visit, the chooser for a returning reader — since the welcome
-  has no Back and a reader who only looked in must still be able to
-  leave. Page 2 (THE DEVOTION) is the Annunciation from the top of the
-  glass, the bar in cream over it, and three numbered lines beneath;
-  page 3 (EACH DAY) previews Day 1 from the bundled plan — its title,
-  its prayers by their English names, its readings, the reflection — in
-  the order the day's page sets them, with "Miss a day?" under it (it
-  was page 4's). The handoff titled page 3 "About fifteen quiet minutes";
-  it says "The same three steps each day" instead, because the app gives
-  no estimate of time, and the second week adds a whole Rosary to every
-  day. The chooser (`ConsecrationDateSelectionView`, Abraham's pick,
+  **With no consecration under way the tab opens on the feast chooser**
+  (`ConsecrationOnboardingView` is only its ground now): the Coronation
+  from the top of the glass dissolving into the page, 33 DAYS WITH MARY,
+  "Consecration to Mary", "The 33 days end on a feast of Mary.", the
+  feasts and the foot, the tab bar standing. Scrolled, the feasts
+  dissolve under the clock (`ConsecrationClockGround`, the day page's
+  too); on an iPhone SE the spaces close up and the foot's arrow is left
+  out, so two feasts stand whole and the third peeks. It was an introduction of
+  five pages under a bar of Back, progress capsules and Skip (a welcome
+  in an arch, THE DEVOTION, a preview of Day 1, the path of the periods,
+  then the chooser); Abraham chose to open on the chooser itself (17 Dec
+  2026, option B: "No pages at all"). Do not bring the pages back.
+  The chooser (`ConsecrationDateSelectionView`, Abraham's pick,
   option A, 16 Nov 2026, as revised that night) lists all nine feasts
   in the order they come, scrolling under a fixed foot (no Show more,
   which made rows appear), and **never moves them**: a tap lights the row where it
