@@ -46,6 +46,8 @@ Prayers, and the chants on one screen.
   iPhone through iCloud, off until turned on in Settings
 - Pray, or open a prayer or a chant, from Siri, Shortcuts, the phone's
   search and the app icon's menu
+- Pray the Rosary on Apple Watch, bead by bead, with a touch on the wrist
+  at each; a finished one goes to the iPhone's Prayer Record
 - Send the Rosary's voice to another speaker from the player (AirPlay)
 - Show the day's painting in the daily reminder, with Pray Now and Remind
   Me in an Hour

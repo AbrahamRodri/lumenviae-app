@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		B1A0D0012F90000000000001 /* LumenViaeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1A0D0022F90000000000001 /* LumenViaeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B1A0C0032F90000000000001 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = B1A0C0022F90000000000001 /* SnapshotTesting */; };
+		B1A0E0122F90000000000001 /* LumenViaeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B1A0E0022F90000000000001 /* LumenViaeWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +27,13 @@
 			remoteGlobalIDString = B1612DE52F3C13410002FC72;
 			remoteInfo = app;
 		};
+		B1A0E0152F90000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B1612DDE2F3C13410002FC72 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1A0E0052F90000000000001;
+			remoteInfo = LumenViaeWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -38,6 +46,17 @@
 				B1A0D0012F90000000000001 /* LumenViaeWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1A0E0132F90000000000001 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				B1A0E0122F90000000000001 /* LumenViaeWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -195,11 +214,13 @@
 				B1612DE32F3C13410002FC72 /* Frameworks */,
 				B1612DE42F3C13410002FC72 /* Resources */,
 				B1A0D00C2F90000000000001 /* Embed Foundation Extensions */,
+				B1A0E0132F90000000000001 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				B1A0D00D2F90000000000001 /* PBXTargetDependency */,
+				B1A0E0142F90000000000001 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				B1612DE82F3C13410002FC72 /* app */,
@@ -399,6 +420,11 @@
 			isa = PBXTargetDependency;
 			target = B1A0D0052F90000000000001 /* LumenViaeWidgets */;
 			targetProxy = B1A0D00E2F90000000000001 /* PBXContainerItemProxy */;
+		};
+		B1A0E0142F90000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1A0E0052F90000000000001 /* LumenViaeWatch */;
+			targetProxy = B1A0E0152F90000000000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 

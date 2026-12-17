@@ -51,19 +51,14 @@ private struct BeadPage: View {
                 .font(WatchFonts.name(14, .caption))
                 .foregroundStyle(WatchColors.gold)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(3)
                 .minimumScaleFactor(0.8)
             DecadeBeads(strand: rosary.strand, step: step)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay {
-                    Text(step.title)
-                        .font(WatchFonts.words(18))
-                        .foregroundStyle(WatchColors.cream)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 26)
-                }
         }
+        // The ring takes the room down to the glass's foot
+        .padding(.bottom, 6)
+        .ignoresSafeArea(edges: .bottom)
         // Dimmed on a lowered wrist, and nothing on it moves by itself
         .opacity(isLuminanceReduced ? 0.6 : 1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -104,8 +99,8 @@ private struct BeadPage: View {
 // MARK: - DecadeBeads
 
 /// The decade in a ring: its Our Father at the top and its Hail Marys
-/// round it, the prayed ones gold and the one under the hand larger. Off
-/// the decades the ring waits, unlit.
+/// round it, the prayed ones gold and the one under the hand larger, with
+/// the prayer's name inside. Off the decades the ring waits, unlit.
 private struct DecadeBeads: View {
     let strand: RosaryStrand
     let step: WatchStep
@@ -122,6 +117,15 @@ private struct DecadeBeads: View {
                         x: space.size.width / 2 + radius * cos(angle.radians),
                         y: space.size.height / 2 + radius * sin(angle.radians))
             }
+            // The square that fits within the beads, so no name runs over them
+            // A count goes on a line of its own: "Hail Mary", "3 of 10"
+            Text(step.title.replacingOccurrences(of: " · ", with: "\n"))
+                .font(WatchFonts.words(18))
+                .foregroundStyle(WatchColors.cream)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .frame(width: max((radius - 8) * 1.5, 0), height: max((radius - 8) * 1.2, 0))
+                .position(x: space.size.width / 2, y: space.size.height / 2)
         }
         .accessibilityHidden(true)
     }
