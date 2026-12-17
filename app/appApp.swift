@@ -158,9 +158,10 @@ struct appApp: App {
         }
     }
 
-    /// While the icon picker is disabled, devices that previously chose an
-    /// alternate icon fall back to the primary one. Removing this once
-    /// `AppIconPickerRows.isEnabled` is true restores their choice.
+    /// A device left on an alternate icon the picker no longer offers
+    /// (the logo on other grounds, from before Dec 2026) falls back to
+    /// the primary one. An icon the picker offers is the reader's choice
+    /// and stays.
     ///
     /// An icon the App Store sets is left alone: the gilded icon is a
     /// Product Page Optimization treatment (Abraham, 16 Nov 2026: "Yes,
@@ -168,13 +169,18 @@ struct appApp: App {
     /// from the treatment's page gets the app with it already set. Put
     /// back, their icon would change on first launch under iOS's alert.
     private func resetAlternateIconIfNeeded() {
-        guard !AppIconPickerRows.isEnabled,
-              let name = UIApplication.shared.alternateIconName,
-              !Self.storeTestIcons.contains(name) else { return }
+        guard let name = UIApplication.shared.alternateIconName,
+              !Self.keepsAlternateIcon(name) else { return }
         UIApplication.shared.setAlternateIconName(nil)
     }
 
     /// Alternate icons in the binary for an App Store product page test,
     /// never offered by the picker and never reset at launch
     static let storeTestIcons: Set<String> = ["AppIconGilded"]
+
+    /// Whether an alternate icon found set at launch is left as it is
+    static func keepsAlternateIcon(_ name: String) -> Bool {
+        storeTestIcons.contains(name)
+            || (AppIconPickerRows.isEnabled && AppIconPickerRows.offeredAlternates.contains(name))
+    }
 }

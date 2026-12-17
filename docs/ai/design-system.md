@@ -160,7 +160,15 @@ copied in, never redrawn or recoloured. A fifth alternate,
 Optimization test against the painting (Abraham, 16 Nov 2026): the
 picker never offers it, and the launch reset that puts any other
 alternate back leaves it alone (`appApp.storeTestIcons`), since a
-reader who installs from the test's page arrives with it set. The Gothic, Monstrance and
+reader who installs from the test's page arrives with it set. A sixth,
+`AppIconNativity` (Abraham, 17 Dec 2026), is the arch and star in the
+logo's flat gold with a soft glow, centred over the top of the Nativity
+(`joyful_nativity`: the angels above the arch, the Child at its foot).
+It is the one alternate the picker offers, beside the painted Madonna
+("in the app allow users to switch between the two"), and it is meant
+for a Product Page test against her. It was drawn from the logo's own
+paths, with the glow he chose; the four grounds are no longer offered
+and a device left on one is put back (`appApp.keepsAlternateIcon`). The Gothic, Monstrance and
 Wreath alternates are retired, and so are the scripts that made the
 painted icon; its original stays in `Tools/IconAudit/app-icon/` for the
 audit's contact sheet.

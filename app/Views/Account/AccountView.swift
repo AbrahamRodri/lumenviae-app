@@ -435,10 +435,11 @@ private struct ThemeRow: View {
 /// screen icon changes immediately.
 struct AppIconPickerRows: View {
 
-    /// Hidden until there are alternate icons that match the current
-    /// artwork. Flipping this back to `true` restores the picker and
-    /// stops the launch-time reset in `appApp`.
-    static let isEnabled = false
+    /// On since the Nativity icon (Abraham, 17 Dec 2026: "in the app
+    /// allow users to switch between the two as well"). `appApp` puts
+    /// back any alternate that is neither offered here nor a store
+    /// test's.
+    static let isEnabled = true
 
     private struct IconOption: Identifiable {
         /// Alternate icon name registered in build settings; nil = primary
@@ -450,38 +451,25 @@ struct AppIconPickerRows: View {
         var id: String { alternateName ?? "primary" }
     }
 
+    /// The two icons a reader may choose between. The four alternates in
+    /// the logo on other grounds stay in the binary and are not offered.
     private static let options: [IconOption] = [
         IconOption(
             alternateName: nil,
-            displayName: String(localized: "Painting", comment: "Settings, App Icon: the name of an icon"),
+            displayName: String(localized: "Our Lady", comment: "Settings, App Icon: the name of an icon"),
             detail: String(localized: "Our Lady with the Marian monogram", comment: "Settings, App Icon: what the icon looks like"),
             preview: "icon-preview-Candlelit"
         ),
         IconOption(
-            alternateName: "AppIconMarianBlue",
-            displayName: String(localized: "Marian Blue", comment: "Settings, App Icon: the name of an icon"),
-            detail: String(localized: "Gold on Our Lady's blue", comment: "Settings, App Icon: what the icon looks like"),
-            preview: "icon-preview-MarianBlue"
-        ),
-        IconOption(
-            alternateName: "AppIconMidnight",
-            displayName: String(localized: "Midnight", comment: "Settings, App Icon: the name of an icon"),
-            detail: String(localized: "Gold on the night sky", comment: "Settings, App Icon: what the icon looks like"),
-            preview: "icon-preview-Midnight"
-        ),
-        IconOption(
-            alternateName: "AppIconSorrowful",
-            displayName: String(localized: "Sorrowful", comment: "Settings, App Icon: the name of an icon"),
-            detail: String(localized: "Gold on the violet of the Passion", comment: "Settings, App Icon: what the icon looks like"),
-            preview: "icon-preview-Sorrowful"
-        ),
-        IconOption(
-            alternateName: "AppIconVellum",
-            displayName: String(localized: "Vellum", comment: "Settings, App Icon: the name of an icon"),
-            detail: String(localized: "Ink and gold on the page of an old book", comment: "Settings, App Icon: what the icon looks like"),
-            preview: "icon-preview-Vellum"
+            alternateName: "AppIconNativity",
+            displayName: String(localized: "Nativity", comment: "Settings, App Icon: the name of an icon"),
+            detail: String(localized: "The arch and star over the Nativity", comment: "Settings, App Icon: what the icon looks like"),
+            preview: "icon-preview-Nativity"
         )
     ]
+
+    /// The alternate icons the picker offers, by their build-setting names
+    static let offeredAlternates: Set<String> = Set(options.compactMap(\.alternateName))
 
     @State private var selection: String? = UIApplication.shared.alternateIconName
 
