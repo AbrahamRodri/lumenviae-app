@@ -5,9 +5,10 @@
 //  The Consecration tab's home: today's day of the 33, framed by the
 //  phase's own painting.
 //
-//  Built in the home screen's language — an arch-framed hero with real
-//  artwork, a ruled countdown to the feast, and gold-hairline cards for
-//  the prayers, the reading, the reflection, the journey and the book.
+//  The phase's painting from the top of the glass, dissolving into the
+//  page, with the day, its title and the one act beneath it, then
+//  gold-hairline cards for the prayers, the reading, the reflection, the
+//  journey and the book.
 //  The journey is one card: the road of the five periods, and one period
 //  at a time beneath it. The book is Montfort's own cloth, laid on the page.
 //
@@ -91,20 +92,13 @@ struct ConsecrationDayOverviewView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    heroSection
+                    heroSection(plateHeight: Self.plateHeight(screen: geo.size.height + safeTop))
                         .devotionalEntrance()
                         .onGeometryChange(for: Bool.self) { hero in
                             hero.frame(in: .global).maxY < safeTop + 24
                         } action: { gone in
                             paintingGone = gone
                         }
-
-                    if viewModel.progress != nil {
-                        countdownSection
-                            .padding(.top, 26)
-                            .padding(.horizontal, 20)
-                            .devotionalEntrance(delay: 0.08)
-                    }
 
                     // The day in the order it is prayed: the prayers,
                     // then the reading they ask light for, then the
@@ -120,7 +114,6 @@ struct ConsecrationDayOverviewView: View {
 
                     VStack(spacing: 16) {
                         journeySection
-                            .padding(.top, 10)
                         sourceTextCard
                         restartButton
                             .padding(.top, 4)
@@ -135,6 +128,8 @@ struct ConsecrationDayOverviewView: View {
                     .devotionalEntrance(delay: 0.24)
                 }
             }
+            // The painting begins at the top of the glass, behind the clock
+            .ignoresSafeArea(edges: .top)
 
             clockGround(safeTop: safeTop)
         }
@@ -181,33 +176,65 @@ struct ConsecrationDayOverviewView: View {
 
     // MARK: - Hero
 
-    /// The same arch the home screen's featured mystery is set in — the
-    /// phase's painting in place of the mystery's, and the phase's hue
-    /// over it in place of a flat dim.
-    private var heroSection: some View {
-        ArchHero(
-            imageName: phase?.heroImageName ?? MysteryCategory.luminous.cardImageName,
-            height: 368,
-            tint: AnyShapeStyle(phaseTint),
-            spacing: 13,
-            contentPadding: EdgeInsets(top: 70, leading: 16, bottom: 22, trailing: 16),
-            showsHalo: false
-        ) {
+    /// How tall the painting stands: 400 points on a tall phone, less on a
+    /// short one so the act under it still shows above the tab bar
+    private static func plateHeight(screen: CGFloat) -> CGFloat {
+        min(400, max(260, screen * 0.46))
+    }
+
+    /// The phase's painting from the top of the glass, dissolving into
+    /// the page, and under it the day, its title and the one act.
+    ///
+    /// The words stood on the painting, inside the home screen's arch: a
+    /// badge, a title, the period, the act, then the feast and its date,
+    /// six lines over the figures ("how all the text stacked on each
+    /// other", Abraham, 16 Dec 2026). Nothing stands on the painting now,
+    /// the period is said by the journey card, and the feast's date is at
+    /// that card's foot.
+    private func heroSection(plateHeight: CGFloat) -> some View {
+        VStack(spacing: 14) {
             heroContent
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, plateHeight - 8)
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            plate(height: plateHeight)
         }
     }
 
-    /// The phase's own hue laid over the painting, deepening downward
-    private var phaseTint: LinearGradient {
-        let colors = phase?.gradientColors ?? [AppColors.background, AppColors.background]
-        return LinearGradient(
-            colors: [
-                colors[0].opacity(0.33),
-                (colors.count > 1 ? colors[1] : colors[0]).opacity(0.80)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
+    private func plate(height: CGFloat) -> some View {
+        CachedAssetImage(
+            phase?.heroImageName ?? MysteryCategory.luminous.cardImageName,
+            focal: UnitPoint(x: 0.5, y: 0.2)
         )
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.4), location: 0),
+                        .init(color: .black.opacity(0), location: 0.25),
+                        .init(color: AppColors.background.opacity(0.6), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.68),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -220,26 +247,17 @@ struct ConsecrationDayOverviewView: View {
             .multilineTextAlignment(.center)
             .lineSpacing(4)
             .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
 
-        Text(heroSubtitle)
-            .font(AppFonts.italicFont(14))
-            .foregroundColor(AppColors.accentSoft)
-            .multilineTextAlignment(.center)
-
-        // One act, full width. The week bar and its "DAY 3 OF 12
-        // THIS WEEK" used to sit here and said nothing the badge
-        // above and the journey below don't already say.
-        //
-        // It enters the day at its beginning, which is its first prayer.
-        // The reading is reached by walking there, or opened directly
-        // from the reading card below.
+        // One act, full width. It enters the day at its beginning, which
+        // is its first prayer. The reading is reached by walking there,
+        // or opened directly from the reading card below.
         // Play only for today's prayer not yet prayed — the one act here
         // that begins a prayer rather than revisiting a day
         GoldCTAButton(title: heroActionTitle, glyph: isToday && !isDayComplete ? .play : .none) {
             path.append(.dayFlow(dayNumber: displayDayNumber, step: .prayer(0)))
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
+        .padding(.top, 8)
     }
 
     private var isDayComplete: Bool {
@@ -257,25 +275,6 @@ struct ConsecrationDayOverviewView: View {
             : String(localized: "Open day \(displayDayNumber)", comment: "Consecration day overview: the act opening another day of the 33 than today")
     }
 
-    /// The stage under the day's theme — "Days 1–12 · Letting Go of the
-    /// World" — unless the day is the one that opens the stage and carries
-    /// its name, in which case repeating it says nothing and the ordinal
-    /// is the better line.
-    private var heroSubtitle: String {
-        guard let phase else { return "" }
-        let focus = phase.subtitle
-        let stage = phase == .consecrationDay
-            ? focus
-            : String(
-                localized: "\(phase.displayName) · \(focus)",
-                comment: "Consecration day overview: the period of the preparation and what it is about, like Week 1 · Knowing Yourself"
-            )
-        guard let day else { return stage }
-        return day.title.caseInsensitiveCompare(focus) == .orderedSame
-            ? day.ordinalLabel
-            : stage
-    }
-
     private var badgeText: String {
         guard let phase else { return "" }
         if phase == .consecrationDay {
@@ -286,33 +285,37 @@ struct ConsecrationDayOverviewView: View {
 
     // MARK: - The Feast
 
-    /// The feast the 33 days count toward, and its date. The countdown
-    /// that used to head this — "31 DAYS TO GO" — said the same thing
-    /// the badge above already says as "DAY 3 OF 33", one line apart.
-    private var countdownSection: some View {
-        VStack(spacing: 8) {
-            DayPrayerLabel(
-                label: feastName,
-                size: 10,
-                tracking: 2.5,
-                horizontalPadding: 0
-            )
+    /// The feast the 33 days count toward and its date, one quiet line
+    /// at the foot of the journey card, where the road ends. It stood
+    /// under the act as a ruled label over a date, two more lines in the
+    /// pile at the top of the page.
+    @ViewBuilder
+    private var feastFoot: some View {
+        if viewModel.progress != nil {
+            VStack(spacing: 6) {
+                Rectangle()
+                    .fill(AppColors.gold.opacity(0.15))
+                    .frame(height: AppLine.hairline)
+                    .padding(.bottom, 8)
 
-            Text(feastDate)
-                .font(AppFonts.italicFont(14))
-                .foregroundColor(AppColors.textSecondary)
-                .multilineTextAlignment(.center)
-
-            // No guilt about a feast that came and went — the days
-            // already completed stand, and another feast is always coming.
-            if daysUntilConsecration < 0 {
-                Text("The days you completed still stand. Choose another feast whenever you're ready.")
+                Text(verbatim: "\(feastName) · \(feastDate)")
                     .font(AppFonts.italicFont(13))
-                    .foregroundColor(AppColors.textSecondary.opacity(0.85))
+                    .foregroundColor(AppColors.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+
+                // No guilt about a feast that came and went — the days
+                // already completed stand, and another feast is always coming.
+                if daysUntilConsecration < 0 {
+                    Text("The days you completed still stand. Choose another feast whenever you're ready.")
+                        .font(AppFonts.italicFont(13))
+                        .foregroundColor(AppColors.textSecondary.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 10)
         }
     }
 
@@ -342,18 +345,17 @@ struct ConsecrationDayOverviewView: View {
         return MarianFeastDay.feast(keptOn: progress.expectedCompletionDate)
     }
 
-    /// The ruled line over the date. A feast that has already gone by
-    /// says so here rather than as a countdown running backwards.
+    /// The feast by name, before its date. A feast that has already gone
+    /// by says so here rather than as a countdown running backwards.
     private var feastName: String {
         if daysUntilConsecration < 0 {
             return String(
                 localized: "YOUR CONSECRATION DAY HAS PASSED",
                 comment: "Consecration day overview: small capitals over the feast's date once the feast has gone by"
-            )
+            ).localizedCapitalized
         }
-        return (feast?.name
+        return feast?.name
             ?? String(localized: "Your consecration day", comment: "Consecration day overview: line over the date of day 34 when it falls on no named feast; shown in capitals")
-        ).uppercased()
     }
 
     private var feastDate: String {
@@ -366,8 +368,15 @@ struct ConsecrationDayOverviewView: View {
     private var readingCard: some View {
         let readings = day?.readings ?? []
 
+        let current = visibleReading ?? readings.first?.order ?? 1
+
         return VStack(alignment: .leading, spacing: 12) {
-            CardHeading(readingHeading)
+            CardHeading(
+                readingHeading,
+                meta: readings.count > 1
+                    ? String(localized: "\(current) of \(readings.count)")
+                    : nil
+            )
 
             if readings.count > 1 {
                 readingCarousel(readings)
@@ -375,16 +384,29 @@ struct ConsecrationDayOverviewView: View {
                 readingPage(only)
             }
 
-            QuietGoldButton(
-                title: String(localized: "Read in full", comment: "Consecration day overview: quiet button under the reading card opening the full reading"),
-                leadingIcon: "ph-book-open",
-                trailingIcon: "ph-caret-right",
-                size: 10,
-                color: AppColors.gold,
-                horizontalPadding: 0
-            ) {
-                openDay(at: .reading(0))
+            // The act and the way to the other reading share the card's
+            // last row; they were two rows with a gap between them
+            HStack(spacing: 0) {
+                QuietGoldButton(
+                    title: String(localized: "Read in full", comment: "Consecration day overview: quiet button under the reading card opening the full reading"),
+                    leadingIcon: "ph-book-open",
+                    trailingIcon: "ph-caret-right",
+                    size: 10,
+                    color: AppColors.gold,
+                    horizontalPadding: 0
+                ) {
+                    openDay(at: .reading(0))
+                }
+
+                Spacer(minLength: 8)
+
+                if readings.count > 1 {
+                    readingPageControl(readings)
+                }
             }
+            // The row is 44 points tall for the finger; the card's own
+            // margin under it would make the foot look empty
+            .padding(.bottom, -12)
         }
         .sacredCard()
     }
@@ -422,8 +444,6 @@ struct ConsecrationDayOverviewView: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $visibleReading, anchor: .center)
-
-            readingPageControl(readings)
         }
     }
 
@@ -445,20 +465,13 @@ struct ConsecrationDayOverviewView: View {
                     Capsule()
                         .fill(isCurrent ? AppColors.gold : AppColors.cream.opacity(0.22))
                         .frame(width: isCurrent ? 18 : 6, height: 4)
-                        .frame(width: 34, height: 44)
+                        .frame(width: 30, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SacredCardButtonStyle())
                 .accessibilityLabel("Reading \(reading.order) of \(readings.count), \(reading.title)")
                 .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
             }
-
-            Spacer(minLength: 8)
-
-            Text("\(current) of \(readings.count)")
-                .font(AppFonts.italicFont(12))
-                .foregroundColor(AppColors.textSecondary)
-                .accessibilityHidden(true)
         }
         .animation(.easeOut(duration: 0.2), value: current)
     }
@@ -467,32 +480,13 @@ struct ConsecrationDayOverviewView: View {
     /// the carousel doesn't change height as it moves — a card that grows
     /// and shrinks under the thumb reads as a glitch.
     private func readingPage(_ reading: ConsecrationReading) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(reading.title)
                 .font(AppFonts.headlineFont(17))
                 .foregroundColor(AppColors.cream)
                 .lineSpacing(3)
                 .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
-
-            Text(preview(of: reading))
-                .font(AppFonts.readingFont(17))
-                .foregroundColor(AppColors.cream.opacity(0.92))
-                .lineSpacing(ReadingTypography.lineSpacing(for: 17))
-                .lineLimit(5, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-                // The last line dissolves instead of stopping on an
-                // ellipsis. Late enough that a short reading is untouched.
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black, location: 0.78),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
 
             // What the reading is and where it comes from — never how long
             // it would take, which is a guess about the reader.
@@ -502,6 +496,17 @@ struct ConsecrationDayOverviewView: View {
                     .foregroundColor(AppColors.textSecondary)
                     .lineLimit(1)
             }
+
+            // Four whole lines, closing on an ellipsis. A fifth dissolved
+            // under a fade, which read as text cut off mid-line.
+            Text(preview(of: reading))
+                .font(AppFonts.readingFont(17))
+                .foregroundColor(AppColors.cream.opacity(0.92))
+                .lineSpacing(ReadingTypography.lineSpacing(for: 17))
+                .lineLimit(4, reservesSpace: true)
+                .truncationMode(.tail)
+                .multilineTextAlignment(.leading)
+                .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -555,6 +560,8 @@ struct ConsecrationDayOverviewView: View {
             )
 
             languageSelector
+                // Its 44-point rows reach past the 38-point track
+                .padding(.vertical, -3)
 
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.prayer.id) { index, row in
@@ -629,9 +636,11 @@ struct ConsecrationDayOverviewView: View {
         .buttonStyle(SacredCardButtonStyle())
     }
 
-    /// English / Latin / Both, bound to the app-wide prayer language.
+    /// English / Latin / Both, bound to the app-wide prayer language: one
+    /// slim track with the choice lit in it. It was three capsules each
+    /// as tall as a button, heavier than the prayers under them.
     private var languageSelector: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 0) {
             languageCapsule(
                 SpanishContent.isActive
                     ? String(localized: "Spanish", comment: "Settings, Prayer Language, in a Spanish app: the prayers in Spanish")
@@ -647,6 +656,11 @@ struct ConsecrationDayOverviewView: View {
                 language: .both
             )
         }
+        .padding(3)
+        .overlay(
+            Capsule().strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
+        )
+        .animation(Motion.crossfade, value: settings.prayerLanguage)
     }
 
     private func languageCapsule(_ title: String, language: PrayerLanguage) -> some View {
@@ -664,23 +678,18 @@ struct ConsecrationDayOverviewView: View {
                 .font(AppFonts.labelFont(10))
                 .tracking(1.6)
                 .foregroundColor(isSelected ? AppColors.goldLight : AppColors.textSecondary)
-                // Three capsules sharing one row: at accessibility text
+                // Three choices sharing one row: at accessibility text
                 // sizes "English" is the first to run out of room
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
+                .frame(height: 32)
                 .background(
-                    Capsule().fill(
-                        isSelected ? AppColors.cardElevated : AppColors.background.opacity(0.5)
-                    )
+                    Capsule().fill(isSelected ? AppColors.gold.opacity(0.16) : Color.clear)
                 )
-                .overlay(
-                    Capsule().strokeBorder(
-                        AppColors.gold.opacity(isSelected ? 0.7 : 0.15),
-                        lineWidth: 1
-                    )
-                )
+                // The track is slim; the finger's room is not
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -727,8 +736,9 @@ struct ConsecrationDayOverviewView: View {
                     color: AppColors.gold,
                     horizontalPadding: 0
                 ) {
-                                path.append(.journal(dayNumber: displayDayNumber))
+                    path.append(.journal(dayNumber: displayDayNumber))
                 }
+                .padding(.bottom, -12)
             }
             .sacredCard()
         }
@@ -738,7 +748,7 @@ struct ConsecrationDayOverviewView: View {
 
     /// The 33 days as one card, in the page's own register: the road of
     /// the five periods across the top — each as long as its days, the
-    /// days kept filled in gold, the period shown ringed — then that one
+    /// days kept filled in gold, the period shown drawn taller — then that one
     /// period beneath it: its name, its span, and its days.
     ///
     /// It opens on the period of the day being read, and the others are a
@@ -785,6 +795,8 @@ struct ConsecrationDayOverviewView: View {
             // cells below a finger's width.
             .padding(.horizontal, -10)
             .padding(.top, 6)
+
+            feastFoot
         }
         .sacredCard()
     }
@@ -892,6 +904,11 @@ struct ConsecrationDayOverviewView: View {
             )
         }
         let kept = range.filter { viewModel.isDayCompleted($0) }.count
+        // The preparatory period is named by its days ("Days 1–12"), so
+        // the line over its title has said the span already
+        if kept > 0, phase.displayName == span {
+            return String(localized: "\(kept) of \(range.count) prayed")
+        }
         return kept > 0
             ? String(
                 localized: "\(span) · \(kept) of \(range.count) prayed",
@@ -943,7 +960,7 @@ struct ConsecrationDayOverviewView: View {
         } label: {
             VStack(alignment: .leading, spacing: 16) {
                 CardHeading(
-                    String(localized: "The book behind this consecration", comment: "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary"),
+                    String(localized: "The book", comment: "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary; shown in capitals"),
                     meta: bookPlaceLabel
                 )
 
@@ -1108,7 +1125,7 @@ struct CardHeading: View {
 // MARK: - JourneyRoad
 
 /// The five periods as one road, each segment as long as its days: the
-/// days kept filled in gold, the period shown drawn taller and ringed.
+/// days kept filled in gold, the period shown drawn taller.
 /// Each segment is the way to its period. The day of consecration is one
 /// day, and is given the width of three so it can be seen and reached.
 private struct JourneyRoad: View {
@@ -1157,14 +1174,7 @@ private struct JourneyRoad: View {
                         .frame(width: width * fraction)
                 }
                 .clipShape(Capsule())
-                .frame(width: width, height: isShown ? 8 : 5)
-                .overlay {
-                    if isShown {
-                        Capsule()
-                            .strokeBorder(AppColors.goldLight.opacity(0.75), lineWidth: 1)
-                            .padding(-3.5)
-                    }
-                }
+                .frame(width: width, height: isShown ? 8 : 4)
                 // Today's period carries a small mark beneath its road,
                 // so the way back to it is never lost
                 .overlay(alignment: .bottom) {

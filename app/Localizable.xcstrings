@@ -24616,13 +24616,13 @@
         }
       }
     },
-    "The book behind this consecration" : {
-      "comment" : "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary",
+    "The book" : {
+      "comment" : "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary; shown in capitals",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El libro detrás de esta consagración"
+            "value" : "El libro"
           }
         }
       }
