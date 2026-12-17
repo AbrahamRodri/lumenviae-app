@@ -58,6 +58,38 @@ struct ConsecrationIntroRule: View {
     }
 }
 
+/// The dark ground under the clock once a page's painting has scrolled
+/// away, so its cards and rows dissolve beneath the status bar instead of
+/// running under its time and battery (the day's page, 25 Nov; the feast
+/// chooser, 17 Dec)
+struct ConsecrationClockGround: View {
+    let safeTop: CGFloat
+    let isShown: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AppColors.backgroundDeep
+                .frame(height: safeTop)
+            LinearGradient(
+                stops: [
+                    .init(color: AppColors.backgroundDeep, location: 0),
+                    .init(color: AppColors.backgroundDeep.opacity(0.85), location: 0.35),
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 1)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 28)
+        }
+        .frame(maxWidth: .infinity)
+        .ignoresSafeArea(edges: .top)
+        .opacity(isShown ? 1 : 0)
+        .animation(Motion.crossfade, value: isShown)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Preview
 
 #Preview {

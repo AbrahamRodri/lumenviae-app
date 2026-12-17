@@ -82,7 +82,10 @@
   (`ConsecrationOnboardingView` is only its ground now): the Coronation
   from the top of the glass dissolving into the page, 33 DAYS WITH MARY,
   "Consecration to Mary", "The 33 days end on a feast of Mary.", the
-  feasts and the foot, the tab bar standing. It was an introduction of
+  feasts and the foot, the tab bar standing. Scrolled, the feasts
+  dissolve under the clock (`ConsecrationClockGround`, the day page's
+  too); on an iPhone SE the spaces close up and the foot's arrow is left
+  out, so two feasts stand whole and the third peeks. It was an introduction of
   five pages under a bar of Back, progress capsules and Skip (a welcome
   in an arch, THE DEVOTION, a preview of Day 1, the path of the periods,
   then the chooser); Abraham chose to open on the chooser itself (17 Dec
