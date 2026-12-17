@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Pause or Continue the Rosary" : {
+      "comment" : "Live Activity button's intent: plays or pauses the Rosary said aloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar o continuar el Rosario"
+          }
+        }
+      }
+    },
+    "The mystery announced" : {
+      "comment" : "Lock Screen Rosary: the mystery's name being said before its decade",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El misterio anunciado"
+          }
+        }
+      }
+    },
     "To Our Lady" : {
       "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
       "localizations" : {

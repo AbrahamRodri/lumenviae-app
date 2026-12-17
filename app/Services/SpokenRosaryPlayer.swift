@@ -459,6 +459,9 @@ final class SpokenRosaryPlayer {
         }
 
         phase = .running
+        // The Lock Screen's button asks this Rosary to play or pause
+        RosaryLiveActivity.shared.onToggle = { [weak self] in self?.togglePlayback() }
+        showActivity(playing: autoplay)
         if autoplay {
             let quiet = stillSince.map { Stillness.remaining(since: $0) } ?? 0
             if quiet > 0 {
@@ -505,6 +508,7 @@ final class SpokenRosaryPlayer {
         // rather than cut, as a person pausing would
         audio.pauseGently()
         pausedAt = Date()
+        showActivity(playing: false)
         letAppSleep()
     }
 
@@ -512,7 +516,10 @@ final class SpokenRosaryPlayer {
     @MainActor
     func resume() {
         guard phase == .running, !isFetching else { return }
-        defer { pausedAt = nil }
+        defer {
+            pausedAt = nil
+            showActivity(playing: true)
+        }
         if let left = holdPausedRemaining {
             hold(for: left)
         } else if restartOnResume {
@@ -649,6 +656,8 @@ final class SpokenRosaryPlayer {
             lastMusicCue = nil
         }
         if phase != .finished { phase = .idle }
+        RosaryLiveActivity.shared.end()
+        RosaryLiveActivity.shared.onToggle = nil
         if isMuted {
             isMuted = false
             audio.isMuted = false
@@ -820,6 +829,26 @@ final class SpokenRosaryPlayer {
     private func reportStep() {
         guard let step = currentStep else { return }
         host?.spokenRosaryReached(step)
+        showActivity()
+    }
+
+    /// Puts the prayer under the voice on the Lock Screen and in the
+    /// Dynamic Island (`RosaryLiveActivity`). `playing` names the state a
+    /// transport is moving to, before the player itself has caught up.
+    @MainActor
+    private func showActivity(playing: Bool? = nil) {
+        guard let segment = currentSegment, let host else { return }
+        let artwork = host.spokenArtwork(decade: segment.mystery)
+        let state = RosaryActivityAttributes.ContentState.make(
+            segment: segment,
+            in: script,
+            mysteryName: host.spokenMysteryName(decade: segment.mystery),
+            prayerTitle: title(for: segment),
+            isPlaying: playing ?? isPlayingOrAboutTo,
+            // A painting the app carries; a set's own picture from the
+            // server is not copied for the Lock Screen
+            painting: artwork.flatMap { $0.hasPrefix("http") ? nil : $0 })
+        RosaryLiveActivity.shared.show(state, rosary: host.spokenRosaryTitle)
     }
 
     /// Holds on the words being shown for `seconds`, then goes on to the
@@ -878,6 +907,7 @@ final class SpokenRosaryPlayer {
         isFetching = false
         phase = .finished
         letAppSleep()
+        RosaryLiveActivity.shared.end()
         if let last = script.last {
             host?.spokenRosaryMoved(mystery: last.mystery, bead: last.bead)
         }

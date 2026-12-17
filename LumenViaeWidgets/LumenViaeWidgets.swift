@@ -21,5 +21,7 @@ struct LumenViaeWidgets: WidgetBundle {
         PrayerRecordWidget()
         HoursOfPrayerWidget()
         ConsecrationWidget()
+        // The Rosary said aloud, on the Lock Screen and in the Dynamic Island
+        RosaryLiveActivityWidget()
     }
 }

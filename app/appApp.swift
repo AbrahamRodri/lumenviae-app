@@ -15,6 +15,9 @@ import UserNotifications
 
 @main
 struct appApp: App {
+    /// Names the scene delegate the Home Screen icon's held menu reaches
+    @UIApplicationDelegateAdaptor(LumenAppDelegate.self) private var appDelegate
+
     /// The app's store, kept where it has always been. With the widgets'
     /// App Group on, SwiftData's default puts a new store in the group's
     /// container, and every install's prayer history, journal and reading
@@ -55,10 +58,13 @@ struct appApp: App {
     init() {
         OfflineTesting.start()
         FontRegistrar.registerBundledFonts()
+        // A Rosary on the Lock Screen cannot outlive the app that said it
+        RosaryLiveActivity.shared.endLeftovers()
         TrueDevotionLibrary.preload()
         // Before launch finishes, so a tap on the Angelus bell that
         // launched the app is heard
         UNUserNotificationCenter.current().delegate = PrayerNotificationRouter.shared
+        DailyReminderExtras.registerActions()
         PrayerBookStore.shared.refreshAngelusBell()
         // Once: the unlicensed chants earlier builds saved offline go,
         // whether or not the offline library is ever opened again
@@ -130,6 +136,8 @@ struct appApp: App {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 resetAlternateIconIfNeeded()
+                // The held icon's menu, with the season's name for the Angelus
+                QuickActions.refresh()
                 // Fires at launch too: keeps scheduled reminders in step
                 // with stored settings and OS-level permission changes.
                 Task { await userSettings.refreshNotificationsWithoutPrompting() }

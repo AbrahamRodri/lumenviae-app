@@ -1070,6 +1070,13 @@ final class UserSettings {
             content.sound =
                 SilentTesting.isOn
                 ? nil : UNNotificationSound(named: UNNotificationSoundName(reminderSound.fileName))
+            // The painting of that day's mysteries, and Pray Now and In an
+            // Hour when it is held (`DailyReminderExtras`)
+            content.categoryIdentifier = DailyReminderExtras.category
+            if let painting = DailyReminderExtras.painting(
+                for: DailyReminderExtras.nextDate(onWeekday: weekday)) {
+                content.attachments = [painting]
+            }
 
             var dateComponents = DateComponents()
             dateComponents.weekday = weekday
@@ -1088,6 +1095,7 @@ final class UserSettings {
 
     private func cancelDailyReminder() {
         UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: reminderIdentifiers)
+            .removePendingNotificationRequests(
+                withIdentifiers: reminderIdentifiers + [DailyReminderExtras.laterIdentifier])
     }
 }

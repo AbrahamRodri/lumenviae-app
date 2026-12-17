@@ -365,6 +365,17 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
             await MainActor.run { NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day) }
             return
         }
+        if content.categoryIdentifier == DailyReminderExtras.category {
+            switch response.actionIdentifier {
+            case DailyReminderExtras.prayNow:
+                await MainActor.run { AppLinkInbox.shared.receive(DailyReminderExtras.prayURL) }
+            case DailyReminderExtras.inAnHour:
+                await MainActor.run { DailyReminderExtras.remindAgain(content) }
+            default:
+                break
+            }
+            return
+        }
         guard content.categoryIdentifier == Self.angelusCategory else { return }
         await MainActor.run { PrayerBookStore.shared.angelusRequested = true }
     }
