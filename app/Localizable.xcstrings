@@ -1,6 +1,83 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A New or Second iPhone" : {
+      "comment" : "Settings: a section heading, over keeping the reader's prayer in iCloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un iPhone nuevo o un segundo iPhone"
+          }
+        }
+      }
+    },
+    "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only for your own iCloud, under Apple's privacy policy: in your iPhone's iCloud Backup, if you have it on, and in iCloud Drive, if you turn on Keep in iCloud in Settings so that your other iPhones have them too. That is off until you turn it on, and we cannot see either one." : {
+      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi todo. Tu diario, tu registro de oración y tu racha, tu lugar en cada libro y tus ajustes se guardan en este dispositivo y nunca nos llegan. Solo salen de él hacia tu propio iCloud, bajo la política de privacidad de Apple: en la copia de seguridad de iCloud de tu iPhone, si la tienes activada, y en iCloud Drive, si activas Guardar en iCloud en Configuración para tenerlos también en tus otros iPhone. Está desactivado hasta que lo actives, y nosotros no podemos ver ninguno de los dos."
+          }
+        }
+      }
+    },
+    "iCloud Drive is off for Lumen Viae, so nothing is kept there yet. Turn it on in your iPhone's Settings, under your name." : {
+      "comment" : "Settings, Keep in iCloud: on, but the phone is signed out of iCloud or iCloud Drive is off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive está desactivado para Lumen Viae, así que todavía no se guarda nada allí. Actívalo en Configuración de tu iPhone, en tu nombre."
+          }
+        }
+      }
+    },
+    "Keep in iCloud" : {
+      "comment" : "Settings: the switch that keeps the reader's prayer the same on their iPhones through iCloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en iCloud"
+          }
+        }
+      }
+    },
+    "Kept in your own iCloud, under your Apple Account. We cannot see it. Novenas and reminders stay on each iPhone." : {
+      "comment" : "Settings, Keep in iCloud: on; 'we' is the app's maker",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en tu propio iCloud, con tu cuenta de Apple. Nosotros no podemos verlo. Las novenas y los recordatorios se quedan en cada iPhone."
+          }
+        }
+      }
+    },
+    "Off: all of it stays on this iPhone, and in your iPhone's own backup." : {
+      "comment" : "Settings, Keep in iCloud: off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado: todo se queda en este iPhone y en su propia copia de seguridad."
+          }
+        }
+      }
+    },
+    "The Apple Account on this iPhone changed, so this was turned off. Turn it on to keep your prayer in the new one." : {
+      "comment" : "Settings, Keep in iCloud: the phone's Apple Account is another than before",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta de Apple de este iPhone cambió, así que esto se desactivó. Actívalo para guardar tu oración en la nueva."
+          }
+        }
+      }
+    },
     "To Our Lady" : {
       "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
       "localizations" : {
@@ -5563,17 +5640,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos:"
-          }
-        }
-      }
-    },
-    "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only in your iPhone's own iCloud Backup, if you have it on, under Apple's privacy policy." : {
-      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casi todo. Tu diario, tu registro de oración y tu racha, tu lugar en cada libro y tus ajustes se guardan en este dispositivo y nunca nos llegan. Solo salen de él en la copia de seguridad de iCloud de tu propio iPhone, si la tienes activada, bajo la política de privacidad de Apple."
           }
         }
       }
@@ -28185,6 +28251,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TU LUGAR ESTÁ GUARDADO"
+          }
+        }
+      }
+    },
+    "Your prayer record, journal, Consecration, reading places, favorites, My Prayers and settings, the same on every iPhone you turn this on." : {
+      "comment" : "Settings, Keep in iCloud: what is kept; name exactly these and no more",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración, tu diario, la Consagración, tu lugar en cada libro, tus favoritos, Mis oraciones y tus ajustes, iguales en cada iPhone donde actives esto."
+          }
+        }
+      }
+    },
+    "Your reflections, kept on your iPhones" : {
+      "comment" : "Settings: the line under Journal while Keep in iCloud is on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus reflexiones, guardadas en tus iPhone"
           }
         }
       }

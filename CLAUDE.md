@@ -81,6 +81,7 @@ there, not here: this file loads into every session, so keep it near 15 KB.
 | `docs/ai/tabs.md` | Home, the tab bar, the Pray button, Explore, or how a page is reached |
 | `docs/ai/chapel.md` | The Chapel (archived, but its code is kept) |
 | `docs/ai/settings.md` | Settings, About, feedback |
+| `docs/ai/icloud.md` | Keeping prayer the same on two iPhones, the iCloud entitlements, anything saved that should follow the reader |
 | `docs/ai/architecture.md` | Any new file, or to find where something lives: the source tree with a line on each part |
 | `docs/ai/built-prayer.md` | The Rosary's player, its audio, the Scriptural and Audio Rosaries |
 | `docs/ai/built-prayer-book.md` | The Prayer Book, Novenas, My Prayers |
@@ -112,7 +113,9 @@ Building needs Xcode 26.
   come from the server (`https://www.lumenviae.org/api`), and so do changes to
   the paintings and the mysteries. Draw a painting by name through
   `PaintingSource` or the views built on it, never `UIImage(named:)`. The journal, streaks
-  and reading places never leave the device. What the app does report is an
+  and reading places never reach our server: they leave the device only for
+  the reader's own iCloud, if they turn on Keep in iCloud
+  (`docs/ai/icloud.md`). What the app does report is an
   anonymous note for every finished Rosary (its set, or its form and
   mysteries; whether aloud; the app's version) and that one of eight other
   devotions was done, never which (`PrayerReport`, sent once by

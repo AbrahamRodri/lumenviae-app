@@ -128,7 +128,10 @@ struct appApp: App {
         .environment(userSettings)
         .modelContainer(Self.modelContainer)
         .onChange(of: scenePhase) { _, newPhase in
+            // The reader's other iPhones, when they keep this in iCloud
+            if newPhase == .background { CloudKeeper.shared.wentBack() }
             if newPhase == .active {
+                CloudKeeper.shared.cameForward()
                 resetAlternateIconIfNeeded()
                 // Fires at launch too: keeps scheduled reminders in step
                 // with stored settings and OS-level permission changes.

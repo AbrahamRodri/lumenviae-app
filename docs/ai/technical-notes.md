@@ -271,8 +271,9 @@ no connection for any of this.
 **On device:**
 - Preferences, favorites and the resume snapshot (UserDefaults)
 - Prayer sessions, journal entries, consecration and reading progress
-  (SwiftData). None of it is synced; what leaves the device is the
-  anonymous reports in `content-api.md`.
+  (SwiftData). What leaves the device is the anonymous reports in
+  `content-api.md`, and, for a reader who turns on Keep in iCloud, files in
+  their own iCloud Drive (`icloud.md`). The store itself never syncs.
 - Downloaded sets, audio, and set paintings (Application Support, excluded
   from iCloud backup). Paintings are `images/set_<id>_<hash>.jpg`, so a
   replaced painting is a missing file, never a HEAD; a library downloaded

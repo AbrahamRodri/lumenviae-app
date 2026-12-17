@@ -203,7 +203,9 @@ struct AccountView: View {
                             ActionRow(
                                 icon: "ph-book-open",
                                 title: String(localized: "Journal", comment: "Settings: a row\'s name"),
-                                subtitle: String(localized: "Your reflections, kept on this device", comment: "Settings: the line under a row")
+                                subtitle: CloudKeeper.shared.isOn
+                                    ? String(localized: "Your reflections, kept on your iPhones", comment: "Settings: the line under Journal while Keep in iCloud is on")
+                                    : String(localized: "Your reflections, kept on this device", comment: "Settings: the line under a row")
                             ) {
                                 router.switchTo(.journal)
                             }
@@ -301,6 +303,12 @@ struct AccountView: View {
                         .animation(Motion.crossfade, value: userSettings.notificationAuthorizationDenied)
                     }
                     .padding(.top, 24)
+
+                    // MARK: iCloud
+                    AccountSection(title: String(localized: "A New or Second iPhone", comment: "Settings: a section heading, over keeping the reader's prayer in iCloud"), icon: "ph-cloud") {
+                        CloudKeepingRows()
+                    }
+                    .padding(.top, 30)
 
                     // MARK: Offline
                     AccountSection(title: String(localized: "Offline", comment: "Settings: a section heading"), icon: "ph-download-simple") {
@@ -1360,7 +1368,7 @@ struct PrivacyPolicySheet: View {
                 VStack(alignment: .leading, spacing: 28) {
                     InfoBlock(
                         title: String(localized: "What Stays on Your Phone", comment: "Privacy Policy: a heading, or the date the policy was last changed"),
-                        text: String(localized: "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only in your iPhone's own iCloud Backup, if you have it on, under Apple's privacy policy.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
+                        text: String(localized: "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only for your own iCloud, under Apple's privacy policy: in your iPhone's iCloud Backup, if you have it on, and in iCloud Drive, if you turn on Keep in iCloud in Settings so that your other iPhones have them too. That is off until you turn it on, and we cannot see either one.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
                     )
 
                     InfoBlock(

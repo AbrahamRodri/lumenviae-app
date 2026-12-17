@@ -75,6 +75,12 @@ struct ContentView: View {
             && !isConsecrationNavigating && !router.chapelArranging
     }
 
+    /// Whether a tab's own page stands with no prayer, reader or
+    /// arranging over it, nor one about to open
+    private var standsAtRest: Bool {
+        router.path.isEmpty && !isConsecrationNavigating && !router.chapelArranging && !isStartingPrayer
+    }
+
     // MARK: - Body
 
     var body: some View {
@@ -363,6 +369,11 @@ struct ContentView: View {
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .onChange(of: router.selectedTab) { _, _ in
+            WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
+        }
+        // Another iPhone's changes wait until a tab's own page stands bare
+        .onChange(of: standsAtRest, initial: true) { _, rests in CloudKeeper.shared.isAtRest = rests }
+        .onReceive(NotificationCenter.default.publisher(for: .keptChangesArrived)) { _ in
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .sheet(item: $whatsNewRelease, onDismiss: {
@@ -776,7 +787,7 @@ struct ContentView: View {
     /// Whether a sheet or a cover stands over the app — an editor, a
     /// tray, a form — which SwiftUI keeps no list of, so it is read off
     /// the window's root
-    private static var isPresentingSheet: Bool {
+    static var isPresentingSheet: Bool {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
