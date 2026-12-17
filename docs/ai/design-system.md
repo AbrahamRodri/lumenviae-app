@@ -311,6 +311,17 @@ glyph: it takes `SacredCardButtonStyle`, since half the pill dipping to
 
 Five rules, learned the hard way:
 
+- **A painting answers the hand** (`PaintingDepth.swift`). A painted card
+  opens into its page: `.paintingDoor(_:)` on the card, the door passed to
+  the router's `from:`, and the page grows out of the card and goes back
+  into it (iOS 18 and later, not under Reduce Motion). A page opened any
+  other way is pushed as before. Never on a page where a prayer is under
+  way: pulling such a page down closes it. A page's painting takes
+  `.paintingAnswersHand(height:)`: pulled down it grows from its foot,
+  scrolled it lags the words.
+- **A line shared as a picture** (`LineShareSheet`, `ShareLines`): one
+  sentence on its painting, from the More menus of the Rosary's players and
+  the pray-along page. A sentence too long is left out, never cut.
 - **What is on its way stands empty in its own shape.** A painting, a
   shelf or a page still travelling is the card already there, empty,
   breathing a little light (`LoadingPlate`, `LoadingCard`,
