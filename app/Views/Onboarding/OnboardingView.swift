@@ -1055,7 +1055,7 @@ struct OnboardingView: View {
                 // on its own introduction, and the feast is chosen there
                 act: begin,
                 glyph: .chevron, step: .consecration,
-                painting: "feast_annunciation"
+                painting: "mary_immaculate_conception"
             )
         case .sevenSorrows:
             return EndingWords(
@@ -1106,8 +1106,8 @@ struct OnboardingView: View {
     /// for what brings a soul to it · the Visitation and the Presentation
     /// for a learner's first steps · the Agony for "could you not watch
     /// one hour with me" · the Virgin in prayer for how to pray · the
-    /// Nativity, with its angels' song, for a voice · Mary, Undoer of
-    /// Knots and the Immaculate Conception for her devotions · the
+    /// shepherds at the manger for a voice · the Mother of Sorrows and
+    /// the Virgin in prayer for her devotions · the
     /// Transfiguration for choosing a light · and the last slide's own,
     /// the painting of what it names.
     private var paintings: [Page: String] {
@@ -1118,9 +1118,9 @@ struct OnboardingView: View {
             .beginWith: "joyful_presentation",
             .reminder: "sorrowful_agony",
             .howToPray: "mary_virgin_in_prayer",
-            .voice: "joyful_nativity",
-            .alsoBegin: "novena_undoer_of_knots",
-            .whereBegin: "mary_immaculate_conception",
+            .voice: "christmas_shepherds",
+            .alsoBegin: "mary_mater_dolorosa",
+            .whereBegin: "mary_virgin_in_prayer",
             .colors: "luminous_transfiguration",
             .ending: endingWords.painting
         ]
