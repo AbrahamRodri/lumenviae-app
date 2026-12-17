@@ -27,7 +27,7 @@ enum ChromeRest {
     static let restingOpacity = 0.22
 
     /// The slow letting down, and the quick coming back under a finger
-    static let settles = Animation.easeInOut(duration: 1.4)
+    static let settles = Motion.chromeRest
     static let wakes = Motion.chrome
 
     /// Whether the controls may rest now: only while the voice prays, with
@@ -59,11 +59,14 @@ private struct RestingChromeModifier: ViewModifier {
     @Binding var resting: Bool
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    /// Switch Control moves through the controls without touching the
+    /// glass, so they never rest under it either
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     /// Bumped by every touch, so the clock starts over
     @State private var touches = 0
 
     private var mayRest: Bool {
-        ChromeRest.mayRest(playing: playing, covered: covered, voiceOver: voiceOver)
+        ChromeRest.mayRest(playing: playing, covered: covered, voiceOver: voiceOver || switchControl)
     }
 
     func body(content: Content) -> some View {

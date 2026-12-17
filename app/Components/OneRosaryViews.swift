@@ -1181,7 +1181,7 @@ struct OneRosaryFooter: View {
             )
             .contentShape(Capsule())
         }
-        .buttonStyle(GoldCTAButtonStyle())
+        .buttonStyle(GoldCTAButtonStyle(touches: false))
     }
 }
 
@@ -1231,7 +1231,7 @@ struct OneRosaryPlayDisc: View, Equatable {
             }
             .contentShape(Circle())
         }
-        .buttonStyle(GoldCTAButtonStyle())
+        .buttonStyle(GoldCTAButtonStyle(touches: false))
         .disabled(!isEnabled || isLoading)
         .opacity(isEnabled ? 1 : 0.4)
         .animation(Motion.crossfade, value: glyph)
@@ -1447,7 +1447,7 @@ struct OneRosaryUtilityRow: View {
                         .frame(minWidth: 72, minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(GoldCTAButtonStyle())
+                .buttonStyle(GoldCTAButtonStyle(touches: false))
                 .accessibilityLabel(item.label)
     }
 

@@ -117,7 +117,7 @@ struct NarrationPlayButton: View {
                 }
             }
         }
-        .buttonStyle(GoldCTAButtonStyle())
+        .buttonStyle(GoldCTAButtonStyle(touches: false))
         .accessibilityLabel(isLoading ? Text("Loading audio") : (isPlaying ? Text("Pause") : Text("Play")))
     }
 }
