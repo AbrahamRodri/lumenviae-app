@@ -59,11 +59,28 @@ struct HomeView: View {
                             .padding(.top, 30)
                             .transition(.opacity)
                             .devotionalEntrance(delay: 0.04, drift: -10)
+                        } else if let lead {
+                            // The step the introduction left to keep,
+                            // where an unfinished Rosary would stand:
+                            // one card leads the page, never two
+                            HomeLeadCard(
+                                lead: lead,
+                                onOpen: { openStep(lead) },
+                                onDismiss: {
+                                    withAnimation(.easeOut(duration: 0.25)) {
+                                        UserSettings.shared.firstStepsDismissed = true
+                                    }
+                                }
+                            )
+                            .padding(.horizontal, 20)
+                            .padding(.top, 30)
+                            .transition(.opacity)
+                            .devotionalEntrance(delay: 0.04, drift: -10)
                         }
 
                         // Starts clear of the dissolve below the header
                         DayPrayerLabel(label: viewModel.dayLabel, size: 12, tracking: 2.4)
-                            .padding(.top, PrayerResumeService.shared.inProgress == nil ? 30 : 22)
+                            .padding(.top, leadsWithCard ? 22 : 30)
                             .devotionalEntrance(delay: 0.04)
 
                     featuredMysterySection
@@ -152,6 +169,41 @@ struct HomeView: View {
             // through a suspension.
             CanonicalClock.shared.refresh()
             Task { await todayInChurch.load() }
+        }
+    }
+
+    // MARK: - The Next Step
+
+    /// The step the introduction left for Home to keep, while it is kept
+    private var lead: HomeLead? { HomeLead.current(UserSettings.shared) }
+
+    /// Whether a card stands above the day's label
+    private var leadsWithCard: Bool {
+        PrayerResumeService.shared.inProgress != nil || lead != nil
+    }
+
+    /// Opens the step. A decade goes straight to prayer; the rest go to
+    /// the page that begins them.
+    private func openStep(_ lead: HomeLead) {
+        switch lead {
+        case .decade:
+            router.prayBeginnersRosary(decades: 1)
+        case .rosary:
+            if SimpleRosary.offersBeginnerPath(UserSettings.shared) {
+                router.push(.beginnerRosary(viewModel.todaysCategory))
+            } else {
+                router.navigateToMeditationSelection(category: viewModel.todaysCategory)
+            }
+        case .devotion(.consecration):
+            router.switchTo(.consecration)
+        case .devotion(.sevenSorrows):
+            router.navigateToMeditationSelection(category: .sevenSorrows)
+        case .devotion(.novena):
+            if NovenaDayContext.novena(PrayersNovenaShelf.featuredID) != nil {
+                router.push(.novena(id: PrayersNovenaShelf.featuredID))
+            } else {
+                router.push(.prayerBook)
+            }
         }
     }
 

@@ -12,11 +12,17 @@ at all — only the net difference from the version before it.
 
 ## 4.6 - Unreleased
 
-A moment of stillness before the prayers begin, a simpler My Prayers,
-and the chants on one screen.
+A new introduction, a moment of stillness before the prayers begin, a
+simpler My Prayers, and the chants on one screen.
 
 ### Added
 
+- Let a learner begin with one decade, and keep their next step on Home
+  for their first week (#260)
+- Let each voice be heard before it is chosen in the introduction (#260)
+- Lead Home with the devotion chosen in the introduction (#260)
+- Let the Rosary begin with its voice muted, and remember the speaker's
+  last setting for the next Rosary (#260)
 - Open the Rosary and every prayer said aloud in stillness: the page
   comes up dark, the painting, then the words, and the first word three
   seconds later (#250)
@@ -30,6 +36,8 @@ and the chants on one screen.
 
 ### Changed
 
+- Make the introduction a road chosen by one answer, with a few lines
+  on each slide and its two buttons side by side (#260)
 - Redraw the page after a finished Rosary: its painting, the logo drawing
   itself, the mysteries, the streak and the quote (#246)
 - Make My Prayers simpler: one shelf of covers, a playlist named in one
