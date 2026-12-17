@@ -25,6 +25,14 @@ and the chants on one screen.
   Soft Pad, off by default and bundled for offline (#256)
 - Turn the phone sideways on a chant's page to read its score one large
   row at a time, with a hint the first time (#255)
+- Let a learner begin with one decade, and keep their next step on Home
+  for their first week
+- Let each voice be heard before it is chosen in the introduction
+- Lead Home with the devotion chosen in the introduction
+- Let the Rosary begin with its voice muted, and remember the speaker's
+  last setting for the next Rosary
+- Choose between the two app icons in Settings (#257)
+- Add Sleepy Head, a third music beneath the Rosary (#259)
 
 ### Changed
 
@@ -45,6 +53,9 @@ and the chants on one screen.
   (#245)
 - Open the Consecration day page on its painting with no words over it,
   and polish its cards (#258)
+- Make the introduction a road chosen by one answer, with a few lines
+  on each slide and its two buttons side by side
+- Open the Consecration tab on its feast chooser, under the Coronation
 - Name Fulton J. Sheen Blessed (#240)
 
 ### Removed

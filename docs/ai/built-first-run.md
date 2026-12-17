@@ -3,29 +3,87 @@
 > Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file;
 > "above" and "below" may point to a section in another one.
 
-- **Onboarding** — seven slides, skippable, re-runnable from About in
-  debug builds (`Views/Onboarding/OnboardingView.swift`). The order asks
-  before it shows and gives before it asks: welcome → what brings you to
-  the Rosary (someone who comes to learn it is given the beginner's path,
-  above) → what the app holds for the reasons chosen → colors → language → a
-  reminder with evening already chosen ("Remind Me at 8 PM"), which says
-  before it is pressed that the iPhone will then ask → the Sign of the
-  Cross, whose button takes the first step it names (today's Rosary, or
-  How to Pray for someone learning) through `OnboardingFirstStep`. The
-  slides that asked what you would hear (Meditation Only or Whole
-  Rosary) and where you would count (On the Screen or On My Rosary) went
-  with the One Rosary switch, Nov 2026: every Rosary is said aloud and
-  the beads always hang. Every position — the strand of progress, the
-  paintings, the ground under the words — is a place in
-  `OnboardingStage.sequence`, never a slide's own number, and a painting
-  is known by its slide. Every choice sits on one card
-  (`OnboardingChoiceCard`: a radio where one choice excludes the
-  others, a check for the reasons). A reminder never asked about is left
-  off: a first run that skips or swipes past the reminder slide turns
-  `remindersEnabled` off while notifications are still undetermined, so
-  Settings never shows a reminder switched on that cannot ring. The
-  paintings hang in the top of the glass and dissolve to clear, so no
-  word is set across a face.
+- **Onboarding** — a tree, skippable, re-runnable from About in debug
+  builds (`Views/Onboarding/OnboardingView.swift`). Welcome (the name and
+  one line), then one question, "What Brings You to the Rosary?", with
+  **one** answer, and the answer chooses the road
+  (`OnboardingPage.sequence(road:silent:)`, held by
+  `OnboardingRoadTests`):
+  - **Learning the Rosary**: Have You Prayed It Before (I Know the
+    Prayers leaves the helps off, `learnerKnowsPrayers`), Begin With (One
+    Decade or The Whole Rosary), and it ends on "Your First Decade" or
+    "Your First Rosary".
+  - **Praying Every Day**: When Will You Pray (the reminder, the only
+    slide that asks the phone for anything, and only when Remind Me is
+    pressed), and it ends on today's mysteries by name.
+  - **Finding Peace**: How Do You Want to Pray (Listening hides the words
+    and beads, Reading Along shows them, In Silence shows them and begins
+    the voice muted, `rosaryBeginsMuted`, which the player's speaker
+    changes afterwards), Choose a Voice (a tap chooses it and plays its
+    Hail Mary from the Rosary's own recordings, `VoiceSample`; left out
+    for In Silence), Would You Also Begin (a novena, the Consecration, or
+    Not Now, already chosen). It ends on today's mysteries and turns the
+    Rosary's background music on (Soft Pad, unless music is already
+    chosen) with no question asked.
+  - **Growing Closer to Mary**: Where Would You Begin (Today's Rosary,
+    The 33-Day Consecration, The Seven Sorrows, A Novena), and it ends on
+    the one chosen.
+  - No answer: the short road, colors and then today's mysteries.
+
+  Choose Your Colors stands on every road just before the last slide. The
+  last slide names one thing and its gold button begins it through
+  `OnboardingFirstStep` (today's Rosary, a learner's decade straight to
+  prayer, the Consecration tab, the chaplet, the novena's page). The
+  prayers' language is left to Settings. Nothing is kept until a last
+  slide's button is pressed (`commit()`); only the colors and the voice
+  change as they are tapped, and Remind Me sets the reminder at once,
+  because the phone asks its question there (Not Now waits for
+  `commit()`).
+
+  His rules for every slide (Abraham, 16 Dec 2026), which a new slide
+  must keep: a title and at most one line under it ("i really dont like
+  have so mo many lines of text stacked on top of eachother"); no line
+  explaining what the phone or the app will do next ("we should not have
+  these kind of explanation"); two acts side by side, outlined on the
+  left and gold on the right, never one under the other
+  (`OnboardingActPair`); every choice a one-line card
+  (`OnboardingChoiceCard`); no prayer words as decoration under a title
+  and no road ending on the Sign of the Cross ("kind of cheesy"); no
+  "Which Days" for someone who chose every day. The question slide is
+  set against Our Lady of the Rosary, not the Finding in the Temple.
+
+  Every position — the strand of progress, the paintings, the ground
+  under the words — is a place in `OnboardingStage.sequence`, never a
+  slide's own number, and a painting is known by its slide; the last
+  slide's is the painting of what it names. A reminder never asked about
+  is left off: a road without the reminder slide, or a first run that
+  skips it, turns `remindersEnabled` off while notifications are still
+  undetermined, so Settings never shows a reminder switched on that
+  cannot ring. The paintings hang in the top of the glass and dissolve
+  to clear, so no word is set across a face.
+
+  A debug build opens the introduction on any road's slide, for
+  screenshots: `SIMCTL_CHILD_LUMEN_VIAE_ONBOARDING=<road>[:<slide>[:<answer>]]`
+  (`OnboardingView.launch`; `peace:voice`, `learning:ending:rosary`,
+  `devotion:ending:consecration`), with `-hasSeenOnboarding NO` to show
+  it on an install that has finished it.
+
+  **Home keeps the next step for a week** (`HomeLead`, `HomeLeadCard`,
+  held by `HomeLeadTests`). A learner who chose a decade is offered "Your
+  First Decade" until one is prayed, then "The Whole Rosary"; a whole
+  Rosary prayed ends a learner's steps. A devotion chosen on the Mary
+  road, or as Finding Peace's "also", is kept the same way. The card
+  stands where the resume card would (never both), is a door with a
+  caret so the featured card keeps the page's one gold act, goes after
+  seven days (`firstStepsStartedAt`) and is put away for good by its x
+  (`firstStepsDismissed`).
+
+  **One decade** is the beginner's set prayed to its first mystery
+  (`PrayerLaunch.decades`, `PrayerSessionViewModel.decadeLimit`,
+  `AppRouter.prayBeginnersRosary`): the opening prayers, one decade and
+  the closing prayers, in the same player. It is not a Rosary: it is not
+  reported to the server, not written into the Prayer Record, never
+  saved to be resumed, and never followed by the rating ask.
 
   **The pages travel and nothing else does.** The painting and the dark
   ground under the words are one layer each, standing still while the
@@ -55,16 +113,12 @@
   the hand leaves VoiceOver where it is. The slides' staggered entrance
   drops its rise under Reduce Motion and keeps the fade.
 
-  The copy
-  is plain on purpose: say what a thing is before anything beautiful
-  about it — the consecration as "a 33-day preparation to give yourself
-  to Jesus through Mary", the mysteries as "scenes from the lives of
-  Jesus and Mary" — a Church word only where it is explained, a book's
-  own name in full (*True Devotion to Mary*), Scripture from the
-  Douay-Rheims with its
-  numbering, and noon is the only reminder hour that claims the Angelus.
-  Intention wording lives in `PrayerIntention.displayName`/`detail`;
-  the raw values are what is stored and never change.
+  The copy is plain on purpose: say what a thing is before anything
+  beautiful about it, a Church word only where it is explained, and noon
+  is not called the Angelus on its card. Intention wording lives in
+  `PrayerIntention.displayName`; the raw values are what is stored and
+  never change. Every new string has its Spanish in
+  `Localizable.xcstrings`.
 - **What's New and the first-use tour** — the two first looks, one for
   each kind of reader, each shown once, on the home page itself (never
   over a prayer, never while a page is pushed or a tray is up), decided

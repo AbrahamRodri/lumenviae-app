@@ -789,6 +789,9 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
             )
             let player = SpokenRosaryPlayer(script: script, host: self)
             spoken = player
+            // In Silence, chosen in the introduction: the voice begins
+            // muted and the speaker brings it back
+            if UserSettings.shared.rosaryBeginsMuted { player.setMuted(true) }
             // The step an interrupted Rosary stopped on, only while the
             // hand still stands where it stopped: turned on after the hand
             // has moved on, the voice would take it back there
@@ -1179,6 +1182,9 @@ extension ScripturalRosaryViewModel {
     func toggleMuted() {
         let muting = !(spoken?.isMuted ?? false)
         spoken?.setMuted(muting)
+        // The speaker is where In Silence, chosen in the introduction,
+        // is changed afterwards
+        if spoken != nil { UserSettings.shared.rosaryBeginsMuted = muting }
         if muting, spoken != nil { UserSettings.shared.rosaryShowsWordsAndBeads = true }
     }
 

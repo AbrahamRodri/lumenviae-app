@@ -233,6 +233,54 @@ final class UserSettings {
         didSet { UserDefaults.standard.set(declinedBeginnerRosary, forKey: "userSettings.declinedBeginnerRosary") }
     }
 
+    // MARK: - First Steps
+
+    /// A learner who said in the introduction that they know the prayers:
+    /// the beginner's path keeps St. Alphonsus's meditations and leaves
+    /// the helps off
+    var learnerKnowsPrayers: Bool = false {
+        didSet { UserDefaults.standard.set(learnerKnowsPrayers, forKey: "userSettings.learnerKnowsPrayers") }
+    }
+
+    /// A learner who chose to begin with one decade rather than the
+    /// whole Rosary (`HomeLead`)
+    var learnerBeginsWithDecade: Bool = false {
+        didSet { UserDefaults.standard.set(learnerBeginsWithDecade, forKey: "userSettings.learnerBeginsWithDecade") }
+    }
+
+    /// Single decades prayed to their Amen, counted on the device alone
+    var learnerDecadesPrayed: Int = 0 {
+        didSet { UserDefaults.standard.set(learnerDecadesPrayed, forKey: "userSettings.learnerDecadesPrayed") }
+    }
+
+    /// Whether a whole Rosary has been prayed to its Amen since the
+    /// introduction, which ends a learner's first steps
+    var learnerRosaryPrayed: Bool = false {
+        didSet { UserDefaults.standard.set(learnerRosaryPrayed, forKey: "userSettings.learnerRosaryPrayed") }
+    }
+
+    /// The devotion the introduction's answers said to begin with, by
+    /// `HomeDevotion`'s raw value; Home leads with it for a week
+    var homeDevotionRaw: String? = nil {
+        didSet { UserDefaults.standard.set(homeDevotionRaw, forKey: "userSettings.homeDevotion") }
+    }
+
+    /// When the introduction was finished with a next step to keep on
+    /// Home, and whether its card has been put away since
+    var firstStepsStartedAt: Date? = nil {
+        didSet { UserDefaults.standard.set(firstStepsStartedAt, forKey: "userSettings.firstStepsStartedAt") }
+    }
+
+    var firstStepsDismissed: Bool = false {
+        didSet { UserDefaults.standard.set(firstStepsDismissed, forKey: "userSettings.firstStepsDismissed") }
+    }
+
+    /// The Rosary's voice begins muted: chosen as In Silence in the
+    /// introduction, and kept in step with the player's speaker after
+    var rosaryBeginsMuted: Bool = false {
+        didSet { UserDefaults.standard.set(rosaryBeginsMuted, forKey: "userSettings.rosaryBeginsMuted") }
+    }
+
     // MARK: - The Rosary's Player
 
     /// The music beneath the Rosary said aloud (`BackgroundMusic`), chosen
@@ -708,6 +756,14 @@ final class UserSettings {
             showsOpeningPrayers = d.bool(forKey: "userSettings.showsOpeningPrayers")
         }
         declinedBeginnerRosary = d.bool(forKey: "userSettings.declinedBeginnerRosary")
+        learnerKnowsPrayers = d.bool(forKey: "userSettings.learnerKnowsPrayers")
+        learnerBeginsWithDecade = d.bool(forKey: "userSettings.learnerBeginsWithDecade")
+        learnerDecadesPrayed = d.integer(forKey: "userSettings.learnerDecadesPrayed")
+        learnerRosaryPrayed = d.bool(forKey: "userSettings.learnerRosaryPrayed")
+        homeDevotionRaw = d.string(forKey: "userSettings.homeDevotion")
+        firstStepsStartedAt = d.object(forKey: "userSettings.firstStepsStartedAt") as? Date
+        firstStepsDismissed = d.bool(forKey: "userSettings.firstStepsDismissed")
+        rosaryBeginsMuted = d.bool(forKey: "userSettings.rosaryBeginsMuted")
         backgroundMusic = d.string(forKey: "userSettings.backgroundMusic").flatMap(BackgroundMusic.init(rawValue:)) ?? .none
         if d.object(forKey: "userSettings.rosaryShowsWordsAndBeads") != nil {
             rosaryShowsWordsAndBeads = d.bool(forKey: "userSettings.rosaryShowsWordsAndBeads")

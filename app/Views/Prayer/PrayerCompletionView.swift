@@ -55,7 +55,10 @@ struct PrayerCompletionView: View {
                     streak: streak,
                     quote: RosaryQuotes.afterPraying,
                     onDone: returnHome,
-                    onReflect: { showingJournalEditor = true }
+                    onReflect: { showingJournalEditor = true },
+                    // A single decade is named as itself, never as the
+                    // five mysteries
+                    prayed: completed.oneDecade ? HomeLead.decade(first: false).title : nil
                 )
             }
         }
@@ -66,7 +69,8 @@ struct PrayerCompletionView: View {
         // screen first cancels it.
         .task {
             try? await Task.sleep(for: ReviewPrompt.delay(reduceMotion: reduceMotion))
-            guard !Task.isCancelled, !showingJournalEditor else { return }
+            // Never after a learner's first decade: they have barely begun
+            guard !Task.isCancelled, !showingJournalEditor, !completed.oneDecade else { return }
             askForReviewIfDue()
         }
         .sheet(isPresented: $showingJournalEditor) {
@@ -108,7 +112,9 @@ struct PrayerCompletionView: View {
     /// page up with what it counts to.
     private func recordPrayerSession() {
         guard !hasRecordedSession else { return }
-        guard let category = completed.category else {
+        // A learner's single decade is not a Rosary: the Prayer Record
+        // counts Rosaries, so the page stands without a count
+        guard let category = completed.category, !completed.oneDecade else {
             streak = FinishedStreak()
             return
         }
@@ -167,6 +173,10 @@ struct PrayerCompletionPage: View {
     let quote: RosaryQuote
     let onDone: () -> Void
     let onReflect: () -> Void
+
+    /// What was prayed, where it was not the whole of the mysteries: a
+    /// learner's "One Decade". Nil names the mysteries.
+    var prayed: String? = nil
 
     /// Set as the page comes up; every part follows it in its own time
     @State private var revealed = false
@@ -269,7 +279,7 @@ struct PrayerCompletionPage: View {
                 .foregroundColor(AppColors.gold)
 
             Text(
-                category?.devotionTitleWithArticle
+                prayed ?? category?.devotionTitleWithArticle
                     ?? String(localized: "The Rosary", comment: "The page after a finished Rosary: its title when the mysteries prayed are not known")
             )
             .font(AppFonts.titleFont(29))
