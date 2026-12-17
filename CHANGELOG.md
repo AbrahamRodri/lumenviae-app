@@ -32,6 +32,9 @@ and the chants on one screen.
 - Let the Rosary begin with its voice muted, and remember the speaker's
   last setting for the next Rosary
 - Choose between the two app icons in Settings (#257)
+- Share one line of a meditation or a prayer as a picture on its painting
+- Open a painted card into its page, and let a page's painting answer the
+  hand
 - Add Sleepy Head, a third music beneath the Rosary (#259)
 
 ### Changed
