@@ -155,6 +155,8 @@ struct ChantSidewaysScore: View {
             .contentShape(Rectangle())
             .onTapGesture { controlsAsked = context.date }
         }
+        // Turned while it already sings: the controls stay a moment too
+        .onAppear { controlsAsked = .now }
         .onChange(of: singing) { _, now in
             // Begun: the controls stay a moment before they leave
             if now { controlsAsked = .now }

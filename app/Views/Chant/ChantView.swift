@@ -209,7 +209,10 @@ struct ChantView: View {
             sidewaysPutAway = false
             setSideways(nil)
         case .landscapeLeft, .landscapeRight:
-            guard !sidewaysPutAway else { return }
+            // Not over a sheet: the cover could not stand over it, and
+            // would come up late once the sheet left
+            let sheetUp = showsScore || showsWords || addingToSet || practicing != nil
+            guard !sidewaysPutAway, !sheetUp else { return }
             setSideways(ChantSideways.from(orientation, current: sideways))
         default:
             break
