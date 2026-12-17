@@ -452,12 +452,14 @@ final class PrayerSessionViewModel {
         startAtIndex: Int = 0,
         startAtBead: Int = 0,
         priorSeconds: Int = 0,
+        decadeLimit: Int? = nil,
         showsOpeningPrayers: Bool? = nil,
         apiService: APIService = .shared,
         audioService: AudioService = .shared,
         reporter: PrayerReporter = .shared
     ) {
         self.reporter = reporter
+        self.decadeLimit = decadeLimit
         self.showsOpeningPrayers = showsOpeningPrayers
         self.meditationSet = meditationSet
         self.apiService = apiService
@@ -465,7 +467,8 @@ final class PrayerSessionViewModel {
         self.priorSeconds = max(priorSeconds, 0)
         self.silentPendant = SilentPendant(category: meditationSet.mysteryCategory ?? .joyful)
 
-        let upperBound = max((meditationSet.meditations?.count ?? 5) - 1, 0)
+        let all = meditationSet.meditations?.count ?? 5
+        let upperBound = max((decadeLimit.map { min(max($0, 1), all) } ?? all) - 1, 0)
         self.currentMysteryIndex = min(max(startAtIndex, 0), upperBound)
         // After the mystery, whose `didSet` would put the hand back on
         // the Our Father; clamped to the decade so a snapshot from a
@@ -498,8 +501,14 @@ final class PrayerSessionViewModel {
 
     /// Total number of mysteries in this set (typically 5)
     var totalMysteries: Int {
-        meditationSet.meditations?.count ?? 5
+        let all = meditationSet.meditations?.count ?? 5
+        return decadeLimit.map { min(max($0, 1), all) } ?? all
     }
+
+    /// How many of the set's mysteries are prayed, from its first: nil
+    /// for all of them, 1 for a learner's single decade. Everything that
+    /// counts the Rosary's parts reads `totalMysteries`.
+    let decadeLimit: Int?
 
     /// The meditation for the current mystery, or nil if not available
     var currentMeditation: Meditation? {
@@ -1108,6 +1117,8 @@ final class PrayerSessionViewModel {
     func reportCompletion() {
         guard !hasRecordedCompletion else { return }
         hasRecordedCompletion = true
+        // A single decade is not a finished Rosary, and is not reported
+        guard decadeLimit == nil else { return }
         reporter.finished(CompletionRequest(set: meditationSet, prayedAloud: isPrayedAloud))
     }
 
@@ -1298,7 +1309,7 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     @MainActor
     fileprivate func startSpoken(autoplay: Bool = true) async {
         let category = meditationSet.mysteryCategory ?? .joyful
-        let keys = (meditationSet.meditations ?? []).enumerated().map { index, meditation in
+        let keys = (meditationSet.meditations ?? []).prefix(totalMysteries).enumerated().map { index, meditation in
             meditation.mystery.map { "\($0.category.lowercased())_\($0.order)" }
                 ?? "\(category.rawValue)_\(index + 1)"
         }
@@ -1328,6 +1339,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
         let player = SpokenRosaryPlayer(script: script, host: self, audio: audioService)
         spoken = player
         isPrayedAloud = true
+        // In Silence, chosen in the introduction: the voice begins muted
+        // and the speaker brings it back
+        if UserSettings.shared.rosaryBeginsMuted { player.setMuted(true) }
         // The meditations' timings are fetched beside the voice, never
         // before its first word: the opening prayers are said while they
         // arrive, and a meditation reached without them is simply unlit
@@ -1355,6 +1369,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             spoken = nil
             spokenFailure = failure
             isPrayedAloud = false
+            // The voice that began muted is gone and its speaker with
+            // it: the narration must not inherit a mute nothing can lift
+            audioService.isMuted = false
             await loadCurrentAudio()
         }
     }
@@ -1422,6 +1439,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {
+        // A single decade keeps no place, and leaves an unfinished
+        // Rosary's place as it was
+        guard decadeLimit == nil else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: .meditationSet,
@@ -1487,6 +1507,9 @@ extension PrayerSessionViewModel {
     func toggleMuted() {
         let muting = !(spoken?.isMuted ?? false)
         spoken?.setMuted(muting)
+        // The speaker is where In Silence, chosen in the introduction,
+        // is changed afterwards
+        if spoken != nil { UserSettings.shared.rosaryBeginsMuted = muting }
         if muting, spoken != nil { UserSettings.shared.rosaryShowsWordsAndBeads = true }
     }
 

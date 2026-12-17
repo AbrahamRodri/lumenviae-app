@@ -5,34 +5,52 @@
 //  First-run introduction, shown once on first launch and re-runnable
 //  from About.
 //
-//  The order follows two things good first runs have in common: ask
-//  what the person came for before showing them anything, and give
-//  before asking.
+//  A tree, not a deck (Abraham, 16 Dec 2026: "we could do like a tree of
+//  options depending on the user"). Everyone is asked one thing, what
+//  brings them to the Rosary, and the one answer chooses the road:
 //
-//    1. Welcome        what the app is, in one sentence
-//    2. Intention      "What brings you to the Rosary?" Multi-select;
-//                      it picks the reminder copy, the For You slide,
-//                      and the last slide's first act
-//    3. For you        what the app holds for the reasons chosen, in
-//                      place of a tour of everything
-//    4. Colors         the theme; the whole app re-themes as you tap
-//    5. Language       English, Latin, or both, previewed on the Ave
-//    6. Reminder       an hour already chosen (evening), so the act is
-//                      one tap and says exactly what it will do
-//    7. The threshold  the cross and the Sign; the button does the first
-//                      step it names, or the user looks around first
+//    Welcome              the app's name and one line
+//    What brings you      one answer of four
 //
-//  The voice and beads slides went with the Rosary's Audio and Counting
-//  choices (Abraham, Nov 2026: "Yes, only Rosary").
+//    Learning the Rosary  Have you prayed it before · Begin with (one
+//                         decade or the whole Rosary) · ends on that
+//                         first decade or Rosary
+//    Praying Every Day    When will you pray (the reminder) · ends on
+//                         today's mysteries
+//    Finding Peace        How do you want to pray · Choose a voice, each
+//                         heard at a tap · Would you also begin a novena
+//                         or the Consecration · ends on today's mysteries,
+//                         with quiet music under the Rosary turned on
+//    Growing Closer to    Where would you begin · ends on the devotion
+//    Mary                 chosen
+//
+//    Choose Your Colors   on every road, just before its last slide
+//                         ("its fun and makes it yours")
+//    The last slide       names the one thing its gold button begins
+//
+//  With no answer the road is the short one: colors, then today's
+//  mysteries. The language of the prayers is left to Settings, where it
+//  has a sound default.
+//
+//  His rules for every slide, from the four rounds of drawings:
+//  - Few lines. A title, and at most one line under it. "i really dont
+//    like have so mo many lines of text stacked on top of eachother".
+//  - No line that explains what the phone or the app will do next. "we
+//    should not have these kind of explanation".
+//  - Two acts stand side by side, the quiet one outlined on the left and
+//    the gold one on the right. "no second button under prefer side by
+//    side button".
+//  - No prayer words as decoration under a title, and no road ends on
+//    the Sign of the Cross ("this doesnt really add any value and is
+//    kind of cheesy").
+//
+//  Nothing is kept until the last slide's buttons: every answer is
+//  written by `commit()`, so a road half walked and changed leaves
+//  nothing of itself behind. Only the colors and the voice change as
+//  they are tapped, because seeing and hearing them is the choice.
 //
 //  The strand of progress opens with its first bead already lit: a count
 //  that starts at zero reads as a long way still to go.
-//
-//  The words are plain on purpose. Each line says what a thing is or does
-//  before it says anything beautiful about it, uses the Church's own
-//  terms ("today's mysteries", "Total Consecration"), and quotes the
-//  Douay-Rheims with its own numbering. No durations, no streaks, and
-//  nothing said on Our Lady's behalf.
 //
 //  A quiet Skip rides beside the strand until the last slide. Nothing
 //  asked here is required: every choice has a sound default and lives in
@@ -51,35 +69,67 @@ import UserNotifications
 
 // MARK: - OnboardingFirstStep
 
-/// What the last slide's button does once the introduction is over.
+/// What the last slide's gold button does once the introduction is over.
 /// Carried out by whoever presented onboarding, because only the app's
 /// own router can reach the Rosary or a page.
 enum OnboardingFirstStep: Equatable {
-    /// Today's mysteries, straight to prayer
+    /// Today's mysteries. A learner's are the beginner's path.
     case todaysRosary
-    /// How to Pray the Rosary
-    case howToPray
+    /// A learner's single decade, straight to prayer
+    case firstDecade
+    /// The Consecration's tab, where its feast is chosen
+    case consecration
+    /// The chaplet of the Seven Sorrows, straight to prayer
+    case sevenSorrows
+    /// The novena's own page
+    case novena
 
     func perform(with router: AppRouter) {
         switch self {
         case .todaysRosary: router.run(.todaysRosary)
-        case .howToPray:    router.push(.howToPray)
+        case .firstDecade:  router.prayBeginnersRosary(decades: 1)
+        case .consecration: router.run(.consecration)
+        case .sevenSorrows: router.run(.sevenSorrows)
+        case .novena:       router.push(.novena(id: PrayersNovenaShelf.featuredID))
         }
     }
 }
 
 // MARK: - OnboardingPage
 
-/// The seven slides, in order. At file scope because the slide layout and
-/// the stage behind it are each told which slide they are drawing.
-private enum OnboardingPage: Int, CaseIterable {
-    case welcome, intention, forYou, colors, language, reminder, threshold
+/// Every slide there is. A road shows some of them (`sequence`). At file
+/// scope because the slide layout and the stage behind it are each told
+/// which slide they are drawing.
+enum OnboardingPage: Int, CaseIterable {
+    case welcome, intention
+    // Learning the Rosary
+    case prayedBefore, beginWith
+    // Praying Every Day
+    case reminder
+    // Finding Peace
+    case howToPray, voice, alsoBegin
+    // Growing Closer to Mary
+    case whereBegin
+    // Every road
+    case colors, ending
 
-    /// The slides as they are shown: every one. The What You'll Hear and
-    /// How Will You Keep Count slides went with the Rosary's Audio and
-    /// Counting choices: every Rosary is said aloud and the beads always
-    /// hang (Abraham, Nov 2026: "Yes, only Rosary").
-    static var sequence: [OnboardingPage] { allCases }
+    /// The slides of a road, in order. The question comes second and
+    /// every slide after it belongs to the answer, so an answer changed
+    /// on the question slide never moves the slide being read.
+    ///
+    /// `silent` is Finding Peace prayed in silence, which has no voice to
+    /// choose.
+    static func sequence(road: PrayerIntention?, silent: Bool = false) -> [OnboardingPage] {
+        var pages: [OnboardingPage] = [.welcome, .intention]
+        switch road {
+        case .learning: pages += [.prayedBefore, .beginWith]
+        case .habit:    pages += [.reminder]
+        case .peace:    pages += silent ? [.howToPray, .alsoBegin] : [.howToPray, .voice, .alsoBegin]
+        case .devotion: pages += [.whereBegin]
+        case nil:       break
+        }
+        return pages + [.colors, .ending]
+    }
 }
 
 // MARK: - OnboardingStage
@@ -163,6 +213,80 @@ private final class OnboardingStage {
     }
 }
 
+// MARK: - The Answers
+
+/// A learner's answer to Have You Prayed It Before. Only the last leaves
+/// the helps off.
+private enum PrayedBefore: CaseIterable {
+    case never, longAgo, knowsThePrayers
+
+    var label: String {
+        switch self {
+        case .never:
+            return String(localized: "Never", comment: "Introduction, Have You Prayed It Before: a choice card")
+        case .longAgo:
+            return String(localized: "Long Ago", comment: "Introduction, Have You Prayed It Before: a choice card, for someone who prayed the Rosary years ago")
+        case .knowsThePrayers:
+            return String(localized: "I Know the Prayers", comment: "Introduction, Have You Prayed It Before: a choice card, for someone who knows the Rosary's prayers by heart")
+        }
+    }
+}
+
+/// How Finding Peace is prayed. Each is a setting the player already
+/// has: the words and beads shown or not, and the voice muted or not.
+private enum PrayerManner: CaseIterable {
+    case listening, readingAlong, inSilence
+
+    var label: String {
+        switch self {
+        case .listening:
+            return String(localized: "Listening", comment: "Introduction, How Do You Want to Pray: a choice card, the Rosary heard with nothing to read")
+        case .readingAlong:
+            return String(localized: "Reading Along", comment: "Introduction, How Do You Want to Pray: a choice card, the Rosary heard with its words on the screen")
+        case .inSilence:
+            return String(localized: "In Silence", comment: "Introduction, How Do You Want to Pray: a choice card, the Rosary read with the voice muted")
+        }
+    }
+
+    /// What the player is set to already
+    static var kept: PrayerManner {
+        let settings = UserSettings.shared
+        if settings.rosaryBeginsMuted { return .inSilence }
+        return settings.rosaryShowsWordsAndBeads ? .readingAlong : .listening
+    }
+}
+
+/// Where someone who came to grow closer to Mary begins
+private enum MarianStart: CaseIterable {
+    case rosary, consecration, sevenSorrows, novena
+
+    var label: String {
+        switch self {
+        case .rosary:
+            return String(localized: "Today's Rosary", comment: "Introduction, Where Would You Begin: a choice card")
+        case .consecration: return HomeDevotion.consecration.title
+        case .sevenSorrows:
+            return String(localized: "The Seven Sorrows", comment: "Introduction, Where Would You Begin: a choice card, the chaplet of the Seven Sorrows of Mary")
+        case .novena:       return HomeDevotion.novena.title
+        }
+    }
+
+    /// The devotion Home leads with afterwards; the Rosary is Home's own
+    var devotion: HomeDevotion? {
+        switch self {
+        case .rosary:       return nil
+        case .consecration: return .consecration
+        case .sevenSorrows: return .sevenSorrows
+        case .novena:       return .novena
+        }
+    }
+}
+
+/// What the last slide names and its gold button begins
+private enum Ending: Equatable {
+    case today, firstDecade, firstRosary, consecration, sevenSorrows, novena
+}
+
 // MARK: - OnboardingView
 
 struct OnboardingView: View {
@@ -177,7 +301,10 @@ struct OnboardingView: View {
     static let stageSpace = "onboarding-stage"
 
     @State private var stage = OnboardingStage(
-        sequence: OnboardingPage.sequence
+        sequence: OnboardingPage.sequence(
+            road: OnboardingView.keptRoad,
+            silent: PrayerManner.kept == .inSilence
+        )
     )
 
     /// The place in the sequence the pages have settled on, or are past
@@ -192,17 +319,39 @@ struct OnboardingView: View {
     /// them (Skip), and taken up again on the other side
     @State private var pagesVeiled = false
 
-    @State private var showMethodsSheet = false
+    // MARK: The Answers
+
+    /// The one reason given, which chooses the road. Seeded from settings
+    /// so a re-run opens on the road already walked.
+    @State private var road: PrayerIntention? = OnboardingView.keptRoad
+
+    @State private var prayedBefore: PrayedBefore =
+        UserSettings.shared.learnerKnowsPrayers ? .knowsThePrayers : .never
+
+    /// One decade is the first choice: the smaller first step
+    @State private var beginsWithDecade = true
+
+    @State private var manner: PrayerManner = .kept
+
+    /// The devotion Finding Peace would also begin, or nil for Not Now
+    @State private var alsoBegin: HomeDevotion?
+
+    @State private var marianStart: MarianStart = .rosary
+
+    /// The voices' samples, one heard at a time
+    @State private var voiceSample = VoiceSample()
 
     /// The reminder hour, chosen before the slide is ever seen. Most
     /// people keep a default, and one already set turns the slide's act
-    /// into a single tap that says what it will do, where an empty choice
-    /// left a grey button that could not be pressed. Nil keeps a re-run's
-    /// existing reminder at its own time (`initialReminderHour`).
+    /// into a single tap. Nil keeps a re-run's existing reminder at its
+    /// own time (`initialReminderHour`).
     @State private var selectedReminderHour: Int? = OnboardingView.initialReminderHour
 
     /// True once the reminder slide's act or its Not Now has been pressed
     @State private var reminderAnswered = false
+    /// Not Now on the reminder slide, kept until a last slide's button:
+    /// a reader who changes road afterwards keeps the reminder they had
+    @State private var reminderDeclined = false
 
     /// The time of a reminder already kept at an hour none of the slide's
     /// three choices name, offered first so a re-run can leave it be
@@ -210,25 +359,88 @@ struct OnboardingView: View {
         ? UserSettings.shared.reminderTimeLabel
         : nil
 
-    /// Seeded from settings so re-running onboarding reflects the choice
-    @State private var selectedIntentions: Set<PrayerIntention> = Set(UserSettings.shared.intentions)
+    /// The reason a re-run starts from: the first of those kept
+    private static var keptRoad: PrayerIntention? {
+        #if DEBUG
+        if let road = launch?.road { return road }
+        #endif
+        return UserSettings.shared.intentions.first
+    }
 
-    /// Seeded from settings so re-running onboarding reflects the choice
-    @State private var selectedLanguage: PrayerLanguage = UserSettings.shared.prayerLanguage
+    #if DEBUG
+    /// A debug launch straight onto a road's slide, for screenshots a
+    /// simulator cannot tap to:
+    /// `SIMCTL_CHILD_LUMEN_VIAE_ONBOARDING=<road>[:<slide>[:<answer>]]`.
+    /// The road is `learning`, `habit`, `peace`, `devotion` or `none`; the
+    /// slide is an `OnboardingPage` case's name; the answer is `rosary`
+    /// (a learner's whole Rosary), `silence`, or a Marian beginning:
+    /// `consecration`, `sorrows`, `novena`.
+    private struct Launch {
+        var road: PrayerIntention?
+        var page: OnboardingPage?
+        var answer: String?
+    }
+
+    private static let launch: Launch? = {
+        guard let value = ProcessInfo.processInfo.environment["LUMEN_VIAE_ONBOARDING"] else { return nil }
+        let parts = value.split(separator: ":").map(String.init)
+        let roads: [String: PrayerIntention] = [
+            "learning": .learning, "habit": .habit, "peace": .peace, "devotion": .devotion
+        ]
+        return Launch(
+            road: parts.first.flatMap { roads[$0] },
+            page: parts.count > 1 ? OnboardingPage.allCases.first { "\($0)" == parts[1] } : nil,
+            answer: parts.count > 2 ? parts[2] : nil
+        )
+    }()
+
+    private func applyLaunch() {
+        guard let launch = Self.launch else { return }
+        switch launch.answer {
+        case "rosary":       beginsWithDecade = false
+        case "silence":      manner = .inSilence
+        case "consecration": marianStart = .consecration
+        case "sorrows":      marianStart = .sevenSorrows
+        case "novena":       marianStart = .novena
+        default:             break
+        }
+        guard let page = launch.page else { return }
+        // After the answers have laid the road's slides out
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            var cut = Transaction()
+            cut.disablesAnimations = true
+            withTransaction(cut) { scrolledPage = page.rawValue }
+        }
+    }
+    #endif
 
     private var totalPages: Int { stage.sequence.count }
 
+    /// The road's slides as the answers now stand
+    private var sequence: [Page] {
+        Page.sequence(road: road, silent: manner == .inSilence)
+    }
+
     /// The slide after this one in the sequence as it now stands
     private func page(after page: Page) -> Page {
-        stage.index(of: page).flatMap { stage.page(at: $0 + 1) } ?? .threshold
+        stage.index(of: page).flatMap { stage.page(at: $0 + 1) } ?? .ending
     }
+
+    /// The day's mysteries, which most roads end on
+    private let today = ScheduleService.categoryForToday()
+
+    /// The novena offered, or nil where this launch has none to offer (a
+    /// Spanish app whose novena is not yet in Spanish): its choices are
+    /// then left out
+    private let novena = NovenaDayContext.novena(PrayersNovenaShelf.featuredID)
 
     var body: some View {
         ZStack {
             AppColors.appGradient
                 .ignoresSafeArea()
 
-            OnboardingBackdrop(stage: stage)
+            OnboardingBackdrop(stage: stage, paintings: paintings)
 
             OnboardingWordGround(stage: stage)
 
@@ -239,20 +451,21 @@ struct OnboardingView: View {
             }
         }
         .coordinateSpace(.named(Self.stageSpace))
-        .sheet(isPresented: $showMethodsSheet) {
-            RosaryMethodsView()
-                .presentationBackground(AppColors.background)
-                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        // The road follows the answers: the slides after the question
+        // come and go as it is answered
+        .onChange(of: sequence) { _, slides in
+            withAnimation(Motion.crossfade) { stage.sequence = slides }
         }
-        // Saved as they change rather than on Continue, so a user who
-        // swipes past a slide keeps what they chose on it
-        .onChange(of: selectedIntentions) { _, chosen in
-            UserSettings.shared.onboardingIntentions =
-                PrayerIntention.allCases.filter { chosen.contains($0) }.map(\.rawValue)
+        // A voice is heard on its own slide and nowhere else
+        .onChange(of: currentPage) { _, _ in
+            voiceSample.stop()
         }
-        .onChange(of: selectedLanguage) { _, language in
-            UserSettings.shared.prayerLanguagePreference = language.rawValue
+        .onDisappear {
+            voiceSample.stop()
         }
+        #if DEBUG
+        .onAppear(perform: applyLaunch)
+        #endif
     }
 
     // MARK: - The Pages
@@ -268,7 +481,12 @@ struct OnboardingView: View {
             HStack(spacing: 0) {
                 ForEach(stage.sequence, id: \.self) { page in
                     slide(page)
-                        .containerRelativeFrame([.horizontal, .vertical])
+                        // The width alone: measured against the container,
+                        // the height came out as the whole screen's, the
+                        // head's share included, and the act at the foot
+                        // ran off the glass of a short phone
+                        .containerRelativeFrame(.horizontal)
+                        .frame(maxHeight: .infinity)
                         .id(page.rawValue)
                 }
             }
@@ -293,13 +511,17 @@ struct OnboardingView: View {
     @ViewBuilder
     private func slide(_ page: Page) -> some View {
         switch page {
-        case .welcome:   welcomeSlide
-        case .intention: intentionSlide
-        case .forYou:    forYouSlide
-        case .colors:    colorsSlide
-        case .language:  languageSlide
-        case .reminder:  reminderSlide
-        case .threshold: thresholdSlide
+        case .welcome:      welcomeSlide
+        case .intention:    intentionSlide
+        case .prayedBefore: prayedBeforeSlide
+        case .beginWith:    beginWithSlide
+        case .reminder:     reminderSlide
+        case .howToPray:    howToPraySlide
+        case .voice:        voiceSlide
+        case .alsoBegin:    alsoBeginSlide
+        case .whereBegin:   whereBeginSlide
+        case .colors:       colorsSlide
+        case .ending:       endingSlide
         }
     }
 
@@ -327,9 +549,9 @@ struct OnboardingView: View {
     }
 
     /// Turns to a slide. A neighbour is scrolled to; anything further off
-    /// — Skip, from the first slide to the last — would whip six slides
-    /// past the eye, so the pages are put down and taken up again on the
-    /// other side while the paintings dissolve between them.
+    /// — Skip, from the first slide to the last — would whip the slides
+    /// between past the eye, so the pages are put down and taken up again
+    /// on the other side while the paintings dissolve between them.
     private func go(to page: Page) {
         guard let target = stage.index(of: page), target != currentPage else { return }
         stage.focusRequest = page
@@ -378,9 +600,8 @@ struct OnboardingView: View {
         // the head shrank to the strand on the last slide and the strand
         // rose eight points as the page arrived.
         .frame(minHeight: 44)
-        // Clear of the clock and the island above it: at 18 the strand
-        // was crowded against the status bar rather than standing under it.
-        .padding(.top, 34)
+        // Skip's height is room enough between the strand and the status
+        // bar, so nothing is added above it
         .padding(.bottom, 10)
     }
 
@@ -388,7 +609,7 @@ struct OnboardingView: View {
     private var skipButton: some View {
         if currentPage < totalPages - 1 {
             Button {
-                go(to: .threshold)
+                go(to: .ending)
             } label: {
                 Text("Skip")
                     .font(AppFonts.bodyFont(15))
@@ -404,467 +625,130 @@ struct OnboardingView: View {
         }
     }
 
-    private func continueButton(_ title: String, to page: Page) -> some View {
-        GoldCTAButton(title: title, glyph: .chevron, action: {
-            go(to: page)
-        })
+    /// The gold button at a slide's foot that goes on to the slide after
+    private func continueButton(from page: Page) -> some View {
+        GoldCTAButton(
+            title: String(localized: "Continue", comment: "Onboarding: the gold button at a slide's foot that goes on to the next slide"),
+            glyph: .chevron,
+            action: { go(to: self.page(after: page)) }
+        )
     }
 
-    // MARK: - 1. Welcome
+    /// A slide that asks one thing: its title, its choices and Continue
+    private func questionSlide<Choices: View>(
+        _ page: Page,
+        title: String,
+        @ViewBuilder choices: @escaping () -> Choices
+    ) -> some View {
+        OnboardingSlideLayout(title: title, page: page, stage: stage) {
+            VStack(spacing: 10) {
+                choices()
+            }
+        } bottomContent: {
+            continueButton(from: page)
+        }
+    }
+
+    // MARK: - Welcome
 
     private var welcomeSlide: some View {
         OnboardingSlideLayout(
             title: String(localized: "Lumen Viae", comment: "Onboarding, first slide: the app's name as its title; Latin, usually kept as is"),
-            titleNote: String(
-                localized: "Light of the Way",
-                comment: "Onboarding, first slide: the app name Lumen Viae translated, set small under it"
-            ),
             page: .welcome,
             stage: stage
         ) {
             OnboardingLead(
                 String(
-                    localized: "A quiet place to pray the Rosary, with Scripture and a reflection on each of its mysteries: scenes from the lives of Jesus and Mary.",
-                    comment: "Onboarding, first slide: the line saying what the app is"
+                    localized: "A quiet place to pray the Rosary.",
+                    comment: "Onboarding, first slide: the one line saying what the app is"
                 ),
                 italic: true
             )
         } bottomContent: {
-            continueButton(String(localized: "Begin", comment: "Onboarding, first slide: the gold button that starts the introduction"), to: .intention)
+            GoldCTAButton(
+                title: String(localized: "Begin", comment: "Onboarding, first slide: the gold button that starts the introduction"),
+                glyph: .chevron,
+                action: { go(to: .intention) }
+            )
         }
     }
 
-    // MARK: - 2. Intention
+    // MARK: - The Question
 
     private var intentionSlide: some View {
-        OnboardingSlideLayout(
+        questionSlide(
+            .intention,
             title: String(
                 localized: "What Brings You to the Rosary?",
-                comment: "Onboarding, second slide: its title, asking the reader's reasons for praying the Rosary"
-            ),
-            page: .intention,
-            stage: stage
+                comment: "Onboarding, second slide: its title, asking the reader's reason for praying the Rosary"
+            )
         ) {
-            VStack(spacing: 18) {
-                OnboardingLead(
-                    String(
-                        localized: "Choose any that fit. Your answers shape your reminders and where we suggest you begin.",
-                        comment: "Onboarding, reasons slide: the line under its title; more than one reason may be chosen"
-                    )
-                )
-
-                VStack(spacing: 10) {
-                    ForEach(PrayerIntention.allCases) { intention in
-                        OnboardingChoiceCard(
-                            label: intention.displayName,
-                            detail: intention.detail,
-                            mark: .check,
-                            isSelected: selectedIntentions.contains(intention)
-                        ) {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                if selectedIntentions.contains(intention) {
-                                    selectedIntentions.remove(intention)
-                                } else {
-                                    selectedIntentions.insert(intention)
-                                }
-                            }
-                        }
-                    }
-                }
-                .sensoryFeedback(.selection, trigger: selectedIntentions)
-            }
-        } bottomContent: {
-            continueButton(String(localized: "Continue", comment: "Onboarding: the gold button at a slide's foot that goes on to the next slide"), to: page(after: .intention))
-        }
-    }
-
-    // MARK: - 5. For You
-
-    private var primaryIntention: PrayerIntention? {
-        PrayerIntention.allCases.first { selectedIntentions.contains($0) }
-    }
-
-    /// One thing the app offers, drawn as a line with its glyph
-    private struct Offer: Hashable {
-        let icon: String
-        let text: String
-    }
-
-    /// What the app holds for each reason, most useful first. Named
-    /// plainly, with the full names a newcomer can look up, never the
-    /// app's own shorthand (the Consecration tab, the flame, the Chapel).
-    private static func offers(for intention: PrayerIntention) -> [Offer] {
-        switch intention {
-        case .peace:
-            return [
-                Offer(
-                    icon: "ph-book-open",
-                    text: String(
-                        localized: "A meditation on each mystery, to read or to hear",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ch-bible",
-                    text: String(
-                        localized: "The Scriptural Rosary, with a verse for every bead",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ph-book-open",
-                    text: String(
-                        localized: "A private journal, kept only on your phone",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                )
-            ]
-        case .habit:
-            return [
-                Offer(
-                    icon: "ph-calendar-dots",
-                    text: String(
-                        localized: "Today's mysteries, chosen by the day of the week",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ph-bell",
-                    text: String(
-                        localized: "One gentle reminder a day, at the hour you choose",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ph-flame",
-                    text: String(
-                        localized: "A quiet record of the days you pray",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                )
-            ]
-        case .devotion:
-            return [
-                Offer(
-                    icon: "ch-consecration",
-                    text: String(
-                        localized: "A 33-day preparation to give yourself to Jesus through Mary, by St. Louis de Montfort",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ph-crown",
-                    text: String(
-                        localized: "True Devotion to Mary, the complete book",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "lv-pierced-heart",
-                    text: String(
-                        localized: "The Seven Sorrows of Mary, prayed on their own beads",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                )
-            ]
-        case .learning:
-            // The lessons' line stands only while How to Pray is not
-            // archived (`ArchivedPages`); today's mysteries close the
-            // list in its place
-            let lessons = Offer(
-                icon: "lv-rosary",
-                text: String(
-                    localized: "How to Pray the Rosary in three short lessons, then a guided first Rosary",
-                    comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                )
-            )
-            let rest = [
-                Offer(
-                    icon: "lv-prayer-book",
-                    text: String(
-                        localized: "Every prayer written out, in English or in Latin",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                ),
-                Offer(
-                    icon: "ph-book-open",
-                    text: String(
-                        localized: "A meditation on each mystery, to read or to hear",
-                        comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-                    )
-                )
-            ]
-            return ArchivedPages.hides(.howToPray) ? rest + [generalOffers[0]] : [lessons] + rest
-        }
-    }
-
-    private static let generalOffers = [
-        Offer(
-            icon: "ph-calendar-dots",
-            text: String(
-                localized: "Today's mysteries, chosen by the day of the week",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        ),
-        Offer(
-            icon: "ph-book-open",
-            text: String(
-                localized: "A meditation on each mystery, to read or to hear",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        ),
-        Offer(
-            icon: "ch-consecration",
-            text: String(
-                localized: "A 33-day preparation to give yourself to Jesus through Mary, by St. Louis de Montfort",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        ),
-        Offer(
-            icon: "ch-altar",
-            text: String(
-                localized: "The traditional Latin Mass and the Church's Hours of Prayer, for each day",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        ),
-        Offer(
-            icon: "lv-prayer-book",
-            text: String(
-                localized: "Catholic prayers for every day and every need",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        ),
-        Offer(
-            icon: "ph-book",
-            text: String(
-                localized: "Classic spiritual books and sung chant, to read and hear",
-                comment: "Onboarding, What the app holds slide: one line naming something the app offers"
-            )
-        )
-    ]
-
-    /// With several reasons chosen, each one's best line comes first, so
-    /// no reason is crowded out by another's second and third.
-    private var offers: [Offer] {
-        let lists = PrayerIntention.allCases
-            .filter { selectedIntentions.contains($0) }
-            .map { Self.offers(for: $0) }
-        guard !lists.isEmpty else { return Self.generalOffers }
-
-        var chosen: [Offer] = []
-        for rank in 0..<3 {
-            for list in lists where rank < list.count && !chosen.contains(list[rank]) {
-                chosen.append(list[rank])
-            }
-        }
-        return Array(chosen.prefix(4))
-    }
-
-    private var forYouCopy: (title: String, lead: String) {
-        switch primaryIntention {
-        case .peace:
-            return (
-                PrayerIntention.peace.displayName,
-                String(
-                    localized: "Pray one mystery at a time, with words to rest your mind on.",
-                    comment: "Onboarding, What the app holds slide: the line under its title for a reader who came for peace"
-                )
-            )
-        case .habit:
-            return (
-                PrayerIntention.habit.displayName,
-                String(
-                    localized: "The day's prayer is set out for you each morning.",
-                    comment: "Onboarding, What the app holds slide: the line under its title for a reader who came to pray every day"
-                )
-            )
-        case .devotion:
-            return (
-                PrayerIntention.devotion.displayName,
-                String(
-                    localized: "Pray with Mary, and learn from the saints who loved her.",
-                    comment: "Onboarding, What the app holds slide: the line under its title for a reader who came to grow closer to Mary"
-                )
-            )
-        case .learning:
-            return (
-                PrayerIntention.learning.displayName,
-                String(
-                    localized: "Everything you need to begin is here.",
-                    comment: "Onboarding, What the app holds slide: the line under its title for a reader who came to learn the Rosary"
-                )
-            )
-        case nil:
-            return (
-                String(localized: "What You Will Find", comment: "Onboarding: title of the slide listing what the app holds, when no reason was chosen"),
-                String(
-                    localized: "The Rosary is at the heart of the app. Around it are other prayers of the Church.",
-                    comment: "Onboarding, What You Will Find slide: the line under its title when no reason was chosen"
-                )
-            )
-        }
-    }
-
-    private var forYouSlide: some View {
-        OnboardingSlideLayout(
-            title: forYouCopy.title,
-            page: .forYou,
-            stage: stage
-        ) {
-            VStack(spacing: 22) {
-                OnboardingLead(forYouCopy.lead)
-
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(offers, id: \.self) { offer in
-                        OfferRow(icon: offer.icon, text: offer.text)
-                    }
-                }
-            }
-        } bottomContent: {
-            VStack(spacing: 4) {
-                continueButton(String(localized: "Continue", comment: "Onboarding: the gold button at a slide's foot that goes on to the next slide"), to: .colors)
-
-                QuietGoldButton(
-                    title: String(localized: "See the Kinds of Meditation", comment: "Onboarding, What the app holds slide: quiet act opening a sheet that explains the kinds of meditation set"),
-                    trailingIcon: "ph-caret-right"
+            ForEach(PrayerIntention.allCases) { intention in
+                OnboardingChoiceCard(
+                    label: intention.displayName,
+                    isSelected: road == intention
                 ) {
-                    showMethodsSheet = true
+                    withAnimation(.easeInOut(duration: 0.2)) { road = intention }
                 }
-                .frame(minHeight: 44)
             }
+            .sensoryFeedback(.selection, trigger: road)
         }
     }
 
-    // MARK: - 6. Colors
+    // MARK: - Learning the Rosary
 
-    private var colorsSlide: some View {
-        OnboardingSlideLayout(
-            title: String(localized: "Choose Your Colors", comment: "Onboarding: title of the slide choosing the app's colour theme"),
-            page: .colors,
-            stage: stage
+    private var prayedBeforeSlide: some View {
+        questionSlide(
+            .prayedBefore,
+            title: String(localized: "Have You Prayed It Before?", comment: "Introduction, for a learner: title of the slide asking whether they have prayed the Rosary")
         ) {
-            VStack(spacing: 18) {
-                OnboardingLead(
-                    String(
-                        localized: "Pick the colors you find easiest to pray with. The whole app changes as you tap.",
-                        comment: "Onboarding, Choose Your Colors slide: the line under its title"
-                    )
-                )
-
-                OnboardingThemePicker()
-            }
-        } bottomContent: {
-            continueButton(String(localized: "Continue", comment: "Onboarding: the gold button at a slide's foot that goes on to the next slide"), to: .language)
-        }
-    }
-
-    // MARK: - 7. Language
-
-    private func detail(for language: PrayerLanguage) -> String {
-        if SpanishContent.isActive {
-            switch language {
-            case .english:
-                return String(localized: "Every prayer in Spanish", comment: "Onboarding, Choose a Language slide, in a Spanish app: the line under the Spanish choice")
-            case .latin:
-                break
-            case .both:
-                return String(localized: "Latin with Spanish beneath each line", comment: "Onboarding, Choose a Language slide, in a Spanish app: the line under a prayer-language choice")
-            case .latinUnderEnglish:
-                return String(localized: "Spanish with Latin beneath each line", comment: "Onboarding, Choose a Language slide, in a Spanish app: the line under a prayer-language choice")
-            }
-        }
-        switch language {
-        case .english:
-            return String(
-                localized: "Every prayer in English",
-                comment: "Onboarding, Choose a Language slide: the line under a prayer-language choice"
-            )
-        case .latin:
-            return String(
-                localized: "The Church's traditional language of prayer",
-                comment: "Onboarding, Choose a Language slide: the line under a prayer-language choice"
-            )
-        case .both:
-            return String(
-                localized: "Latin with English beneath each line",
-                comment: "Onboarding, Choose a Language slide: the line under a prayer-language choice"
-            )
-        case .latinUnderEnglish:
-            return String(
-                localized: "English with Latin beneath each line",
-                comment: "Onboarding, Choose a Language slide: the line under a prayer-language choice"
-            )
-        }
-    }
-
-    /// Three choices, not four. English-first pairing is kept for Settings
-    /// and shown here only to someone who has already chosen it, so a
-    /// re-run never hides the choice they made.
-    private var languageChoices: [PrayerLanguage] {
-        PrayerLanguage.allCases.filter { $0 != .latinUnderEnglish || selectedLanguage == .latinUnderEnglish }
-    }
-
-    private var languageSlide: some View {
-        OnboardingSlideLayout(
-            title: String(localized: "Choose a Language", comment: "Onboarding: title of the slide choosing the language prayers are shown in"),
-            page: .language,
-            stage: stage
-        ) {
-            VStack(spacing: 16) {
-                OnboardingLead(
-                    String(
-                        localized: "Pray in English, in Latin, or in both, with the English beneath each line of Latin.",
-                        comment: "Onboarding, Choose a Language slide: the line under its title"
-                    )
-                )
-
-                LanguagePreviewCard(language: selectedLanguage)
-
-                VStack(spacing: 10) {
-                    ForEach(languageChoices) { language in
-                        OnboardingChoiceCard(
-                            label: language.displayName,
-                            detail: detail(for: language),
-                            isSelected: selectedLanguage == language
-                        ) {
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                selectedLanguage = language
-                            }
-                        }
-                    }
+            ForEach(PrayedBefore.allCases, id: \.self) { answer in
+                OnboardingChoiceCard(label: answer.label, isSelected: prayedBefore == answer) {
+                    withAnimation(.easeInOut(duration: 0.2)) { prayedBefore = answer }
                 }
-                .sensoryFeedback(.selection, trigger: selectedLanguage)
             }
-        } bottomContent: {
-            continueButton(String(localized: "Continue", comment: "Onboarding: the gold button at a slide's foot that goes on to the next slide"), to: .reminder)
+            .sensoryFeedback(.selection, trigger: prayedBefore)
         }
     }
 
-    // MARK: - 8. Reminder
+    private var beginWithSlide: some View {
+        questionSlide(
+            .beginWith,
+            title: String(localized: "Begin With", comment: "Introduction, for a learner: title of the slide choosing one decade or the whole Rosary to begin with")
+        ) {
+            OnboardingChoiceCard(
+                label: HomeLead.decade(first: false).title,
+                isSelected: beginsWithDecade
+            ) {
+                withAnimation(.easeInOut(duration: 0.2)) { beginsWithDecade = true }
+            }
+            OnboardingChoiceCard(
+                label: HomeLead.rosary(first: false).title,
+                isSelected: !beginsWithDecade
+            ) {
+                withAnimation(.easeInOut(duration: 0.2)) { beginsWithDecade = false }
+            }
+            .sensoryFeedback(.selection, trigger: beginsWithDecade)
+        }
+    }
 
-    /// Label, the hour as the button says it, the row's detail, and the
-    /// hour (24h). Noon is an hour of the Angelus; morning and evening are
-    /// not tied to it, so they do not claim it.
-    private static let reminderOptions: [(label: String, button: String, detail: String, hour: Int)] = [
+    // MARK: - Praying Every Day
+
+    /// Label, the hour as its card says it, and the hour (24h)
+    private static let reminderOptions: [(label: String, time: String, hour: Int)] = [
         (
-            String(localized: "Morning", comment: "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 6 AM"),
-            String(localized: "Remind Me at 6 AM", comment: "Onboarding, A Daily Reminder slide: the gold button that sets a reminder at 6 in the morning"),
-            String(localized: "6 AM, to begin the day with prayer", comment: "Onboarding, A Daily Reminder slide: the line under the Morning choice"),
+            String(localized: "Morning", comment: "Onboarding, When Will You Pray: a choice card's name, a reminder at 6 AM"),
+            String(localized: "6 AM", comment: "Onboarding, When Will You Pray: the hour beside Morning"),
             6
         ),
         (
-            String(localized: "Noon", comment: "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 12 PM"),
-            String(localized: "Remind Me at Noon", comment: "Onboarding, A Daily Reminder slide: the gold button that sets a reminder at noon; a whole sentence of its own, since noon takes its own article in some languages"),
-            String(
-                localized: "12 PM, when church bells ring for the noon prayer",
-                comment: "Onboarding, A Daily Reminder slide: the line under the Noon choice; the noon prayer is the Angelus"
-            ),
+            String(localized: "Noon", comment: "Onboarding, When Will You Pray: a choice card's name, a reminder at 12 PM"),
+            String(localized: "12 PM", comment: "Onboarding, When Will You Pray: the hour beside Noon"),
             12
         ),
         (
-            String(localized: "Evening", comment: "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 8 PM"),
-            String(localized: "Remind Me at 8 PM", comment: "Onboarding, A Daily Reminder slide: the gold button that sets a reminder at 8 in the evening"),
-            String(localized: "8 PM, to end the day with prayer", comment: "Onboarding, A Daily Reminder slide: the line under the Evening choice"),
+            String(localized: "Evening", comment: "Onboarding, When Will You Pray: a choice card's name, a reminder at 8 PM"),
+            String(localized: "8 PM", comment: "Onboarding, When Will You Pray: the hour beside Evening"),
             20
         )
     ]
@@ -883,106 +767,58 @@ struct OnboardingView: View {
         return offered ? settings.reminderHour : nil
     }
 
+    /// The one slide that asks the phone for anything, and only when its
+    /// gold button is pressed. It carries no line about what the phone
+    /// will ask ("we should not have these kind of explanation"): the
+    /// button says what it does, and the phone's own question follows it.
     private var reminderSlide: some View {
-        let denied = UserSettings.shared.notificationAuthorizationDenied
-        // Each offered hour has its whole sentence; a time kept from
-        // before (one not offered here) is set into the general one
-        let remindTitle = selectedReminderHour
-            .flatMap { hour in Self.reminderOptions.first { $0.hour == hour }?.button }
-            ?? String(
-                localized: "Remind Me at \(keptReminderTime ?? "")",
-                comment: "Onboarding, A Daily Reminder slide: the gold button that sets the reminder at a time kept from before, like 7:30 PM"
-            )
-
-        return OnboardingSlideLayout(
-            title: String(localized: "A Daily Reminder", comment: "Onboarding: title of the slide choosing a time for the daily prayer reminder"),
+        OnboardingSlideLayout(
+            title: String(localized: "When Will You Pray?", comment: "Onboarding: title of the slide choosing a time for the daily prayer reminder"),
             page: .reminder,
             stage: stage
         ) {
-            VStack(spacing: 18) {
-                OnboardingLead(
-                    String(
-                        localized: "Choose a time, and we will send one gentle reminder each day.",
-                        comment: "Onboarding, A Daily Reminder slide: the line under its title"
-                    )
-                )
-
-                VStack(spacing: 10) {
-                    if let keptReminderTime {
-                        OnboardingChoiceCard(
-                            label: String(localized: "Your Current Time", comment: "Onboarding, A Daily Reminder slide, when it is run again: a choice card keeping the reminder time already set"),
-                            detail: String(
-                                localized: "\(keptReminderTime), as you set it",
-                                comment: "Onboarding, A Daily Reminder slide: the line under Your Current Time; the time is like 6:45 AM"
-                            ),
-                            isSelected: selectedReminderHour == nil
-                        ) {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                selectedReminderHour = nil
-                            }
-                        }
-                    }
-
-                    ForEach(Self.reminderOptions, id: \.hour) { option in
-                        OnboardingChoiceCard(
-                            label: option.label,
-                            detail: option.detail,
-                            isSelected: selectedReminderHour == option.hour
-                        ) {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                selectedReminderHour = option.hour
-                            }
-                        }
+            VStack(spacing: 10) {
+                if let keptReminderTime {
+                    OnboardingChoiceCard(
+                        label: String(localized: "Your Current Time", comment: "Onboarding, When Will You Pray, when it is run again: a choice card keeping the reminder time already set"),
+                        detail: keptReminderTime,
+                        isSelected: selectedReminderHour == nil
+                    ) {
+                        withAnimation(.easeInOut(duration: 0.2)) { selectedReminderHour = nil }
                     }
                 }
-                .sensoryFeedback(.selection, trigger: selectedReminderHour)
 
-                // The system prompt is raised by this slide's own button,
-                // so a refusal happens in plain sight. Until then the line
-                // says the question is coming, so the iPhone's own words
-                // are expected rather than sprung; afterwards it keeps a
-                // refusal in sight rather than letting the user leave
-                // believing an hour was set that can never ring.
-                Text(denied
-                     ? "Notifications are off for Lumen Viae. Turn them on in your iPhone's Settings app, then choose a time in Lumen Viae's Settings, under Devotion."
-                     : UserSettings.shared.notificationAuthorizationGranted
-                        ? "You can change the time or turn it off in Settings."
-                        : "Your iPhone will then ask once whether Lumen Viae may send reminders. You can change the time or turn it off in Settings.")
-                    .font(AppFonts.italicFont(14))
-                    .foregroundColor(AppColors.cream.opacity(0.62))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(Self.reminderOptions, id: \.hour) { option in
+                    OnboardingChoiceCard(
+                        label: option.label,
+                        detail: option.time,
+                        isSelected: selectedReminderHour == option.hour
+                    ) {
+                        withAnimation(.easeInOut(duration: 0.2)) { selectedReminderHour = option.hour }
+                    }
+                }
             }
+            .sensoryFeedback(.selection, trigger: selectedReminderHour)
         } bottomContent: {
-            VStack(spacing: 4) {
-                GoldCTAButton(
-                    title: denied
-                        ? String(localized: "Continue", comment: "Onboarding, A Daily Reminder slide: the gold button when notifications are turned off, which only goes on")
-                        : remindTitle,
-                    action: reminderAct
-                )
-
-                QuietGoldButton(title: String(localized: "Not Now", comment: "Onboarding, A Daily Reminder slide: quiet act that goes on without a reminder")) {
+            OnboardingActPair(
+                quiet: String(localized: "Not Now", comment: "Onboarding, When Will You Pray: the outlined button that goes on without a reminder"),
+                gold: String(localized: "Remind Me", comment: "Onboarding, When Will You Pray: the gold button that sets the daily reminder at the hour chosen"),
+                onQuiet: {
                     reminderAnswered = true
-                    UserSettings.shared.remindersEnabled = false
-                    go(to: .threshold)
-                }
-                .frame(minHeight: 44)
-            }
+                    reminderDeclined = true
+                    go(to: page(after: .reminder))
+                },
+                onGold: reminderAct
+            )
         }
     }
 
     private func reminderAct() {
         reminderAnswered = true
-        // Already refused: there is no hour left to set, so the button's
-        // only remaining job is to move on.
-        guard !UserSettings.shared.notificationAuthorizationDenied else {
-            go(to: .threshold)
-            return
-        }
+        reminderDeclined = false
         // Hold this slide until the system has asked and been answered.
         // Raised from a property observer's detached Task, the dialog
-        // landed on the next slide, with nothing on screen explaining what
+        // landed on the next slide, with nothing on screen to say what
         // was being asked.
         Task {
             let settings = UserSettings.shared
@@ -997,10 +833,12 @@ struct OnboardingView: View {
             if await center.notificationSettings().authorizationStatus == .notDetermined {
                 let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
                 guard granted else {
-                    // As a refusal always has: the reminder put off, and
-                    // the slide's line saying where to undo it
+                    // Refused: the reminder is left off, where Settings
+                    // shows it and says how to turn it on, and the road
+                    // goes on
                     settings.remindersEnabled = false
                     await settings.refreshNotificationsWithoutPrompting()
+                    go(to: page(after: .reminder))
                     return
                 }
             }
@@ -1012,19 +850,16 @@ struct OnboardingView: View {
             }
             settings.remindersEnabled = true
             await settings.syncNotifications()
-            // A refusal earns a beat: the line on the slide now says what
-            // happened and where to undo it.
-            guard !settings.notificationAuthorizationDenied else { return }
-            go(to: .threshold)
+            go(to: page(after: .reminder))
         }
     }
 
     /// A reminder is on until someone says otherwise, and the permission
-    /// it needs is asked for on the reminder slide alone. Skipped or
-    /// swiped past, that question was never put, and Settings would show
-    /// a reminder switched on that could never ring. It is put off
-    /// instead, honestly; the Settings switch asks when it is turned on.
-    /// A reminder the phone already allows is left as it is.
+    /// it needs is asked for on the reminder slide alone, which only one
+    /// road has. Never asked, Settings would show a reminder switched on
+    /// that could never ring. It is put off instead, honestly; the
+    /// Settings switch asks when it is turned on. A reminder the phone
+    /// already allows is left as it is.
     private func settleUnaskedReminder() {
         guard !reminderAnswered else { return }
         Task {
@@ -1035,104 +870,320 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - 9. The Threshold
+    // MARK: - Finding Peace
 
-    /// A Rosary is begun with the cross in your hand and the Sign, so the
-    /// last slide is set as the first moment of the prayer: the crucifix,
-    /// and the words said while holding it.
-    ///
-    /// Its button does what it says. "Enter" used to land the user on the
-    /// home screen and leave them to find the Rosary; now it opens today's
-    /// mysteries, or, for someone learning, the guide to praying them.
-    private var firstStep: (title: String, glyph: GoldCTAButton.Glyph, step: OnboardingFirstStep) {
-        // While How to Pray is archived (`ArchivedPages`) a learner
-        // begins with today's Rosary, which counts the beads for them
-        selectedIntentions.contains(.learning) && !ArchivedPages.hides(.howToPray)
-            ? (
-                String(
-                    localized: "Learn How to Pray It",
-                    comment: "Onboarding, last slide: the gold button for someone learning the Rosary, opening How to Pray"
-                ),
-                .chevron,
-                .howToPray
-            )
-            : (
-                String(localized: "Pray Today's Rosary", comment: "Onboarding, last slide: the gold button that begins today's Rosary"),
-                .play,
-                .todaysRosary
-            )
-    }
-
-    /// The closing line for the reason given. Learning speaks first when it
-    /// is among them, because its first step is different from the rest.
-    private var closingLine: String {
-        if selectedIntentions.contains(.learning) {
-            // The voice says every prayer and moves the beads with it
-            return String(
-                localized: "Everyone who prays the Rosary began with one Hail Mary. The app counts the beads for you.",
-                comment: "Onboarding, last slide: closing line for someone learning the Rosary who counts on the screen or hears every prayer"
-            )
-        }
-        switch primaryIntention {
-        case .peace:
-            return String(
-                localized: "May each prayer bring you stillness. Today's mysteries are ready when you are.",
-                comment: "Onboarding, last slide: closing line for a reader who came for peace"
-            )
-        case .habit:
-            return String(
-                localized: "Faithfulness grows one day at a time. Begin with today's mysteries.",
-                comment: "Onboarding, last slide: closing line for a reader who came to pray every day"
-            )
-        case .devotion:
-            return String(
-                localized: "With Mary, we look on the face of Christ in every mystery.",
-                comment: "Onboarding, last slide: closing line for a reader who came to grow closer to Mary"
-            )
-        case .learning, nil:
-            return String(
-                localized: "Today's mysteries are ready when you are.",
-                comment: "Onboarding, last slide: closing line for a reader who gave no reason"
-            )
+    private var howToPraySlide: some View {
+        questionSlide(
+            .howToPray,
+            title: String(localized: "How Do You Want to Pray?", comment: "Introduction, for someone who came for peace: title of the slide choosing to listen, read along or pray in silence")
+        ) {
+            ForEach(PrayerManner.allCases, id: \.self) { choice in
+                OnboardingChoiceCard(label: choice.label, isSelected: manner == choice) {
+                    withAnimation(.easeInOut(duration: 0.2)) { manner = choice }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: manner)
         }
     }
 
-    private var thresholdSlide: some View {
+    /// A voice as the slide names it. The server's two are a man's and a
+    /// woman's; any other is named as it is sent.
+    private func label(for voice: NarrationVoice) -> String {
+        switch voice.name {
+        case "Male":
+            return String(localized: "A Man's Voice", comment: "Introduction, Choose a Voice: a choice card, the man's narration voice")
+        case "Female":
+            return String(localized: "A Woman's Voice", comment: "Introduction, Choose a Voice: a choice card, the woman's narration voice")
+        default:
+            return voice.displayName
+        }
+    }
+
+    /// A tap chooses the voice and lets it be heard: the Hail Mary, from
+    /// the recordings the Rosary is said in (`VoiceSample`). A second tap
+    /// stops it.
+    private var voiceSlide: some View {
+        let catalog = NarrationVoiceCatalog.shared
+        return questionSlide(
+            .voice,
+            title: String(localized: "Choose a Voice", comment: "Introduction, for someone who came for peace: title of the slide choosing the voice the Rosary is said in")
+        ) {
+            ForEach(catalog.voices) { voice in
+                OnboardingChoiceCard(
+                    label: label(for: voice),
+                    mark: .sample(
+                        playing: voiceSample.playing == voice.slug,
+                        loading: voiceSample.loading == voice.slug
+                    ),
+                    isSelected: catalog.chosenSlug == voice.slug
+                ) {
+                    withAnimation(.easeInOut(duration: 0.2)) { catalog.choose(voice) }
+                    voiceSample.toggle(voice.slug)
+                }
+                .accessibilityHint(String(localized: "Plays a prayer in this voice", comment: "VoiceOver, Introduction, Choose a Voice: what a tap on a voice does"))
+            }
+            .sensoryFeedback(.selection, trigger: catalog.chosenSlug)
+        }
+    }
+
+    /// The two longer devotions, recommended to someone who came for
+    /// peace (Abraham, 16 Dec 2026: "finding peace recommends the novena
+    /// and 33"). Not Now is already chosen; a devotion chosen is kept on
+    /// Home (`HomeLead`), and the road still ends on today's mysteries.
+    private var alsoBeginSlide: some View {
+        questionSlide(
+            .alsoBegin,
+            title: String(localized: "Would You Also Begin", comment: "Introduction, for someone who came for peace: title of the slide offering a novena or the 33-day Consecration; the cards complete it")
+        ) {
+            if novena != nil {
+                OnboardingChoiceCard(
+                    label: HomeDevotion.novena.title,
+                    detail: String(localized: "nine days", comment: "Introduction: the length of a novena, beside its name"),
+                    isSelected: alsoBegin == .novena
+                ) {
+                    withAnimation(.easeInOut(duration: 0.2)) { alsoBegin = .novena }
+                }
+            }
+            OnboardingChoiceCard(
+                label: String(localized: "The Consecration", comment: "Introduction, Would You Also Begin: a choice card, the 33-day Consecration to Jesus through Mary"),
+                detail: String(localized: "thirty-three days", comment: "Introduction: the length of the Consecration's preparation, beside its name"),
+                isSelected: alsoBegin == .consecration
+            ) {
+                withAnimation(.easeInOut(duration: 0.2)) { alsoBegin = .consecration }
+            }
+            OnboardingChoiceCard(
+                label: String(localized: "Not Now", comment: "Introduction, Would You Also Begin: a choice card that begins neither devotion"),
+                isSelected: alsoBegin == nil
+            ) {
+                withAnimation(.easeInOut(duration: 0.2)) { alsoBegin = nil }
+            }
+            .sensoryFeedback(.selection, trigger: alsoBegin)
+        }
+    }
+
+    // MARK: - Growing Closer to Mary
+
+    private var whereBeginSlide: some View {
+        questionSlide(
+            .whereBegin,
+            title: String(localized: "Where Would You Begin?", comment: "Introduction, for someone who came to grow closer to Mary: title of the slide choosing a devotion to begin with")
+        ) {
+            ForEach(MarianStart.allCases.filter { $0 != .novena || novena != nil }, id: \.self) { start in
+                OnboardingChoiceCard(label: start.label, isSelected: marianStart == start) {
+                    withAnimation(.easeInOut(duration: 0.2)) { marianStart = start }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: marianStart)
+        }
+    }
+
+    // MARK: - Colors
+
+    /// Kept on every road (Abraham, 16 Dec 2026: "i think 4 is important
+    /// cause its fun and makes it yours"). The whole app changes as a
+    /// row is tapped, which is all the explaining it needs.
+    private var colorsSlide: some View {
         OnboardingSlideLayout(
-            title: String(
-                localized: "In the Name of the Father",
-                comment: "Onboarding, last slide: its title, the first words of the Sign of the Cross; the line under it completes the prayer"
-            ),
-            usesCross: true,
-            page: .threshold,
+            title: String(localized: "Choose Your Colors", comment: "Onboarding: title of the slide choosing the app's colour theme"),
+            page: .colors,
             stage: stage
         ) {
-            VStack(spacing: 16) {
-                Text("and of the Son, and of the Holy Spirit. Amen.")
-                    .font(AppFonts.italicFont(16))
-                    .foregroundColor(AppColors.accentSoft)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // No ornament divider beneath: its own small cross
-                    // stood under the struck one, two crosses for one idea
-                    .padding(.bottom, 6)
+            OnboardingThemePicker()
+        } bottomContent: {
+            continueButton(from: .colors)
+        }
+    }
 
-                OnboardingLead(closingLine, italic: true)
+    // MARK: - The Last Slide
+
+    private var ending: Ending {
+        switch road {
+        case .learning:
+            return beginsWithDecade ? .firstDecade : .firstRosary
+        case .devotion:
+            switch marianStart {
+            case .rosary:       return .today
+            case .consecration: return .consecration
+            case .sevenSorrows: return .sevenSorrows
+            case .novena:       return novena == nil ? .today : .novena
+            }
+        case .peace, .habit, nil:
+            return .today
+        }
+    }
+
+    /// Everything the last slide says: what it names, at most one line
+    /// under the name, and the one thing its gold button begins. Play
+    /// leads a button that begins a prayer; a caret follows one that goes
+    /// on to a page.
+    private struct EndingWords {
+        var kicker: String?
+        var title: String
+        var note: String?
+        var act: String
+        var glyph: GoldCTAButton.Glyph
+        var step: OnboardingFirstStep
+        var painting: String
+    }
+
+    private var endingWords: EndingWords {
+        let pray = String(localized: "Pray", comment: "Onboarding, last slide: the gold button that begins the prayer the slide names")
+        let begin = String(localized: "Begin", comment: "Onboarding, last slide: the gold button that begins a learner's first decade or Rosary, or opens a novena")
+        let counted = String(localized: "The app counts the beads for you.", comment: "Onboarding, last slide, for a learner: the one line under the title")
+
+        switch ending {
+        case .today:
+            return EndingWords(
+                kicker: String(localized: "Today", comment: "Onboarding, last slide: small capitals over the name of today's mysteries"),
+                title: today.devotionTitleWithArticle,
+                act: pray, glyph: .play, step: .todaysRosary,
+                painting: today.cardImageName
+            )
+        case .firstDecade:
+            return EndingWords(
+                title: HomeLead.decade(first: true).title, note: counted,
+                act: begin, glyph: .play, step: .firstDecade,
+                painting: "glorious_coronation"
+            )
+        case .firstRosary:
+            return EndingWords(
+                title: HomeLead.rosary(first: true).title, note: counted,
+                act: begin, glyph: .chevron, step: .todaysRosary,
+                painting: "glorious_coronation"
+            )
+        case .consecration:
+            return EndingWords(
+                title: String(localized: "Thirty-Three Days", comment: "Onboarding, last slide, for someone beginning the Consecration: its title, the length of the preparation"),
+                note: String(localized: "A preparation to give yourself to Jesus through Mary.", comment: "Onboarding, last slide, for someone beginning the Consecration: the one line under the title, saying what it is"),
+                // Begin, not "Choose the Feast": the Consecration opens
+                // on its own introduction, and the feast is chosen there
+                act: begin,
+                glyph: .chevron, step: .consecration,
+                painting: "mary_immaculate_conception"
+            )
+        case .sevenSorrows:
+            return EndingWords(
+                title: MysteryCategory.sevenSorrows.devotionTitleWithArticle,
+                act: pray, glyph: .play, step: .sevenSorrows,
+                painting: MysteryCategory.sevenSorrows.cardImageName
+            )
+        case .novena:
+            return EndingWords(
+                kicker: String(localized: "Nine Days", comment: "Onboarding, last slide, for someone beginning a novena: small capitals over the novena's name"),
+                title: novena.map { $0.listTitle ?? $0.title } ?? HomeDevotion.novena.title,
+                act: begin, glyph: .chevron, step: .novena,
+                painting: "novena_undoer_of_knots"
+            )
+        }
+    }
+
+    /// The last slide names one thing and offers it beside a way to look
+    /// around instead. Its gold button does what it says: it begins that
+    /// prayer, or opens the page that begins it.
+    private var endingSlide: some View {
+        let words = endingWords
+        return OnboardingSlideLayout(
+            kicker: words.kicker,
+            title: words.title,
+            page: .ending,
+            stage: stage
+        ) {
+            if let note = words.note {
+                OnboardingLead(note, italic: true)
+                    .contentTransition(.opacity)
             }
         } bottomContent: {
-            VStack(spacing: 4) {
-                GoldCTAButton(title: firstStep.title, glyph: firstStep.glyph) {
-                    settleUnaskedReminder()
-                    onComplete(firstStep.step)
-                }
-
-                QuietGoldButton(title: String(localized: "Look Around First", comment: "Onboarding, last slide: quiet act that ends the introduction on the home page")) {
-                    settleUnaskedReminder()
-                    onComplete(nil)
-                }
-                .frame(minHeight: 44)
-            }
+            OnboardingActPair(
+                quiet: String(localized: "Look Around", comment: "Onboarding, last slide: the outlined button that ends the introduction on the home page"),
+                gold: words.act,
+                goldGlyph: words.glyph,
+                onQuiet: { finish(nil) },
+                onGold: { finish(words.step) }
+            )
         }
+    }
+
+    // MARK: - Keeping the Answers
+
+    /// The paintings the slides are set against, chosen for what each
+    /// asks: the Annunciation for a beginning · Our Lady of the Rosary
+    /// for what brings a soul to it · the Visitation and the Presentation
+    /// for a learner's first steps · the Agony for "could you not watch
+    /// one hour with me" · the Virgin in prayer for how to pray · the
+    /// shepherds at the manger for a voice · the Mother of Sorrows and
+    /// the Virgin in prayer for her devotions · the
+    /// Transfiguration for choosing a light · and the last slide's own,
+    /// the painting of what it names.
+    private var paintings: [Page: String] {
+        [
+            .welcome: "joyful_annunciation",
+            .intention: "feast_our_lady_of_the_rosary",
+            .prayedBefore: "joyful_visitation",
+            .beginWith: "joyful_presentation",
+            .reminder: "sorrowful_agony",
+            .howToPray: "mary_virgin_in_prayer",
+            .voice: "christmas_shepherds",
+            .alsoBegin: "mary_mater_dolorosa",
+            .whereBegin: "mary_virgin_in_prayer",
+            .colors: "luminous_transfiguration",
+            .ending: endingWords.painting
+        ]
+    }
+
+    /// Writes every answer, once, as the introduction ends. Only the road
+    /// walked leaves anything: a learner's first steps, how someone who
+    /// came for peace prays, the devotion Home leads with.
+    private func commit() {
+        let settings = UserSettings.shared
+        settings.onboardingIntentions = road.map { [$0.rawValue] } ?? []
+        // Only on the road that asked: declined on a road since left, it
+        // was never this reader's answer
+        if reminderDeclined, road == .habit { settings.remindersEnabled = false }
+
+        // A new introduction starts its first steps over
+        settings.firstStepsDismissed = false
+        settings.firstStepsStartedAt = nil
+        settings.homeDevotionRaw = nil
+        settings.learnerDecadesPrayed = 0
+        settings.learnerRosaryPrayed = false
+
+        var devotion: HomeDevotion?
+        switch road {
+        case .learning:
+            settings.learnerKnowsPrayers = prayedBefore == .knowsThePrayers
+            settings.learnerBeginsWithDecade = beginsWithDecade
+            // Asked again, the beginner's path is offered again
+            settings.declinedBeginnerRosary = false
+            settings.firstStepsStartedAt = Date()
+
+        case .peace:
+            settings.rosaryShowsWordsAndBeads = manner != .listening
+            settings.rosaryBeginsMuted = manner == .inSilence
+            // Music under the Rosary, with no question asked (Abraham, 16
+            // Dec 2026: "finding peace no background choice but still add
+            // it"). Music already chosen is left as it is; the player's
+            // own control changes or stops it.
+            if settings.backgroundMusic == .none { settings.backgroundMusic = .softPad }
+            devotion = alsoBegin
+
+        case .devotion:
+            devotion = marianStart.devotion
+
+        case .habit, nil:
+            break
+        }
+
+        if let devotion, devotion != .novena || novena != nil {
+            settings.homeDevotionRaw = devotion.rawValue
+            settings.firstStepsStartedAt = Date()
+        }
+    }
+
+    private func finish(_ step: OnboardingFirstStep?) {
+        voiceSample.stop()
+        commit()
+        settleUnaskedReminder()
+        onComplete(step)
     }
 }
 
@@ -1156,28 +1207,15 @@ private struct OnboardingBackdrop: View {
     /// How far down the glass a painting hangs before it has gone
     static let reach: CGFloat = 0.72
 
-    /// The paintings the slides are set against, chosen for what each
-    /// slide asks: the Annunciation for a beginning · the Finding in the
-    /// Temple for what a soul comes looking for · Cana, where Our Lady
-    /// says "whatsoever he shall say to you, do ye", for what you will
-    /// hear · the Visitation for a journey made step by step · the
-    /// Nativity for a gift laid out · the Transfiguration for choosing a
-    /// light · Pentecost for tongues · the Agony for "could you not watch
-    /// one hour with me" · the Coronation for the send-off.
-    private static let paintings: [OnboardingPage: String] = [
-        .welcome: "joyful_annunciation",
-        .intention: "joyful_finding",
-        .forYou: "joyful_nativity",
-        .colors: "luminous_transfiguration",
-        .language: "glorious_pentecost",
-        .reminder: "sorrowful_agony",
-        .threshold: "glorious_coronation"
-    ]
+    /// The painting each slide is set against, by its slide. Handed in
+    /// because the last slide's is the painting of what it names, which
+    /// the answers decide.
+    let paintings: [OnboardingPage: String]
 
     /// The painting being left, at full strength, with the one arriving
     /// over it at the fraction of the way the pages have come. Known by
-    /// its slide rather than its place, because the beads slide coming
-    /// and going moves every slide after it up or down a place.
+    /// its slide rather than its place, because a road's slides coming
+    /// and going moves every slide after them up or down a place.
     private struct Layer: Identifiable {
         let id: OnboardingPage
         let name: String
@@ -1190,11 +1228,11 @@ private struct OnboardingBackdrop: View {
         let arriving = Double(stage.progress - CGFloat(low))
 
         var stacked: [Layer] = []
-        if let page = stage.page(at: low), let name = Self.paintings[page] {
+        if let page = stage.page(at: low), let name = paintings[page] {
             stacked.append(Layer(id: page, name: name, opacity: 1))
         }
         if high != low, arriving > 0.001,
-           let page = stage.page(at: high), let name = Self.paintings[page] {
+           let page = stage.page(at: high), let name = paintings[page] {
             stacked.append(Layer(id: page, name: name, opacity: arriving))
         }
         return stacked
@@ -1346,10 +1384,9 @@ private struct OnboardingWordGround: View {
 private struct SlideMetrics {
     let title: CGFloat
     let spacing: CGFloat
-    let cross: CGFloat
 
-    static let roomy = SlideMetrics(title: 27, spacing: 16, cross: 40)
-    static let tight = SlideMetrics(title: 23, spacing: 11, cross: 30)
+    static let roomy = SlideMetrics(title: 27, spacing: 16)
+    static let tight = SlideMetrics(title: 23, spacing: 11)
 }
 
 /// A slide: title, body, and fixed buttons at the foot.
@@ -1364,21 +1401,14 @@ private struct SlideMetrics {
 /// under a centred title, and the page read as two layouts at once.
 private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
 
-    /// Small engraved capitals over the title, naming the pair of slides
-    /// that make the Rosary one's own ("MAKE IT YOURS · 1 OF 2")
+    /// Small engraved capitals over the title: the last slide's "TODAY"
+    /// over the day's mysteries
     let kicker: String?
 
     let title: String
 
-    /// Small capitals under the title (the welcome's translation)
-    let titleNote: String?
-
-    /// Strikes the Latin cross above the title. The last slide only,
-    /// where it is the crucifix a Rosary is begun on.
-    let usesCross: Bool
-
     /// Which slide this is. It tells the stage where its words stand —
-    /// the dark ground under them is drawn there, once for all eight —
+    /// the dark ground under them is drawn there, once for all of them —
     /// and reads back from it whether the slide is on the glass yet.
     let page: OnboardingPage
     let stage: OnboardingStage
@@ -1389,8 +1419,6 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
     init(
         kicker: String? = nil,
         title: String,
-        titleNote: String? = nil,
-        usesCross: Bool = false,
         page: OnboardingPage,
         stage: OnboardingStage,
         @ViewBuilder content: @escaping () -> Content,
@@ -1398,8 +1426,6 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
     ) {
         self.kicker = kicker
         self.title = title
-        self.titleNote = titleNote
-        self.usesCross = usesCross
         self.page = page
         self.stage = stage
         self.content = content
@@ -1430,8 +1456,8 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
                 // The last resort, for the largest accessibility text
                 // sizes. It must not bounce when the words already fit:
                 // a scroll view with nothing to scroll still swallows the
-                // sideways drag that turns the page, and the beads slide,
-                // the tallest of the eight, could not be swiped off.
+                // sideways drag that turns the page, and the tallest
+                // slide could not be swiped off.
                 ScrollView(showsIndicators: false) { slideBody(.tight) }
                     .scrollBounceBehavior(.basedOnSize)
             }
@@ -1439,16 +1465,10 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
             // No ground of its own. A fade to the page colour used to sit
             // behind the buttons and showed as a band across every slide:
             // the page beneath is darker than that colour at the foot.
-            //
-            // The slide is sized to the paging scroll view's container,
-            // which runs under the home indicator, so the act has to ask
-            // for that clearance itself: without it the button sat on the
-            // very edge of the glass with the indicator across its foot.
             bottomContent()
                 .padding(.horizontal, 28)
                 .padding(.top, 12)
-                .padding(.bottom, 10)
-                .safeAreaPadding(.bottom)
+                .padding(.bottom, 12)
                 .staggeredReveal(revealed, delay: 0.3)
         }
         .onAppear {
@@ -1485,21 +1505,6 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
 
     private func words(_ metrics: SlideMetrics) -> some View {
         VStack(spacing: metrics.spacing) {
-            if usesCross {
-                LatinCross()
-                    .fill(
-                        LinearGradient(
-                            colors: [AppColors.goldLight, AppColors.gold],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .frame(width: metrics.cross * 0.64, height: metrics.cross)
-                    .shadow(color: AppColors.gold.opacity(0.45), radius: 12)
-                    .padding(.bottom, 2)
-                    .staggeredReveal(revealed, delay: 0)
-            }
-
             VStack(spacing: 10) {
                 if let kicker {
                     Text(kicker.uppercased())
@@ -1520,13 +1525,6 @@ private struct OnboardingSlideLayout<Content: View, Bottom: View>: View {
                     .animation(Motion.crossfade, value: title)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleFocused)
-
-                if let titleNote {
-                    Text(titleNote.uppercased())
-                        .font(AppFonts.labelFont(11))
-                        .tracking(4)
-                        .foregroundColor(AppColors.gold)
-                }
             }
             .shadow(color: AppColors.backgroundDeep.opacity(0.9), radius: 10)
             .padding(.horizontal, 24)
@@ -1582,7 +1580,7 @@ private struct StaggeredReveal: ViewModifier {
 
 /// Tells the stage where one slide's words stand, measured in the stage's
 /// own space so that the ground under them can be drawn once for all
-/// eight slides.
+/// the slides.
 ///
 /// The report waits on the view appearing: `ViewThatFits` measures
 /// candidates it does not draw, and a slide set in metrics that were
@@ -1634,28 +1632,31 @@ private struct OnboardingLead: View {
     }
 }
 
-/// A choice on any slide, drawn as the "Rosary ways to pray" handoff
-/// draws the voice and beads slides' choices: the name over one italic
-/// line, a mark at the trailing edge, and the chosen card washed in gold.
-/// One card for every slide, so a question reads the same whichever slide
-/// asks it.
+/// A choice on any slide: its name on one line, a mark at the trailing
+/// edge, and the chosen card washed in gold. One card for every slide, so
+/// a question reads the same whichever slide asks it.
+///
+/// One line, never a name over a sentence: the cards were each two lines
+/// until the slides were found cluttered (Abraham, 16 Dec 2026). A fact
+/// that belongs with the name, an hour or a length, sits beside it.
 private struct OnboardingChoiceCard: View {
 
-    /// A radio where one choice excludes the others; a check where any
-    /// number may be chosen (the reasons for coming)
-    enum Mark {
-        case radio, check
+    /// A radio, since one choice excludes the others; on the voices'
+    /// cards, the disc that says a tap lets the voice be heard
+    enum Mark: Equatable {
+        case radio
+        case sample(playing: Bool, loading: Bool)
     }
 
     let label: String
-    let detail: String
+    let detail: String?
     let mark: Mark
     let isSelected: Bool
     let action: () -> Void
 
     init(
         label: String,
-        detail: String,
+        detail: String? = nil,
         mark: Mark = .radio,
         isSelected: Bool,
         action: @escaping () -> Void
@@ -1670,36 +1671,32 @@ private struct OnboardingChoiceCard: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(label)
                         .font(AppFonts.titleFont(14))
                         .foregroundColor(AppColors.cream)
-
-                    Text(detail)
-                        .font(AppFonts.italicFont(13))
-                        .foregroundColor(AppColors.textSecondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+
+                    if let detail {
+                        Text(detail)
+                            .font(AppFonts.italicFont(13))
+                            .foregroundColor(AppColors.textSecondary)
+                            .lineLimit(1)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 switch mark {
                 case .radio:
                     OnboardingRadio(isOn: isSelected)
-                case .check:
-                    if isSelected {
-                        AppIcon("ph-check-circle-fill", size: 20)
-                            .foregroundColor(AppColors.gold)
-                            .transition(.scale(scale: 0.4).combined(with: .opacity))
-                    } else {
-                        AppIcon("ph-circle", size: 20)
-                            .foregroundColor(AppColors.gold.opacity(0.35))
-                    }
+                case .sample(let playing, let loading):
+                    OnboardingSampleDisc(playing: playing, loading: loading, isOn: isSelected)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(minHeight: 60)
+            .frame(minHeight: 52)
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(isSelected ? AppColors.gold.opacity(0.07) : AppColors.cardBackground)
@@ -1716,6 +1713,100 @@ private struct OnboardingChoiceCard: View {
     }
 }
 
+/// A voice's mark: a ring holding play, pause while its sample is heard,
+/// and a spinner while the recording is found. In the radio's place and
+/// lit as the radio is, so the chosen voice is still plain.
+private struct OnboardingSampleDisc: View {
+    let playing: Bool
+    let loading: Bool
+    let isOn: Bool
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(
+                    isOn ? AppColors.goldLight : AppColors.gold.opacity(0.35),
+                    lineWidth: isOn ? 1.6 : 1.2
+                )
+
+            if loading {
+                ProgressView()
+                    .controlSize(.mini)
+                    .tint(AppColors.gold)
+                    .transition(.opacity)
+            } else {
+                AppIcon(playing ? "ph-pause-fill" : "ph-play-fill", size: 9)
+                    .foregroundColor(isOn ? AppColors.goldLight : AppColors.gold.opacity(0.7))
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: 26, height: 26)
+        .animation(Motion.crossfade, value: playing)
+        .animation(Motion.crossfade, value: loading)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A slide's two acts, side by side: the quiet one outlined on the left
+/// and the gold one, the slide's one filled shape, on the right
+/// (Abraham, 16 Dec 2026: "no second button under prefer side by side
+/// button"). The gold takes the wider share, and each keeps its words on
+/// one line.
+private struct OnboardingActPair: View {
+    let quiet: String
+    let gold: String
+    var goldGlyph: GoldCTAButton.Glyph = .none
+    let onQuiet: () -> Void
+    let onGold: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: onQuiet) {
+                words(quiet)
+                    .foregroundColor(AppColors.goldLight)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 50)
+                    .background(Capsule().fill(AppColors.background.opacity(0.5)))
+                    .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.75), lineWidth: 1))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(GoldCTAButtonStyle())
+            .accessibilityLabel(quiet)
+
+            Button(action: onGold) {
+                HStack(spacing: 8) {
+                    if goldGlyph == .play {
+                        AppIcon("ph-play-fill", size: 10)
+                    }
+                    words(gold)
+                    if goldGlyph == .chevron {
+                        AppIcon("ph-caret-right", size: 10)
+                    }
+                }
+                .foregroundColor(AppColors.background)
+                // Narrow enough that the longest act is whole on the
+                // smallest phone
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(Capsule().fill(AppColors.goldCTAGradient))
+                .overlay(Capsule().strokeBorder(AppColors.goldLight.opacity(0.6), lineWidth: AppLine.hairline))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(GoldCTAButtonStyle())
+            .accessibilityLabel(gold)
+        }
+    }
+
+    private func words(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(AppFonts.labelFont(12))
+            .tracking(2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .contentTransition(.opacity)
+    }
+}
+
 /// The handoff's radio: a thick ring in gold light when chosen, a fine
 /// one in gold when not
 private struct OnboardingRadio: View {
@@ -1728,33 +1819,6 @@ private struct OnboardingRadio: View {
                 lineWidth: isOn ? 5 : 1.2
             )
             .frame(width: 18, height: 18)
-    }
-}
-
-/// One thing the app offers: a glyph in its disc and a line beside it
-private struct OfferRow: View {
-    let icon: String
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(AppColors.gold.opacity(0.12))
-                    .frame(width: 36, height: 36)
-                AppIcon(icon, size: 16)
-                    .foregroundColor(AppColors.gold)
-            }
-
-            Text(text)
-                .font(AppFonts.bodyFont(16))
-                .foregroundColor(AppColors.cream.opacity(0.88))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -1778,50 +1842,13 @@ private struct OnboardingThemePicker: View {
                     }
                 }
             }
-
-            // A line for each palette, the small reward for trying them.
-            // One slot, crossfading, with its room held for two lines so
-            // the rows above never move.
-            ZStack {
-                verse(for: themeManager.current)
-                    .id(themeManager.current)
-                    .transition(.opacity)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
-            .animation(Motion.crossfade, value: themeManager.current)
         }
         .sensoryFeedback(.selection, trigger: themeManager.current)
     }
-
-    /// Scripture in the Douay-Rheims, with its own numbering, as the
-    /// rest of the app quotes it
-    private func words(for theme: AppTheme) -> (text: String, source: String) {
-        switch theme {
-        case .marianBlue: return ("“Tota pulchra es, Maria.” Thou art all fair, O Mary.", "An old chant to Mary")
-        case .midnight:   return ("“Be still and see that I am God.”", "Psalm 45:11")
-        case .candlelit:  return ("“Thy word is a lamp to my feet.”", "Psalm 118 (119):105")
-        }
-    }
-
-    private func verse(for theme: AppTheme) -> some View {
-        let words = words(for: theme)
-        return VStack(spacing: 6) {
-            Text(words.text)
-                .font(AppFonts.italicFont(15))
-                .foregroundColor(AppColors.accentSoft)
-                .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
-
-            Text(words.source.uppercased())
-                .font(AppFonts.labelFont(9))
-                .tracking(2)
-                .foregroundColor(AppColors.gold.opacity(0.7))
-        }
-    }
 }
 
-/// A single theme choice: swatch trio, name, character line, and check.
+/// A single theme choice: swatch trio, name and radio, on one line as
+/// every other choice here is.
 private struct OnboardingThemeRow: View {
     let theme: AppTheme
     let isSelected: Bool
@@ -1843,16 +1870,9 @@ private struct OnboardingThemeRow: View {
                 .frame(width: 78, alignment: .leading)
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isSelected)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(theme.displayName)
-                        .font(AppFonts.titleFont(14))
-                        .foregroundColor(AppColors.cream)
-
-                    Text(theme.detail)
-                        .font(AppFonts.italicFont(13))
-                        .foregroundColor(AppColors.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(theme.displayName)
+                    .font(AppFonts.titleFont(14))
+                    .foregroundColor(AppColors.cream)
 
                 Spacer(minLength: 0)
 
@@ -1861,7 +1881,7 @@ private struct OnboardingThemeRow: View {
             // The same card as every other choice in the introduction
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(minHeight: 60)
+            .frame(minHeight: 52)
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(isSelected ? AppColors.gold.opacity(0.07) : AppColors.cardBackground)
@@ -1883,84 +1903,6 @@ private struct OnboardingThemeRow: View {
             .fill(color)
             .frame(width: 24, height: 24)
             .overlay(Circle().strokeBorder(AppColors.cream.opacity(0.25), lineWidth: AppLine.hairline))
-    }
-}
-
-/// The opening of the Hail Mary in the chosen format, laid out as the
-/// prayer screens lay it, so each choice shows what it means before it
-/// is made.
-private struct LanguagePreviewCard: View {
-    let language: PrayerLanguage
-
-    private static let latin = "Ave Maria, gratia plena, Dominus tecum."
-    /// The Hail Mary's first line in the prayers' first language: Spanish
-    /// in a Spanish app (`SpanishContent`), else English
-    private static let english = SpanishContent.prayers["hail_mary"].flatMap { SpanishContent.isActive ? $0.text.first : nil }
-        ?? "Hail Mary, full of grace, the Lord is with thee."
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                AppIcon("ch-praying-hands", size: 13)
-                    .foregroundColor(AppColors.gold.opacity(0.85))
-
-                Text("The Hail Mary")
-                    .font(AppFonts.italicFont(14))
-                    .foregroundColor(AppColors.cream.opacity(0.62))
-
-                Spacer()
-            }
-
-            ZStack(alignment: .topLeading) {
-                lines
-                    .id(language)
-                    .transition(.opacity)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(AppColors.quoteBackground.opacity(0.9))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(AppColors.gold.opacity(0.2), lineWidth: AppLine.hairline)
-        )
-        .animation(Motion.crossfade, value: language)
-    }
-
-    @ViewBuilder
-    private var lines: some View {
-        switch language {
-        case .english:
-            primary(Self.english)
-        case .latin:
-            primary(Self.latin)
-        case .both:
-            pair(primary: Self.latin, secondary: Self.english)
-        case .latinUnderEnglish:
-            pair(primary: Self.english, secondary: Self.latin)
-        }
-    }
-
-    private func primary(_ text: String) -> some View {
-        Text(text)
-            .font(AppFonts.bodyFont(16))
-            .foregroundColor(AppColors.cream)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func pair(primary: String, secondary: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            self.primary(primary)
-
-            Text(secondary)
-                .font(AppFonts.italicFont(14))
-                .foregroundColor(AppColors.cream.opacity(0.62))
-                .padding(.leading, 10)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 }
 
