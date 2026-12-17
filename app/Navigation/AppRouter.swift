@@ -252,6 +252,10 @@ struct CompletedPrayer {
     /// A novena day prayed in this Rosary: its AMEN ends on "Day 4
     /// prayed" rather than the Rosary's own screen
     var novena: NovenaPrayed? = nil
+
+    /// A learner's single decade: a day's prayer, not a Rosary, so it is
+    /// not written into the Prayer Record
+    var oneDecade: Bool = false
 }
 
 /// The novena day a Rosary's AMEN marked prayed
@@ -284,6 +288,10 @@ struct PrayerLaunch {
 
     /// When the devotion originally began (display/snapshot continuity)
     var startedAt: Date = Date()
+
+    /// How many of the set's mysteries are prayed, from its first: nil
+    /// for all of them, 1 for a learner's single decade
+    var decades: Int? = nil
 }
 
 // MARK: - AppRouter
@@ -656,7 +664,8 @@ final class AppRouter {
         startAtBead: Int = 0,
         priorSeconds: Int = 0,
         startedAt: Date? = nil,
-        showsHelps: Bool = false
+        showsHelps: Bool = false,
+        decades: Int? = nil
     ) {
         pendingPrayer = PrayerLaunch(
             meditationSet: meditationSet,
@@ -664,7 +673,8 @@ final class AppRouter {
             startIndex: startAtIndex,
             startBead: startAtBead,
             priorSeconds: priorSeconds,
-            startedAt: startedAt ?? Date()
+            startedAt: startedAt ?? Date(),
+            decades: decades
         )
         append(AppRoute.prayerSession(meditationSetId: meditationSet.id))
     }
@@ -677,6 +687,43 @@ final class AppRouter {
             path.removeLast()
         }
         append(AppRoute.completion)
+    }
+
+    /// A learner's Rosary straight to prayer, with no page between: St.
+    /// Alphonsus's meditations for today's mysteries, the helps on unless
+    /// the learner knows the prayers. `decades` is 1 for a single decade,
+    /// nil for the whole Rosary.
+    ///
+    /// The set is fetched first, so a stale answer must not move a stack
+    /// that has moved since (`generation`). With nothing served and
+    /// nothing saved, any set for the day stands in.
+    func prayBeginnersRosary(decades: Int? = nil) {
+        guard path.isEmpty else { return }
+        let category = ScheduleService.categoryForToday()
+        let asked = generation
+
+        Task {
+            let served = (try? await APIService.shared.fetchMeditationSets(category: category)) ?? []
+            let summary = SimpleRosary.beginnerSet(from: served + BundledMeditationSets.summaries(for: category))
+
+            var chosen: MeditationSet?
+            if let summary {
+                chosen = try? await MeditationSetResolver.resolve(id: summary.id, categoryHint: summary.category)
+            }
+            let meditationSet: MeditationSet
+            if let chosen {
+                meditationSet = chosen
+            } else {
+                meditationSet = await MeditationCacheService.shared.randomSet(for: category)
+            }
+
+            guard generation == asked else { return }
+            navigateToPrayerSession(
+                meditationSet: meditationSet,
+                showsHelps: !UserSettings.shared.learnerKnowsPrayers,
+                decades: decades
+            )
+        }
     }
 
     func pop() {

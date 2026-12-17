@@ -126,6 +126,12 @@
   `SimpleRosary.offersBeginnerPath`): the path is not offered again.
   Abraham, 5 Nov 2026: "the default for new is st alphonsus meditations
   with the helps".
+  A learner who said in the introduction that they know the prayers
+  keeps the path with the helps off (`learnerKnowsPrayers`), and one who
+  chose to begin with a decade prays one (`docs/ai/built-first-run.md`,
+  "One decade"). In Silence, chosen in the introduction, begins the
+  voice muted (`rosaryBeginsMuted`); the player's speaker keeps that
+  setting in step, so unmuting once is unmuting for good.
 
   **The Rosary's own page has rows, not choices.** Every form is confirmed
   on one page (`RosaryConfirmPage`): the painting dissolving into the

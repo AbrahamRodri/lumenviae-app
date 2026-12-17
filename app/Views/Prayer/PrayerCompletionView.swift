@@ -66,7 +66,8 @@ struct PrayerCompletionView: View {
         // screen first cancels it.
         .task {
             try? await Task.sleep(for: ReviewPrompt.delay(reduceMotion: reduceMotion))
-            guard !Task.isCancelled, !showingJournalEditor else { return }
+            // Never after a learner's first decade: they have barely begun
+            guard !Task.isCancelled, !showingJournalEditor, !completed.oneDecade else { return }
             askForReviewIfDue()
         }
         .sheet(isPresented: $showingJournalEditor) {
@@ -108,7 +109,9 @@ struct PrayerCompletionView: View {
     /// page up with what it counts to.
     private func recordPrayerSession() {
         guard !hasRecordedSession else { return }
-        guard let category = completed.category else {
+        // A learner's single decade is not a Rosary: the Prayer Record
+        // counts Rosaries, so the page stands without a count
+        guard let category = completed.category, !completed.oneDecade else {
             streak = FinishedStreak()
             return
         }

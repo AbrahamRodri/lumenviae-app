@@ -10,6 +10,20 @@ entries are written in the imperative and carry a commit reference, and a
 change that was made and then undone inside the same release is not listed
 at all — only the net difference from the version before it.
 
+## 4.6 - Unreleased
+
+### Added
+
+- Let a learner begin with one decade, and keep their next step on Home
+  for their first week
+- Let each voice be heard before it is chosen in the introduction
+- Lead Home with the devotion chosen in the introduction
+
+### Changed
+
+- Make the introduction a road chosen by one answer, with a few lines
+  on each slide and its two buttons side by side
+
 ## 4.5 - Unreleased
 
 The 33-day Consecration read aloud, and Advent in the Prayers tab.
