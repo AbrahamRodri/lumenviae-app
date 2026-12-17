@@ -61,7 +61,7 @@
   13–19 · 3 of 7 prayed", and its days seven to a row. It opens on the
   period of the day being read; the others are a tap away on the road or
   the arrows beside the name. It replaced five stacked rows on the bare
-  page, which crowded it. **The book behind this consecration** is Montfort's
+  page, which crowded it. **The book** (the card was headed "The book behind this consecration", which wrapped) is Montfort's
   own cloth (`BookCover` with `LibraryCatalog.trueDevotionDisplay`, the
   ribbon once reading is under way), its title and author, and OPEN THE
   BOOK / CONTINUE READING — never a percentage read, and never a Bible

@@ -92,10 +92,14 @@ struct ConsecrationDayOverviewView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    heroSection(plateHeight: Self.plateHeight(screen: geo.size.height + safeTop))
+                    let plateHeight = Self.plateHeight(screen: geo.size.height + safeTop)
+                    heroSection(plateHeight: plateHeight)
                         .devotionalEntrance()
+                        // Gone once the painting's solid part has passed
+                        // the clock: the words under it must not run
+                        // beneath the time and battery on the bare page
                         .onGeometryChange(for: Bool.self) { hero in
-                            hero.frame(in: .global).maxY < safeTop + 24
+                            hero.frame(in: .global).minY + plateHeight * 0.68 < safeTop + 24
                         } action: { gone in
                             paintingGone = gone
                         }
@@ -350,9 +354,9 @@ struct ConsecrationDayOverviewView: View {
     private var feastName: String {
         if daysUntilConsecration < 0 {
             return String(
-                localized: "YOUR CONSECRATION DAY HAS PASSED",
-                comment: "Consecration day overview: small capitals over the feast's date once the feast has gone by"
-            ).localizedCapitalized
+                localized: "Your consecration day has passed",
+                comment: "Consecration day overview, foot of the journey card: said before the feast's date once the feast has gone by"
+            )
         }
         return feast?.name
             ?? String(localized: "Your consecration day", comment: "Consecration day overview: line over the date of day 34 when it falls on no named feast; shown in capitals")
@@ -465,7 +469,7 @@ struct ConsecrationDayOverviewView: View {
                     Capsule()
                         .fill(isCurrent ? AppColors.gold : AppColors.cream.opacity(0.22))
                         .frame(width: isCurrent ? 18 : 6, height: 4)
-                        .frame(width: 30, height: 44)
+                        .frame(width: 34, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SacredCardButtonStyle())
@@ -906,8 +910,11 @@ struct ConsecrationDayOverviewView: View {
         let kept = range.filter { viewModel.isDayCompleted($0) }.count
         // The preparatory period is named by its days ("Days 1–12"), so
         // the line over its title has said the span already
-        if kept > 0, phase.displayName == span {
-            return String(localized: "\(kept) of \(range.count) prayed")
+        if phase == .preparatory {
+            return String(
+                localized: "\(kept) of \(range.count) days prayed",
+                comment: "Consecration, Your journey card: how many days of the first period are prayed, like 11 of 12 prayed; the English says prayed alone"
+            )
         }
         return kept > 0
             ? String(
