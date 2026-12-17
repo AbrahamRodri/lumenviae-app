@@ -7,7 +7,7 @@
 //  view to show based on the user's progress state.
 //
 //  ## Behavior
-//  - No active consecration → Show intro/start view
+//  - No active consecration → the feast chooser
 //  - A consecration chosen ahead, before its Day 1 → its scheduled page
 //  - Active consecration → Auto-load today's day overview
 //
@@ -58,21 +58,17 @@ struct ConsecrationTabView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The introduction asks for the tab bar to step aside while it is
-    /// walked (see `ConsecrationOnboardingView.hidesTabBar`)
-    @State private var introHidesTabBar = false
-
     /// Today, as the root reads it: a consecration chosen ahead waits on
     /// its own page until Day 1, and turns into Day 1 at midnight, or on
     /// coming back to the app after it, without leaving the tab
     @State private var today = Date()
 
     /// Callback to notify parent when the tab bar should hide: a page
-    /// pushed, or the introduction being walked
+    /// pushed
     var onNavigationChange: ((Bool) -> Void)?
 
     private var hidesTabBar: Bool {
-        !path.isEmpty || (introHidesTabBar && viewModel.progress == nil)
+        !path.isEmpty
     }
 
     // MARK: - Body
@@ -148,7 +144,7 @@ struct ConsecrationTabView: View {
         } else if viewModel.hasActiveConsecration {
             ConsecrationDayOverviewView(path: $path)
         } else {
-            ConsecrationOnboardingView(path: $path, hidesTabBar: $introHidesTabBar)
+            ConsecrationOnboardingView()
         }
     }
 

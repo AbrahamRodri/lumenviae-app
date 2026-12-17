@@ -2,7 +2,10 @@
 //  ConsecrationDateSelectionView.swift
 //  Lumen Viae
 //
-//  The final onboarding step: choosing the consecration day (Abraham's
+//  The page the Consecration tab opens on until a consecration is begun
+//  (Abraham, 17 Dec 2026; it was the last of five introduction pages):
+//  the Coronation from the top of the glass dissolving into the page,
+//  the devotion's name, and the choice of the consecration day (Abraham's
 //  pick, option A, 16 Nov 2026, as revised the same night). The feasts
 //  stand in one list in the order they come, the soonest first, and
 //  never move: a tap lights a row in place. A row is the feast's name
@@ -43,6 +46,16 @@ struct ConsecrationDateSelectionView: View {
 
     @Environment(ConsecrationViewModel.self) private var viewModel
 
+    /// The glass, measured: the painting is sized from it
+    @State private var screenHeight: CGFloat = 0
+
+    /// The Coronation's height: 300 points on a tall phone, and less on a
+    /// short one so the feasts keep room above the foot
+    private var plateHeight: CGFloat {
+        guard screenHeight > 0 else { return 300 }
+        return min(300, max(200, (screenHeight * 0.34).rounded()))
+    }
+
     /// The feast chosen; until one is, the soonest
     @State private var selectedID: String?
     @State private var showCustomStart: Bool = false
@@ -73,10 +86,16 @@ struct ConsecrationDateSelectionView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 12)
+                // The words begin where the painting is dissolving
+                .padding(.top, plateHeight - 88)
                 .padding(.bottom, 24)
+                // The painting rides with the page, behind the title
+                .background(alignment: .top) {
+                    plate
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: .top)
             // The list dissolves into the foot rather than ending on an edge
             .mask(scrollFootFade)
 
@@ -84,6 +103,11 @@ struct ConsecrationDateSelectionView: View {
                 foot(selected)
                     .devotionalEntrance(delay: 0.16)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+        } action: { height in
+            screenHeight = height
         }
         .sheet(isPresented: $showCustomStart) {
             customStartSheet
@@ -93,13 +117,47 @@ struct ConsecrationDateSelectionView: View {
 
     // MARK: - Header
 
+    /// The Coronation of the Virgin (Velázquez): Mary crowned by the
+    /// Trinity, the mystery this 33-day path ends on. No arch and no
+    /// frame: it dissolves into the page, as the waiting page's does.
+    private var plate: some View {
+        CachedAssetImage("glorious_coronation", focal: UnitPoint(x: 0.5, y: 0.22))
+            .frame(maxWidth: .infinity)
+            .frame(height: plateHeight)
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.4), location: 0),
+                        .init(color: .black.opacity(0), location: 0.3),
+                        .init(color: AppColors.background.opacity(0.75), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     private var header: some View {
         VStack(spacing: 12) {
             ConsecrationIntroKicker(
-                text: String(localized: "Your consecration day", comment: "Consecration feast chooser: kicker over the title Choose your feast")
+                text: String(localized: "33 DAYS WITH MARY", comment: "Consecration introduction, welcome page: kicker over the title")
             )
 
-            Text("Choose your feast")
+            Text("Consecration to Mary")
                 .font(AppFonts.headlineFont(26))
                 .foregroundColor(AppColors.cream)
                 .multilineTextAlignment(.center)
