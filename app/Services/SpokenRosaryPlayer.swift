@@ -281,6 +281,56 @@ final class SpokenRosaryPlayer {
         return isStill || isFetching || holdEnds != nil || (inPause && !heldInPause) || (ownsPlayer && audio.isPlaying)
     }
 
+    // MARK: - The Music Beneath
+
+    /// What the music beneath the voice should do now (`BackgroundMusic`):
+    /// on while the Rosary is heard, the stillness included; silent with
+    /// the speaker; fading out after the last Amen
+    var musicCue: BackgroundMusic.Cue {
+        BackgroundMusic.Cue(
+            track: UserSettings.shared.backgroundMusic,
+            playing: isPlaying,
+            muted: isMuted,
+            finished: phase == .finished
+        )
+    }
+
+    /// Whether this Rosary has sounded any music, so a Rosary with none
+    /// never builds the music's player
+    private var musicStarted = false
+    private var watchingMusic = false
+
+    /// Follows `musicCue` for as long as this player lives: every change
+    /// to what it reads tells the music, and watches again
+    @MainActor
+    private func watchMusic() {
+        guard !watchingMusic else { return }
+        watchingMusic = true
+        observeMusic()
+        syncMusic()
+    }
+
+    @MainActor
+    private func observeMusic() {
+        withObservationTracking {
+            _ = musicCue
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.syncMusic()
+                self.observeMusic()
+            }
+        }
+    }
+
+    @MainActor
+    private func syncMusic() {
+        let cue = musicCue
+        guard cue.audible || musicStarted else { return }
+        musicStarted = true
+        BackgroundMusicPlayer.shared.follow(cue)
+    }
+
     // MARK: - Dependencies
 
     private weak var host: SpokenRosaryHost?
@@ -358,6 +408,7 @@ final class SpokenRosaryPlayer {
         advanceTask?.cancel()
         isFetching = false
         playsWhenReady = autoplay
+        watchMusic()
 
         let needed = SpokenRosaryScript.clips(in: script)
         index = SpokenRosaryScript.resumeIndex(in: script, step: step)
@@ -572,6 +623,8 @@ final class SpokenRosaryPlayer {
         isFetching = false
         clearHold()
         letAppSleep()
+        // After the last Amen the music is already fading out; leave it to end
+        if musicStarted, phase != .finished { BackgroundMusicPlayer.shared.stop() }
         if phase != .finished { phase = .idle }
         if isMuted {
             isMuted = false
