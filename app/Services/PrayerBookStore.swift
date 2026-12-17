@@ -353,20 +353,34 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
 
     nonisolated private static let angelusCategory = "LUMEN_ANGELUS"
 
+    /// Answered on the main thread, completion handler and all: UIKit takes
+    /// the app's snapshot in that call and stops the app on any other. The
+    /// method's `async` form calls it from a background thread, so every
+    /// tap on a notification closed the app.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let content = response.notification.request.content
-        if content.categoryIdentifier == NovenaStore.category,
-            let id = content.userInfo[NovenaStore.novenaKey] as? String
-        {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { Self.open(content) }
+            completionHandler()
+        }
+    }
+
+    @MainActor
+    private static func open(_ content: UNNotificationContent) {
+        switch content.categoryIdentifier {
+        case NovenaStore.category:
+            guard let id = content.userInfo[NovenaStore.novenaKey] as? String else { return }
             let day = content.userInfo[NovenaStore.dayKey] as? Int ?? 0
-            await MainActor.run { NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day) }
+            NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day)
+        case angelusCategory:
+            PrayerBookStore.shared.angelusRequested = true
+        default:
             return
         }
-        guard content.categoryIdentifier == Self.angelusCategory else { return }
-        await MainActor.run { PrayerBookStore.shared.angelusRequested = true }
     }
 
     /// The bell rings over an open app too, with its banner
