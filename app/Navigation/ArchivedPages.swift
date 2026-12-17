@@ -22,6 +22,19 @@ enum ArchivedPages {
     /// Chapel back to the bar in Chant's place.
     static let chapel = true
 
+    /// Whether learning a chant by heart is put away (Abraham, 17 Dec
+    /// 2026: "get rid of sleep time chant and the learning part archive
+    /// it however make the back and fourth the learning logo for now"):
+    /// the chant page's Learn, the Learned tile and shelf, and Stop
+    /// Learning. `ChantPracticeView` and what `ChantShelfStore` keeps of
+    /// it stay. Set it false to bring it back, and give Take turns its
+    /// two arrows again, since the cap is Learn's.
+    static let chantLearning = true
+
+    /// Whether the chant page's sleep timer is put away (the same day).
+    /// `ChantSleepSheet` and the player's timer stay.
+    static let chantSleepTimer = true
+
     /// The archived pages. Remove a route to bring its page back.
     static let routes: Set<AppRoute> = [
         .trueDevotion,  // The Devotion in Summary (the book itself stays)

@@ -192,7 +192,7 @@ private struct ChantContextMenu: ViewModifier {
 
             // A chant under way can be put down quietly, and nothing then
             // says it was ever begun
-            if shelf.step(of: chant.id) != nil {
+            if !ArchivedPages.chantLearning, shelf.step(of: chant.id) != nil {
                 Button {
                     shelf.stopLearning(chant.id)
                 } label: {
