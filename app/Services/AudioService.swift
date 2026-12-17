@@ -53,12 +53,48 @@ final class AudioService {
     /// go when the player is put down for good, so no other flow is ever
     /// silent for it.
     var isMuted = false {
-        didSet { player?.isMuted = isMuted || SilentTesting.isOn }
+        didSet {
+            guard isMuted != oldValue else { return }
+            easeMute(to: isMuted)
+        }
+    }
+
+    /// The speaker eases the voice out and back rather than cutting it:
+    /// a voice stopped mid-word reads as a fault, one let down over a
+    /// fifth of a second as a choice. Only while it is heard; a player
+    /// paused or not yet made takes the mute at once.
+    private func easeMute(to muted: Bool) {
+        guard let player else { return }
+        let silent = SilentTesting.isOn
+        guard isPlaying, !silent else {
+            settleVolume()
+            return
+        }
+        if muted {
+            rampVolume(of: player, to: 0, over: Self.easeOutSeconds) { player in
+                player.isMuted = true
+                player.volume = 1
+            }
+        } else {
+            player.volume = 0
+            player.isMuted = false
+            rampVolume(of: player, to: 1, over: Self.easeInSeconds)
+        }
     }
 
     // MARK: - Private Properties
 
     private var player: AVPlayer?
+
+    /// The volume moving between quiet and heard (`rampVolume`): a pause
+    /// let down, a resume or an unmute brought up. One at a time; a new
+    /// one, a reset or the sleep timer's own fade calls it off.
+    private var volumeRamp: Task<Void, Never>?
+
+    /// How long the voice takes to go quiet when paused or muted by hand,
+    /// and to come back when resumed mid-prayer or unmuted
+    static let easeOutSeconds = 0.18
+    static let easeInSeconds = 0.28
 
     /// Token for the periodic time observer (must be removed on cleanup)
     private var timeObserver: Any?
@@ -987,6 +1023,7 @@ final class AudioService {
     /// `pause()` here stopped a reading a second after the reader had
     /// explicitly asked it to keep going.
     private func fadeOutAndPause() async {
+        settleVolume()
         let steps = 16
         for step in 0..<steps {
             guard !Task.isCancelled, sleepTimer != nil else {
@@ -1490,9 +1527,85 @@ final class AudioService {
             return
         }
         errorMessage = nil
+        if Self.easesIn(resumingAt: currentTime, rampRunning: volumeRamp != nil), !isMuted, !SilentTesting.isOn {
+            // Resumed in the middle of a recording: the voice comes back
+            // over a breath instead of mid-syllable at full strength. A
+            // recording begun from its start opens on its own silence.
+            if volumeRamp == nil { player.volume = 0 }
+            player.isMuted = false
+            rampVolume(of: player, to: 1, over: Self.easeInSeconds)
+        } else {
+            settleVolume()
+        }
         player.rate = Float(playbackRate)
         isPlaying = true
         updateNowPlayingPlaybackState()
+    }
+
+    /// Whether a play eases the voice in: a resume partway through a
+    /// recording, or a play that interrupts a pause still letting the
+    /// voice down
+    static func easesIn(resumingAt time: Double, rampRunning: Bool) -> Bool {
+        rampRunning || time > 0.5
+    }
+
+    /// Pauses as a person pauses: the voice let down over a fifth of a
+    /// second, then stopped. The transport says paused at once, so the
+    /// play button, the Lock Screen and the Rosary's own state change on
+    /// the tap; only the sound trails it. Near a recording's end, or with
+    /// nothing heard, it pauses at once, so the end of a track is never
+    /// reached inside the fade.
+    func pauseGently() {
+        guard let player, isPlaying, !SilentTesting.isOn, !player.isMuted,
+              duration - currentTime > 0.4
+        else {
+            pause()
+            return
+        }
+        userIntendsPlayback = false
+        activationRetryTask?.cancel()
+        pendingResumeTask?.cancel()
+        isPlaying = false
+        isBuffering = false
+        updateNowPlayingPlaybackState()
+        rampVolume(of: player, to: 0, over: Self.easeOutSeconds) { [weak self] player in
+            guard let self, self.player === player, !self.isPlaying else { return }
+            player.pause()
+            player.volume = 1
+        }
+    }
+
+    /// Calls off any ramp and puts the player where the state says: full
+    /// volume, muted only if the speaker is off. What every ramp cut
+    /// short ends on, so a mute interrupted halfway is never left heard.
+    private func settleVolume() {
+        volumeRamp?.cancel()
+        volumeRamp = nil
+        player?.volume = 1
+        player?.isMuted = isMuted || SilentTesting.isOn
+    }
+
+    /// Moves `player`'s volume to `target` over `seconds` in small steps,
+    /// then runs `then` with it. Cancelled by the next ramp, a reset or a
+    /// play that does not ease, which leave the volume where they want it.
+    private func rampVolume(
+        of player: AVPlayer,
+        to target: Float,
+        over seconds: Double,
+        then: (@MainActor (AVPlayer) -> Void)? = nil
+    ) {
+        volumeRamp?.cancel()
+        let from = player.volume
+        let steps = max(1, Int(seconds / 0.02))
+        volumeRamp = Task { @MainActor [weak self] in
+            for step in 1 ... steps {
+                try? await Task.sleep(for: .milliseconds(20))
+                if Task.isCancelled { return }
+                player.volume = from + (target - from) * Float(step) / Float(steps)
+            }
+            self?.volumeRamp = nil
+            then?(player)
+        }
     }
 
     /// Pauses playback (no-op if already paused)
@@ -1501,6 +1614,12 @@ final class AudioService {
         // A user pause outranks any resume still waiting on the session.
         activationRetryTask?.cancel()
         pendingResumeTask?.cancel()
+        if volumeRamp != nil {
+            // A gentle pause still letting the voice down is made a plain
+            // one: stopped now, the volume put back for next time
+            player?.pause()
+            settleVolume()
+        }
         guard let player, isPlaying else { return }
         player.pause()
         isPlaying = false
