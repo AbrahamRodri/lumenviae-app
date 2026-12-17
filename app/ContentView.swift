@@ -5,6 +5,7 @@
 //  Created by Abraham Rodriguez on 2/10/26.
 //
 
+import SwiftData
 import SwiftUI
 
 // MARK: - ContentView
