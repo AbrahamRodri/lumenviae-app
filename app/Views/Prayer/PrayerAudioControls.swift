@@ -316,8 +316,8 @@ struct PlaybackSpeedChoice: View {
 }
 
 /// The music beneath the Rosary said aloud (`BackgroundMusic`): No Music,
-/// Piano and Strings and Soft Pad, each a capsule as the speeds are. The
-/// choice is kept in `UserSettings` and heard at once on a Rosary playing.
+/// Piano and Strings, Soft Pad and Sleepy Head, two to a row, each a
+/// capsule as the speeds are. The choice is kept in `UserSettings` and heard at once on a Rosary playing.
 /// Shared by the Voice sheet and Settings.
 struct BackgroundMusicChoice: View {
 
@@ -326,7 +326,7 @@ struct BackgroundMusicChoice: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 6) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2), spacing: 6) {
             ForEach(BackgroundMusic.allCases) { track in
                 let selected = settings.backgroundMusic == track
                 Button {

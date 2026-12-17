@@ -13,13 +13,13 @@ import Testing
 struct BackgroundMusicTests {
 
     @Test func keepsTheRawValuesTheOtherPlatformsKeep() {
-        #expect(BackgroundMusic.allCases.map(\.rawValue) == ["none", "pianoStrings", "softPad"])
+        #expect(BackgroundMusic.allCases.map(\.rawValue) == ["none", "pianoStrings", "softPad", "sleepyHead"])
         #expect(BackgroundMusic(rawValue: "organ") == nil)
     }
 
     @Test func eachTrackIsBundledAndNoMusicIsNot() {
         #expect(BackgroundMusic.none.resource == nil)
-        for track in [BackgroundMusic.pianoStrings, .softPad] {
+        for track in [BackgroundMusic.pianoStrings, .softPad, .sleepyHead] {
             #expect(track.resource != nil)
             #expect(Bundle.main.url(forResource: track.resource, withExtension: "m4a") != nil)
         }
@@ -27,6 +27,7 @@ struct BackgroundMusicTests {
 
     @Test func theSoftPadSitsNearerTheVoiceThanThePiano() {
         #expect(BackgroundMusic.softPad.volume > BackgroundMusic.pianoStrings.volume)
+        #expect(BackgroundMusic.sleepyHead.volume == BackgroundMusic.pianoStrings.volume)
         #expect(BackgroundMusic.none.volume == 0)
     }
 
