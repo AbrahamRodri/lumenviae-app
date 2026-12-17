@@ -25,6 +25,14 @@ at all — only the net difference from the version before it.
 
 - Make the introduction a road chosen by one answer, with a few lines
   on each slide and its two buttons side by side
+- Give the app one language of touch: a light tap for keeping something
+  and for the gold button, a firmer one at the decade's last Hail Mary
+  and a new mystery, a success when a reflection is saved
+- Ease the voice in and out on pause, play and mute, and take a
+  meditation paused for a minute back to the start of its sentence
+- Let the player's controls rest while the voice prays, and wake at a touch
+- Break long titles on the player and the meditation tiles into two
+  balanced lines
 
 ## 4.5 - Unreleased
 
