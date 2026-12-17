@@ -235,6 +235,12 @@ final class UserSettings {
 
     // MARK: - The Rosary's Player
 
+    /// The music beneath the Rosary said aloud (`BackgroundMusic`), chosen
+    /// in the player's Voice sheet and in Settings; none until chosen
+    var backgroundMusic: BackgroundMusic = .none {
+        didSet { UserDefaults.standard.set(backgroundMusic.rawValue, forKey: "userSettings.backgroundMusic") }
+    }
+
     /// Whether the one-time hint that a bead of the rail takes a tap has
     /// been shown
     var hasSeenBeadTapHint: Bool = false {
@@ -702,6 +708,7 @@ final class UserSettings {
             showsOpeningPrayers = d.bool(forKey: "userSettings.showsOpeningPrayers")
         }
         declinedBeginnerRosary = d.bool(forKey: "userSettings.declinedBeginnerRosary")
+        backgroundMusic = d.string(forKey: "userSettings.backgroundMusic").flatMap(BackgroundMusic.init(rawValue:)) ?? .none
         if d.object(forKey: "userSettings.rosaryShowsWordsAndBeads") != nil {
             rosaryShowsWordsAndBeads = d.bool(forKey: "userSettings.rosaryShowsWordsAndBeads")
         }

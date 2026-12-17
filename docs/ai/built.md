@@ -41,15 +41,28 @@
   and wear `ph-book-open` (the Chapel's tile included); the things written in it stay reflections.
 - **33-day Consecration** — feast-day selection, per-day scripture and reading,
   bilingual prayers, journal prompts, and a completion rite. The tab's day page
-  (`ConsecrationDayOverviewView`) is a column of gold-hairline cards. **Your
+  (`ConsecrationDayOverviewView`) opens on the period's painting from the
+  top of the glass, dissolving into the page, with nothing standing on it:
+  under it the day's badge, the day's title and the one gold act. It was
+  the home screen's arch with six lines piled over the figures (the
+  period's line and a ruled feast label and date among them), which
+  Abraham asked to be rid of (16 and 17 Dec 2026: "how all the text
+  stacked on each other", "letting go of the world get rid of"); he kept
+  the cards, having turned down a barer page ("i like what we have just
+  need visual polish"). Then a column of gold-hairline cards, evenly
+  spaced: the prayers under one slim language track, the reading as four
+  whole lines with Read in Full and the page dots on one row, the
+  reflection, the journey (the feast and its date on one line at its
+  foot) and the book. **Your
   journey** is one of them: the road of the five periods across the top,
   each segment as long as its days (the day of consecration given the
   width of three) with the days kept filled in gold and today's period
-  marked beneath, then one period at a time — its name, its title, "Days
-  13–19 · 3 of 7 prayed", and its days seven to a row. It opens on the
+  marked beneath, then one period at a time — its name, its title, its span ("Days
+  13–19", with no count of days prayed: Abraham, 17 Dec 2026, "in your
+  journey get rid of 11 of 12 days prayed"), and its days seven to a row. It opens on the
   period of the day being read; the others are a tap away on the road or
   the arrows beside the name. It replaced five stacked rows on the bare
-  page, which crowded it. **The book behind this consecration** is Montfort's
+  page, which crowded it. **The book** (the card was headed "The book behind this consecration", which wrapped) is Montfort's
   own cloth (`BookCover` with `LibraryCatalog.trueDevotionDisplay`, the
   ribbon once reading is under way), its title and author, and OPEN THE
   BOOK / CONTINUE READING — never a percentage read, and never a Bible

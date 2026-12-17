@@ -88,6 +88,9 @@ struct ConsecrationTabView: View {
         .environment(viewModel)
         .onAppear {
             viewModel.setModelContext(modelContext)
+            #if DEBUG
+            viewModel.debugApplyLaunchState()
+            #endif
             viewModel.loadProgress()
         }
         .onChange(of: hidesTabBar) { _, hides in
