@@ -1,0 +1,366 @@
+[
+ {
+  "id": "fin-01",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-01.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-02",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-02.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-03",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-03.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-04",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-04.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-05",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-05.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-06",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-06.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-07",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-07.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-08",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-08.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-09",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-09.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-10",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-10.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-11",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-11.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-12",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-12.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-13",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-13.jpg",
+  "split": "train"
+ },
+ {
+  "id": "fin-14",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The page shown when a Rosary has just been finished, in the prayer app.",
+  "picture": "cases/fin-14.jpg",
+  "split": "train"
+ },
+ {
+  "id": "chant-01",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "The page of one chant in the prayer app, before it is played.",
+  "picture": "cases/chant-01.jpg",
+  "split": "test"
+ },
+ {
+  "id": "chant-02",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "The page of one chant in the prayer app, while it is being sung.",
+  "picture": "cases/chant-02.jpg",
+  "split": "test"
+ },
+ {
+  "id": "store-01",
+  "area": "store",
+  "thread": "store-shots",
+  "brief": "An App Store screenshot about the saints' meditations.",
+  "picture": "cases/store-01.jpg",
+  "split": "test"
+ },
+ {
+  "id": "store-02",
+  "area": "store",
+  "thread": "store-shots",
+  "brief": "An App Store screenshot about the Rosary sung in chant.",
+  "picture": "cases/store-02.jpg",
+  "split": "test"
+ },
+ {
+  "id": "store-03",
+  "area": "store",
+  "thread": "hero",
+  "brief": "The first App Store screenshot, the hero.",
+  "picture": "cases/store-03.jpg",
+  "split": "train"
+ },
+ {
+  "id": "store-04",
+  "area": "store",
+  "thread": "hero",
+  "brief": "The first App Store screenshot, the hero.",
+  "picture": "cases/store-04.jpg",
+  "split": "train"
+ },
+ {
+  "id": "store-05",
+  "area": "store",
+  "thread": "hero",
+  "brief": "The first App Store screenshot, the hero.",
+  "picture": "cases/store-05.jpg",
+  "split": "train"
+ },
+ {
+  "id": "load-01",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A shelf of meditation sets in the prayer app, in the moment before its pictures have arrived.",
+  "picture": "cases/load-01.jpg",
+  "split": "train"
+ },
+ {
+  "id": "load-02",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A shelf of meditation sets in the prayer app, in the moment before its pictures have arrived.",
+  "picture": "cases/load-02.jpg",
+  "split": "train"
+ },
+ {
+  "id": "word-01",
+  "area": "app",
+  "thread": "stillness",
+  "brief": "How a Rosary said aloud begins after the person taps Pray.",
+  "A": "The page opens with a line of invitation, 'Let us begin', and a Begin button. The voice starts when it is tapped.",
+  "B": "The page opens dark, the painting comes up, and the voice waits about three seconds before its first word. Nothing to tap or read.",
+  "split": "test"
+ },
+ {
+  "id": "word-02",
+  "area": "app",
+  "thread": "stillness",
+  "brief": "A playlist of several prayers said aloud one after another. Where the quiet opening goes.",
+  "A": "The quiet opening happens before every prayer in the playlist, so each one begins the same way.",
+  "B": "The quiet opening happens once, before the first prayer. The prayers after it follow with a short breath between them.",
+  "split": "test"
+ },
+ {
+  "id": "word-03",
+  "area": "app",
+  "thread": "chant-lists",
+  "brief": "A card for a Latin chant in a library of chants.",
+  "A": "The card shows the chant's Latin name alone.",
+  "B": "The card shows the chant's Latin name, with its English meaning as a second line under it.",
+  "split": "test"
+ },
+ {
+  "id": "word-04",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A tile for a meditation set on a shelf: a painting with the set's name over it.",
+  "A": "Under the name the tile shows nothing more.",
+  "B": "Under the name the tile lists the set's kinds in small capitals, such as REFLECTIONS and SAINTS.",
+  "split": "train"
+ },
+ {
+  "id": "word-05",
+  "area": "app",
+  "thread": "loading",
+  "brief": "A filter tray opens when the funnel beside a section heading is tapped.",
+  "A": "The tray unfolds downward from the heading it belongs to.",
+  "B": "The tray fades in at its place below the heading.",
+  "split": "train"
+ },
+ {
+  "id": "word-06",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "Where the singers' credit and licence go on the page of one chant.",
+  "A": "Not on the page. The licence is a row in the page's more menu, and the credit is in Sources and Credits.",
+  "B": "At the foot of the page, as two small lines under the player's controls, reached by scrolling.",
+  "split": "test"
+ },
+ {
+  "id": "word-07",
+  "area": "app",
+  "thread": "chant-player",
+  "brief": "How Learn (practise this chant by heart) is offered on a chant's page.",
+  "A": "As a labelled card under the player, 'Learn this chant by heart', with a line of explanation.",
+  "B": "As one more small glyph in the row of player tools, beside repeat and speed.",
+  "split": "test"
+ },
+ {
+  "id": "word-08",
+  "area": "app",
+  "thread": "my-prayers",
+  "brief": "Making a new playlist of prayers.",
+  "A": "A sheet asks for a name, then a second sheet picks the prayers with Done, then Save. Later changes go through an Edit sheet.",
+  "B": "One small dialog asks for a name and the playlist exists at once. Its page is then changed where it stands: rename, picture, drag to reorder, swipe to remove, Add Prayers where each tap adds at once.",
+  "split": "test"
+ },
+ {
+  "id": "word-09",
+  "area": "store",
+  "thread": "video",
+  "brief": "A video for the top of the app's store page.",
+  "A": "A clean screen recording of someone using the app from Home through a prayer.",
+  "B": "A composed cinematic piece: the title, the mysteries dealt out as cards, the saints, a prayer said aloud with beads lighting, the chant score.",
+  "split": "test"
+ },
+ {
+  "id": "word-10",
+  "area": "store",
+  "thread": "video",
+  "brief": "Giving a painting some motion for a banner.",
+  "A": "An AI model animates the painting, so that figures, cloth and clouds move a little.",
+  "B": "A slow push-in on the painting with light rising, made by hand so nothing in the picture itself changes.",
+  "split": "test"
+ },
+ {
+  "id": "word-11",
+  "area": "store",
+  "thread": "creative-assets",
+  "brief": "Three store images of different shapes (wide header, 3:2 search card, large universal image).",
+  "A": "One layout used on all three: the same painting, the same parts in the same places, scaled to each shape.",
+  "B": "A layout composed afresh for each shape, so each makes the best use of its own proportions.",
+  "split": "train"
+ },
+ {
+  "id": "word-12",
+  "area": "store",
+  "thread": "hero",
+  "brief": "A store image shows a row of five author portraits under the headline.",
+  "A": "The portraits stand with their names and no heading over the row.",
+  "B": "A small heading over the row says FROM THE SAINTS AND THEOLOGIANS.",
+  "split": "train"
+ },
+ {
+  "id": "word-13",
+  "area": "store",
+  "thread": "hero",
+  "brief": "The phone drawn in store images.",
+  "A": "A stylised thin dark phone outlined with a gold hairline, to match the app's gold.",
+  "B": "A realistic phone with a titanium rim.",
+  "split": "train"
+ },
+ {
+  "id": "word-14",
+  "area": "app",
+  "thread": "pray-along",
+  "brief": "A prayer can be read in silence or heard aloud. How the person chooses.",
+  "A": "A small Silent | Audio switch sits in the page's head. The page starts silent.",
+  "B": "The first time, the page asks 'How would you like to pray?' with two large choices, and remembers the answer.",
+  "split": "test"
+ },
+ {
+  "id": "word-15",
+  "area": "app",
+  "thread": "pray-along",
+  "brief": "A prayer's page with a painting.",
+  "A": "The painting is a framed plate at the top of the page, and the words begin beneath it.",
+  "B": "The painting is held still behind the whole page under a soft veil with no edge, and the words stand over it.",
+  "split": "test"
+ },
+ {
+  "id": "word-16",
+  "area": "app",
+  "thread": "credits",
+  "brief": "A quote by Fulton J. Sheen closes the Home page. Where his credit goes.",
+  "A": "His name under the quote, and under that the publisher's credit line in small type.",
+  "B": "His name under the quote; the publisher's credit line only on the Sources and Credits page.",
+  "split": "test"
+ },
+ {
+  "id": "word-17",
+  "area": "app",
+  "thread": "simple-rosary",
+  "brief": "Before a Rosary begins, what the person is asked.",
+  "A": "Two choices above PRAY: Audio (meditation only or whole Rosary) and Counting (on the screen or on my own rosary).",
+  "B": "Nothing. Every Rosary is said aloud with the beads on screen, tappable but never required. One PRAY button.",
+  "split": "test"
+ },
+ {
+  "id": "word-18",
+  "area": "app",
+  "thread": "simple-rosary",
+  "brief": "A Rosary said aloud with no meditation read between the prayers. How it is offered among the ways to pray.",
+  "A": "As its own feature, The Audio Rosary, with its own entry on Home.",
+  "B": "As a row named No Meditation on the same choice page as the meditations.",
+  "split": "test"
+ },
+ {
+  "id": "word-19",
+  "area": "app",
+  "thread": "finish",
+  "brief": "Where Done and Write a Reflection stand on the page after a finished Rosary.",
+  "A": "Both are present from the first frame: a gold Done pill, and Write a Reflection as a small line under it.",
+  "B": "They fade in after the page's opening animation ends, about two seconds in, so the moment is not crowded.",
+  "split": "train"
+ },
+ {
+  "id": "word-20",
+  "area": "app",
+  "thread": "finish",
+  "brief": "The saint's quote on the page after a finished Rosary.",
+  "A": "The quote stands on the page with its author under it and nothing drawn round it.",
+  "B": "The quote sits in a rounded card with a hairline border and a large quotation mark above it.",
+  "split": "train"
+ }
+]

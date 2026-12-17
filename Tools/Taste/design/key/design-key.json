@@ -1,0 +1,174 @@
+{
+ "fin-01": {
+  "chosen": "B",
+  "source": "finish-page: 'not say amen'"
+ },
+ "fin-02": {
+  "chosen": "B",
+  "source": "finish-page: reflection small, exit easy and always there"
+ },
+ "fin-03": {
+  "chosen": "A",
+  "source": "finish-page: 'don't like the cross use logo and done button look nicer'"
+ },
+ "fin-04": {
+  "chosen": "A",
+  "source": "finish-page: ring of beads with Rosary Complete rejected"
+ },
+ "fin-05": {
+  "chosen": "A",
+  "source": "finish-page: no check"
+ },
+ "fin-06": {
+  "chosen": "B",
+  "source": "finish-page: Go in Peace rejected"
+ },
+ "fin-07": {
+  "chosen": "B",
+  "source": "finish-page: ticked list rejected"
+ },
+ "fin-08": {
+  "chosen": "A",
+  "source": "finish-page: painting full screen rejected"
+ },
+ "fin-09": {
+  "chosen": "B",
+  "source": "finish-page: streak as a big number rejected"
+ },
+ "fin-10": {
+  "chosen": "A",
+  "source": "finish-page: stamped seal rejected"
+ },
+ "fin-11": {
+  "chosen": "B",
+  "source": "finish-page: whole rosary lighting up rejected"
+ },
+ "fin-12": {
+  "chosen": "A",
+  "source": "finish-page: Deo gratias rejected"
+ },
+ "fin-13": {
+  "chosen": "B",
+  "source": "finish-page: the page it replaced"
+ },
+ "fin-14": {
+  "chosen": "A",
+  "source": "finish-page: first proposal, replaced"
+ },
+ "chant-01": {
+  "chosen": "B",
+  "source": "chant-player: one screen, no credits, Learn as a glyph"
+ },
+ "chant-02": {
+  "chosen": "A",
+  "source": "chant-player: 'no highlighting', follow only, nothing lit"
+ },
+ "store-01": {
+  "chosen": "B",
+  "source": "store-art: vellum leaf 'weird'"
+ },
+ "store-02": {
+  "chosen": "A",
+  "source": "store-art: rosary loop round the phone 'odd'"
+ },
+ "store-03": {
+  "chosen": "B",
+  "source": "store-art: line rays 'cheesy'"
+ },
+ "store-04": {
+  "chosen": "B",
+  "source": "store-art: plain phone on a painting is not enough"
+ },
+ "store-05": {
+  "chosen": "B",
+  "source": "store-art: hero decided with no phone, card fan and five authors"
+ },
+ "load-01": {
+  "chosen": "A",
+  "source": "loading-states: the card there already, loading empty"
+ },
+ "load-02": {
+  "chosen": "B",
+  "source": "loading-states: no stand-in painting"
+ },
+ "word-01": {
+  "chosen": "B",
+  "source": "stillness: 'lets start with just the stillness before'"
+ },
+ "word-02": {
+  "chosen": "B",
+  "source": "stillness: 'Stillness once, at the start'"
+ },
+ "word-03": {
+  "chosen": "A",
+  "source": "prayers-chants: 'i also don't need for example the sub line just have it be latin names first'"
+ },
+ "word-04": {
+  "chosen": "A",
+  "source": "loading-states: 'lets not show the reflections , saints , inside the scene under the title'"
+ },
+ "word-05": {
+  "chosen": "A",
+  "source": "loading-states: the tray should unfold from the heading, not come from nowhere"
+ },
+ "word-06": {
+  "chosen": "A",
+  "source": "chant-player: 'should not need to scroll rid of the credits'"
+ },
+ "word-07": {
+  "chosen": "B",
+  "source": "chant-player: 'the learn should be simple icon'"
+ },
+ "word-08": {
+  "chosen": "B",
+  "source": "my-prayers: 'easier more streamline'; chose 'Build all four'"
+ },
+ "word-09": {
+  "chosen": "B",
+  "source": "store-art: screen recordings 'stale'; wants a cinematic overview"
+ },
+ "word-10": {
+  "chosen": "B",
+  "source": "elevenlabs-visuals: AI-animated paintings rejected; hand-made motion accepted"
+ },
+ "word-11": {
+  "chosen": "A",
+  "source": "store-art: assets must be ONE identical layout on all three sizes"
+ },
+ "word-12": {
+  "chosen": "A",
+  "source": "store-art: 'show don't tell' (no label line)"
+ },
+ "word-13": {
+  "chosen": "B",
+  "source": "store-art: phone looked odd; redrawn realistic, no gold outline"
+ },
+ "word-14": {
+  "chosen": "A",
+  "source": "android CLAUDE.md: SilentAudioSwitch, Abraham's pick of 16 Nov; no first-time question"
+ },
+ "word-15": {
+  "chosen": "B",
+  "source": "android CLAUDE.md: painting held still behind a veil with no edge (Abraham, 16 Nov)"
+ },
+ "word-16": {
+  "chosen": "B",
+  "source": "'keep it credit in the credit menu only' (5 Nov)"
+ },
+ "word-17": {
+  "chosen": "B",
+  "source": "'Yes, only Rosary': the simple Rosary"
+ },
+ "word-18": {
+  "chosen": "B",
+  "source": "'audio rosary should just be say no meditation on the select screen'"
+ },
+ "word-19": {
+  "chosen": "A",
+  "source": "finish-page: exit 'needs be be easy and always there'"
+ },
+ "word-20": {
+  "chosen": "A",
+  "source": "finish-page: quote with no box"
+ }
+}
