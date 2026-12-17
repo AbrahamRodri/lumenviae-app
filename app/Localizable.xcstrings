@@ -1026,23 +1026,6 @@
         }
       }
     },
-    "%@ · %lld of %lld prayed" : {
-      "comment" : "Consecration, Your journey card: a period's span and how many of its days are prayed, like Days 13–19 · 3 of 7 prayed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$lld of %3$lld prayed"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$lld de %3$lld rezados"
-          }
-        }
-      }
-    },
     "%@ · %lld of 10" : {
       "comment" : "Guided Rosary: where on the rosary the fingers are: the mystery's name, then which of the decade's ten Hail Marys, like The Annunciation · 3 of 10",
       "localizations" : {
@@ -11303,39 +11286,6 @@
         }
       }
     },
-    "Gold on Our Lady's blue" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el azul de Nuestra Señora"
-          }
-        }
-      }
-    },
-    "Gold on the night sky" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el cielo nocturno"
-          }
-        }
-      }
-    },
-    "Gold on the violet of the Passion" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el morado de la Pasión"
-          }
-        }
-      }
-    },
     "Gospel" : {
       "comment" : "A kind of meditation: the Gospel passage of the mystery\nThe Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -12582,17 +12532,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incensación"
-          }
-        }
-      }
-    },
-    "Ink and gold on the page of an old book" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinta y oro sobre la página de un libro antiguo"
           }
         }
       }
@@ -14131,7 +14070,7 @@
       }
     },
     "Marian Blue" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14472,7 +14411,7 @@
       }
     },
     "Midnight" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17056,7 +16995,7 @@
       }
     },
     "Our Lady" : {
-      "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; hymns to Our Lady\nImage picker: the heading over a group of paintings of the Virgin Mary",
+      "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; hymns to Our Lady\nImage picker: the heading over a group of paintings of the Virgin Mary\nSettings, App Icon: the name of an icon",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17398,7 +17337,7 @@
       }
     },
     "Painting" : {
-      "comment" : "Settings, App Icon: the name of an icon",
+      "comment" : "My Prayers, picture picker: VoiceOver's name for a painting to choose",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21755,6 +21694,17 @@
         }
       }
     },
+    "Sleepy Head" : {
+      "comment" : "Background music choice: the title of a slow lofi piece by Tsorthan Grove",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleepy Head"
+          }
+        }
+      }
+    },
     "Slower" : {
       "comment" : "Chant practice settings, Speed: three quarters of the pace, for learning",
       "localizations" : {
@@ -21919,7 +21869,7 @@
       }
     },
     "Sorrowful" : {
-      "comment" : "Settings, App Icon: the name of an icon\nShort name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
+      "comment" : "Short name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24627,13 +24577,13 @@
         }
       }
     },
-    "The book behind this consecration" : {
-      "comment" : "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary",
+    "The book" : {
+      "comment" : "Consecration day overview: heading of the card opening Montfort's book True Devotion to Mary; shown in capitals",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El libro detrás de esta consagración"
+            "value" : "El libro"
           }
         }
       }
@@ -27352,17 +27302,6 @@
         }
       }
     },
-    "Vellum" : {
-      "comment" : "Settings, App Icon: the name of an icon",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pergamino"
-          }
-        }
-      }
-    },
     "Verbum Gloriae's website" : {
       "localizations" : {
         "es" : {
@@ -28390,17 +28329,6 @@
         }
       }
     },
-    "YOUR CONSECRATION DAY HAS PASSED" : {
-      "comment" : "Consecration day overview: small capitals over the feast's date once the feast has gone by",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TU DÍA DE CONSAGRACIÓN YA PASÓ"
-          }
-        }
-      }
-    },
     "YOUR PLACE IS KEPT" : {
       "localizations" : {
         "es" : {
@@ -28885,6 +28813,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu día de consagración"
+          }
+        }
+      }
+    },
+    "Your consecration day has passed" : {
+      "comment" : "Consecration day overview, foot of the journey card: said before the feast's date once the feast has gone by",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu día de consagración ya pasó"
           }
         }
       }
@@ -31306,6 +31245,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otras melodías"
+          }
+        }
+      }
+    },
+    "Nativity" : {
+      "comment" : "Settings, App Icon: the name of an icon",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natividad"
+          }
+        }
+      }
+    },
+    "The arch and star over the Nativity" : {
+      "comment" : "Settings, App Icon: what the icon looks like",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El arco y la estrella sobre la Natividad"
           }
         }
       }

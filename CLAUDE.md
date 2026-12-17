@@ -216,6 +216,11 @@ the App Store screenshots use (`Tools/AppStore/screenshots`).
 opens the one search, and `SIMCTL_CHILD_LUMEN_VIAE_SEARCH=<words>` types
 words into it with the keyboard up: a simulator tap cannot type into the
 search field, so walks of search use these.
+With the tab set to `consecration`,
+`SIMCTL_CHILD_LUMEN_VIAE_CONSECRATION` opens it on `day:<n>` (the days
+before it prayed), `scheduled` (waiting for its Day 1) or `none` (the
+introduction), replacing any consecration in that simulator
+(`ConsecrationViewModel.debugApplyLaunchState`).
 
 **Testing is silent** (Abraham, 15 Nov 2026: "are you able to do testing
 without audio from now on so I dont hear it"). Launch every debug run,
