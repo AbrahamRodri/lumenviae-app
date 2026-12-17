@@ -314,6 +314,9 @@ struct JournalEntryEditorView: View {
         }
 
         try? modelContext.save()
+        // The editor is gone a moment later, so the touch is given now:
+        // a reflection kept is the one act on this page worth feeling
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
 }

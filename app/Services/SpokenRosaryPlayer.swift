@@ -200,6 +200,10 @@ final class SpokenRosaryPlayer {
     /// beginning
     private var restartOnResume = false
 
+    /// When the voice was last paused by hand, for a meditation taken up
+    /// again at its sentence after a long pause (`TimedLine.resumeTime`)
+    private var pausedAt: Date?
+
     /// Whether the voice will be saying the Rosary once its recordings
     /// are in hand: true from a start that plays, through the fetch
     private var playsWhenReady = true
@@ -497,8 +501,10 @@ final class SpokenRosaryPlayer {
         }
         // Always, even with nothing sounding: the transport's own idea
         // that playback is wanted must go too, or an interruption ending
-        // later brings a voice back over a Rosary paused here
-        audio.pause()
+        // later brings a voice back over a Rosary paused here. Let down
+        // rather than cut, as a person pausing would
+        audio.pauseGently()
+        pausedAt = Date()
         letAppSleep()
     }
 
@@ -506,6 +512,7 @@ final class SpokenRosaryPlayer {
     @MainActor
     func resume() {
         guard phase == .running, !isFetching else { return }
+        defer { pausedAt = nil }
         if let left = holdPausedRemaining {
             hold(for: left)
         } else if restartOnResume {
@@ -515,6 +522,13 @@ final class SpokenRosaryPlayer {
             heldInPause = false
             advance(after: 0)
         } else if ownsPlayer {
+            // A meditation left for a minute or more is taken up at the
+            // start of its sentence
+            if let pausedAt, currentSegment?.kind == .meditation,
+               let time = currentTimings?.resumeTime(
+                   pausedAt: audio.currentTime, for: Date().timeIntervalSince(pausedAt)) {
+                audio.seek(to: time)
+            }
             audio.play()
         } else {
             // The recording was taken from under the Rosary while it

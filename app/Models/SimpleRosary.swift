@@ -39,6 +39,21 @@ extension Array where Element == TimedLine {
         guard let first = first, time >= first.start else { return nil }
         return lastIndex { $0.start <= time }
     }
+
+    /// Where a meditation paused at `time` for `paused` seconds takes up
+    /// again: after a minute or more, at the start of the line it stopped
+    /// in, so the reader hears a whole sentence and not its tail; after a
+    /// shorter pause, where it stopped. Nil when it should simply go on.
+    func resumeTime(pausedAt time: Double, for paused: TimeInterval) -> Double? {
+        guard paused >= TimedLine.rewindsAfter, let index = lineIndex(at: time) else { return nil }
+        let start = self[index].start
+        return time - start > 0.5 ? start : nil
+    }
+}
+
+extension TimedLine {
+    /// The pause after which a meditation takes up at its line's start
+    static let rewindsAfter: TimeInterval = 60
 }
 
 // MARK: - RosaryStop

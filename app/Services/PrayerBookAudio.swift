@@ -195,7 +195,7 @@ final class PrayAlongVoice {
 
     func pause() {
         guard ownsPlayer else { return }
-        AudioService.shared.pause()
+        AudioService.shared.pauseGently()
     }
 
     func resume() {

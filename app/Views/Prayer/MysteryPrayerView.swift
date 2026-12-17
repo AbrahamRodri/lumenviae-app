@@ -49,6 +49,8 @@ struct MysteryPrayerView: View {
 
     /// True while a tap on the artwork has cleared the chrome
     @State private var chromeHidden = false
+    /// The controls stepped back while the voice prays (`ChromeRest`)
+    @State private var chromeResting = false
 
     /// Which way the hand last moved, so the words arrive from the side
     /// the string came from: down the string for the next bead, up it
@@ -206,10 +208,7 @@ struct MysteryPrayerView: View {
         // the app's quietest screen. The decade turning lands heavier
         // than a bead; a bead is the lightest tick there is.
         .sensoryFeedback(trigger: viewModel.beadPosition) { old, new in
-            if new.mystery != old.mystery {
-                return .impact(weight: .medium)
-            }
-            return .selection
+            RosaryTouch.feedback(from: old, to: new, hailMarys: viewModel.strand.hailMarys)
         }
         .task(id: viewModel.currentMysteryIndex) {
             saveResumePosition()
@@ -857,6 +856,7 @@ extension MysteryPrayerView {
 
                 oneRosaryFoot
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
+                    .resting(chromeResting)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // A prayer that would stand whole with a little more room is
@@ -884,6 +884,7 @@ extension MysteryPrayerView {
                     }
                 }
                 .padding(.top, 12)
+                .resting(chromeResting)
             }
             .oneRosaryRail(
                 rail,
@@ -904,6 +905,10 @@ extension MysteryPrayerView {
             }
             .opacity(chromeHidden ? 0 : 1)
             .allowsHitTesting(!chromeHidden)
+            .restsChrome(
+                playing: viewModel.isPlaying && viewModel.isPrayingAloud,
+                covered: activeSheet != nil || simpleReaderOpen || chromeHidden,
+                resting: $chromeResting)
             // The stillness as the Rosary opens: the painting first, then
             // the words and the controls, the voice after (`Stillness`)
             .risesFromStillness(.page)
