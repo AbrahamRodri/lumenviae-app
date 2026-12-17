@@ -174,6 +174,19 @@
   `SpokenRosaryPlayer.start`, whose `isStill` counts as playing and holds
   on a pause). The recordings are fetched during it. Only the first start
   of a page has it: a voice changed or a retry speaks at once.
+
+  The music beneath (Abraham, 16 Dec 2026: "piano and strings 20db and
+  soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,
+  `softPad`, kept as `UserSettings.backgroundMusic`, off by default) is
+  chosen in the player's Playback sheet (`BackgroundMusicChoice`) and in
+  Settings' Prayer Experience (`BackgroundMusicRow`). Two of Kevin
+  MacLeod's tracks (CC BY 4.0, credited in Sources & Credits), bundled as
+  loops (`music_*.m4a`, -16 LUFS, a 6 s crossfade baked in), so they play
+  offline. `BackgroundMusicPlayer` (an `AVPlayerLooper`) follows
+  `SpokenRosaryPlayer.musicCue`: in while the voice plays (3 s), out on a
+  pause or a mute (0.6 s), and 4 s out after the last Amen. Never ducked
+  under the voice; always 1x; never on the text version or the pray-along
+  pages. The same raw values are used on Android and the web.
 - **Audio** — narration for meditations, and chant from the Chant
   Library (below).
 
