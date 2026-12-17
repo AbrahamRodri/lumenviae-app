@@ -28245,6 +28245,17 @@
         }
       }
     },
+    "Your iPhone adds this Rosary to your Prayer Record when it is near." : {
+      "comment" : "Apple Watch: after a finished Rosary; Prayer Record is the iPhone page that lists them",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone añade este Rosario a tu Registro de oración cuando está cerca."
+          }
+        }
+      }
+    },
     "YOUR PLACE IS KEPT" : {
       "localizations" : {
         "es" : {

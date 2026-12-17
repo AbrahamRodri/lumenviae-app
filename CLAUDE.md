@@ -81,6 +81,7 @@ there, not here: this file loads into every session, so keep it near 15 KB.
 | `docs/ai/tabs.md` | Home, the tab bar, the Pray button, Explore, or how a page is reached |
 | `docs/ai/chapel.md` | The Chapel (archived, but its code is kept) |
 | `docs/ai/settings.md` | Settings, About, feedback |
+| `docs/ai/watch.md` | The Apple Watch app (built, not shipped), and any file it shares with the phone |
 | `docs/ai/icloud.md` | Keeping prayer the same on two iPhones, the iCloud entitlements, anything saved that should follow the reader |
 | `docs/ai/architecture.md` | Any new file, or to find where something lives: the source tree with a line on each part |
 | `docs/ai/built-prayer.md` | The Rosary's player, its audio, the Scriptural and Audio Rosaries |
