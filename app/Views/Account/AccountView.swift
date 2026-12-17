@@ -530,7 +530,6 @@ struct AppIconPickerRows: View {
 
     private func select(_ option: IconOption) {
         guard selection != option.alternateName else { return }
-        let previous = selection
 
         withAnimation(Motion.settle) {
             selection = option.alternateName
@@ -538,8 +537,12 @@ struct AppIconPickerRows: View {
 
         UIApplication.shared.setAlternateIconName(option.alternateName) { error in
             if error != nil {
+                // The tick follows the icon the phone really shows: iOS
+                // can report an error after it has changed the icon
                 DispatchQueue.main.async {
-                    withAnimation(Motion.settle) { selection = previous }
+                    withAnimation(Motion.settle) {
+                        selection = UIApplication.shared.alternateIconName
+                    }
                 }
             }
         }
