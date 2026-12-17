@@ -1231,7 +1231,7 @@ struct OneRosaryPlayDisc: View, Equatable {
             }
             .contentShape(Circle())
         }
-        .buttonStyle(GoldCTAButtonStyle(touches: false))
+        .buttonStyle(GoldCTAButtonStyle())
         .disabled(!isEnabled || isLoading)
         .opacity(isEnabled ? 1 : 0.4)
         .animation(Motion.crossfade, value: glyph)
@@ -1447,7 +1447,7 @@ struct OneRosaryUtilityRow: View {
                         .frame(minWidth: 72, minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(GoldCTAButtonStyle(touches: false))
+                .buttonStyle(GoldCTAButtonStyle())
                 .accessibilityLabel(item.label)
     }
 

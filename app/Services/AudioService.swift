@@ -1368,6 +1368,12 @@ final class AudioService {
             nowPlayingAlbum = album ?? nowPlayingAlbum
             nowPlayingQueueIndex = queueIndex ?? nowPlayingQueueIndex
             nowPlayingQueueCount = queueCount ?? nowPlayingQueueCount
+            // An end held under a gentle pause belongs to the last hearing
+            // of this track, not this one: it starts again from the top
+            if endedWhileLettingDown {
+                endedWhileLettingDown = false
+                seek(to: 0)
+            }
             // The same track handed over again with a place to resume
             // from still has to go there. This branch never touches the
             // transport, so without the seek a resume into the track
@@ -1535,23 +1541,37 @@ final class AudioService {
             rewindOnResume = false
             rewindAfterInterruption()
         }
+        // A play over a pause still letting the voice down takes it back:
+        // the fade is called off before the session is asked, so a retry
+        // that plays later is never paused by the fade's end
+        let wasLettingDown = gentlePausePending
+        if wasLettingDown {
+            gentlePausePending = false
+            volumeRamp?.cancel()
+            volumeRamp = nil
+        }
         guard reactivateSessionIfNeeded() else {
             // Don't claim a playing state the session never granted, but do
             // keep trying in the background — this is usually a phone call
             // still letting go, and it resolves within a second.
+            if wasLettingDown {
+                // The fade was called off: the pause it owed is made now
+                player.pause()
+                player.volume = 1
+            }
             isPlaying = false
             retryActivationThenPlay()
             updateNowPlayingPlaybackState()
             return
         }
         errorMessage = nil
-        // A play over a pause still letting the voice down takes it back up
-        gentlePausePending = false
-        if Self.easesIn(resumingAt: currentTime, rampRunning: volumeRamp != nil), !isMuted, !SilentTesting.isOn {
+        if Self.easesIn(resumingAt: currentTime, rampRunning: wasLettingDown || volumeRamp != nil),
+           !isMuted, !SilentTesting.isOn {
             // Resumed in the middle of a recording: the voice comes back
             // over a breath instead of mid-syllable at full strength. A
             // recording begun from its start opens on its own silence.
-            if volumeRamp == nil { player.volume = 0 }
+            // (from where a fade let it down to, when one was called off)
+            if volumeRamp == nil, !wasLettingDown { player.volume = 0 }
             player.isMuted = false
             rampVolume(of: player, to: 1, over: Self.easeInSeconds)
         } else {

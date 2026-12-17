@@ -1228,7 +1228,7 @@ struct PrayerHeaderButton: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Circle())
         }
-        .buttonStyle(GoldCTAButtonStyle(touches: false))
+        .buttonStyle(GoldCTAButtonStyle())
         .accessibilityLabel(label)
     }
 }
