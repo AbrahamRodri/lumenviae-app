@@ -11286,39 +11286,6 @@
         }
       }
     },
-    "Gold on Our Lady's blue" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el azul de Nuestra Señora"
-          }
-        }
-      }
-    },
-    "Gold on the night sky" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el cielo nocturno"
-          }
-        }
-      }
-    },
-    "Gold on the violet of the Passion" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oro sobre el morado de la Pasión"
-          }
-        }
-      }
-    },
     "Gospel" : {
       "comment" : "A kind of meditation: the Gospel passage of the mystery\nThe Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -12565,17 +12532,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incensación"
-          }
-        }
-      }
-    },
-    "Ink and gold on the page of an old book" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinta y oro sobre la página de un libro antiguo"
           }
         }
       }
@@ -14114,7 +14070,7 @@
       }
     },
     "Marian Blue" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14455,7 +14411,7 @@
       }
     },
     "Midnight" : {
-      "comment" : "Settings, App Icon: the name of an icon\nSettings, Appearance: the name of a color theme",
+      "comment" : "Settings, Appearance: the name of a color theme",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17039,7 +16995,7 @@
       }
     },
     "Our Lady" : {
-      "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; hymns to Our Lady\nImage picker: the heading over a group of paintings of the Virgin Mary",
+      "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; hymns to Our Lady\nImage picker: the heading over a group of paintings of the Virgin Mary\nSettings, App Icon: the name of an icon",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17381,7 +17337,7 @@
       }
     },
     "Painting" : {
-      "comment" : "Settings, App Icon: the name of an icon",
+      "comment" : "My Prayers, picture picker: VoiceOver's name for a painting to choose",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21902,7 +21858,7 @@
       }
     },
     "Sorrowful" : {
-      "comment" : "Settings, App Icon: the name of an icon\nShort name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
+      "comment" : "Short name of a set of mysteries, on cards and rows (Joyful, Sorrowful, Glorious, Luminous, Seven Sorrows)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27335,17 +27291,6 @@
         }
       }
     },
-    "Vellum" : {
-      "comment" : "Settings, App Icon: the name of an icon",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pergamino"
-          }
-        }
-      }
-    },
     "Verbum Gloriae's website" : {
       "localizations" : {
         "es" : {
@@ -31289,6 +31234,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otras melodías"
+          }
+        }
+      }
+    },
+    "Nativity" : {
+      "comment" : "Settings, App Icon: the name of an icon",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natividad"
+          }
+        }
+      }
+    },
+    "The arch and star over the Nativity" : {
+      "comment" : "Settings, App Icon: what the icon looks like",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El arco y la estrella sobre la Natividad"
           }
         }
       }

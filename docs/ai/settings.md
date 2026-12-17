@@ -17,11 +17,13 @@ outlined sections with
 glyph-led kickers (`AccountSection` — no filled card surfaces, same as
 the page they serve):
 
-- **Appearance** — theme (re-themes live). An **App Icon** section (the
-  primary, the painting, and four alternates: Marian Blue, Midnight,
-  Sorrowful, Vellum) is built but switched off
-  (`AppIconPickerRows.isEnabled = false`), and `appApp` puts any
-  alternate back to the primary at launch until it returns.
+- **Appearance** — theme (re-themes live). An **App Icon** section follows it
+  (`AppIconPickerRows`): two icons, Our Lady (the primary, the painted
+  Madonna) and Nativity (`AppIconNativity`, the arch and star over the
+  Nativity). The four alternates in the logo on other grounds (Marian
+  Blue, Midnight, Sorrowful, Vellum) stay in the binary and are not
+  offered; `appApp` puts a device left on one back to the primary at
+  launch.
 - **Prayer Experience** — text size (a new install starts it from the
   phone's own text size, `UserSettings.startTextSizeFromPhone`, as the introduction opens; an
   install read in before keeps its own), prayer language (English by
