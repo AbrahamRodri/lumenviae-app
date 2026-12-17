@@ -300,8 +300,12 @@ struct ChantSavedSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
             VStack(alignment: .leading, spacing: 18) {
-                // Favourites | Learned, while learning is not put away
-                if !ArchivedPages.chantLearning {
+                // Favourites | Learned, while learning is not put away; its
+                // room kept, so the list stands below the painting's face
+                if ArchivedPages.chantLearning {
+                    Color.clear.frame(height: 50)
+                        .accessibilityHidden(true)
+                } else {
                     ChantShelfSwitch(
                         shown: shown,
                         favorites: shelf.favorites.count,
