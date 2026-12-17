@@ -237,6 +237,12 @@ struct ConsecrationDayOverviewView: View {
                     endPoint: .bottom
                 )
             )
+            // Pulled down, the painting grows to meet the top of the glass
+            // rather than leaving a bare band and a hard edge above it
+            .visualEffect { content, proxy in
+                let pull = max(0, proxy.frame(in: .global).minY)
+                return content.scaleEffect((height + pull) / height, anchor: .bottom)
+            }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
