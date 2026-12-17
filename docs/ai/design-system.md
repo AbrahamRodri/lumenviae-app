@@ -366,6 +366,24 @@ from the bead under the hand (`DecadeTurnRipple`). The prayer's words
 change on `Motion.words`, and a lit line passes on `Motion.crossfade`
 (none under Reduce Motion).
 
+**Touch and sound** (Dec 2026, "the small details that make it feel
+premium"). The gold act gives a soft touch as it goes down
+(`GoldCTAButtonStyle`). Anything kept, from whichever door, gives one
+touch, watched once at the root (`Touch.swift`, `keepingTouch()`: a set
+pinned, a prayer's ribbon, a chant kept, the library's download
+finished), and a reflection saved gives a success. The beads' touch is one
+rule for both players (`RosaryTouch`): a bead the lightest tick, the
+decade's last Hail Mary a little firmer, the decade turning heavier. The
+voice is never cut by a hand: a pause lets it down over 0.18s
+(`AudioService.pauseGently`), the speaker eases it out and back, and a
+resume partway through a recording brings it up over 0.28s; a meditation
+left paused for a minute or more is taken up at the start of its line
+(`TimedLine.resumeTime`). While the voice prays untouched for 8 seconds,
+the player's pill, speaker and foot rest at 0.22 opacity, still tappable,
+and any touch wakes them (`RestingChrome.swift`, `ChromeRest`; never under
+VoiceOver, a sheet or the reader). A title on two lines breaks near its
+middle (`BalancedText`): the player's title and the shelf's tiles.
+
 **Verify motion with a recording, not screenshots**: `Tools/MotionSheet`
 lays a simulator recording out as a contact sheet of timestamped frames.
 Single screenshots run at three or four a second and miss a 0.3s

@@ -59,6 +59,8 @@ struct ScripturalRosaryPrayerView: View {
 
     /// True while a tap on the artwork has cleared the chrome
     @State private var chromeHidden = false
+    /// The controls stepped back while the voice prays (`ChromeRest`)
+    @State private var chromeResting = false
 
     /// Which way the hand last moved, so the words arrive from the side
     /// the string came from
@@ -109,8 +111,7 @@ struct ScripturalRosaryPrayerView: View {
         // the app's quietest screen. The decade turning lands heavier
         // than a bead.
         .sensoryFeedback(trigger: viewModel.beadPosition) { old, new in
-            if new.mystery != old.mystery { return .impact(weight: .medium) }
-            return .selection
+            RosaryTouch.feedback(from: old, to: new, hailMarys: viewModel.strand.hailMarys)
         }
         // A prayer stepped on the pendant ticks as a bead does
         .sensoryFeedback(.selection, trigger: prayerStepPulse)
@@ -563,6 +564,7 @@ extension ScripturalRosaryPrayerView {
 
                 oneRosaryFoot
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footHeight = $0 }
+                    .resting(chromeResting)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // A prayer that would stand whole with a little more room is
@@ -580,6 +582,7 @@ extension ScripturalRosaryPrayerView {
             .overlay(alignment: .top) {
                 oneRosaryHeader
                     .padding(.top, 12)
+                    .resting(chromeResting)
             }
             .oneRosaryRail(
                 rail,
@@ -598,6 +601,10 @@ extension ScripturalRosaryPrayerView {
             }
             .opacity(chromeHidden ? 0 : 1)
             .allowsHitTesting(!chromeHidden)
+            .restsChrome(
+                playing: viewModel.isSpeaking,
+                covered: activeSheet != nil || chromeHidden,
+                resting: $chromeResting)
             // The stillness as the Rosary opens (`Stillness`)
             .risesFromStillness(.page)
             .background {

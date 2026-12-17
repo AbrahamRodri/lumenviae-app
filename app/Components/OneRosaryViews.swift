@@ -737,7 +737,8 @@ struct OneRosaryColumn<Words: View>: View {
             // title on two lines grows up into the painting and the words
             // never move
             VStack(alignment: .leading, spacing: 0) {
-                Text(Self.keepingShortWordsWithNext(title))
+                // Two lines break near the middle (`BalancedText`)
+                BalancedText(Self.keepingShortWordsWithNext(title))
                     .font(AppFonts.headlineFont(21))
                     .foregroundColor(AppColors.cream)
                     .lineLimit(2)
@@ -1180,7 +1181,7 @@ struct OneRosaryFooter: View {
             )
             .contentShape(Capsule())
         }
-        .buttonStyle(GoldCTAButtonStyle())
+        .buttonStyle(GoldCTAButtonStyle(touches: false))
     }
 }
 

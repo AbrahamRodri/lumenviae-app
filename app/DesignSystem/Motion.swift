@@ -33,6 +33,10 @@ enum Motion {
     /// Chrome cleared from a painting, or brought back.
     static let chrome = Animation.easeInOut(duration: 0.35)
 
+    /// The player's controls settling to rest while the voice prays: slow,
+    /// so the change is felt rather than seen (`ChromeRest`)
+    static let chromeRest = Animation.easeInOut(duration: 1.4)
+
     /// A panel or reader arriving over a screen, with some weight
     /// behind it.
     static let panel = Animation.spring(response: 0.42, dampingFraction: 0.86)
@@ -304,13 +308,26 @@ struct SacredCardButtonStyle: ButtonStyle {
 }
 
 /// Press feedback for gold call-to-action pills. The same beat as the
-/// card press — one press, one speed, wherever it lands.
+/// card press — one press, one speed, wherever it lands — and a soft
+/// touch under the finger as it goes down, so the screen's one act (PRAY,
+/// DONE, the player's play and its Back and Next) is felt as well as
+/// seen. Given on the press, not the release, as the keyboard gives it:
+/// a release can be a finger sliding off, and the touch would then
+/// promise an act that never came.
 struct GoldCTAButtonStyle: ButtonStyle {
+    /// Whether a press is felt. Off in the Rosary's player, where the
+    /// bead the press moves gives the one touch (`RosaryTouch`): one
+    /// move, one haptic.
+    var touches = true
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .brightness(configuration.isPressed ? -0.06 : 0)
             .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
+            .sensoryFeedback(trigger: configuration.isPressed) { wasPressed, isPressed in
+                touches && !wasPressed && isPressed ? .impact(weight: .light, intensity: 0.55) : nil
+            }
     }
 }
 

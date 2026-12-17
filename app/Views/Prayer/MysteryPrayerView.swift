@@ -49,6 +49,8 @@ struct MysteryPrayerView: View {
 
     /// True while a tap on the artwork has cleared the chrome
     @State private var chromeHidden = false
+    /// The controls stepped back while the voice prays (`ChromeRest`)
+    @State private var chromeResting = false
 
     /// Which way the hand last moved, so the words arrive from the side
     /// the string came from: down the string for the next bead, up it
@@ -137,7 +139,8 @@ struct MysteryPrayerView: View {
             meditationSet: launch.meditationSet,
             startAtIndex: launch.startIndex,
             startAtBead: launch.startBead,
-            priorSeconds: launch.priorSeconds
+            priorSeconds: launch.priorSeconds,
+            decadeLimit: launch.decades
         ))
         #if DEBUG
         self._simpleReaderOpen = State(initialValue: AppRouter.launchesReader)
@@ -206,10 +209,7 @@ struct MysteryPrayerView: View {
         // the app's quietest screen. The decade turning lands heavier
         // than a bead; a bead is the lightest tick there is.
         .sensoryFeedback(trigger: viewModel.beadPosition) { old, new in
-            if new.mystery != old.mystery {
-                return .impact(weight: .medium)
-            }
-            return .selection
+            RosaryTouch.feedback(from: old, to: new, hailMarys: viewModel.strand.hailMarys)
         }
         .task(id: viewModel.currentMysteryIndex) {
             saveResumePosition()
@@ -700,6 +700,9 @@ struct MysteryPrayerView: View {
         let mystery = viewModel.currentMysteryIndex
         let bead = viewModel.currentBeadIndex
         guard mystery > 0 || bead > 0 || evenAtTheStart else { return }
+        // A single decade is begun again rather than taken up: resumed,
+        // it would come back as the whole Rosary
+        guard viewModel.decadeLimit == nil else { return }
         PrayerResumeService.shared.save(
             setId: meditationSet.id,
             setName: meditationSet.name,
@@ -716,12 +719,22 @@ struct MysteryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
-        PrayerResumeService.shared.clear()
+        let oneDecade = viewModel.decadeLimit != nil
+        // A single decade leaves an unfinished Rosary's place alone
+        if !oneDecade { PrayerResumeService.shared.clear() }
         viewModel.reportCompletion()
+        // A learner's first steps (`HomeLead`): the decade counted, and
+        // the whole Rosary ending them
+        if oneDecade {
+            UserSettings.shared.learnerDecadesPrayed += 1
+        } else {
+            UserSettings.shared.learnerRosaryPrayed = true
+        }
         router.navigateToCompletion(CompletedPrayer(
             category: meditationSet.mysteryCategory,
             devotionName: meditationSet.name,
-            durationSeconds: viewModel.sessionDuration
+            durationSeconds: viewModel.sessionDuration,
+            oneDecade: oneDecade
         ))
     }
 }
@@ -857,6 +870,7 @@ extension MysteryPrayerView {
 
                 oneRosaryFoot
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
+                    .resting(chromeResting)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // A prayer that would stand whole with a little more room is
@@ -884,6 +898,7 @@ extension MysteryPrayerView {
                     }
                 }
                 .padding(.top, 12)
+                .resting(chromeResting)
             }
             .oneRosaryRail(
                 rail,
@@ -904,6 +919,10 @@ extension MysteryPrayerView {
             }
             .opacity(chromeHidden ? 0 : 1)
             .allowsHitTesting(!chromeHidden)
+            .restsChrome(
+                playing: viewModel.isPlaying && viewModel.isPrayingAloud,
+                covered: activeSheet != nil || simpleReaderOpen || chromeHidden,
+                resting: $chromeResting)
             // The stillness as the Rosary opens: the painting first, then
             // the words and the controls, the voice after (`Stillness`)
             .risesFromStillness(.page)

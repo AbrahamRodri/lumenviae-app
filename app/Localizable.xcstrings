@@ -31111,6 +31111,376 @@
           }
         }
       }
+    },
+    "A quiet place to pray the Rosary." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lugar tranquilo para rezar el Rosario."
+          }
+        }
+      }
+    },
+    "Have You Prayed It Before?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo has rezado antes?"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca"
+          }
+        }
+      }
+    },
+    "Long Ago" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace mucho"
+          }
+        }
+      }
+    },
+    "I Know the Prayers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sé las oraciones"
+          }
+        }
+      }
+    },
+    "Begin With" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comienza con"
+          }
+        }
+      }
+    },
+    "One Decade" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una decena"
+          }
+        }
+      }
+    },
+    "The Whole Rosary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario entero"
+          }
+        }
+      }
+    },
+    "Your First Decade" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primera decena"
+          }
+        }
+      }
+    },
+    "12 PM" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 p. m."
+          }
+        }
+      }
+    },
+    "When Will You Pray?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuándo rezarás?"
+          }
+        }
+      }
+    },
+    "Remind Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordarme"
+          }
+        }
+      }
+    },
+    "How Do You Want to Pray?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo quieres rezar?"
+          }
+        }
+      }
+    },
+    "Listening" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando"
+          }
+        }
+      }
+    },
+    "Reading Along" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo a la vez"
+          }
+        }
+      }
+    },
+    "In Silence" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En silencio"
+          }
+        }
+      }
+    },
+    "A Man's Voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de hombre"
+          }
+        }
+      }
+    },
+    "A Woman's Voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de mujer"
+          }
+        }
+      }
+    },
+    "Choose a Voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una voz"
+          }
+        }
+      }
+    },
+    "Plays a prayer in this voice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduce una oración con esta voz"
+          }
+        }
+      }
+    },
+    "Would You Also Begin" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También podrías comenzar"
+          }
+        }
+      }
+    },
+    "nine days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nueve días"
+          }
+        }
+      }
+    },
+    "thirty-three days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "treinta y tres días"
+          }
+        }
+      }
+    },
+    "The Consecration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Consagración"
+          }
+        }
+      }
+    },
+    "Where Would You Begin?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por dónde comenzarías?"
+          }
+        }
+      }
+    },
+    "The Seven Sorrows" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los Siete Dolores"
+          }
+        }
+      }
+    },
+    "The 33-Day Consecration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Consagración de 33 días"
+          }
+        }
+      }
+    },
+    "A Novena" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una novena"
+          }
+        }
+      }
+    },
+    "The app counts the beads for you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app cuenta las cuentas por ti."
+          }
+        }
+      }
+    },
+    "Thirty-Three Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinta y tres días"
+          }
+        }
+      }
+    },
+    "A preparation to give yourself to Jesus through Mary." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una preparación para entregarte a Jesús por María."
+          }
+        }
+      }
+    },
+    "Choose the Feast" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la fiesta"
+          }
+        }
+      }
+    },
+    "Nine Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueve días"
+          }
+        }
+      }
+    },
+    "Look Around" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar"
+          }
+        }
+      }
+    },
+    "YOUR NEXT STEP" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TU PRÓXIMO PASO"
+          }
+        }
+      }
+    },
+    "Your next step: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próximo paso: %@"
+          }
+        }
+      }
+    },
+    "Put this step away" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar este paso"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
