@@ -92,6 +92,11 @@ struct ConsecrationTabView: View {
         .onChange(of: hidesTabBar) { _, hides in
             onNavigationChange?(hides)
         }
+        // Another iPhone's days, or its consecration let go: read again at
+        // once, so no page holds one that is no longer there
+        .onReceive(NotificationCenter.default.publisher(for: .keptChangesArrived)) { _ in
+            viewModel.loadProgress()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { today = Date() }
         }

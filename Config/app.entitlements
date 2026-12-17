@@ -6,6 +6,16 @@
 	<array>
 		<string>applinks:www.lumenviae.org</string>
 	</array>
+	<!-- Keeping in iCloud (docs/ai/icloud.md): files in the app's own
+	     iCloud Drive container. No CloudKit, and not shown in Files. -->
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudDocuments</string>
+	</array>
+	<key>com.apple.developer.ubiquity-container-identifiers</key>
+	<array>
+		<string>iCloud.com.lumenviae.app</string>
+	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.lumenviae.app</string>

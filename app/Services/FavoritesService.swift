@@ -55,4 +55,11 @@ final class FavoritesService {
         }
         defaults?.set(Array(ids), forKey: Self.storageKey)
     }
+
+    /// The favorites as another of the reader's iPhones left them
+    func replace(with ids: Set<Int>) {
+        guard ids != self.ids else { return }
+        self.ids = ids
+        defaults?.set(Array(ids), forKey: Self.storageKey)
+    }
 }

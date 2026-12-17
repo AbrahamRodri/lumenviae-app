@@ -154,6 +154,8 @@ app/
 │   ├── LibraryProgressStore  # Every read/write of a reading place
 │   ├── LibraryAudioDownloads # Per-track offline recordings
 │   ├── ReadingDayMeter       # The day's reading measure (Daily reading goal)
+│   ├── Keeping/              # Keep in iCloud: the records and their rule, the folder, the stores' two ways, CloudKeeper
+│   ├── WatchLink             # The iPhone's end of the watch app: counts a Rosary finished on the wrist (watch.md)
 │   ├── UserSettings          # Preferences + daily reminder scheduling
 │   ├── DailyReminder         # The reminder's painting and its two answers
 │   ├── RosaryLiveActivity    # The Lock Screen Rosary, following SpokenRosaryPlayer

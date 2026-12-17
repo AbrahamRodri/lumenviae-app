@@ -44,6 +44,7 @@
 
 /* Begin PBXFileReference section */
 		B1A0D0022F90000000000001 /* LumenViaeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LumenViaeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1A0E0022F90000000000001 /* LumenViaeWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LumenViaeWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1612DE62F3C13410002FC72 /* app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = app.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1612DF42F3C13420002FC72 /* appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = appTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -62,6 +63,33 @@
 			);
 			target = B1A0D0052F90000000000001 /* LumenViaeWidgets */;
 		};
+		B1A0E0042F90000000000001 /* Exceptions for "app" folder in "LumenViaeWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Constants.swift,
+				Data/BilingualPrayer.swift,
+				Data/MysteryData.swift,
+				Data/RosaryPrayers.swift,
+				Localizable.xcstrings,
+				Models/BilingualConsecrationPrayer.swift,
+				Models/ConsecrationPrayer.swift,
+				Models/Mystery.swift,
+				Models/MysteryCategory.swift,
+				Models/PrayerDay.swift,
+				Models/RosaryStrand.swift,
+				Models/SpanishContent.swift,
+				Models/SpokenRosary.swift,
+				Models/WatchRosary.swift,
+				Resources/Fonts/Cinzel-Regular.ttf,
+				Resources/Fonts/Cinzel-SemiBold.ttf,
+				Resources/Fonts/EBGaramond-Italic.ttf,
+				Resources/Fonts/EBGaramond-Regular.ttf,
+				Resources/Spanish/es_mysteries.json,
+				Resources/Spanish/es_rosary_prayers.json,
+				Services/ScheduleService.swift,
+			);
+			target = B1A0E0052F90000000000001 /* LumenViaeWatch */;
+		};
 		B1A0C0042F90000000000001 /* Exceptions for "appTests" folder in "appTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -76,6 +104,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				B1A0D0042F90000000000001 /* Exceptions for "app" folder in "LumenViaeWidgets" target */,
+				B1A0E0042F90000000000001 /* Exceptions for "app" folder in "LumenViaeWatch" target */,
 			);
 			path = app;
 			sourceTree = "<group>";
@@ -91,6 +120,11 @@
 		B1A0D0032F90000000000001 /* LumenViaeWidgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LumenViaeWidgets;
+			sourceTree = "<group>";
+		};
+		B1A0E0032F90000000000001 /* LumenViaeWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LumenViaeWatch;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -118,6 +152,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1A0E0072F90000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -127,6 +168,7 @@
 				B1612DE82F3C13410002FC72 /* app */,
 				B1612DF52F3C13420002FC72 /* appTests */,
 				B1A0D0032F90000000000001 /* LumenViaeWidgets */,
+				B1A0E0032F90000000000001 /* LumenViaeWatch */,
 				B1612DE72F3C13410002FC72 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -137,6 +179,7 @@
 				B1612DE62F3C13410002FC72 /* app.app */,
 				B1612DF42F3C13420002FC72 /* appTests.xctest */,
 				B1A0D0022F90000000000001 /* LumenViaeWidgets.appex */,
+				B1A0E0022F90000000000001 /* LumenViaeWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -214,6 +257,28 @@
 			productReference = B1A0D0022F90000000000001 /* LumenViaeWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B1A0E0052F90000000000001 /* LumenViaeWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1A0E0092F90000000000001 /* Build configuration list for PBXNativeTarget "LumenViaeWatch" */;
+			buildPhases = (
+				B1A0E0062F90000000000001 /* Sources */,
+				B1A0E0072F90000000000001 /* Frameworks */,
+				B1A0E0082F90000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1A0E0032F90000000000001 /* LumenViaeWatch */,
+			);
+			name = LumenViaeWatch;
+			packageProductDependencies = (
+			);
+			productName = LumenViaeWatch;
+			productReference = B1A0E0022F90000000000001 /* LumenViaeWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -257,6 +322,7 @@
 				B1612DE52F3C13410002FC72 /* app */,
 				B1612DF92F3C13420002FC72 /* appTests */,
 				B1A0D0052F90000000000001 /* LumenViaeWidgets */,
+				B1A0E0052F90000000000001 /* LumenViaeWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -283,6 +349,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1A0E0082F90000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -301,6 +374,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B1A0D0062F90000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1A0E0062F90000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -622,6 +702,72 @@
 			};
 			name = Release;
 		};
+		B1A0E0102F90000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 244;
+				DEVELOPMENT_TEAM = UMW55JA6M2;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lumen Viae";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.lumenviae.app;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		B1A0E0112F90000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 244;
+				DEVELOPMENT_TEAM = UMW55JA6M2;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lumen Viae";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.lumenviae.app;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -657,6 +803,15 @@
 			buildConfigurations = (
 				B1A0D00A2F90000000000001 /* Debug */,
 				B1A0D00B2F90000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1A0E0092F90000000000001 /* Build configuration list for PBXNativeTarget "LumenViaeWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1A0E0102F90000000000001 /* Debug */,
+				B1A0E0112F90000000000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -63,6 +63,11 @@ final class PrayerBookStore {
         }
     }
 
+    /// The ribbons as another of the reader's iPhones left them
+    func replaceRibbons(with prayerIDs: [String]) {
+        if Set(prayerIDs) != Set(ribbons) { ribbons = prayerIDs }
+    }
+
     /// The kept prayers the book still carries, in the order kept
     var keptPrayers: [BookPrayer] {
         // Through the pray-along's lookup, so a prayer of the reader's own
@@ -84,6 +89,10 @@ final class PrayerBookStore {
 
     func setByHeart(_ prayerID: String, _ known: Bool) {
         if known { byHeart.insert(prayerID) } else { byHeart.remove(prayerID) }
+    }
+
+    func replaceByHeart(with prayerIDs: Set<String>) {
+        if prayerIDs != byHeart { byHeart = prayerIDs }
     }
 
     // MARK: - Offered Today
