@@ -12,12 +12,12 @@
 //  English, the name's meaning at rest and the sung line's while it
 //  sounds; the scrubber and three controls around the gold play, back and
 //  on by the line (or by ten seconds); and one quiet capsule of the tools
-//  used less, the line or the chant again, a slower pace, the singer and
-//  the reader taking turns, a sleep timer, and learning it by heart. The
-//  words, favourite, a set, the score enlarged, the prayer the chant
-//  sings, its other settings, the source and its licence stand in the ⋯
-//  menu; the credit in words is on the library's page and in Sources &
-//  Credits.
+//  used less, the line or the chant again, a slower pace, and the singer
+//  and the reader taking turns. The sleep timer and learning it by heart
+//  are put away for now (`ArchivedPages.chantSleepTimer`,
+//  `.chantLearning`). The favourite, a set and the words stand in the ⋯
+//  menu; the credit and the licence are on the library's page and in
+//  Sources & Credits.
 //
 //  Every line-by-line control stands only for a chant that has lines
 //  (`Chant.hasLines`). The rest step by ten seconds and repeat the whole
@@ -212,46 +212,28 @@ struct ChantView: View {
         .allowsHitTesting(false)
     }
 
-    /// What the ⋯ menu holds, in its order: everything used less, in one
-    /// place. Stop Learning stands only while a step is under way; the
-    /// prayer the chant sings and its other settings only where it has
-    /// them. The source and its licence close it: the adapted recordings
-    /// and scores are shared on the licence's terms, and the page that
-    /// plays them is where that is said, now that no credit stands at
-    /// its foot.
+    /// What the ⋯ menu holds, in its order: the favourite, a set and the
+    /// words. Stop Learning stands only while a step is under way and
+    /// learning is not put away. The sheet music enlarged, the prayer the
+    /// chant sings, its other settings, the source and the licence left it
+    /// (Abraham, 17 Dec 2026, on the menu: "remove all of these"): the
+    /// score still opens with a tap on it, and the singers' credit and
+    /// licence stand on the library's page and in Sources & Credits. The
+    /// licence asks no attribution.
     enum MoreItem: Equatable {
         case favourite
         case addToSet
         case words
-        case enlargeScore
-        case prayer
-        case otherSettings
         case stopLearning
-        case source
-        case licence
 
-        static func items(stepUnderWay: Bool, singsPrayer: Bool = false, hasOtherSettings: Bool = false) -> [MoreItem] {
-            [.favourite, .addToSet, .words, .enlargeScore]
-                + (singsPrayer ? [.prayer] : [])
-                + (hasOtherSettings ? [.otherSettings] : [])
-                + (stepUnderWay ? [.stopLearning] : [])
-                + [.source, .licence]
-        }
-    }
-
-    /// The prayers the chant sings, as the Prayer Book has them
-    private func prayers(of chant: Chant) -> [BookPrayer] {
-        chant.prayerIDs.compactMap { id in
-            PrayerBook.prayer(id) ?? BookPrayer.bundled(id, origin: nil, note: nil)
+        static func items(stepUnderWay: Bool) -> [MoreItem] {
+            [.favourite, .addToSet, .words]
+                + (stepUnderWay && !ArchivedPages.chantLearning ? [.stopLearning] : [])
         }
     }
 
     private func moreMenu(_ chant: Chant) -> some View {
-        let items = MoreItem.items(
-            stepUnderWay: shelf.step(of: chant.id) != nil,
-            singsPrayer: !prayers(of: chant).isEmpty,
-            hasOtherSettings: !ChantCatalog.otherSettings(of: chant).isEmpty
-        )
+        let items = MoreItem.items(stepUnderWay: shelf.step(of: chant.id) != nil)
         return Menu {
             ForEach(items, id: \.self) { item in
                 moreButton(item, chant: chant)
@@ -291,41 +273,6 @@ struct ChantView: View {
             } label: {
                 Label("Words", systemImage: "textformat")
             }
-        case .enlargeScore:
-            Button {
-                showsScore = true
-            } label: {
-                Label("Enlarge the Sheet Music", systemImage: "arrow.up.left.and.arrow.down.right")
-            }
-        case .prayer:
-            // The prayer the chant sings, in words
-            ForEach(prayers(of: chant), id: \.id) { prayer in
-                Button {
-                    router.push(.devotionPrayer(id: prayer.id))
-                } label: {
-                    Label(
-                        String(
-                            localized: "Read \(prayer.title)",
-                            comment: "Chant page, the more menu: opens the prayer this chant sings, named, in words"
-                        ),
-                        systemImage: "text.book.closed"
-                    )
-                }
-            }
-        case .otherSettings:
-            // The same chant to another melody
-            Menu {
-                ForEach(ChantCatalog.otherSettings(of: chant)) { other in
-                    Button(other.spokenNameAndSetting) {
-                        router.push(.chant(id: other.id))
-                    }
-                }
-            } label: {
-                Label(
-                    String(localized: "Also Sung", comment: "Chant page, the more menu: other musical settings of the same chant"),
-                    systemImage: "music.note.list"
-                )
-            }
         case .stopLearning:
             // A chant under way can be put down, and nothing then says it
             // was ever begun
@@ -333,20 +280,6 @@ struct ChantView: View {
                 shelf.stopLearning(chant.id)
             } label: {
                 Label("Stop Learning", systemImage: "xmark.circle")
-            }
-        case .source:
-            Link(destination: chant.sourceURL) {
-                Label("Open on Verbum Gloriae's Site", systemImage: "safari")
-            }
-        case .licence:
-            Link(destination: ChantCatalog.licenceURL) {
-                Label(
-                    String(
-                        localized: "Verbum Gloriae's Free Licence",
-                        comment: "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under"
-                    ),
-                    systemImage: "doc.text"
-                )
             }
         }
     }
@@ -818,7 +751,21 @@ struct NowPlayingTools: View {
     /// The capsule's tools, in order. Taking turns asks for the chant's
     /// lines, so it stands only where they are timed.
     static func tools(for chant: Chant) -> [Tool] {
-        chant.hasLines ? [.again, .speed, .takeTurns, .sleep, .learn] : [.again, .speed, .sleep, .learn]
+        let all: [Tool] = chant.hasLines ? [.again, .speed, .takeTurns, .sleep, .learn] : [.again, .speed, .sleep, .learn]
+        return all.filter { tool in
+            switch tool {
+            case .sleep: return !ArchivedPages.chantSleepTimer
+            case .learn: return !ArchivedPages.chantLearning
+            default: return true
+            }
+        }
+    }
+
+    /// Take turns' glyph: the cap while Learn is put away (Abraham, 17
+    /// Dec 2026: "make the back and fourth the learning logo for now"),
+    /// else the two arrows passing, so no two tools share a glyph
+    static var takeTurnsGlyph: String {
+        ArchivedPages.chantLearning ? "ph-graduation-cap" : "ph-arrows-left-right"
     }
 
     var body: some View {
@@ -887,7 +834,7 @@ struct NowPlayingTools: View {
             player.setLineEnd(player.lineEnd == .takeTurns ? .goOn : .takeTurns)
         } label: {
             segment(isOn: isOn) {
-                AppIcon("ph-arrows-left-right", size: 20)
+                AppIcon(Self.takeTurnsGlyph, size: 20)
             }
         }
         .buttonStyle(QuietGlyphButtonStyle())

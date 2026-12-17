@@ -61,7 +61,8 @@
   recordings" with the glass beside them, the Prayers page's head
   (`PageSearchHead`), set in the page under the bar, the glass opening
   the app's one search with chants leading. Then, 40 points apart: six tiles, two by three — the chant
-  sounding or sung last (Learned until anything has been), Your
+  sounding or sung last (until anything has been, Learned, or tonight's
+  song to Mary while learning is put away), Your
   favourites, A Sung Rosary, Adoration and Blessing, the Mass of the
   Angels, Before Bed; PLAYED LATELY, the last three as a song list (painting,
   names, length, and moving bars, `ChantSoundingBars`, on the one
@@ -209,7 +210,8 @@
   the shelf shown hangs at the head and dissolves into the page (an empty
   shelf's own painting until something is kept); under it a pill of two
   halves, Favourites | Learned with their counts (`ChantShelfSwitch`),
-  the tile's shelf lit (`ChantSavedShelf.shown`); the shelf as the
+  the tile's shelf lit (`ChantSavedShelf.shown`), and while learning is
+  put away no pill and Favourites alone; the shelf as the
   library's song rows with a play disc laid over each row's painting, or, empty, a faded
   painting and one line; Your sets as square covers ending on a dashed
   New set (`ChantSavedSetCover`, `ChantNewSetCover`, "+ NEW SET" in the
@@ -305,14 +307,21 @@
   who chose the Latin alone); the scrubber with its two times; three
   controls, back, the gold play and forward; and one quiet hairline
   capsule of the tools used less (`NowPlayingTools`): repeat, speed
-  (1× | ¾×), Take turns (two arrows passing, since nothing listens;
-  timed chants only), the sleep timer (`ChantSleepSheet`) and Learn, a
-  cap, lit once learned, a bead under it while a practice is under way
-  (`ChantView.learnWords` is its VoiceOver). The ⋯ holds Favourites, Add
-  to a Set, Words (`ChantWordsSheet`), Enlarge the Sheet Music, the
-  prayer it sings ("Read …") and Also Sung where the chant has them,
-  Stop Learning while under way, the source and Verbum Gloriae's licence
-  (`ChantView.MoreItem`). Nothing stands below the capsule: the page's
+  (1× | ¾×) and Take turns (timed chants only; the cap while Learn is put
+  away, `NowPlayingTools.takeTurnsGlyph`, else two arrows passing). The
+  sleep timer (`ChantSleepSheet`) and Learn (a cap, lit once learned, a
+  bead under it while a practice is under way; `ChantView.learnWords` is
+  its VoiceOver) are archived (Abraham, 17 Dec 2026: "get rid of sleep
+  time chant and the learning part archive it however make the back and
+  fourth the learning logo for now"): `ArchivedPages.chantSleepTimer`
+  and `.chantLearning` keep them, the Learned tile and shelf, and Stop
+  Learning out, their code, practice and tests kept. The ⋯ holds
+  Favourites, Add to a Set and Words (`ChantWordsSheet`), and Stop
+  Learning while under way when learning is back (`ChantView.MoreItem`).
+  Enlarge the Sheet Music, the prayer it sings, Also Sung, the source and
+  the licence left it the same day ("remove all of these"): the score
+  opens with a tap, and the credit and the licence stand on the
+  library's page and in Sources & Credits. Nothing stands below the capsule: the page's
   gaps take up what the phone's height leaves (`ChantView.titleTop`
   gives a short phone a shorter painting), and only where it cannot all
   fit (the largest text on the smallest phone) does `ViewThatFits` fall
@@ -492,8 +501,8 @@
   gloss: CC "ShareAlike" 4.0 without BY). The app's files are
   adaptations — the Ogg recordings re-encoded as HE-AAC, the SVG scores
   rewritten as recolourable drawings — so they carry that licence, and
-  each chant's more menu links the licence (`ChantCatalog.licenceURL`,
-  "Verbum Gloriae's Free Licence") and Sources & Credits names it as
+  the library page's credit links the licence (`ChantCatalog.licenceURL`;
+  each chant's more menu did until 17 Dec 2026) and Sources & Credits names it as
   share-alike; `ChantCatalog.credit` gives the credit in words on the
   consecration transport and the Lock Screen (its album line), and the
   library in one linked line (`libraryCredit`); the chant's own page

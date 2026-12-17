@@ -33,26 +33,23 @@ struct ChantPageTests {
     @Test func takeTurnsOnlyForTimedChants() throws {
         let timed = try #require(ChantCatalog.chant("salve_regina_simple"))
         #expect(timed.hasLines)
-        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns, .sleep, .learn])
+        #expect(ArchivedPages.chantLearning && ArchivedPages.chantSleepTimer)
+        // The sleep timer and Learn are put away (17 Dec 2026)
+        #expect(NowPlayingTools.tools(for: timed) == [.again, .speed, .takeTurns])
 
         var untimed = timed
         untimed.lines = []
-        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed, .sleep, .learn])
+        #expect(NowPlayingTools.tools(for: untimed) == [.again, .speed])
     }
 
-    @Test func stopLearningOnlyWhileUnderWay() {
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: false)
-                == [.favourite, .addToSet, .words, .enlargeScore, .source, .licence])
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: true)
-                == [.favourite, .addToSet, .words, .enlargeScore, .stopLearning, .source, .licence])
+    @Test func takeTurnsWearsTheCapWhileLearnIsPutAway() {
+        #expect(NowPlayingTools.takeTurnsGlyph == "ph-graduation-cap")
     }
 
-    @Test func thePrayerAndOtherSettingsOnlyWhereTheChantHasThem() {
-        #expect(
-            ChantView.MoreItem.items(stepUnderWay: false, singsPrayer: true, hasOtherSettings: true)
-                == [.favourite, .addToSet, .words, .enlargeScore, .prayer, .otherSettings, .source, .licence])
+    @Test func theMoreMenuIsTheFavouriteASetAndTheWords() {
+        // Stop Learning stays out while learning is put away
+        #expect(ChantView.MoreItem.items(stepUnderWay: false) == [.favourite, .addToSet, .words])
+        #expect(ChantView.MoreItem.items(stepUnderWay: true) == [.favourite, .addToSet, .words])
     }
 
     // MARK: The score's window
