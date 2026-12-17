@@ -1115,8 +1115,9 @@ extension MysteryPrayerView {
                 items: (meditation != nil
                     ? [OneRosaryUtilityRow.read { withAnimation(Motion.panel) { simpleReaderOpen = true } }]
                     : [])
+                    + [OneRosaryUtilityRow.voice { activeSheet = .playback }]
+                    + (viewModel.isPrayingAloud || meditation?.hasAudio == true ? [OneRosaryUtilityRow.airPlay] : [])
                     + [
-                        OneRosaryUtilityRow.voice { activeSheet = .playback },
                         OneRosaryUtilityRow.text { activeSheet = .text },
                         OneRosaryUtilityRow.more { activeSheet = .tray },
                     ],
