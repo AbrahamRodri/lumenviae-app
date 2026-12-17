@@ -4301,17 +4301,6 @@
         }
       }
     },
-    "A person, a need, a thanksgiving. Optional, and it stays on this phone unless you share it." : {
-      "comment" : "Pray for sheet: the line under the title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una persona, una necesidad, una acción de gracias. Es opcional y se queda en este teléfono, a menos que la compartas."
-          }
-        }
-      }
-    },
     "A PRAYER ASKING HIS HELP" : {
       "localizations" : {
         "es" : {
@@ -4774,17 +4763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una descarga anterior no terminó. Toca Reintentar para completarla, o elimina los archivos incompletos."
-          }
-        }
-      }
-    },
-    "A private journal, kept only on your phone" : {
-      "comment" : "Onboarding, What the app holds slide: one line naming something the app offers",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un diario privado, guardado solo en tu teléfono"
           }
         }
       }
@@ -32003,7 +31981,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu iPhone añade este Rosario a tu Registro de oración cuando está cerca."
+            "value" : "Tu iPhone agrega este Rosario a tu Registro de oración cuando está cerca."
           }
         }
       }
@@ -32080,7 +32058,84 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes escribir por quién o por qué rezas un Rosario. Se guarda con tu registro de oración y nunca nos llega. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las añades. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
+            "value" : "Puedes escribir por quién o por qué rezas un Rosario. Se guarda con tu registro de oración y nunca nos llega. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
+          }
+        }
+      }
+    },
+    "Pray for Someone" : {
+      "comment" : "What's New sheet: name of a 4.6 change, writing whom or what a Rosary is for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por alguien"
+          }
+        }
+      }
+    },
+    "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record" : {
+      "comment" : "What's New sheet: one plain line under Pray for Someone, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe por quién o por qué rezas tu Rosario; aparece al comenzar y en tu Registro de oración"
+          }
+        }
+      }
+    },
+    "Send a link to a Rosary, with your intention and an hour to pray it together if you wish" : {
+      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía un enlace a un Rosario, con tu intención y una hora para rezarlo juntos si lo deseas"
+          }
+        }
+      }
+    },
+    "The Rosary on Your Lock Screen" : {
+      "comment" : "What's New sheet: name of a 4.6 change, the Rosary said aloud shown on the Lock Screen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario en la pantalla bloqueada"
+          }
+        }
+      }
+    },
+    "The mystery and the beads, following the voice while your iPhone is locked" : {
+      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings" : {
+      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración, tu diario y tus favoritos, iguales en cada iPhone donde lo actives en Configuración"
+          }
+        }
+      }
+    },
+    "A person, a need, a thanksgiving. Optional, and yours alone unless you share it." : {
+      "comment" : "Pray for sheet: the line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona, una necesidad, una acción de gracias. Es opcional, y solo tuya a menos que la compartas."
           }
         }
       }

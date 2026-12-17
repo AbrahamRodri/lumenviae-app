@@ -58,7 +58,7 @@ private struct PrayForSheet: View {
                     kicker: String(localized: "Your Rosary today", comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"),
                     title: PrayForRow.title,
                     lead: String(
-                        localized: "A person, a need, a thanksgiving. Optional, and it stays on this phone unless you share it.",
+                        localized: "A person, a need, a thanksgiving. Optional, and yours alone unless you share it.",
                         comment: "Pray for sheet: the line under the title")
                 ) {
                     SheetHeaderAction(title: String(localized: "Cancel", comment: "A sheet's way to leave without saving")) {

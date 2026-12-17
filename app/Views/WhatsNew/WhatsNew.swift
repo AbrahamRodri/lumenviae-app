@@ -41,6 +41,58 @@ struct WhatsNewRelease: Identifiable {
     var id: String { version }
 
     static let all: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "4.6", items: [
+            WhatsNewItem(
+                icon: "ph-heart",
+                title: String(
+                    localized: "Pray for Someone",
+                    comment: "What's New sheet: name of a 4.6 change, writing whom or what a Rosary is for"
+                ),
+                detail: String(
+                    localized: "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record",
+                    comment: "What's New sheet: one plain line under Pray for Someone, saying what it is"
+                ),
+                // A Rosary's own page, where the Pray for row stands
+                route: .scripturalRosary(ScheduleService.categoryForToday())
+            ),
+            WhatsNewItem(
+                icon: "ph-export",
+                title: String(
+                    localized: "Pray with Others",
+                    comment: "What's New sheet: name of a 4.6 change, sending a link to a Rosary to pray together"
+                ),
+                detail: String(
+                    localized: "Send a link to a Rosary, with your intention and an hour to pray it together if you wish",
+                    comment: "What's New sheet: one plain line under Pray with Others, saying what it is"
+                ),
+                // Today's mysteries: the share button is on each Rosary's page
+                route: .meditationSelection(category: ScheduleService.categoryForToday())
+            ),
+            WhatsNewItem(
+                icon: "lv-rosary",
+                title: String(
+                    localized: "The Rosary on Your Lock Screen",
+                    comment: "What's New sheet: name of a 4.6 change, the Rosary said aloud shown on the Lock Screen"
+                ),
+                detail: String(
+                    localized: "The mystery and the beads, following the voice while your iPhone is locked",
+                    comment: "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is"
+                ),
+                route: .rosaryAloud(ScheduleService.categoryForToday())
+            ),
+            WhatsNewItem(
+                icon: "ph-cloud",
+                title: String(
+                    localized: "Keep in iCloud",
+                    comment: "What's New sheet: name of a 4.6 change, the reader's prayer the same on their iPhones; the same words as the switch in Settings"
+                ),
+                detail: String(
+                    localized: "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings",
+                    comment: "What's New sheet: one plain line under Keep in iCloud, saying what it is"
+                ),
+                route: .settings
+            )
+        ]),
         WhatsNewRelease(version: "4.2", items: [
             WhatsNewItem(
                 icon: "lv-rosary",

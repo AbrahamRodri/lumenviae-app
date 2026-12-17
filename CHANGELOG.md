@@ -12,8 +12,9 @@ at all — only the net difference from the version before it.
 
 ## 4.6 - Unreleased
 
-A moment of stillness before the prayers begin, a simpler My Prayers,
-and the chants on one screen.
+A Rosary for an intention, prayed with others and followed on the Lock
+Screen; a moment of stillness before the prayers begin, a simpler My
+Prayers, and the chants on one screen.
 
 ### Added
 
@@ -36,6 +37,18 @@ and the chants on one screen.
 - Open a painted card into its page, and let a page's painting answer the
   hand
 - Add Sleepy Head, a third music beneath the Rosary (#259)
+- Write whom or what a Rosary is for, and keep it in the Prayer Record
+- Send a link to a Rosary, with the intention and an hour if wished, to
+  pray it with others; without the app it opens a page on the website
+- Follow a Rosary said aloud on the Lock Screen and in the Dynamic Island,
+  bead by bead
+- Keep the prayer record, the journal and the rest the same on every
+  iPhone through iCloud, off until turned on in Settings
+- Pray, or open a prayer or a chant, from Siri, Shortcuts, the phone's
+  search and the app icon's menu
+- Send the Rosary's voice to another speaker from the player (AirPlay)
+- Show the day's painting in the daily reminder, with Pray Now and Remind
+  Me in an Hour
 
 ### Changed
 
@@ -68,6 +81,8 @@ and the chants on one screen.
 
 ### Fixed
 
+- Open from the Angelus bell or a novena's reminder without closing the app
+- Keep every day's reminder in place while the week is laid again
 - Keep the Mass and Hours readers' header steady while the page scrolls
   (#242)
 - Build on Xcode 27.3 (30e5fce)
