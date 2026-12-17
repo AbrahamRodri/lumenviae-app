@@ -344,6 +344,44 @@ final class ConsecrationViewModel {
     // MARK: - Debug Methods (Testing Only)
 
     #if DEBUG
+    /// Whether this launch's state has been set, so coming back to the
+    /// tab keeps whatever was done there since
+    private static var launchStateApplied = false
+
+    /// Put the tab in the state `LUMEN_VIAE_CONSECRATION` names, once per
+    /// launch, for screenshots a simulator cannot tap to: `day:<n>` (today
+    /// is Day n, the days before it prayed), `scheduled` (the next feast
+    /// whose Day 1 is still ahead) or `none` (no consecration at all).
+    /// Replaces any consecration in the simulator's store.
+    func debugApplyLaunchState() {
+        guard !Self.launchStateApplied,
+              let context = modelContext,
+              let state = AppRouter.launchConsecration else { return }
+        Self.launchStateApplied = true
+
+        let dayNumber = state.hasPrefix("day:") ? Int(state.dropFirst("day:".count)) : nil
+        guard state == "none" || state == "scheduled" || dayNumber != nil else { return }
+
+        do {
+            for old in try context.fetch(FetchDescriptor<ConsecrationProgress>()) {
+                context.delete(old)
+            }
+            try context.save()
+            if let dayNumber {
+                startConsecration(startingAt: dayNumber)
+                progress?.completedDays = Set(1..<min(max(dayNumber, 1), 34))
+                try context.save()
+            } else if state == "scheduled" {
+                let today = Calendar.current.startOfDay(for: Date())
+                if let next = MarianFeastDay.upcomingPreparations().first(where: { $0.start > today }) {
+                    startConsecration(on: next.start)
+                }
+            }
+        } catch {
+            errorMessage = "Debug: Failed to set the launch state"
+        }
+    }
+
     /// Advance the start date by 1 day to simulate moving to the next day
     func debugAdvanceDay() {
         guard let context = modelContext,
