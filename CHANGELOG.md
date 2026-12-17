@@ -41,6 +41,8 @@ and the chants on one screen.
   dissolving in (#253)
 - Show a loading page as its empty cards, and fade a painting in once
   (#245)
+- Open the Consecration day page on its painting with no words over it,
+  and polish its cards (#258)
 - Name Fulton J. Sheen Blessed (#240)
 
 ### Removed
