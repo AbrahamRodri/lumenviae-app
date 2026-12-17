@@ -5,12 +5,13 @@
 //  The score turned sideways (Abraham, 17 Dec 2026: "lets have a rotated
 //  view so that we can show one score line at a time pretty big and easier
 //  / nice and also a simple animation for first time to prompt users to
-//  try it"; design A, the row alone). Turning the phone on its side on a
-//  chant's page shows the row being sung across the whole width, about
-//  twice its size upright, the sung line's English under it, and back,
-//  the gold play and on at the foot. The row changes as the chant goes on;
-//  nothing is lit or dimmed. Turning the phone upright again, or Back,
-//  returns to the page.
+//  try it"; he chose design C, "c", the row and the next). Turning the
+//  phone on its side on a chant's page shows the row being sung across the
+//  whole width, about twice its size upright, and under it the next row
+//  arriving, fading toward the foot, so a singer reads across the break.
+//  Back, the gold play and on stand at the foot at rest; while it sings
+//  they leave after a moment, and a tap brings them back. Turning the
+//  phone upright again, or Back, returns to the page.
 //
 //  The app stands upright on an iPhone, so the page is not turned by the
 //  system: the phone's own orientation (`UIDevice`) is watched while the
@@ -94,57 +95,95 @@ struct ChantSidewaysScore: View {
         .persistentSystemOverlays(.hidden)
     }
 
-    private func page(size: CGSize) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button(action: close) {
-                    HStack(spacing: 6) {
-                        AppIcon("ph-caret-left", size: 14)
-                        Text("Back")
-                            .font(AppFonts.bodyFont(16))
-                    }
-                    .foregroundColor(AppColors.gold)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 32)
-                    .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(QuietGlyphButtonStyle())
-                .accessibilityLabel("Back to the chant's page")
-                Spacer()
-            }
-            .padding(.top, Self.endInset - 8)
+    /// Whether Back and the transport stand: always at rest, and while it
+    /// sings until a moment has passed since they were last asked for
+    @State private var controlsAsked = Date.distantPast
 
-            Spacer(minLength: 8)
+    /// How long the controls stay after a tap while the chant sings
+    static let controlsLinger: Double = 3
 
-            row(width: size.width - Self.sideInset * 2, room: max(60, size.height - 210))
+    private var singing: Bool { player.holds(chant) && player.chantGoesOn }
 
-            Spacer(minLength: 12)
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
-            NowPlayingLine(chant: chant)
-                .padding(.horizontal, 20)
-
-            Spacer(minLength: 12)
-
-            NowPlayingTransport(chant: chant, compact: true)
-                .padding(.bottom, Self.endInset)
-        }
-        .padding(.horizontal, Self.sideInset)
+    private func controlsShown(at now: Date) -> Bool {
+        // VoiceOver keeps them, since nothing it reads would show them again
+        voiceOver || !singing || now.timeIntervalSince(controlsAsked) < Self.controlsLinger
     }
 
-    /// The row being sung, as wide as the screen lets it be, and narrower
-    /// only where a tall row would not otherwise fit the room
-    private func row(width: CGFloat, room: CGFloat) -> some View {
+    private func page(size: CGSize) -> some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let shown = controlsShown(at: context.date)
+            VStack(spacing: 0) {
+                HStack {
+                    Button(action: close) {
+                        HStack(spacing: 6) {
+                            AppIcon("ph-caret-left", size: 14)
+                            Text("Back")
+                                .font(AppFonts.bodyFont(16))
+                        }
+                        .foregroundColor(AppColors.gold)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
+                        .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(QuietGlyphButtonStyle())
+                    .accessibilityLabel("Back to the chant's page")
+                    Spacer()
+                }
+                .padding(.top, Self.endInset - 8)
+                .opacity(shown ? 1 : 0)
+                .allowsHitTesting(shown)
+
+                Spacer(minLength: 6)
+
+                rows(width: size.width, room: max(80, size.height - 150))
+
+                Spacer(minLength: 8)
+
+                NowPlayingTransport(chant: chant, compact: true)
+                    .padding(.bottom, Self.endInset)
+                    .opacity(shown ? 1 : 0)
+                    .allowsHitTesting(shown)
+            }
+            .padding(.horizontal, Self.sideInset)
+            .animation(reduceMotion ? nil : Motion.chrome, value: shown)
+            // Asked for again by a tap anywhere while it sings
+            .contentShape(Rectangle())
+            .onTapGesture { controlsAsked = context.date }
+        }
+        .onChange(of: singing) { _, now in
+            // Begun: the controls stay a moment before they leave
+            if now { controlsAsked = .now }
+        }
+    }
+
+    /// The row being sung and the next under it, as wide as the screen
+    /// lets them be, and narrower only where tall rows would not fit the
+    /// room. The next row fades toward the foot.
+    private func rows(width: CGFloat, room: CGFloat) -> some View {
         let place = chant.scorePlace(atLine: player.holds(chant) ? player.lineIndex : nil)
         let part = chant.score.indices.contains(place.part) ? chant.score[place.part] : chant.score.first
         let ends = part?.systemEnds ?? []
         let aspect = max(part?.aspectRatio ?? 1, 0.01)
-        let share = ChantScoreWindow.rowShare(ends: ends, system: place.system)
+        let sungRow = min(max(place.system, 0), max(ends.count - 1, 0))
+        let count = ends.isEmpty ? 1 : min(2, ends.count - sungRow)
+        let share = ChantScoreWindow.rowsShare(ends: ends, system: place.system, count: count)
         let drawn = min(width, room * aspect / share)
         let partHeight = drawn / aspect
-        let window = ChantScoreWindow.row(ends: ends, system: place.system, partHeight: partHeight)
+        let found = ChantScoreWindow.rowAndNext(ends: ends, system: place.system, partHeight: partHeight)
+        let window = found?.window
         let shown = min(window?.height ?? partHeight, room)
+        // Where the sung row ends, as a share of what shows: the fade
+        // begins there
+        let sungEnd: CGFloat = {
+            guard let found, found.rows > 1, shown > 0,
+                  let sung = ChantScoreWindow.row(ends: ends, system: place.system, partHeight: partHeight)
+            else { return 1 }
+            return min(max(sung.height / shown, 0), 1)
+        }()
 
         return ZStack(alignment: .top) {
             if let part {
@@ -153,7 +192,18 @@ struct ChantSidewaysScore: View {
                     .offset(y: -(window?.top ?? 0))
                     .frame(width: drawn, height: shown, alignment: .top)
                     .clipped()
-                    // A new row comes in as the last one goes, in place
+                    .mask {
+                        LinearGradient(
+                            stops: [
+                                .init(color: .black, location: 0),
+                                .init(color: .black, location: sungEnd),
+                                .init(color: .black.opacity(sungEnd < 1 ? 0.2 : 1), location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                    // The rows move up as one is sung, in place
                     .id("\(part.file)#\(window == nil ? 0 : place.system)")
                     .transition(.opacity)
             }
@@ -162,7 +212,7 @@ struct ChantSidewaysScore: View {
         .frame(height: shown)
         .animation(reduceMotion ? nil : Motion.crossfade, value: "\(place.part)#\(place.system)")
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("The sheet music, the line being sung")
+        .accessibilityLabel("The sheet music, the line being sung and the next")
     }
 }
 

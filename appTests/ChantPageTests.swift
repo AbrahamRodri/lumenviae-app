@@ -68,6 +68,18 @@ struct ChantPageTests {
         #expect(ChantScoreWindow.rowShare(ends: [], system: 0) == 1)
     }
 
+    @Test func sidewaysShowsTheRowAndTheNext() throws {
+        let ends: [CGFloat] = [0.3, 0.6, 1]
+        let first = try #require(ChantScoreWindow.rowAndNext(ends: ends, system: 0, partHeight: 200))
+        #expect(first.rows == 2 && abs(first.window.top) < 0.001 && abs(first.window.height - 120) < 0.001)
+        // The last row has no next
+        let last = try #require(ChantScoreWindow.rowAndNext(ends: ends, system: 2, partHeight: 200))
+        #expect(last.rows == 1 && abs(last.window.top - 120) < 0.001 && abs(last.window.height - 80) < 0.001)
+        #expect(abs(ChantScoreWindow.rowsShare(ends: ends, system: 1, count: 2) - 0.7) < 0.001)
+        #expect(abs(ChantScoreWindow.rowsShare(ends: ends, system: 2, count: 2) - 0.4) < 0.001)
+        #expect(ChantScoreWindow.rowAndNext(ends: [], system: 0, partHeight: 200) == nil)
+    }
+
     @Test func thePhonesSideTurnsTheScore() {
         #expect(ChantSideways.from(.landscapeLeft, current: nil) == .left)
         #expect(ChantSideways.from(.landscapeRight, current: .left) == .right)

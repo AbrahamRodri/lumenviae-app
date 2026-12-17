@@ -325,12 +325,15 @@
 
   **The score sideways** (`ChantSidewaysScore`; Abraham, 17 Dec 2026: "lets
   have a rotated view so that we can show one score line at a time pretty
-  big", design A, the row alone): on an iPhone, turning the phone on its
-  side over a chant's page shows the row being sung across the whole
-  width (about twice its upright size; `ChantScoreWindow.row`, narrower
-  only where a tall row would not fit), the sung line's English
-  (`NowPlayingLine`) and back, the gold play and on (`NowPlayingTransport`,
-  `compact`), with Back. The app stays upright, so the view is a
+  big"; he chose design C, the row and the next): on an iPhone, turning
+  the phone on its side over a chant's page shows the row being sung
+  across the whole width (about twice its upright size), and under it the
+  next row fading toward the foot (`ChantScoreWindow.rowAndNext`, narrower
+  only where tall rows would not fit), so a singer reads across the
+  break; no English line. Back and back, the gold play and on
+  (`NowPlayingTransport`, `compact`) stand at rest; while the chant sings
+  they leave three seconds after it begins or after a tap, and a tap
+  anywhere brings them back (never under VoiceOver). The app stays upright, so the view is a
   full-screen cover drawn a quarter turned (`ChantSideways`), shown and
   put away by the phone's own orientation (`WatchesPhoneTurn`, UIDevice);
   Back while the phone lies on its side keeps it away until the phone is
