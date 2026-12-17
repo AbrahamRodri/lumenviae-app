@@ -59,7 +59,9 @@ What this does and does not show:
   regression test until harder cases arrive.
 - The person who wrote the skill also wrote the cases, so the held-back score
   flatters it. The scored version (`runs/skill-v1.md`) left out the two rules
-  that came from held-back threads; `SKILL.md` has them.
+  that came only from held-back threads (`SKILL.md` has them), but its store
+  rules 1 and 2 still restate the two held-back store cases (`store-01`,
+  `store-02`). Read 17 of 17 as "no worse", not as proof.
 
 The true measure is rounds until he says yes on a new design. Count it from
 the log.
