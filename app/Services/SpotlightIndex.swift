@@ -56,8 +56,10 @@ enum SpotlightIndex {
         }
         let chants = ChantCatalog.all.map { chant in
             Entry(
-                link: AppLink.chant(chant.id), title: chant.latinTitle, detail: LibraryNames.detail(of: chant),
-                otherNames: [chant.englishTitle, String(localized: "Chant")],
+                link: AppLink.chant(chant.id), title: chant.latinTitle,
+                // Said to be one: the Memorare is a prayer and a chant
+                detail: "\(String(localized: "Chant")) · \(LibraryNames.detail(of: chant))",
+                otherNames: [chant.englishTitle],
                 painting: ChantCatalog.painting(for: chant))
         }
         let sets = MysteryCategory.allCategories.map { category in
