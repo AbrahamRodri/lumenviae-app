@@ -40,6 +40,9 @@ struct PrayerTrackActions {
     /// What Share hands off.
     let shareText: String
 
+    /// Opens the line picture; nil where nothing on screen can stand on one
+    var onShareLine: (() -> Void)? = nil
+
     /// Names the meditation on screen inside the feedback form, so a
     /// note about it never has to describe which one it was.
     let feedbackContext: FeedbackContext
@@ -90,20 +93,21 @@ struct PrayerTrackTray: View {
         for placement: PrayerTrackPlacement,
         actions: PrayerTrackActions
     ) -> [Row] {
+        let line: [Row] = actions.onShareLine == nil ? [] : [.shareLine]
         switch placement {
         case .player:
             // A meditation with no narration should not offer to
             // download silence
             return actions.audioURL == nil
-                ? [.reflection, .feedback, .share]
-                : [.reflection, .download, .feedback, .share]
+                ? [.reflection, .feedback, .share] + line
+                : [.reflection, .download, .feedback, .share] + line
         case .reader:
-            return [.share, .expand, .end]
+            return [.share] + line + [.expand, .end]
         }
     }
 
     enum Row {
-        case reflection, download, feedback, share, expand, end
+        case reflection, download, feedback, share, shareLine, expand, end
     }
 
     private var offline: OfflineContentService { .shared }
@@ -178,6 +182,16 @@ struct PrayerTrackTray: View {
                 ), showsDivider: showsDivider)
             }
             .buttonStyle(.plain)
+
+        case .shareLine:
+            if let onShareLine = actions.onShareLine {
+                TrayRow(icon: "ph-image", title: String(
+                    localized: "Share a line as a picture",
+                    comment: "Prayer screen, More menu: row that opens the sheet sharing one line on its painting"
+                ), showsDivider: showsDivider) {
+                    handoff(onShareLine)
+                }
+            }
 
         case .expand:
             if case .reader(let onExpand) = placement {

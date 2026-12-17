@@ -88,7 +88,8 @@ struct AllMysteriesView: View {
         ) {
             ForEach(MysteryCategory.allCategories, id: \.self) { category in
                 Button {
-                    router.navigateToMeditationSelection(category: category)
+                    router.navigateToMeditationSelection(
+                        category: category, from: PaintingDoor.mysteries(category))
                 } label: {
                     MysteryCard(
                         title: category.displayName,
@@ -97,6 +98,7 @@ struct AllMysteriesView: View {
                         cardImageName: category.cardImageName,
                         imageFocal: category.cardFocalPoint
                     )
+                    .paintingDoor(PaintingDoor.mysteries(category))
                 }
                 // The same settle the cards have on Home
                 .buttonStyle(SacredCardButtonStyle())

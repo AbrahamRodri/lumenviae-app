@@ -269,6 +269,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: paintingHeight)
             .accessibilityHidden(true)
     }
 

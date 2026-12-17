@@ -90,7 +90,8 @@ struct HomeView: View {
                     SacredMysteriesSection(
                         categories: viewModel.allCategories,
                         onSelectCategory: { category in
-                            router.navigateToMeditationSelection(category: category)
+                            router.navigateToMeditationSelection(
+                                category: category, from: PaintingDoor.mysteries(category))
                         },
                         onViewAll: {
                             router.navigateToAllMysteries()
@@ -254,10 +255,13 @@ struct HomeView: View {
                 if SimpleRosary.offersBeginnerPath(UserSettings.shared) {
                     router.push(.beginnerRosary(viewModel.todaysCategory))
                 } else {
-                    router.navigateToMeditationSelection(category: viewModel.todaysCategory)
+                    router.navigateToMeditationSelection(
+                        category: viewModel.todaysCategory,
+                        from: PaintingDoor.featured(viewModel.todaysCategory))
                 }
             }
         )
+        .paintingDoor(PaintingDoor.featured(viewModel.todaysCategory))
         .firstUseTourStop(.today)
     }
 }
@@ -635,6 +639,7 @@ struct SacredMysteriesSection: View {
                 cardImageName: category.cardImageName,
                 imageFocal: category.cardFocalPoint
             )
+            .paintingDoor(PaintingDoor.mysteries(category))
         }
         .buttonStyle(SacredCardButtonStyle())
     }
