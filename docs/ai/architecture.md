@@ -80,7 +80,7 @@ app/
 │   │                         # LibraryReadingView, the Missal and the Office
 │   │                         # (+ LiturgicalMonthGrid, the month grid both
 │   │                         # calendars draw)
-│   ├── Onboarding/           # 7-slide first run + RosaryMethodsView
+│   ├── Onboarding/           # the first run, a road of slides chosen by one answer
 │   ├── WhatsNew/ FirstUseTour/ # the two first looks, once each
 │   └── Launch/
 ├── Components/               # CustomTabBar, HeaderView, MysteryCard, QuoteSection,

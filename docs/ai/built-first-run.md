@@ -36,7 +36,9 @@
   prayer, the Consecration tab, the chaplet, the novena's page). The
   prayers' language is left to Settings. Nothing is kept until a last
   slide's button is pressed (`commit()`); only the colors and the voice
-  change as they are tapped.
+  change as they are tapped, and Remind Me sets the reminder at once,
+  because the phone asks its question there (Not Now waits for
+  `commit()`).
 
   His rules for every slide (Abraham, 16 Dec 2026), which a new slide
   must keep: a title and at most one line under it ("i really dont like

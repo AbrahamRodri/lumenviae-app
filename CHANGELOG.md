@@ -18,6 +18,8 @@ at all — only the net difference from the version before it.
   for their first week
 - Let each voice be heard before it is chosen in the introduction
 - Lead Home with the devotion chosen in the introduction
+- Let the Rosary begin with its voice muted, and remember the speaker's
+  last setting for the next Rosary
 
 ### Changed
 

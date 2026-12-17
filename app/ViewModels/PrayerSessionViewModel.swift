@@ -1369,6 +1369,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             spoken = nil
             spokenFailure = failure
             isPrayedAloud = false
+            // The voice that began muted is gone and its speaker with
+            // it: the narration must not inherit a mute nothing can lift
+            audioService.isMuted = false
             await loadCurrentAudio()
         }
     }
@@ -1436,6 +1439,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {
+        // A single decade keeps no place, and leaves an unfinished
+        // Rosary's place as it was
+        guard decadeLimit == nil else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: .meditationSet,

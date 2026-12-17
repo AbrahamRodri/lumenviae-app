@@ -349,6 +349,9 @@ struct OnboardingView: View {
 
     /// True once the reminder slide's act or its Not Now has been pressed
     @State private var reminderAnswered = false
+    /// Not Now on the reminder slide, kept until a last slide's button:
+    /// a reader who changes road afterwards keeps the reminder they had
+    @State private var reminderDeclined = false
 
     /// The time of a reminder already kept at an hour none of the slide's
     /// three choices name, offered first so a re-run can leave it be
@@ -802,7 +805,7 @@ struct OnboardingView: View {
                 gold: String(localized: "Remind Me", comment: "Onboarding, When Will You Pray: the gold button that sets the daily reminder at the hour chosen"),
                 onQuiet: {
                     reminderAnswered = true
-                    UserSettings.shared.remindersEnabled = false
+                    reminderDeclined = true
                     go(to: page(after: .reminder))
                 },
                 onGold: reminderAct
@@ -812,6 +815,7 @@ struct OnboardingView: View {
 
     private func reminderAct() {
         reminderAnswered = true
+        reminderDeclined = false
         // Hold this slide until the system has asked and been answered.
         // Raised from a property observer's detached Task, the dialog
         // landed on the next slide, with nothing on screen to say what
@@ -1132,6 +1136,9 @@ struct OnboardingView: View {
     private func commit() {
         let settings = UserSettings.shared
         settings.onboardingIntentions = road.map { [$0.rawValue] } ?? []
+        // Only on the road that asked: declined on a road since left, it
+        // was never this reader's answer
+        if reminderDeclined, road == .habit { settings.remindersEnabled = false }
 
         // A new introduction starts its first steps over
         settings.firstStepsDismissed = false
@@ -1777,7 +1784,7 @@ private struct OnboardingActPair: View {
                     }
                 }
                 .foregroundColor(AppColors.background)
-                // Narrow enough that "Choose the Feast" is whole on the
+                // Narrow enough that the longest act is whole on the
                 // smallest phone
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 50)
