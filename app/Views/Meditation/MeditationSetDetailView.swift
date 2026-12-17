@@ -218,7 +218,12 @@ struct MeditationSetDetailView: View {
             do {
                 let fullSet = try await viewModel.resolve()
                 guard router.generation == generation else { return }
-                router.navigateToPrayerSession(meditationSet: fullSet, showsHelps: beginner)
+                // A learner who knows the prayers keeps the path and
+                // leaves the helps off
+                router.navigateToPrayerSession(
+                    meditationSet: fullSet,
+                    showsHelps: beginner && !UserSettings.shared.learnerKnowsPrayers
+                )
             } catch {
                 guard router.generation == generation else { return }
                 showsLoadFailure = true

@@ -137,7 +137,8 @@ struct MysteryPrayerView: View {
             meditationSet: launch.meditationSet,
             startAtIndex: launch.startIndex,
             startAtBead: launch.startBead,
-            priorSeconds: launch.priorSeconds
+            priorSeconds: launch.priorSeconds,
+            decadeLimit: launch.decades
         ))
         #if DEBUG
         self._simpleReaderOpen = State(initialValue: AppRouter.launchesReader)
@@ -700,6 +701,9 @@ struct MysteryPrayerView: View {
         let mystery = viewModel.currentMysteryIndex
         let bead = viewModel.currentBeadIndex
         guard mystery > 0 || bead > 0 || evenAtTheStart else { return }
+        // A single decade is begun again rather than taken up: resumed,
+        // it would come back as the whole Rosary
+        guard viewModel.decadeLimit == nil else { return }
         PrayerResumeService.shared.save(
             setId: meditationSet.id,
             setName: meditationSet.name,
@@ -716,12 +720,22 @@ struct MysteryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
-        PrayerResumeService.shared.clear()
+        let oneDecade = viewModel.decadeLimit != nil
+        // A single decade leaves an unfinished Rosary's place alone
+        if !oneDecade { PrayerResumeService.shared.clear() }
         viewModel.reportCompletion()
+        // A learner's first steps (`HomeLead`): the decade counted, and
+        // the whole Rosary ending them
+        if oneDecade {
+            UserSettings.shared.learnerDecadesPrayed += 1
+        } else {
+            UserSettings.shared.learnerRosaryPrayed = true
+        }
         router.navigateToCompletion(CompletedPrayer(
             category: meditationSet.mysteryCategory,
             devotionName: meditationSet.name,
-            durationSeconds: viewModel.sessionDuration
+            durationSeconds: viewModel.sessionDuration,
+            oneDecade: oneDecade
         ))
     }
 }
