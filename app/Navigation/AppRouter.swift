@@ -119,6 +119,10 @@ enum AppRoute: Hashable {
     /// page with a way to say no, then prayed with the helps on
     case beginnerRosary(MysteryCategory)
 
+    /// The Rosary a link invited the reader to pray (`RosaryInvitation`):
+    /// its own page, the intention filled in
+    case rosaryInvitation(RosaryInvitation)
+
     /// The Prayer Book: its title page, which opens on the order of
     /// prayer for the hour it is — the Prayers tab's root, to which
     /// `push(.prayerBook)` turns; one of its chapters; and an order of
@@ -216,6 +220,9 @@ struct ScripturalRosaryLaunch: Hashable {
     /// A novena day prayed in this Rosary: the novena and the day
     var novenaID: String? = nil
     var novenaDay: Int? = nil
+
+    /// What it is prayed for (`RosaryIntention`)
+    var intention: String? = nil
 }
 
 // MARK: - SpokenForm
@@ -256,6 +263,13 @@ struct CompletedPrayer {
     /// A learner's single decade: a day's prayer, not a Rosary, so it is
     /// not written into the Prayer Record
     var oneDecade: Bool = false
+
+    /// What it was prayed for (`RosaryIntention`), kept in the record
+    var intention: String? = nil
+
+    /// The form as an invitation names it, so the finish page can ask
+    /// others to pray the same; nil where there is none to name
+    var invites: RosaryInvitation.Form? = nil
 }
 
 /// The novena day a Rosary's AMEN marked prayed
@@ -292,6 +306,9 @@ struct PrayerLaunch {
     /// How many of the set's mysteries are prayed, from its first: nil
     /// for all of them, 1 for a learner's single decade
     var decades: Int? = nil
+
+    /// What it is prayed for (`RosaryIntention`)
+    var intention: String? = nil
 }
 
 // MARK: - AppRouter
@@ -349,11 +366,14 @@ final class AppRouter {
             routes = [.libraryBook(id: id)]
         } else if let spec = ProcessInfo.processInfo.environment["LUMEN_VIAE_ROUTE"],
                   spec.hasPrefix("completion:"),
-                  let category = MysteryCategory(rawValue: String(spec.dropFirst("completion:".count))) {
+                  case let parts = spec.split(separator: ":", maxSplits: 2).map(String.init), parts.count > 1,
+                  let category = MysteryCategory(rawValue: parts[1]) {
             // The completion screen of a Rosary just finished (it records one
             // session in the simulator's history), for the screenshot of what
             // follows the Amen
-            completedPrayer = CompletedPrayer(category: category, devotionName: category.devotionTitle, durationSeconds: nil)
+            completedPrayer = CompletedPrayer(
+                category: category, devotionName: category.devotionTitle, durationSeconds: nil,
+                intention: parts.count > 2 ? parts[2] : nil, invites: .aloud)
             path.append(AppRoute.completion)
             routes = [.completion]
         } else if let spec = ProcessInfo.processInfo.environment["LUMEN_VIAE_ROUTE"],
@@ -422,7 +442,7 @@ final class AppRouter {
     /// meditation set), `prayerOrder:<id>`, `devotionPrayer:<id>` (a prayer on the pray-along screen), `guidedRosary:<category>` and
     /// `rosaryLesson:<n>`, `chantSet:<occasion id>` (a sung set's page, like
     /// `sung_rosary`), `chantPractice:<chant id>` (learning a chant by heart,
-    /// over its page), and (read in `init`) `completion:<category>`, the
+    /// over its page), and (read in `init`) `completion:<category>[:<intention>]`, the
     /// screen after a finished Rosary, `meditationSet:<set id>`, a server
     /// set's own page, and `meditation:<set id>[:<mystery>]`, that set's
     /// meditation open in the reader. Mysteries count from 0. Categories are `MysteryCategory` raw values.
@@ -679,7 +699,8 @@ final class AppRouter {
         priorSeconds: Int = 0,
         startedAt: Date? = nil,
         showsHelps: Bool = false,
-        decades: Int? = nil
+        decades: Int? = nil,
+        intention: String? = nil
     ) {
         pendingPrayer = PrayerLaunch(
             meditationSet: meditationSet,
@@ -688,7 +709,8 @@ final class AppRouter {
             startBead: startAtBead,
             priorSeconds: priorSeconds,
             startedAt: startedAt ?? Date(),
-            decades: decades
+            decades: decades,
+            intention: intention
         )
         append(AppRoute.prayerSession(meditationSetId: meditationSet.id))
     }
@@ -838,11 +860,16 @@ final class AppRouter {
         /// `chant/<id>`: that chant's page, over the library; a chant the
         /// app does not know opens the library
         case chant(id: String)
+        /// `pray-together/<mysteries>/<form>`, and the website's link of the
+        /// same path: the Rosary a friend asked the reader to pray
+        case invitation(RosaryInvitation)
     }
 
     /// Reads a link's path, `lumenviae://rosary/today` or
-    /// `lumenviae:rosary/today`; nil for a link of another scheme
+    /// `lumenviae:rosary/today`; nil for a link of another scheme that is
+    /// not an invitation's
     static func destination(of url: URL) -> LinkDestination? {
+        if let invitation = RosaryInvitation(url: url) { return .invitation(invitation) }
         guard url.scheme?.lowercased() == linkScheme else { return nil }
         var parts = url.pathComponents.filter { $0 != "/" }
         if let host = url.host(percentEncoded: false), !host.isEmpty { parts.insert(host, at: 0) }
@@ -933,6 +960,8 @@ final class AppRouter {
             if let chant = ChantCatalog.chant(id) ?? ChantCatalog.chant(id.lowercased()) {
                 push(.chant(id: chant.id))
             }
+        case .invitation(let invitation):
+            openInvitation(invitation)
         }
     }
 

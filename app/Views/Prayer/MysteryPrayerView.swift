@@ -111,6 +111,9 @@ struct MysteryPrayerView: View {
     /// snapshot continuity; never used for duration)
     private let sessionStartedAt: Date
 
+    /// What this Rosary is prayed for, if anything was written
+    private let intention: String?
+
     /// Where the pendant hangs from, and how much of the glass it may
     /// take when the foot leaves it the room
     private static let pendantTopFraction: CGFloat = 0.165
@@ -135,6 +138,7 @@ struct MysteryPrayerView: View {
         self.meditationSet = launch.meditationSet
         self.showsHelps = launch.showsHelps
         self.sessionStartedAt = launch.startedAt
+        self.intention = launch.intention
         self._viewModel = State(initialValue: PrayerSessionViewModel(
             meditationSet: launch.meditationSet,
             startAtIndex: launch.startIndex,
@@ -220,7 +224,7 @@ struct MysteryPrayerView: View {
             // Captures value copies and a weak view model rather than the
             // View: capturing `self` here would retain the struct, whose
             // @State box holds the view model that owns this closure.
-            viewModel.onMysteryChanged = { [weak viewModel, meditationSet, sessionStartedAt] index in
+            viewModel.onMysteryChanged = { [weak viewModel, meditationSet, sessionStartedAt, intention] index in
                 guard index > 0, let viewModel else { return }
                 PrayerResumeService.shared.save(
                     setId: meditationSet.id,
@@ -228,7 +232,8 @@ struct MysteryPrayerView: View {
                     category: meditationSet.category,
                     mysteryIndex: index,
                     startedAt: sessionStartedAt,
-                    accumulatedSeconds: viewModel.sessionDuration
+                    accumulatedSeconds: viewModel.sessionDuration,
+                    intention: intention
                 )
             }
             await viewModel.loadCurrentAudio()
@@ -730,7 +735,8 @@ struct MysteryPrayerView: View {
             mysteryIndex: mystery,
             beadIndex: bead,
             startedAt: sessionStartedAt,
-            accumulatedSeconds: viewModel.sessionDuration
+            accumulatedSeconds: viewModel.sessionDuration,
+            intention: intention
         )
     }
 
@@ -754,7 +760,9 @@ struct MysteryPrayerView: View {
             category: meditationSet.mysteryCategory,
             devotionName: meditationSet.name,
             durationSeconds: viewModel.sessionDuration,
-            oneDecade: oneDecade
+            oneDecade: oneDecade,
+            intention: intention,
+            invites: oneDecade ? nil : RosaryInvitation.Form(setID: meditationSet.id)
         ))
     }
 }
@@ -919,6 +927,9 @@ extension MysteryPrayerView {
                 }
                 .padding(.top, 12)
                 .resting(chromeResting)
+            }
+            .overlay(alignment: .top) {
+                OpeningIntention(intention).padding(.top, 12 + 44 + 14)
             }
             .oneRosaryRail(
                 rail,

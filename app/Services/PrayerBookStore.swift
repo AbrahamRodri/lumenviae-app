@@ -353,32 +353,49 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
 
     nonisolated private static let angelusCategory = "LUMEN_ANGELUS"
 
+    /// Answered on the main thread, completion handler and all: UIKit takes
+    /// the app's snapshot in that call and stops the app on any other. The
+    /// method's `async` form calls it from a background thread, so every
+    /// tap on a notification closed the app.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let content = response.notification.request.content
-        if content.categoryIdentifier == NovenaStore.category,
-            let id = content.userInfo[NovenaStore.novenaKey] as? String
-        {
-            let day = content.userInfo[NovenaStore.dayKey] as? Int ?? 0
-            await MainActor.run { NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day) }
-            return
-        }
-        // The daily reminder's two answers; a plain tap opens the app where it was
-        if content.categoryIdentifier == DailyReminder.category {
-            switch response.actionIdentifier {
-            case DailyReminder.prayNowAction:
-                await MainActor.run { AppLinkInbox.shared.receive(DailyReminder.prayNowLink) }
-            case DailyReminder.laterAction:
+        let action = response.actionIdentifier
+        Task { @MainActor in
+            if content.categoryIdentifier == DailyReminder.category, action == DailyReminder.laterAction {
+                // Asked for with the app closed: iOS gives it until the
+                // handler is called
                 await DailyReminder.remindLater(content)
-            default:
-                break
+            } else {
+                Self.open(content, action: action)
             }
+            completionHandler()
+        }
+    }
+
+    @MainActor
+    private static func open(_ content: UNNotificationContent, action: String) {
+        switch content.categoryIdentifier {
+        case NovenaStore.category:
+            guard let id = content.userInfo[NovenaStore.novenaKey] as? String else { return }
+            let day = content.userInfo[NovenaStore.dayKey] as? Int ?? 0
+            NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day)
+        // An invitation's reminder opens its Rosary's page, as its link does
+        case InvitationReminder.category:
+            guard let link = content.userInfo[InvitationReminder.linkKey] as? String, let url = URL(string: link)
+            else { return }
+            AppLinkInbox.shared.receive(url)
+        case angelusCategory:
+            PrayerBookStore.shared.angelusRequested = true
+        // A plain tap on the daily reminder opens the app where it was
+        case DailyReminder.category where action == DailyReminder.prayNowAction:
+            AppLinkInbox.shared.receive(DailyReminder.prayNowLink)
+        default:
             return
         }
-        guard content.categoryIdentifier == Self.angelusCategory else { return }
-        await MainActor.run { PrayerBookStore.shared.angelusRequested = true }
     }
 
     /// The bell rings over an open app too, with its banner
@@ -386,6 +403,11 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        notification.request.content.categoryIdentifier == Self.angelusCategory ? [.banner, .sound] : []
+        switch notification.request.content.categoryIdentifier {
+        case Self.angelusCategory: [.banner, .sound]
+        // In sight and silent: the Rosary may already be under way
+        case InvitationReminder.category: [.banner]
+        default: []
+        }
     }
 }

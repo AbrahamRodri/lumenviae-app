@@ -170,6 +170,40 @@
   scrolls under this foot, and at that scrim's pace its lines read
   through beneath the button.
 
+  **What a Rosary is prayed for** (4.6). Every form's page has a quiet
+  "Pray for" row, to a sheet (`PrayForSheet`) with one field and the last
+  five intentions to choose again (`RecentIntentions`, UserDefaults; noted
+  when PRAY is pressed). Never asked for: with nothing written, nothing
+  shows anywhere. `RosaryIntention` keeps it one plain line of at most 200
+  scalars. It goes by value with the Rosary: `PrayerLaunch` or
+  `ScripturalRosaryLaunch`, the resume snapshot
+  (`InProgressPrayer.intention`), `CompletedPrayer`, then
+  `PrayerSession.intention`. Both players show it over the painting as they
+  open, for twelve seconds (`OpeningIntention`), the finish page under the
+  mysteries' name, and the Prayer Record in "Prayed For"
+  (`PrayedForSection`, there only when something was written), where it can
+  be removed and the Rosary stays counted. **It stays on the phone:** never
+  in `PrayerReport`, a request or a log. `PrayerSession.intention` is
+  optional with no default, so the stores of 4.5 migrate by themselves;
+  `PrayerSessionMigrationTests` holds that, because `appApp` falls back to
+  an empty store in memory and would hide a failure.
+
+  **Praying with others** (4.6). The share glyph on the Rosary's page and on
+  the finish page (not after a novena's day or a single decade) opens
+  `InviteSheet`: include the intention (off until turned on), a day and hour
+  (off), and the system share sheet. What is sent is a link
+  (`RosaryInvitation`): the mysteries and the form in its path, the
+  intention and the hour in its fragment, which no server receives. There is
+  no account, no list, nothing stored. A link opens `RosaryInvitationView`:
+  the same Rosary's page with the intention filled in and `InvitationBlock`
+  over the choices, with an offer of one local reminder at that hour
+  (`InvitationReminder`; it names the mysteries, never the intention, and a
+  tap opens the page again). **Every link is untrusted:** a part that cannot
+  be read is left out, so a form or set not known opens its mysteries' page,
+  and mysteries not known open today's. The website's page reads a link by
+  the same rules (the API's `docs/PUBLIC_SITE.md`, "The invitation"): change
+  both together, and keep old links working.
+
   Resume keeps `(mysteryIndex, beadIndex)` (`InProgressPrayer.beadIndex`,
   optional for older snapshots) and the spoken script's step, once the
   hand has moved; opened and backed out of, the Rosary pins nothing. The

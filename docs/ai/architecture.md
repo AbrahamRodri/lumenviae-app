@@ -19,6 +19,8 @@ app/
 │   ├── ChapelTile            # + ChapelPlacement — the Chapel page's vocabulary
 │   ├── RosaryStrand          # + BeadPosition — the whole Rosary as one string
 │   ├── RosaryForm            # + RosaryChoice, RosaryInfoRow — one Rosary in three forms
+│   ├── RosaryIntention       # + RecentIntentions — what a Rosary is prayed for
+│   ├── RosaryInvitation      # the link that asks others to pray it: written and read
 │   ├── SpokenRosary, RosaryAudioManifest, NarrationVoice  # the Rosary said aloud
 │   ├── GuidedRosary          # RosaryPart, RosaryMap, the 75-step first Rosary
 │   ├── LibraryReading        # ReadingShelf, KeptFeast — short readings

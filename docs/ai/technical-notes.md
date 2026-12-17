@@ -42,7 +42,15 @@
   other path is Home. Over a prayer or its completion screen
   (`AppRoute.isPrayerUnderWay`), a consecration day, or any sheet (an
   editor's words live only while it is up), a link only brings the app
-  forward, as the Angelus notification does. There are no universal links.
+  forward, as the Angelus notification does.
+- **Universal links:** one path of the website opens the app, an invitation
+  to pray (`https://www.lumenviae.org/pray-together/<mysteries>/<form>`,
+  `docs/ai/built-prayer.md`, "Praying with others"). It comes through the
+  same `onOpenURL` and `AppRouter.open`, and
+  `lumenviae://pray-together/...` is the same link: try it with
+  `simctl openurl`. It needs both halves: the associated domain in
+  `Config/app.entitlements`, and the website's
+  `/.well-known/apple-app-site-association`, which names the paths.
 - **Persistence:** SwiftData for prayer sessions, journal entries,
   consecration progress and reading progress; UserDefaults for settings,
   favorites and the resume snapshot; Application Support for offline
