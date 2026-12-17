@@ -1051,7 +1051,9 @@ struct OnboardingView: View {
             return EndingWords(
                 title: String(localized: "Thirty-Three Days", comment: "Onboarding, last slide, for someone beginning the Consecration: its title, the length of the preparation"),
                 note: String(localized: "A preparation to give yourself to Jesus through Mary.", comment: "Onboarding, last slide, for someone beginning the Consecration: the one line under the title, saying what it is"),
-                act: String(localized: "Choose the Feast", comment: "Onboarding, last slide: the gold button that opens the Consecration, where the feast it ends on is chosen"),
+                // Begin, not "Choose the Feast": the Consecration opens
+                // on its own introduction, and the feast is chosen there
+                act: begin,
                 glyph: .chevron, step: .consecration,
                 painting: "feast_annunciation"
             )
