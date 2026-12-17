@@ -14662,6 +14662,17 @@
         }
       }
     },
+    "Music" : {
+      "comment" : "Background music beneath the spoken Rosary: section and row title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música"
+          }
+        }
+      }
+    },
     "Mute" : {
       "comment" : "Simple Rosary player: VoiceOver name of the speaker button while the voice is heard",
       "localizations" : {
@@ -15479,6 +15490,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noveno día"
+          }
+        }
+      }
+    },
+    "No Music" : {
+      "comment" : "Background music choice: none",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin música"
           }
         }
       }
@@ -17576,6 +17598,17 @@
         }
       }
     },
+    "Piano and Strings" : {
+      "comment" : "Background music choice: Immersed by Kevin MacLeod",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piano y cuerdas"
+          }
+        }
+      }
+    },
     "Pick Up at Day %lld" : {
       "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
       "extractionState" : "manual",
@@ -19001,6 +19034,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PREGUNTAS"
+          }
+        }
+      }
+    },
+    "Quiet music beneath the Rosary said aloud." : {
+      "comment" : "Background music: the line under the choice",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música suave bajo el Rosario rezado en voz alta."
           }
         }
       }
@@ -21718,6 +21762,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta pequeña · %lld de 3"
+          }
+        }
+      }
+    },
+    "Soft Pad" : {
+      "comment" : "Background music choice: Soaring by Kevin MacLeod",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondo suave"
           }
         }
       }

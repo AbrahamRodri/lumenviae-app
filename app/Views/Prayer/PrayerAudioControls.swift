@@ -124,8 +124,8 @@ struct NarrationPlayButton: View {
 
 // MARK: - Playback Settings
 
-/// The player's Voice sheet: which voice reads, and how fast the
-/// prayers are said (meditations are always read at 1×).
+/// The player's Voice sheet: which voice reads, how fast the prayers are
+/// said (meditations are always read at 1×), and the music beneath them.
 ///
 /// The voice lives here as well as in Settings because this is the
 /// player's own settings surface: someone who finds the narrator is not
@@ -134,9 +134,9 @@ struct PlaybackSettingsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    /// The sheet's height, for its detent: the header, the voices and
-    /// the prayers' speed under their labels, and the speed's note
-    static let height: CGFloat = 320
+    /// The sheet's height, for its detent: the header, the voices, the
+    /// prayers' speed with its note, and the music, under their labels
+    static let height: CGFloat = 420
 
     /// The detents the player gives it: its own height, or at the
     /// accessibility text sizes the whole glass, where the rows once
@@ -181,6 +181,13 @@ struct PlaybackSettingsSheet: View {
                     comment: "Playback settings sheet: the note under the prayers' speed: it does not change the meditations"
                 ))
 
+                SheetSectionLabel(String(
+                    localized: "Music",
+                    comment: "Playback settings sheet: section label over the music played beneath the voice"
+                ))
+
+                BackgroundMusicChoice()
+                    .padding(.horizontal, SheetMetrics.gutter)
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .padding(.bottom, 20)
@@ -188,12 +195,6 @@ struct PlaybackSettingsSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .sheetGround()
     }
-
-    // A "BACKGROUND MUSIC" section stood here holding one dimmed,
-    // untappable row that said "Coming soon" — the whole section was a
-    // promise rather than a control. A sheet the user opened mid-Rosary
-    // is the wrong place to advertise unbuilt work; bring the section
-    // back with the feature, not before it.
 }
 
 // MARK: - Choices Shared With the Set's Page
@@ -311,6 +312,47 @@ struct PlaybackSpeedChoice: View {
                 localized: "\(String(format: "%g", rate)) times",
                 comment: "VoiceOver: the narration speed as a multiple, like 1.25 times"
             )
+    }
+}
+
+/// The music beneath the Rosary said aloud (`BackgroundMusic`): No Music,
+/// Piano and Strings and Soft Pad, each a capsule as the speeds are. The
+/// choice is kept in `UserSettings` and heard at once on a Rosary playing.
+/// Shared by the Voice sheet and Settings.
+struct BackgroundMusicChoice: View {
+
+    private var settings: UserSettings { .shared }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(BackgroundMusic.allCases) { track in
+                let selected = settings.backgroundMusic == track
+                Button {
+                    withAnimation(reduceMotion ? nil : Motion.settle) { settings.backgroundMusic = track }
+                } label: {
+                    Text(track.title)
+                        .font(AppFonts.bodyFont(14))
+                        .foregroundColor(selected ? AppColors.background : AppColors.cream.opacity(0.75))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                        .background(
+                            Capsule()
+                                .fill(selected ? AppColors.goldLight : AppColors.cardElevated)
+                        )
+                }
+                .buttonStyle(SacredCardButtonStyle())
+                .accessibilityLabel(track.title)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+        }
+        .sensoryFeedback(.selection, trigger: settings.backgroundMusic)
+        .dynamicTypeSize(...NarrationVoiceChoice.largestCapsuleType)
     }
 }
 

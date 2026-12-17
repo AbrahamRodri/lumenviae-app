@@ -281,6 +281,60 @@ final class SpokenRosaryPlayer {
         return isStill || isFetching || holdEnds != nil || (inPause && !heldInPause) || (ownsPlayer && audio.isPlaying)
     }
 
+    // MARK: - The Music Beneath
+
+    /// What the music beneath the voice should do now (`BackgroundMusic`):
+    /// on while the Rosary is heard, the stillness included; silent with
+    /// the speaker; fading out after the last Amen
+    var musicCue: BackgroundMusic.Cue {
+        BackgroundMusic.Cue(
+            track: UserSettings.shared.backgroundMusic,
+            playing: isPlayingOrAboutTo,
+            muted: isMuted,
+            finished: phase == .finished
+        )
+    }
+
+    /// Whether this Rosary has sounded any music, so a Rosary with none
+    /// never builds the music's player
+    private var musicStarted = false
+    private var watchingMusic = false
+    /// The cue last told to the music: the observation fires on every
+    /// write to what the cue reads, and a fade must not restart for those
+    private var lastMusicCue: BackgroundMusic.Cue?
+
+    /// Follows `musicCue` for as long as this player lives: every change
+    /// to what it reads tells the music, and watches again
+    @MainActor
+    private func watchMusic() {
+        guard !watchingMusic else { return }
+        watchingMusic = true
+        observeMusic()
+        syncMusic()
+    }
+
+    @MainActor
+    private func observeMusic() {
+        withObservationTracking {
+            _ = musicCue
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.syncMusic()
+                self.observeMusic()
+            }
+        }
+    }
+
+    @MainActor
+    private func syncMusic() {
+        let cue = musicCue
+        guard cue.audible || musicStarted, cue != lastMusicCue else { return }
+        musicStarted = true
+        lastMusicCue = cue
+        BackgroundMusicPlayer.shared.follow(cue)
+    }
+
     // MARK: - Dependencies
 
     private weak var host: SpokenRosaryHost?
@@ -358,6 +412,7 @@ final class SpokenRosaryPlayer {
         advanceTask?.cancel()
         isFetching = false
         playsWhenReady = autoplay
+        watchMusic()
 
         let needed = SpokenRosaryScript.clips(in: script)
         index = SpokenRosaryScript.resumeIndex(in: script, step: step)
@@ -572,6 +627,13 @@ final class SpokenRosaryPlayer {
         isFetching = false
         clearHold()
         letAppSleep()
+        // The Rosary closing ends the music, even mid-fade after the Amen:
+        // the caller lets the audio session go next, and music still
+        // playing would keep it
+        if musicStarted {
+            BackgroundMusicPlayer.shared.stop()
+            lastMusicCue = nil
+        }
         if phase != .finished { phase = .idle }
         if isMuted {
             isMuted = false
