@@ -177,11 +177,13 @@
 
   The music beneath (Abraham, 16 Dec 2026: "piano and strings 20db and
   soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,
-  `softPad`, kept as `UserSettings.backgroundMusic`, off by default) is
+  `softPad`, `sleepyHead`, kept as `UserSettings.backgroundMusic`, off by default) is
   chosen in the player's Playback sheet (`BackgroundMusicChoice`) and in
   Settings' Prayer Experience (`BackgroundMusicRow`). Two of Kevin
-  MacLeod's tracks (CC BY 4.0, credited in Sources & Credits), bundled as
-  loops (`music_*.m4a`, -16 LUFS, a 6 s crossfade baked in), so they play
+  MacLeod's tracks (CC BY 4.0) and Tsorthan Grove's lofi "Sleepy Head"
+  (CC0, also 20 dB under; Abraham, 17 Dec 2026: "sleepy head add it"),
+  all credited in Sources & Credits, bundled as
+  loops (`music_*.m4a`, -16 LUFS, a crossfade baked in), so they play
   offline. `BackgroundMusicPlayer` (an `AVPlayerLooper`) follows
   `SpokenRosaryPlayer.musicCue`: in while the voice plays (3 s), out on a
   pause or a mute (0.6 s), and 4 s out after the last Amen. Never ducked

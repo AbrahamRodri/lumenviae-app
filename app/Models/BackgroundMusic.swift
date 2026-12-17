@@ -6,12 +6,14 @@
 //  and strings 20db and soft pad 18db no dip"). Two of Kevin MacLeod's
 //  tracks (CC BY 4.0, credited in Sources & Credits), each a loop whose
 //  seam is crossfaded into the file, carried in the app so it plays offline
-//  from the first launch. Off until chosen.
+//  from the first launch. Off until chosen. A third, Tsorthan Grove's
+//  "Sleepy Head" (CC0), is slow lofi (Abraham, 17 Dec 2026: "sleepy head
+//  add it").
 //
 //  The level is fixed and never dips under the words. The files are
 //  levelled to -16 LUFS and the voice's recordings sit near -21, so
-//  `volume` puts Piano and Strings 20 dB and the Soft Pad 18 dB under the
-//  voice. It plays at 1x, whatever the prayers' speed.
+//  `volume` puts Piano and Strings and Sleepy Head 20 dB and the Soft Pad
+//  18 dB under the voice. It plays at 1x, whatever the prayers' speed.
 //
 
 import Foundation
@@ -20,6 +22,7 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
     case none
     case pianoStrings
     case softPad
+    case sleepyHead
 
     var id: String { rawValue }
 
@@ -28,6 +31,7 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
         case .none: String(localized: "No Music", comment: "Music beneath the Rosary: the choice of none")
         case .pianoStrings: String(localized: "Piano and Strings", comment: "Music beneath the Rosary: Kevin MacLeod's Immersed, for piano and strings")
         case .softPad: String(localized: "Soft Pad", comment: "Music beneath the Rosary: Kevin MacLeod's Soaring, a sustained wash of sound")
+        case .sleepyHead: String(localized: "Sleepy Head", comment: "Background music choice: the title of a slow lofi piece by Tsorthan Grove")
         }
     }
 
@@ -37,6 +41,7 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
         case .none: nil
         case .pianoStrings: "music_piano_strings"
         case .softPad: "music_soft_pad"
+        case .sleepyHead: "music_sleepy_head"
         }
     }
 
@@ -44,7 +49,7 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
     var volume: Float {
         switch self {
         case .none: 0
-        case .pianoStrings: 0.056
+        case .pianoStrings, .sleepyHead: 0.056
         case .softPad: 0.071
         }
     }

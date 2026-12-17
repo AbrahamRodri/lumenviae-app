@@ -21694,6 +21694,17 @@
         }
       }
     },
+    "Sleepy Head" : {
+      "comment" : "Background music choice: the title of a slow lofi piece by Tsorthan Grove",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleepy Head"
+          }
+        }
+      }
+    },
     "Slower" : {
       "comment" : "Chant practice settings, Speed: three quarters of the pace, for learning",
       "localizations" : {

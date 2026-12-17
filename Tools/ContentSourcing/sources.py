@@ -1029,6 +1029,10 @@ TEXTS = [
     dict(title="Music beneath the Rosary", maker="Kevin MacLeod (incompetech.com)",
          detail="\"Immersed\" (Piano and Strings) and \"Soaring\" (Soft Pad), looped for the Rosary said aloud",
          source="incompetech.com, Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0)", licence="CC BY 4.0"),
+    # Abraham, 17 Dec 2026: "sleepy head add it"
+    dict(title="Sleepy Head", maker="Tsorthan Grove",
+         detail="Music beneath the Rosary, looped for the Rosary said aloud",
+         source="opengameart.org, dedicated to the public domain (CC0)", licence="CC0"),
     # Credited by source, not called public domain as a whole: several
     # novenas are modern publishers' texts, used with their credit under
     # each prayer (product-research's credits audit, 15 Nov 2026)
