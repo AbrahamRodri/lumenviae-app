@@ -706,6 +706,12 @@ struct ContentView: View {
         case .beginnerRosary(let category):
             BeginnerRosaryView(category: category)
 
+        case .rosaryInvitation(let invitation):
+            // A second link replaces the first on the stack in one step,
+            // which would keep the first one's page and its intention
+            RosaryInvitationView(invitation: invitation)
+                .id(invitation)
+
         // A player, like the meditation's: it hides the bar and carries
         // its own way out
         case .scripturalRosaryPrayer(let launch):
@@ -796,7 +802,7 @@ struct ContentView: View {
         guard let top = router.topRoute else { return true }
         switch top {
         case .chant, .prayerSession, .completion, .guidedRosary, .scripturalRosaryPrayer, .prayAlong,
-             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryLesson:
+             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryInvitation, .rosaryLesson:
             return false
         default:
             return true

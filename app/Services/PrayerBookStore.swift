@@ -376,6 +376,11 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
             guard let id = content.userInfo[NovenaStore.novenaKey] as? String else { return }
             let day = content.userInfo[NovenaStore.dayKey] as? Int ?? 0
             NovenaStore.shared.requested = NovenaRequest(novenaID: id, day: day)
+        // An invitation's reminder opens its Rosary's page, as its link does
+        case InvitationReminder.category:
+            guard let link = content.userInfo[InvitationReminder.linkKey] as? String, let url = URL(string: link)
+            else { return }
+            AppLinkInbox.shared.receive(url)
         case angelusCategory:
             PrayerBookStore.shared.angelusRequested = true
         default:
@@ -388,6 +393,11 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        notification.request.content.categoryIdentifier == Self.angelusCategory ? [.banner, .sound] : []
+        switch notification.request.content.categoryIdentifier {
+        case Self.angelusCategory: [.banner, .sound]
+        // In sight and silent: the Rosary may already be under way
+        case InvitationReminder.category: [.banner]
+        default: []
+        }
     }
 }

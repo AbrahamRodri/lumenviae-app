@@ -33,14 +33,17 @@ struct FinishPageSnapshotTests {
     private static let longQuote = RosaryQuotes.all.max { $0.text.count < $1.text.count }!
 
     private func page(
-        _ category: MysteryCategory, days: Int, milestone: Bool = false, quote: RosaryQuote = quote
+        _ category: MysteryCategory, days: Int, milestone: Bool = false, quote: RosaryQuote = quote,
+        intention: String? = nil
     ) -> PrayerCompletionPage {
         PrayerCompletionPage(
             category: category,
             streak: FinishedStreak(days: days, milestone: milestone ? StreakMilestone.milestone(reachedAt: days) : nil),
             quote: quote,
             onDone: {},
-            onReflect: {}
+            onReflect: {},
+            intention: intention,
+            onInvite: {}
         )
     }
 
@@ -55,6 +58,12 @@ struct FinishPageSnapshotTests {
 
     @Test func onAMilestoneDay() {
         ScreenSnapshot.assertScreen(page(.joyful, days: 9, milestone: true), named: "finish-milestone")
+    }
+
+    @Test func withAnIntention() {
+        ScreenSnapshot.assertScreen(
+            page(.joyful, days: 12, intention: "For my mother, and for everyone who is caring for her this week"),
+            named: "finish-intention")
     }
 
     @Test func onASmallPhone() {

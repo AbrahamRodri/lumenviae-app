@@ -30,13 +30,15 @@ final class PrayerHistoryService {
     func recordSession(
         category: MysteryCategory,
         durationSeconds: Int? = nil,
-        meditationType: String? = nil
+        meditationType: String? = nil,
+        intention: String? = nil
     ) {
         let session = PrayerSession(
             category: category,
             completedAt: Date(),
             durationSeconds: durationSeconds,
-            meditationType: meditationType
+            meditationType: meditationType,
+            intention: intention
         )
         modelContext.insert(session)
         try? modelContext.save()

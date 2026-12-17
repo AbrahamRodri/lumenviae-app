@@ -23,6 +23,17 @@
         }
       }
     },
+    "The %@, at the hour you were invited to pray them." : {
+      "comment" : "Invitation's reminder: the notification's words; the name of the mysteries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %@, a la hora en que te invitaron a rezarlos."
+          }
+        }
+      }
+    },
     "The Blessed Sacrament" : {
       "comment" : "Chant shelf title: chants sung before the Blessed Sacrament",
       "localizations" : {
@@ -52,6 +63,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Santísimo"
+          }
+        }
+      }
+    },
+    "The Rosary stays in your record." : {
+      "comment" : "Prayer Record: under the question before an intention is taken away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario sigue en tu registro."
+          }
+        }
+      }
+    },
+    "Time to Pray Together" : {
+      "comment" : "Invitation's reminder: the notification's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hora de rezar juntos"
           }
         }
       }
@@ -155,6 +188,28 @@
         }
       }
     },
+    "Send a link to this Rosary. It opens here in the app, or on a page anyone can read." : {
+      "comment" : "Invitation sheet: the line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía un enlace a este Rosario. Se abre en la app o en una página que cualquiera puede leer."
+          }
+        }
+      }
+    },
+    "Send the Invitation" : {
+      "comment" : "Invitation sheet: the gold button that opens the system share sheet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar la invitación"
+          }
+        }
+      }
+    },
     "St Michael, St Joseph and St John the Baptist" : {
       "comment" : "Chant shelf: the line under Angels and Saints",
       "localizations" : {
@@ -243,6 +298,17 @@
         }
       }
     },
+    "For this intention" : {
+      "comment" : "Small capitals over the words a Rosary is prayed for: as it opens, on the page after it, and in an invitation",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por esta intención"
+          }
+        }
+      }
+    },
     "From Easter Sunday to the Ascension" : {
       "comment" : "Chant shelf: the line under Easter",
       "localizations" : {
@@ -250,6 +316,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Del Domingo de Pascua a la Ascensión"
+          }
+        }
+      }
+    },
+    "Pray at the same hour" : {
+      "comment" : "Invitation sheet: the switch that adds a day and a time",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar a la misma hora"
+          }
+        }
+      }
+    },
+    "Pray for" : {
+      "comment" : "A Rosary's own page: the optional row, and the title of its sheet, for whom or what this Rosary is offered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por"
+          }
+        }
+      }
+    },
+    "Pray the %@ with me on %@." : {
+      "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries, then the day and the hour with its time zone",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pray the %1$@ with me on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reza conmigo los %1$@ el %2$@."
+          }
+        }
+      }
+    },
+    "Pray the %@ with me." : {
+      "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reza conmigo los %@."
+          }
+        }
+      }
+    },
+    "Pray with Others" : {
+      "comment" : "Invitation sheet: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar con otros"
+          }
+        }
+      }
+    },
+    "Prayed For" : {
+      "comment" : "Prayer Record: heading over the intentions of past Rosaries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenciones rezadas"
+          }
+        }
+      }
+    },
+    "Prayed for lately" : {
+      "comment" : "Pray for sheet: heading over the intentions last prayed for, to choose one again",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenciones recientes"
+          }
+        }
+      }
+    },
+    "Prayed together on" : {
+      "comment" : "Invitation on a Rosary's own page: small capitals over the day and hour it is prayed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se reza en común el"
           }
         }
       }
@@ -4109,6 +4269,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una tarde de mayo con María"
+          }
+        }
+      }
+    },
+    "A person, a need, a thanksgiving. Optional, and it stays on this phone unless you share it." : {
+      "comment" : "Pray for sheet: the line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona, una necesidad, una acción de gracias. Es opcional y se queda en este teléfono, a menos que la compartas."
           }
         }
       }
@@ -8518,6 +8689,17 @@
         }
       }
     },
+    "Day and time" : {
+      "comment" : "Invitation sheet: the name of the day and time picker",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día y hora"
+          }
+        }
+      }
+    },
     "DAY OF THE NOVENA" : {
       "comment" : "Pray-along page, a novena read as text: the label over its day buttons",
       "extractionState" : "manual",
@@ -9297,6 +9479,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durante la oración"
+          }
+        }
+      }
+    },
+    "Each person sees it in their own time zone." : {
+      "comment" : "Invitation sheet: the line under Pray at the same hour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada persona la ve en su propia zona horaria."
           }
         }
       }
@@ -12475,6 +12668,17 @@
         }
       }
     },
+    "Include my intention" : {
+      "comment" : "Invitation sheet: the switch that puts the sender's intention in the link",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir mi intención"
+          }
+        }
+      }
+    },
     "Inside the Scene" : {
       "comment" : "A kind of meditation: the mystery's scene seen and heard from within",
       "localizations" : {
@@ -12504,6 +12708,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL no válida"
+          }
+        }
+      }
+    },
+    "Invite others to pray" : {
+      "comment" : "VoiceOver: the share button on a Rosary's own page and on the page after it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a otros a rezar"
           }
         }
       }
@@ -14752,6 +14967,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOTAS"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Lumen Viae, so there can be no reminder." : {
+      "comment" : "Invitation on a Rosary's own page: notifications are off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Lumen Viae están desactivadas, así que no puede haber recordatorio."
           }
         }
       }
@@ -19060,6 +19286,17 @@
         }
       }
     },
+    "Remind me at that hour" : {
+      "comment" : "Invitation on a Rosary's own page: the outlined button that sets one reminder",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordármelo a esa hora"
+          }
+        }
+      }
+    },
     "REMOVE" : {
       "comment" : "Capsule over a selected passage: small capitals, removes its bookmark",
       "localizations" : {
@@ -19581,6 +19818,17 @@
         }
       }
     },
+    "Remove %@" : {
+      "comment" : "Pray for sheet, VoiceOver: takes one recent intention off the list",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
+          }
+        }
+      }
+    },
     "Remove %@ from the menu" : {
       "comment" : "VoiceOver, Pray button editor: button taking a devotion out of the hold menu",
       "localizations" : {
@@ -19682,6 +19930,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar el marcador de este pasaje"
+          }
+        }
+      }
+    },
+    "Remove the reminder" : {
+      "comment" : "Invitation on a Rosary's own page: takes the reminder away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el recordatorio"
+          }
+        }
+      }
+    },
+    "Remove this intention" : {
+      "comment" : "Prayer Record, VoiceOver: the x beside an intention",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar esta intención"
+          }
+        }
+      }
+    },
+    "Remove this intention?" : {
+      "comment" : "Prayer Record: asked before an intention is taken away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar esta intención?"
           }
         }
       }
@@ -27249,6 +27530,17 @@
         }
       }
     },
+    "Was prayed together on" : {
+      "comment" : "Invitation on a Rosary's own page: small capitals over the day and hour, once it has passed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se rezó en común el"
+          }
+        }
+      }
+    },
     "WED" : {
       "comment" : "Prayer Record calendar: column head for Wednesday, three-letter small capitals",
       "localizations" : {
@@ -28043,6 +28335,17 @@
         }
       }
     },
+    "Write whom or what this Rosary is for" : {
+      "comment" : "A Rosary's own page: VoiceOver hint on the Pray for row",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe por quién o por qué rezas este Rosario"
+          }
+        }
+      }
+    },
     "Write Your First Reflection" : {
       "localizations" : {
         "es" : {
@@ -28168,6 +28471,17 @@
         }
       }
     },
+    "You are invited to pray this Rosary" : {
+      "comment" : "A Rosary's own page opened from an invitation: the line over its choices",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te han invitado a rezar este Rosario"
+          }
+        }
+      }
+    },
     "YOU HAVE PRAYED" : {
       "comment" : "The page after a finished Rosary: small capitals over the name of the mysteries prayed, like The Joyful Mysteries",
       "localizations" : {
@@ -28175,6 +28489,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HAS REZADO"
+          }
+        }
+      }
+    },
+    "You will be reminded at that hour." : {
+      "comment" : "Invitation on a Rosary's own page: a reminder is set",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibirás un recordatorio a esa hora."
           }
         }
       }

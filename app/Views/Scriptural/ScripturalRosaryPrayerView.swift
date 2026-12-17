@@ -77,8 +77,12 @@ struct ScripturalRosaryPrayerView: View {
     /// snapshot continuity; never used for duration)
     private let sessionStartedAt: Date
 
+    /// What this Rosary is prayed for, if anything was written
+    private let intention: String?
+
     init(launch: ScripturalRosaryLaunch) {
         self.sessionStartedAt = launch.startedAt
+        self.intention = launch.intention
         let model = ScripturalRosaryViewModel(
             category: launch.category,
             form: launch.form,
@@ -127,7 +131,7 @@ struct ScripturalRosaryPrayerView: View {
             // decade the voice moved on to reports back here to be kept
             // as the place to resume. Value copies and a weak model: the
             // View's @State box holds the model that holds this closure.
-            viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt] index in
+            viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt, intention] index in
                 guard let viewModel, viewModel.novena == nil else { return }
                 PrayerResumeService.shared.save(
                     kind: viewModel.resumeKind,
@@ -137,7 +141,8 @@ struct ScripturalRosaryPrayerView: View {
                     mysteryIndex: index,
                     beadIndex: viewModel.currentBeadIndex,
                     startedAt: sessionStartedAt,
-                    accumulatedSeconds: viewModel.sessionDuration
+                    accumulatedSeconds: viewModel.sessionDuration,
+                    intention: intention
                 )
             }
             await viewModel.setPrayAloud(aloudWanted)
@@ -432,7 +437,8 @@ struct ScripturalRosaryPrayerView: View {
             mysteryIndex: mystery,
             beadIndex: bead,
             startedAt: sessionStartedAt,
-            accumulatedSeconds: viewModel.sessionDuration
+            accumulatedSeconds: viewModel.sessionDuration,
+            intention: intention
         )
     }
 
@@ -458,7 +464,9 @@ struct ScripturalRosaryPrayerView: View {
             category: viewModel.category,
             devotionName: viewModel.devotionName,
             durationSeconds: viewModel.sessionDuration,
-            novena: prayed
+            novena: prayed,
+            intention: intention,
+            invites: viewModel.isPlain ? .aloud : .scriptural
         ))
     }
 }
@@ -583,6 +591,9 @@ extension ScripturalRosaryPrayerView {
                 oneRosaryHeader
                     .padding(.top, 12)
                     .resting(chromeResting)
+            }
+            .overlay(alignment: .top) {
+                OpeningIntention(intention).padding(.top, 12 + 44 + 14)
             }
             .oneRosaryRail(
                 rail,
