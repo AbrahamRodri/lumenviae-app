@@ -12,12 +12,12 @@
 //  English, the name's meaning at rest and the sung line's while it
 //  sounds; the scrubber and three controls around the gold play, back and
 //  on by the line (or by ten seconds); and one quiet capsule of the tools
-//  used less, the line or the chant again, a slower pace, the singer and
-//  the reader taking turns, a sleep timer, and learning it by heart. The
-//  words, favourite, a set, the score enlarged, the prayer the chant
-//  sings, its other settings, the source and its licence stand in the ⋯
-//  menu; the credit in words is on the library's page and in Sources &
-//  Credits.
+//  used less, the line or the chant again, a slower pace, and the singer
+//  and the reader taking turns. The sleep timer and learning it by heart
+//  are put away for now (`ArchivedPages.chantSleepTimer`,
+//  `.chantLearning`). The favourite, a set and the words stand in the ⋯
+//  menu; the credit and the licence are on the library's page and in
+//  Sources & Credits.
 //
 //  Every line-by-line control stands only for a chant that has lines
 //  (`Chant.hasLines`). The rest step by ten seconds and repeat the whole
@@ -38,6 +38,14 @@ struct ChantView: View {
     @State private var showsScore = false
     @State private var showsWords = false
     @State private var showsSleep = false
+    /// The side the phone lies on while the score is shown turned large
+    /// (`ChantSidewaysScore`), nil upright
+    @State private var sideways: ChantSideways?
+    /// Back pressed while the phone still lies on its side: the score
+    /// stays upright until the phone is upright again
+    @State private var sidewaysPutAway = false
+    /// The first-time hint to turn the phone, in the English line's place
+    @State private var showsTurnHint = false
     @State private var addingToSet = false
     @State private var practicing: Chant?
     /// Where the bar ends, measured: the top safe area, which inside the
@@ -52,6 +60,10 @@ struct ChantView: View {
     }
 
     private var chant: Chant? { ChantCatalog.chant(chantID) }
+
+    /// The score's margin at each side: the engraving's rows are drawn
+    /// to the width they are given, so a narrow margin is a larger score
+    static let scoreInset: CGFloat = 8
 
     /// How far under the title's top the painting has dissolved away
     static let heroFoot: CGFloat = 130
@@ -147,12 +159,73 @@ struct ChantView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 .presentationBackground(AppColors.background)
         }
+        .modifier(WatchesPhoneTurn { turn(to: $0) })
+        .fullScreenCover(isPresented: Binding(
+            get: { sideways != nil },
+            set: { if !$0 { setSideways(nil) } }
+        )) {
+            if let chant {
+                ChantSidewaysScore(chant: chant, side: sideways ?? .left) {
+                    sidewaysPutAway = UIDevice.current.orientation.isLandscape
+                    setSideways(nil)
+                }
+                .modifier(WatchesPhoneTurn { turn(to: $0) })
+                .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
+                .presentationBackground(AppColors.background)
+            }
+        }
+        .task(id: chantID) {
+            // Once, the first time a chant's page opens on an iPhone
+            guard chant != nil, ChantTurnHint.isOwed() else { return }
+            UserDefaults.standard.set(true, forKey: ChantTurnHint.seenKey)
+            showsTurnHint = true
+            try? await Task.sleep(for: .seconds(ChantTurnHint.seconds))
+            showsTurnHint = false
+        }
         #if DEBUG
+        .task {
+            // The score sideways at launch, for a screenshot (LUMEN_VIAE_SIDEWAYS=left or right)
+            switch ProcessInfo.processInfo.environment["LUMEN_VIAE_SIDEWAYS"] {
+            case "left": setSideways(.left)
+            case "right": setSideways(.right)
+            default: break
+            }
+        }
         .task {
             // The practice named at launch, for a screenshot (`AppRouter.launchRoute`)
             if AppRouter.launchPracticeID == chantID { practicing = chant }
         }
         #endif
+    }
+
+    // MARK: - Sideways
+
+    /// The phone turned: on its side shows the score turned large, unless
+    /// Back put it away; upright puts it away
+    private func turn(to orientation: UIDeviceOrientation) {
+        guard chant != nil else { return }
+        switch orientation {
+        case .portrait, .portraitUpsideDown:
+            sidewaysPutAway = false
+            setSideways(nil)
+        case .landscapeLeft, .landscapeRight:
+            // Not over a sheet: the cover could not stand over it, and
+            // would come up late once the sheet left
+            let sheetUp = showsScore || showsWords || addingToSet || practicing != nil
+            guard !sidewaysPutAway, !sheetUp else { return }
+            setSideways(ChantSideways.from(orientation, current: sideways))
+        default:
+            break
+        }
+    }
+
+    /// Shown and put away at once: the view fades itself in, and the
+    /// cover's slide would carry it in sideways
+    private func setSideways(_ side: ChantSideways?) {
+        guard side != sideways else { return }
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { sideways = side }
     }
 
     // MARK: - Page
@@ -174,12 +247,24 @@ struct ChantView: View {
 
             Spacer(minLength: 14)
 
-            scorePanel(chant, width: max(0, size.width - 40))
+            // Nearly edge to edge, so the notes stand as large as the
+            // phone's width lets them (Abraham, 17 Dec 2026: "is there a
+            // way to have the score bigger so its easier to follow")
+            scorePanel(chant, width: max(0, size.width - Self.scoreInset * 2))
 
             Spacer(minLength: 10)
 
-            NowPlayingLine(chant: chant)
-                .padding(.horizontal, 26)
+            ZStack {
+                if showsTurnHint {
+                    ChantTurnHint { setSideways(.left) }
+                        .transition(.opacity)
+                } else {
+                    NowPlayingLine(chant: chant)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, 26)
+            .animation(Motion.crossfade, value: showsTurnHint)
 
             Spacer(minLength: 10)
 
@@ -212,46 +297,28 @@ struct ChantView: View {
         .allowsHitTesting(false)
     }
 
-    /// What the ⋯ menu holds, in its order: everything used less, in one
-    /// place. Stop Learning stands only while a step is under way; the
-    /// prayer the chant sings and its other settings only where it has
-    /// them. The source and its licence close it: the adapted recordings
-    /// and scores are shared on the licence's terms, and the page that
-    /// plays them is where that is said, now that no credit stands at
-    /// its foot.
+    /// What the ⋯ menu holds, in its order: the favourite, a set and the
+    /// words. Stop Learning stands only while a step is under way and
+    /// learning is not put away. The sheet music enlarged, the prayer the
+    /// chant sings, its other settings, the source and the licence left it
+    /// (Abraham, 17 Dec 2026, on the menu: "remove all of these"): the
+    /// score still opens with a tap on it, and the singers' credit and
+    /// licence stand on the library's page and in Sources & Credits. The
+    /// licence asks no attribution.
     enum MoreItem: Equatable {
         case favourite
         case addToSet
         case words
-        case enlargeScore
-        case prayer
-        case otherSettings
         case stopLearning
-        case source
-        case licence
 
-        static func items(stepUnderWay: Bool, singsPrayer: Bool = false, hasOtherSettings: Bool = false) -> [MoreItem] {
-            [.favourite, .addToSet, .words, .enlargeScore]
-                + (singsPrayer ? [.prayer] : [])
-                + (hasOtherSettings ? [.otherSettings] : [])
-                + (stepUnderWay ? [.stopLearning] : [])
-                + [.source, .licence]
-        }
-    }
-
-    /// The prayers the chant sings, as the Prayer Book has them
-    private func prayers(of chant: Chant) -> [BookPrayer] {
-        chant.prayerIDs.compactMap { id in
-            PrayerBook.prayer(id) ?? BookPrayer.bundled(id, origin: nil, note: nil)
+        static func items(stepUnderWay: Bool) -> [MoreItem] {
+            [.favourite, .addToSet, .words]
+                + (stepUnderWay && !ArchivedPages.chantLearning ? [.stopLearning] : [])
         }
     }
 
     private func moreMenu(_ chant: Chant) -> some View {
-        let items = MoreItem.items(
-            stepUnderWay: shelf.step(of: chant.id) != nil,
-            singsPrayer: !prayers(of: chant).isEmpty,
-            hasOtherSettings: !ChantCatalog.otherSettings(of: chant).isEmpty
-        )
+        let items = MoreItem.items(stepUnderWay: shelf.step(of: chant.id) != nil)
         return Menu {
             ForEach(items, id: \.self) { item in
                 moreButton(item, chant: chant)
@@ -291,41 +358,6 @@ struct ChantView: View {
             } label: {
                 Label("Words", systemImage: "textformat")
             }
-        case .enlargeScore:
-            Button {
-                showsScore = true
-            } label: {
-                Label("Enlarge the Sheet Music", systemImage: "arrow.up.left.and.arrow.down.right")
-            }
-        case .prayer:
-            // The prayer the chant sings, in words
-            ForEach(prayers(of: chant), id: \.id) { prayer in
-                Button {
-                    router.push(.devotionPrayer(id: prayer.id))
-                } label: {
-                    Label(
-                        String(
-                            localized: "Read \(prayer.title)",
-                            comment: "Chant page, the more menu: opens the prayer this chant sings, named, in words"
-                        ),
-                        systemImage: "text.book.closed"
-                    )
-                }
-            }
-        case .otherSettings:
-            // The same chant to another melody
-            Menu {
-                ForEach(ChantCatalog.otherSettings(of: chant)) { other in
-                    Button(other.spokenNameAndSetting) {
-                        router.push(.chant(id: other.id))
-                    }
-                }
-            } label: {
-                Label(
-                    String(localized: "Also Sung", comment: "Chant page, the more menu: other musical settings of the same chant"),
-                    systemImage: "music.note.list"
-                )
-            }
         case .stopLearning:
             // A chant under way can be put down, and nothing then says it
             // was ever begun
@@ -333,20 +365,6 @@ struct ChantView: View {
                 shelf.stopLearning(chant.id)
             } label: {
                 Label("Stop Learning", systemImage: "xmark.circle")
-            }
-        case .source:
-            Link(destination: chant.sourceURL) {
-                Label("Open on Verbum Gloriae's Site", systemImage: "safari")
-            }
-        case .licence:
-            Link(destination: ChantCatalog.licenceURL) {
-                Label(
-                    String(
-                        localized: "Verbum Gloriae's Free Licence",
-                        comment: "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under"
-                    ),
-                    systemImage: "doc.text"
-                )
             }
         }
     }
@@ -508,8 +526,9 @@ private struct NowPlayingScore: View {
         self.width = width
     }
 
-    /// The tallest the window stands
-    private static let limit: CGFloat = 132
+    /// The tallest the window stands: grown with the score's width, so
+    /// as many rows stand in it as before
+    private static let limit: CGFloat = 144
 
     var body: some View {
         let place = chant.scorePlace(atLine: player.holds(chant) ? player.lineIndex : nil)
@@ -563,7 +582,7 @@ private struct NowPlayingScore: View {
 /// engraved nowhere, a score whose rows are not known, or a reader who
 /// asked for the Latin alone. A chant whose lines have not been timed
 /// says when it is sung. The reader's turn, while it lasts, is said here.
-private struct NowPlayingLine: View {
+struct NowPlayingLine: View {
     let chant: Chant
 
     private var player = ChantPlayer.shared
@@ -688,14 +707,17 @@ struct ChantYourTurn: View {
 /// back, the gold play and on. A view of its own so that the recording's
 /// progress, read twice a second, redraws the transport alone — read in
 /// the page's body, it redrew the title, the doors and the score with it.
-private struct NowPlayingTransport: View {
+struct NowPlayingTransport: View {
     let chant: Chant
+    /// Sideways, the score turned large: no scrubber, a smaller disc
+    var compact = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var player = ChantPlayer.shared
 
-    init(chant: Chant) {
+    init(chant: Chant, compact: Bool = false) {
         self.chant = chant
+        self.compact = compact
     }
 
     var body: some View {
@@ -706,21 +728,23 @@ private struct NowPlayingTransport: View {
         let lines = chant.hasLines
 
         return VStack(spacing: 16) {
-            VStack(spacing: 4) {
-                ChantScrubber(progress: progress, duration: total, isEnabled: holds) { fraction in
-                    player.seek(toFraction: fraction)
+            if !compact {
+                VStack(spacing: 4) {
+                    ChantScrubber(progress: progress, duration: total, isEnabled: holds) { fraction in
+                        player.seek(toFraction: fraction)
+                    }
+                    HStack {
+                        Text(ChantPlayer.clock(elapsed))
+                            .contentTransition(.chantCount(reduceMotion: reduceMotion))
+                        Spacer()
+                        Text(ChantPlayer.clock(total))
+                    }
+                    .font(AppFonts.labelFont(9))
+                    .tracking(1.5)
+                    .foregroundColor(AppColors.textSecondary)
+                    .monospacedDigit()
+                    .accessibilityHidden(true)
                 }
-                HStack {
-                    Text(ChantPlayer.clock(elapsed))
-                        .contentTransition(.chantCount(reduceMotion: reduceMotion))
-                    Spacer()
-                    Text(ChantPlayer.clock(total))
-                }
-                .font(AppFonts.labelFont(9))
-                .tracking(1.5)
-                .foregroundColor(AppColors.textSecondary)
-                .monospacedDigit()
-                .accessibilityHidden(true)
             }
 
             HStack(spacing: 34) {
@@ -730,7 +754,7 @@ private struct NowPlayingTransport: View {
                 ChantGoldPlayButton(
                     isPlaying: player.holds(chant) && player.chantGoesOn,
                     isLoading: player.current.id == chant.id && player.isLoading,
-                    size: 68,
+                    size: compact ? 52 : 68,
                     label: chant.spokenNameAndSetting
                 ) {
                     player.toggle(chant)
@@ -818,7 +842,21 @@ struct NowPlayingTools: View {
     /// The capsule's tools, in order. Taking turns asks for the chant's
     /// lines, so it stands only where they are timed.
     static func tools(for chant: Chant) -> [Tool] {
-        chant.hasLines ? [.again, .speed, .takeTurns, .sleep, .learn] : [.again, .speed, .sleep, .learn]
+        let all: [Tool] = chant.hasLines ? [.again, .speed, .takeTurns, .sleep, .learn] : [.again, .speed, .sleep, .learn]
+        return all.filter { tool in
+            switch tool {
+            case .sleep: return !ArchivedPages.chantSleepTimer
+            case .learn: return !ArchivedPages.chantLearning
+            default: return true
+            }
+        }
+    }
+
+    /// Take turns' glyph: the cap while Learn is put away (Abraham, 17
+    /// Dec 2026: "make the back and fourth the learning logo for now"),
+    /// else the two arrows passing, so no two tools share a glyph
+    static var takeTurnsGlyph: String {
+        ArchivedPages.chantLearning ? "ph-graduation-cap" : "ph-arrows-left-right"
     }
 
     var body: some View {
@@ -887,7 +925,7 @@ struct NowPlayingTools: View {
             player.setLineEnd(player.lineEnd == .takeTurns ? .goOn : .takeTurns)
         } label: {
             segment(isOn: isOn) {
-                AppIcon("ph-arrows-left-right", size: 20)
+                AppIcon(Self.takeTurnsGlyph, size: 20)
             }
         }
         .buttonStyle(QuietGlyphButtonStyle())

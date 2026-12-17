@@ -109,8 +109,10 @@ struct ChantSavedPage: View {
         self.clock = clock
     }
 
+    /// Favourites alone while learning is put away (`ArchivedPages.chantLearning`)
     private var shown: ChantSavedShelf {
-        ChantSavedShelf.shown(choice: choice, favorites: shelf.favorites.count, learned: shelf.learned.count)
+        if ArchivedPages.chantLearning { return .favorites }
+        return ChantSavedShelf.shown(choice: choice, favorites: shelf.favorites.count, learned: shelf.learned.count)
     }
 
     private var shownChants: [Chant] {
@@ -298,14 +300,21 @@ struct ChantSavedSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
             VStack(alignment: .leading, spacing: 18) {
-                ChantShelfSwitch(
-                    shown: shown,
-                    favorites: shelf.favorites.count,
-                    learned: shelf.learned.count
-                ) { chosen in
-                    withAnimation(Motion.choice) { choice = chosen }
+                // Favourites | Learned, while learning is not put away; its
+                // room kept, so the list stands below the painting's face
+                if ArchivedPages.chantLearning {
+                    Color.clear.frame(height: 50)
+                        .accessibilityHidden(true)
+                } else {
+                    ChantShelfSwitch(
+                        shown: shown,
+                        favorites: shelf.favorites.count,
+                        learned: shelf.learned.count
+                    ) { chosen in
+                        withAnimation(Motion.choice) { choice = chosen }
+                    }
+                    .padding(.horizontal, 18)
                 }
-                .padding(.horizontal, 18)
 
                 // One slot the shelves crossfade in, so the one leaving and
                 // the one arriving are never laid out one above the other

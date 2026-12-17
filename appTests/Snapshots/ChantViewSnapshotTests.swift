@@ -59,7 +59,8 @@ struct ChantViewSnapshotTests {
         ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: shelf), named: "chant-page-under-way-favourite")
     }
 
-    @Test func learned() throws {
+    // Learn's lit cap, put away with learning (`ArchivedPages.chantLearning`)
+    @Test(.enabled(if: !ArchivedPages.chantLearning)) func learned() throws {
         let shelf = try shelf("learned")
         shelf.markLearned("salve_regina_simple")
         ScreenSnapshot.assertScreen(page("salve_regina_simple", shelf: shelf), named: "chant-page-learned")
