@@ -200,7 +200,7 @@
   follows, so one recording handing over to the next never dips it, and
   the transport stopping at a recording's end is not taken as a pause
   (`AudioService.reachedEnd`). The music follows one Rosary at a time
-  (`follow(_:for:)`, `stop(for:)`): a page closing late cannot stop the
+  (`follow(_:for:)`, `stop(for:)`, `release(for:)`; a quiet cue from a Rosary that is not the owner is ignored): a page closing late cannot stop the
   next one's, and a change of voice keeps it playing
   (`stop(keepingMusic:)`). Each prayer begun starts it again if the
   system stopped it underneath (`keepGoing`). Never ducked
