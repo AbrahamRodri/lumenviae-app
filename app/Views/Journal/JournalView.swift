@@ -454,6 +454,10 @@ struct JournalView: View {
                             .font(AppFonts.italicFont(16))
                             .foregroundColor(AppColors.cream.opacity(0.9))
                             .multilineTextAlignment(.leading)
+                            // Its own height, always: inside the scroll a
+                            // question was held to one line and cut where
+                            // the page had room for two
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         AppIcon("ph-caret-right", size: 12)
                             .foregroundColor(AppColors.gold.opacity(0.7))
@@ -470,10 +474,27 @@ struct JournalView: View {
         }
     }
 
+    /// Stands in the middle of the page where there is room, and scrolls
+    /// where there is not: on a narrow phone its gold act sat partly under
+    /// the tab bar and the Pray button, with no way to bring it up.
     private var emptyState: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        GeometryReader { proxy in
+            ScrollView(showsIndicators: false) {
+                emptyStateContent
+                    .padding(.top, 24)
+                    .padding(.bottom, Self.tabBarClearance)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
 
+    /// The room the tab bar and the Pray button take at the page's foot,
+    /// as Home clears them
+    private static let tabBarClearance: CGFloat = 120
+
+    private var emptyStateContent: some View {
+        VStack(spacing: 20) {
             AppIcon("ph-book-open", size: 52)
                 .foregroundColor(AppColors.gold.opacity(0.3))
 
@@ -509,8 +530,6 @@ struct JournalView: View {
                 )
             }
             .padding(.top, 8)
-
-            Spacer()
         }
         .frame(maxWidth: .infinity)
     }
