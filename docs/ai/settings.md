@@ -54,6 +54,8 @@ the page they serve):
   Daily Mysteries (Traditional | Modern → `MysteryScheduleSheet`, the row
   under Daily Prayers), Daily Reminders (toggle, time, sound), The Angelus Bell, What Brings
   You to the Rosary (decides the reminder copy pool)
+- **A New or Second iPhone** — Keep in iCloud (`CloudKeepingRows`,
+  `icloud.md`): off until turned on, with a line on where it all is
 - **Offline** — download every meditation set and audio file
 
 **`AboutView`** (`AppRoute.about`, the home masthead's **ph-info**) — the app's

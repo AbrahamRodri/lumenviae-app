@@ -76,6 +76,11 @@ struct InProgressPrayer: Codable, Equatable {
     /// spoken Rosary.
     var spokenStep: SpokenStep? = nil
 
+    /// What this Rosary is prayed for (`RosaryIntention`), so that taken up
+    /// again it is still prayed for it. Nil when none was written, and in
+    /// snapshots written before 4.6.
+    var intention: String? = nil
+
     /// When the devotion originally began (display only — never used
     /// for duration, which would count interruption gaps as prayer)
     let startedAt: Date
@@ -197,7 +202,8 @@ final class PrayerResumeService {
         mysteryIndex: Int,
         beadIndex: Int = 0,
         startedAt: Date,
-        accumulatedSeconds: Int
+        accumulatedSeconds: Int,
+        intention: String? = nil
     ) {
         // The voice's place in the script is kept across the bead's own
         // saves while a spoken Rosary of this same prayer is running; a
@@ -216,6 +222,7 @@ final class PrayerResumeService {
             mysteryIndex: mysteryIndex,
             beadIndex: beadIndex,
             spokenStep: step,
+            intention: intention,
             startedAt: startedAt,
             accumulatedSeconds: accumulatedSeconds,
             savedAt: now()

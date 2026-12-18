@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The line before" : {
+      "comment" : "Share a Line sheet, VoiceOver: button to the previous line",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea anterior"
+          }
+        }
+      }
+    },
+    "The next line" : {
+      "comment" : "Share a Line sheet, VoiceOver: button to the next line",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea siguiente"
+          }
+        }
+      }
+    },
     "To Our Lady" : {
       "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
       "localizations" : {
@@ -23,6 +45,17 @@
         }
       }
     },
+    "The %@, at the hour you were invited to pray them." : {
+      "comment" : "Invitation's reminder: the notification's words; the name of the mysteries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %@, a la hora en que te invitaron a rezarlos."
+          }
+        }
+      }
+    },
     "The Blessed Sacrament" : {
       "comment" : "Chant shelf title: chants sung before the Blessed Sacrament",
       "localizations" : {
@@ -30,6 +63,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El Santísimo Sacramento"
+          }
+        }
+      }
+    },
+    "Share a Line" : {
+      "comment" : "Sheet that shares one line of a meditation or prayer as a picture: title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir una línea"
+          }
+        }
+      }
+    },
+    "Share a line as a picture" : {
+      "comment" : "Prayer screen, More menu: row that opens the sheet sharing one line on its painting",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir una línea como imagen"
           }
         }
       }
@@ -52,6 +107,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Santísimo"
+          }
+        }
+      }
+    },
+    "The Rosary stays in your record." : {
+      "comment" : "Prayer Record: under the question before an intention is taken away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario sigue en tu registro."
+          }
+        }
+      }
+    },
+    "Time to Pray Together" : {
+      "comment" : "Invitation's reminder: the notification's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hora de rezar juntos"
           }
         }
       }
@@ -155,6 +232,28 @@
         }
       }
     },
+    "Send a link to this Rosary. It opens here in the app, or on a page anyone can read." : {
+      "comment" : "Invitation sheet: the line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía un enlace a este Rosario. Se abre en la app o en una página que cualquiera puede leer."
+          }
+        }
+      }
+    },
+    "Send the Invitation" : {
+      "comment" : "Invitation sheet: the gold button that opens the system share sheet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar la invitación"
+          }
+        }
+      }
+    },
     "St Michael, St Joseph and St John the Baptist" : {
       "comment" : "Chant shelf: the line under Angels and Saints",
       "localizations" : {
@@ -243,6 +342,17 @@
         }
       }
     },
+    "For this intention" : {
+      "comment" : "Small capitals over the words a Rosary is prayed for: as it opens, on the page after it, and in an invitation",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por esta intención"
+          }
+        }
+      }
+    },
     "From Easter Sunday to the Ascension" : {
       "comment" : "Chant shelf: the line under Easter",
       "localizations" : {
@@ -250,6 +360,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Del Domingo de Pascua a la Ascensión"
+          }
+        }
+      }
+    },
+    "Pray at the same hour" : {
+      "comment" : "Invitation sheet: the switch that adds a day and a time",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar a la misma hora"
+          }
+        }
+      }
+    },
+    "Pray for" : {
+      "comment" : "A Rosary's own page: the optional row, and the title of its sheet, for whom or what this Rosary is offered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por"
+          }
+        }
+      }
+    },
+    "Pray the %@ with me on %@." : {
+      "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries, then the day and the hour with its time zone",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pray the %1$@ with me on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reza conmigo los %1$@ el %2$@."
+          }
+        }
+      }
+    },
+    "Pray the %@ with me." : {
+      "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reza conmigo los %@."
+          }
+        }
+      }
+    },
+    "Pray with Others" : {
+      "comment" : "Invitation sheet: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar con otros"
+          }
+        }
+      }
+    },
+    "Prayed For" : {
+      "comment" : "Prayer Record: heading over the intentions of past Rosaries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenciones rezadas"
+          }
+        }
+      }
+    },
+    "Prayed for lately" : {
+      "comment" : "Pray for sheet: heading over the intentions last prayed for, to choose one again",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenciones recientes"
+          }
+        }
+      }
+    },
+    "Prayed together on" : {
+      "comment" : "Invitation on a Rosary's own page: small capitals over the day and hour it is prayed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se reza en común el"
           }
         }
       }
@@ -543,15 +747,9 @@
         }
       }
     },
-    "" : {
-
-    },
-    " " : {
-
-    },
-    "  " : {
-
-    },
+    "" : {},
+    " " : {},
+    "  " : {},
     "  ×%lld" : {
       "localizations" : {
         "es" : {
@@ -562,12 +760,8 @@
         }
       }
     },
-    " · %@" : {
-
-    },
-    " ↗" : {
-
-    },
+    " · %@" : {},
+    " ↗" : {},
     "\"Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.\"" : {
       "localizations" : {
         "es" : {
@@ -2100,9 +2294,7 @@
         }
       }
     },
-    "%@ " : {
-
-    },
+    "%@ " : {},
     "%lld" : {
       "localizations" : {
         "es" : {
@@ -3857,12 +4049,8 @@
         }
       }
     },
-    "15" : {
-
-    },
-    "1×" : {
-
-    },
+    "15" : {},
+    "1×" : {},
     "3 times" : {
       "comment" : "Chant practice settings, Repeat each line: sung three times",
       "localizations" : {
@@ -4575,17 +4763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una descarga anterior no terminó. Toca Reintentar para completarla, o elimina los archivos incompletos."
-          }
-        }
-      }
-    },
-    "A private journal, kept only on your phone" : {
-      "comment" : "Onboarding, What the app holds slide: one line naming something the app offers",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un diario privado, guardado solo en tu teléfono"
           }
         }
       }
@@ -5563,17 +5740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos:"
-          }
-        }
-      }
-    },
-    "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only in your iPhone's own iCloud Backup, if you have it on, under Apple's privacy policy." : {
-      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casi todo. Tu diario, tu registro de oración y tu racha, tu lugar en cada libro y tus ajustes se guardan en este dispositivo y nunca nos llegan. Solo salen de él en la copia de seguridad de iCloud de tu propio iPhone, si la tienes activada, bajo la política de privacidad de Apple."
           }
         }
       }
@@ -8518,6 +8684,17 @@
         }
       }
     },
+    "Day and time" : {
+      "comment" : "Invitation sheet: the name of the day and time picker",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día y hora"
+          }
+        }
+      }
+    },
     "DAY OF THE NOVENA" : {
       "comment" : "Pray-along page, a novena read as text: the label over its day buttons",
       "extractionState" : "manual",
@@ -8656,17 +8833,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordatorio diario"
-          }
-        }
-      }
-    },
-    "Daily reminders and the Angelus bell are scheduled on your phone by iOS. We send no push notifications." : {
-      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los recordatorios diarios y la campana del Ángelus los programa iOS en tu teléfono. No enviamos notificaciones push."
           }
         }
       }
@@ -9297,6 +9463,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durante la oración"
+          }
+        }
+      }
+    },
+    "Each person sees it in their own time zone." : {
+      "comment" : "Invitation sheet: the line under Pray at the same hour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada persona la ve en su propia zona horaria."
           }
         }
       }
@@ -12475,6 +12652,17 @@
         }
       }
     },
+    "Include my intention" : {
+      "comment" : "Invitation sheet: the switch that puts the sender's intention in the link",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir mi intención"
+          }
+        }
+      }
+    },
     "Inside the Scene" : {
       "comment" : "A kind of meditation: the mystery's scene seen and heard from within",
       "localizations" : {
@@ -12504,6 +12692,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL no válida"
+          }
+        }
+      }
+    },
+    "Invite others to pray" : {
+      "comment" : "VoiceOver: the share button on a Rosary's own page and on the page after it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a otros a rezar"
           }
         }
       }
@@ -14752,6 +14951,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOTAS"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Lumen Viae, so there can be no reminder." : {
+      "comment" : "Invitation on a Rosary's own page: notifications are off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Lumen Viae están desactivadas, así que no puede haber recordatorio."
           }
         }
       }
@@ -17989,6 +18199,149 @@
         }
       }
     },
+    "Pray Now" : {
+      "comment" : "Daily prayer reminder notification: the button under it that opens today's Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar ahora"
+          }
+        }
+      }
+    },
+    "Remind Me in an Hour" : {
+      "comment" : "Daily prayer reminder notification: the button under it that sends the reminder again an hour later",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordármelo en una hora"
+          }
+        }
+      }
+    },
+    "AirPlay" : {
+      "comment" : "Prayer screen: VoiceOver name of the system's AirPlay button, which chooses the speaker; Apple's name, not translated",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPlay"
+          }
+        }
+      }
+    },
+    "Opens the day's mysteries, straight to prayer." : {
+      "comment" : "Shortcuts: the line saying what the Pray Today's Rosary action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los misterios del día, directamente a la oración."
+          }
+        }
+      }
+    },
+    "Pray the Mysteries" : {
+      "comment" : "Siri and Shortcuts: the action that prays the set of mysteries chosen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar los Misterios"
+          }
+        }
+      }
+    },
+    "Opens the mysteries you choose, straight to prayer." : {
+      "comment" : "Shortcuts: the line saying what the Pray the Mysteries action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los misterios que elijas, directamente a la oración."
+          }
+        }
+      }
+    },
+    "Pray ${mysteries}" : {
+      "comment" : "Shortcuts: the action's sentence; ${mysteries} is the set chosen, as Joyful Mysteries, and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar ${mysteries}"
+          }
+        }
+      }
+    },
+    "Open a Prayer" : {
+      "comment" : "Siri and Shortcuts: the action that opens a prayer from the Prayer Book",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir una oración"
+          }
+        }
+      }
+    },
+    "Opens a prayer from the Prayer Book." : {
+      "comment" : "Shortcuts: the line saying what the Open a Prayer action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una oración del devocionario."
+          }
+        }
+      }
+    },
+    "Open ${prayer}" : {
+      "comment" : "Shortcuts: the action's sentence; ${prayer} is the prayer chosen and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${prayer}"
+          }
+        }
+      }
+    },
+    "Open a Chant" : {
+      "comment" : "Siri and Shortcuts: the action that opens a chant",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir un canto"
+          }
+        }
+      }
+    },
+    "Opens a chant with its score." : {
+      "comment" : "Shortcuts: the line saying what the Open a Chant action does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un canto con su partitura."
+          }
+        }
+      }
+    },
+    "Open ${chant}" : {
+      "comment" : "Shortcuts: the action's sentence; ${chant} is the chant chosen and stays as written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${chant}"
+          }
+        }
+      }
+    },
     "Pray a decade by the Advent candle." : {
       "comment" : "Daily prayer reminder notification in Advent: its text under the title. Warm and inviting, never scolding; under about 75 characters",
       "localizations" : {
@@ -19060,6 +19413,17 @@
         }
       }
     },
+    "Remind me at that hour" : {
+      "comment" : "Invitation on a Rosary's own page: the outlined button that sets one reminder",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordármelo a esa hora"
+          }
+        }
+      }
+    },
     "REMOVE" : {
       "comment" : "Capsule over a selected passage: small capitals, removes its bookmark",
       "localizations" : {
@@ -19581,6 +19945,17 @@
         }
       }
     },
+    "Remove %@" : {
+      "comment" : "Pray for sheet, VoiceOver: takes one recent intention off the list",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
+          }
+        }
+      }
+    },
     "Remove %@ from the menu" : {
       "comment" : "VoiceOver, Pray button editor: button taking a devotion out of the hold menu",
       "localizations" : {
@@ -19682,6 +20057,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar el marcador de este pasaje"
+          }
+        }
+      }
+    },
+    "Remove the reminder" : {
+      "comment" : "Invitation on a Rosary's own page: takes the reminder away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el recordatorio"
+          }
+        }
+      }
+    },
+    "Remove this intention" : {
+      "comment" : "Prayer Record, VoiceOver: the x beside an intention",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar esta intención"
+          }
+        }
+      }
+    },
+    "Remove this intention?" : {
+      "comment" : "Prayer Record: asked before an intention is taken away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar esta intención?"
           }
         }
       }
@@ -27249,6 +27657,17 @@
         }
       }
     },
+    "Was prayed together on" : {
+      "comment" : "Invitation on a Rosary's own page: small capitals over the day and hour, once it has passed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se rezó en común el"
+          }
+        }
+      }
+    },
     "WED" : {
       "comment" : "Prayer Record calendar: column head for Wednesday, three-letter small capitals",
       "localizations" : {
@@ -28043,6 +28462,17 @@
         }
       }
     },
+    "Write whom or what this Rosary is for" : {
+      "comment" : "A Rosary's own page: VoiceOver hint on the Pray for row",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe por quién o por qué rezas este Rosario"
+          }
+        }
+      }
+    },
     "Write Your First Reflection" : {
       "localizations" : {
         "es" : {
@@ -28168,6 +28598,17 @@
         }
       }
     },
+    "You are invited to pray this Rosary" : {
+      "comment" : "A Rosary's own page opened from an invitation: the line over its choices",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te han invitado a rezar este Rosario"
+          }
+        }
+      }
+    },
     "YOU HAVE PRAYED" : {
       "comment" : "The page after a finished Rosary: small capitals over the name of the mysteries prayed, like The Joyful Mysteries",
       "localizations" : {
@@ -28175,6 +28616,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HAS REZADO"
+          }
+        }
+      }
+    },
+    "You will be reminded at that hour." : {
+      "comment" : "Invitation on a Rosary's own page: a reminder is set",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibirás un recordatorio a esa hora."
           }
         }
       }
@@ -30299,9 +30751,7 @@
         }
       }
     },
-    "·" : {
-
-    },
+    "·" : {},
     "· %lld MIN" : {
       "localizations" : {
         "es" : {
@@ -30343,9 +30793,7 @@
         }
       }
     },
-    "— %@" : {
-
-    },
+    "— %@" : {},
     "— %@, %@, %@ (trans. %@). Project Gutenberg." : {
       "comment" : "Citation under a kept or copied passage: author, book, chapter, then the translator (trans. is short for translated by)",
       "localizations" : {
@@ -30448,15 +30896,9 @@
         }
       }
     },
-    "“" : {
-
-    },
-    "“%@”" : {
-
-    },
-    "•" : {
-
-    },
+    "“" : {},
+    "“%@”" : {},
+    "•" : {},
     "… your intention" : {
       "comment" : "Pray-along page: the pause in a prayer where the reader names what they ask for",
       "extractionState" : "manual",
@@ -30469,12 +30911,8 @@
         }
       }
     },
-    "✦" : {
-
-    },
-    "❝" : {
-
-    },
+    "✦" : {},
+    "❝" : {},
     "All results" : {
       "comment" : "VoiceOver, search: the chip that shows every kind of result",
       "localizations" : {
@@ -31478,6 +31916,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar este paso"
+          }
+        }
+      }
+    },
+    "Almost everything. Your journal, your prayer record and streak, your place in every book and your settings are kept on this device and never sent to us. They leave it only for your own iCloud, under Apple's privacy policy: in your iPhone's iCloud Backup, if you have it on, and in iCloud Drive, if you turn on Keep in iCloud in Settings so that your other iPhones have them too. That is off until you turn it on, and we cannot see either one." : {
+      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi todo. Tu diario, tu registro de oración y tu racha, tu lugar en cada libro y tus ajustes se guardan en este dispositivo y nunca nos llegan. Solo salen de él hacia tu propio iCloud, bajo la política de privacidad de Apple: en la copia de seguridad de iCloud de tu iPhone, si la tienes activada, y en iCloud Drive, si activas Guardar en iCloud en Configuración para tenerlos también en tus otros iPhone. Está desactivado hasta que lo actives, y nosotros no podemos ver ninguno de los dos."
+          }
+        }
+      }
+    },
+    "Your prayer record, journal, Consecration, reading places, favorites, My Prayers and settings, the same on every iPhone you turn this on." : {
+      "comment" : "Settings, Keep in iCloud: what is kept; name exactly these and no more",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración, tu diario, la Consagración, tu lugar en cada libro, tus favoritos, Mis oraciones y tus ajustes, iguales en cada iPhone donde actives esto."
+          }
+        }
+      }
+    },
+    "iCloud Drive is off for Lumen Viae, so nothing is kept there yet. Turn it on in your iPhone's Settings, under your name." : {
+      "comment" : "Settings, Keep in iCloud: on, but the phone is signed out of iCloud or iCloud Drive is off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive está desactivado para Lumen Viae, así que todavía no se guarda nada allí. Actívalo en Configuración de tu iPhone, en tu nombre."
+          }
+        }
+      }
+    },
+    "Keep in iCloud" : {
+      "comment" : "Settings: the switch that keeps the reader's prayer the same on their iPhones through iCloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en iCloud"
+          }
+        }
+      }
+    },
+    "A New or Second iPhone" : {
+      "comment" : "Settings: a section heading, over keeping the reader's prayer in iCloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un iPhone nuevo o un segundo iPhone"
+          }
+        }
+      }
+    },
+    "Your iPhone adds this Rosary to your Prayer Record when it is near." : {
+      "comment" : "Apple Watch: after a finished Rosary; Prayer Record is the iPhone page that lists them",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone agrega este Rosario a tu Registro de oración cuando está cerca."
+          }
+        }
+      }
+    },
+    "The Apple Account on this iPhone changed, so this was turned off. Turn it on to keep your prayer in the new one." : {
+      "comment" : "Settings, Keep in iCloud: the phone's Apple Account is another than before",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta de Apple de este iPhone cambió, así que esto se desactivó. Actívalo para guardar tu oración en la nueva."
+          }
+        }
+      }
+    },
+    "Your reflections, kept on your iPhones" : {
+      "comment" : "Settings: the line under Journal while Keep in iCloud is on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus reflexiones, guardadas en tus iPhone"
+          }
+        }
+      }
+    },
+    "Off: all of it stays on this iPhone, and in your iPhone's own backup." : {
+      "comment" : "Settings, Keep in iCloud: off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado: todo se queda en este iPhone y en su propia copia de seguridad."
+          }
+        }
+      }
+    },
+    "Kept in your own iCloud, under your Apple Account. We cannot see it. Novenas and reminders stay on each iPhone." : {
+      "comment" : "Settings, Keep in iCloud: on; 'we' is the app's maker",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en tu propio iCloud, con tu cuenta de Apple. Nosotros no podemos verlo. Las novenas y los recordatorios se quedan en cada iPhone."
+          }
+        }
+      }
+    },
+    "Daily reminders, the Angelus bell and the reminder of a Rosary you were invited to are scheduled on your phone by iOS. We send no push notifications." : {
+      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios diarios, la campana del Ángelus y el recordatorio de un Rosario al que te invitaron los programa iOS en tu teléfono. No enviamos notificaciones push."
+          }
+        }
+      }
+    },
+    "Intentions and Shared Rosaries" : {
+      "comment" : "Privacy Policy: a heading, or the date the policy was last changed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenciones y Rosarios compartidos"
+          }
+        }
+      }
+    },
+    "You can write whom or what a Rosary is for. It is kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website." : {
+      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes escribir por quién o por qué rezas un Rosario. Se guarda con tu registro de oración y nunca nos llega. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
+          }
+        }
+      }
+    },
+    "Pray for Someone" : {
+      "comment" : "What's New sheet: name of a 4.6 change, writing whom or what a Rosary is for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por alguien"
+          }
+        }
+      }
+    },
+    "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record" : {
+      "comment" : "What's New sheet: one plain line under Pray for Someone, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe por quién o por qué rezas tu Rosario; aparece al comenzar y en tu Registro de oración"
+          }
+        }
+      }
+    },
+    "Send a link to a Rosary, with your intention and an hour to pray it together if you wish" : {
+      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía un enlace a un Rosario, con tu intención y una hora para rezarlo juntos si lo deseas"
+          }
+        }
+      }
+    },
+    "The Rosary on Your Lock Screen" : {
+      "comment" : "What's New sheet: name of a 4.6 change, the Rosary said aloud shown on the Lock Screen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario en la pantalla bloqueada"
+          }
+        }
+      }
+    },
+    "The mystery and the beads, following the voice while your iPhone is locked" : {
+      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings" : {
+      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración, tu diario y tus favoritos, iguales en cada iPhone donde lo actives en Configuración"
+          }
+        }
+      }
+    },
+    "A person, a need, a thanksgiving. Optional, and yours alone unless you share it." : {
+      "comment" : "Pray for sheet: the line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona, una necesidad, una acción de gracias. Es opcional, y solo tuya a menos que la compartas."
           }
         }
       }

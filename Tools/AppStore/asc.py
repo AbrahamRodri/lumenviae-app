@@ -268,12 +268,14 @@ def state_of(version):
 # --- The project's version numbers ---------------------------------------------------
 
 def app_config_blocks(text):
-    """(start, end) of every XCBuildConfiguration block of the app target:
-    the ones whose bundle id is the app's own, not the tests'."""
+    """(start, end) of every XCBuildConfiguration block of what ships: the
+    app and all it carries (the widgets, the watch app), whose bundle ids
+    are the app's own or one under it, not the tests'. App Store Connect
+    refuses a build whose parts are of different versions."""
     blocks = []
     for m in re.finditer(r"\n\t\t[0-9A-F]{24} /\* \w+ \*/ = \{\n\t\t\tisa = XCBuildConfiguration;.*?\n\t\t\};",
                          text, re.S):
-        if re.search(r"PRODUCT_BUNDLE_IDENTIFIER = " + re.escape(BUNDLE_ID) + r";", m.group(0)):
+        if re.search(r"PRODUCT_BUNDLE_IDENTIFIER = " + re.escape(BUNDLE_ID) + r"(\.[\w.-]+)?;", m.group(0)):
             blocks.append((m.start(), m.end()))
     return blocks
 
@@ -287,7 +289,7 @@ def project_versions(text=None):
         bn = re.search(r"CURRENT_PROJECT_VERSION = ([^;]+);", block)
         found.add((mv.group(1) if mv else None, bn.group(1) if bn else None))
     if len(found) != 1:
-        raise Fail(f"the app target's configurations disagree on their version: {sorted(found)}")
+        raise Fail(f"the shipped targets' configurations disagree on their version: {sorted(found)}")
     return found.pop()
 
 
@@ -718,6 +720,7 @@ SCREENSHOT_SIZES = {
     "APP_IPHONE_65": {(1242, 2688), (1284, 2778)},
     "APP_IPHONE_61": {(1179, 2556), (1206, 2622)},
     "APP_IPHONE_55": {(1242, 2208)},
+    "APP_WATCH_SERIES_10": {(416, 496)},
 }
 UPLOAD_POLL_SECONDS = 3
 UPLOAD_TIMEOUT_SECONDS = 300

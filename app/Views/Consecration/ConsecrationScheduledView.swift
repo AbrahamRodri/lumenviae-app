@@ -135,6 +135,7 @@ struct ConsecrationScheduledView: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: 380)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

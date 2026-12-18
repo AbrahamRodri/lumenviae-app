@@ -211,6 +211,20 @@ final class ChantShelfStore {
         }
     }
 
+    /// The favorites and the learned as another of the reader's iPhones
+    /// left them. A chant learned there is no longer being learned here.
+    func replaceFavorites(with chantIDs: [String]) {
+        if Set(chantIDs) != Set(favorites) { favorites = chantIDs }
+    }
+
+    func replaceLearned(with chantIDs: [String]) {
+        guard Set(chantIDs) != Set(learned) else { return }
+        learned = chantIDs
+        if learning.contains(where: { chantIDs.contains($0.chantID) }) {
+            learning.removeAll { chantIDs.contains($0.chantID) }
+        }
+    }
+
     var favoriteChants: [Chant] { favorites.compactMap { ChantCatalog.chant($0) } }
 
     // MARK: - Learning

@@ -104,6 +104,9 @@ struct PrayAlongView: View {
     /// The prayer being put in one of the reader's playlists
     @State private var addingToPlaylist: BookPrayer?
 
+    /// A line of the prayer on its painting, to share
+    @State private var sharingLine: LineShare?
+
     /// What Save last said, for three seconds under the head
     @State private var savedNote: String?
     @State private var clearingNote: Task<Void, Never>?
@@ -188,6 +191,16 @@ struct PrayAlongView: View {
             return PrayerBookPainting.order(order)
         }
         return PrayerBookPainting.prayer(prayers.first?.id ?? "")
+    }
+
+    /// The prayer on screen, a line of it at a time, on its painting
+    private func lineShare(of prayer: BookPrayer) -> LineShare? {
+        let latin = displayLanguage == .latin ? prayer.latin : nil
+        return LineShare(
+            text: latin ?? prayer.english,
+            name: latin == nil ? prayer.title : prayer.latinTitle ?? prayer.title,
+            painting: ImageCacheService.shared.image(named: painting.resolvedAsset),
+            focal: painting.focal)
     }
 
     /// The words on the page. Aloud, the voice speaks English, so a
@@ -418,6 +431,15 @@ struct PrayAlongView: View {
                 }
 
                 Button {
+                    sharingLine = lineShare(of: prayer)
+                } label: {
+                    Label(
+                        String(localized: "Share a line as a picture", comment: "Prayer screen, More menu: row that opens the sheet sharing one line on its painting"),
+                        image: "ph-image"
+                    )
+                }
+
+                Button {
                     addingToPlaylist = prayer
                 } label: {
                     Label(
@@ -450,6 +472,13 @@ struct PrayAlongView: View {
         }
         .accessibilityLabel("More")
         .accessibilityHint("Language, Save, Share, Add to a playlist, Learn by heart, Hear it sung")
+        .sheet(item: $sharingLine) { share in
+            LineShareSheet(share: share)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(AppColors.backgroundDeep)
+                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
         .sheet(item: $addingToPlaylist) { prayer in
             AddToPlaylistSheet(prayer: prayer) { say($0) }
                 .presentationDetents([.medium, .large])

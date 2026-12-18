@@ -11,6 +11,7 @@
 
 import Foundation
 import Testing
+import UIKit
 @testable import app
 
 @MainActor
@@ -117,7 +118,8 @@ struct WhatsNewNotesTests {
             let titles = release.items.map(\.title)
             #expect(Set(titles).count == titles.count, "\(release.version) names a thing twice")
             for item in release.items {
-                #expect(!item.detail.isEmpty && !item.icon.isEmpty)
+                #expect(!item.detail.isEmpty)
+                #expect(UIImage(named: item.icon) != nil, "\(item.icon) is not in the app")
                 // No counts, no durations, no marketing gloss
                 #expect(!item.detail.lowercased().contains("minute"), "\(item.title)")
                 #expect(!item.detail.contains("!"), "\(item.title)")

@@ -176,7 +176,7 @@ struct ContinueRosaryView: View {
                 .padding(.top, 3)
             Spacer(minLength: 0)
             ItalicLine(text: rosary.beadLine, lines: 1).padding(.bottom, 8)
-            DecadeBeads(rosary: rosary)
+            DecadeBeads(hailMarys: rosary.hailMarys, bead: rosary.beadIndex ?? 0)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -195,7 +195,7 @@ struct ContinueRosaryView: View {
                     .font(WidgetFonts.garamond(15))
                     .foregroundStyle(WidgetColors.cream)
                 ItalicLine(text: rosary.beadLine, lines: 1).padding(.top, 2).padding(.bottom, 8)
-                DecadeBeads(rosary: rosary)
+                DecadeBeads(hailMarys: rosary.hailMarys, bead: rosary.beadIndex ?? 0)
             }
         }
     }
@@ -247,12 +247,12 @@ struct ContinueRosaryView: View {
 /// The ten Hail Marys of the decade (seven in the chaplet): those prayed
 /// in gold, the one under the hand ringed and lit
 struct DecadeBeads: View {
-    let rosary: WidgetSnapshot.Rosary
+    let hailMarys: Int
+    let bead: Int
 
     var body: some View {
-        let bead = rosary.beadIndex ?? 0
         HStack(spacing: 4.5) {
-            ForEach(1...rosary.hailMarys, id: \.self) { index in
+            ForEach(1...max(hailMarys, 1), id: \.self) { index in
                 Group {
                     if index < bead {
                         Circle().fill(WidgetColors.goldGradient)

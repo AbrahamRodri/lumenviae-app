@@ -134,7 +134,14 @@
   back, take its route out of `ArchivedPages.routes`. The pages are
   still described below as built.
 - **Reminders** — daily notification at a chosen time and sound, with copy drawn
-  from the pool matching the user's stated intentions.
+  from the pool matching the user's stated intentions. Each carries the
+  painting of the mysteries of the day it rings on (before four in the
+  morning, the day before's) and two answers: Pray Now (`rosary/pray`) and
+  Remind Me in an Hour, the same reminder once more
+  (`Services/DailyReminder.swift`). The one asked for goes if a Rosary is
+  finished first or reminders are turned off. The seven requests repeat,
+  so a Sunday's painting, like the season's words, is right as of the last
+  time the app was opened.
 - **Bundled meditation sets** — one per set of mysteries, compiled in
   (`Data/BundledMeditationSets.swift`: the Gospel for the Joyful and the
   Glorious in the Douay-Rheims, Emmerich's Dolorous Passion for the
@@ -172,8 +179,8 @@
   the Lock Screen and StandBy, each opening its page by a `lumenviae://`
   link (see Links). **The widgets compute nothing and say nothing of
   their own**: the app writes everything they show into
-  `WidgetSnapshot` (`Models/WidgetSnapshot.swift`, the one app file the
-  extension compiles, through the project's exception set), every word
+  `WidgetSnapshot` (`Models/WidgetSnapshot.swift`, which the extension
+  compiles with `RosaryActivityAttributes.swift`, through the project's exception set), every word
   already in the app's language, for today and the seven days after it
   (`days`, each with its mysteries, quote, Angelus, feast, novenas,
   record and consecration as that day finds them), the eight hours of
@@ -192,6 +199,35 @@
   App Groups entitlement (`Config/app.entitlements`,
   `Config/LumenViaeWidgets.entitlements`) needs the App ID and the
   group in the developer account before any device or store build.
+- **The Lock Screen Rosary** — a Live Activity while a Rosary is said
+  aloud, on the Lock Screen and in the Dynamic Island: the mystery's
+  painting and name, its place in the set, and the decade's beads. The
+  system's player beside it already names the prayer being said and has
+  play and the arrows, so the activity says neither.
+  `SpokenRosaryPlayer` tells `RosaryLiveActivity` each step it reaches;
+  the activity is changed only when what it shows has changed, once a
+  bead at most, and ends when the Rosary is finished or left (a change of
+  voice, which stops the Rosary and starts it again, keeps it). One left by an app
+  that was killed is ended at the next launch, and after 45 minutes with
+  nothing heard it says Continue. A tap opens `rosary/continue`, or the
+  novena's page for a novena day: over the player still open that only
+  brings the app forward. The view is the extension's
+  (`RosaryActivityWidget`), the words the app's
+  (`RosaryActivityAttributes.ContentState.make`), the paintings copies of
+  their own at 480 px, since the system will not draw one larger than the
+  activity.
+- **Siri, Shortcuts, the phone's search and the icon's menu** — each opens
+  one of the app's links (`AppLink`) through `AppLinkInbox`, so none takes
+  a prayer under way away. `Intents/PrayerIntents.swift`: pray today's
+  Rosary, pray the mysteries chosen, open a prayer, open a chant; the
+  phrases are `LumenShortcuts`', their Spanish in
+  `AppShortcuts.xcstrings` under each set's first phrase.
+  `SpotlightIndex` gives the phone's search every prayer, chant, mystery
+  and set of mysteries, with its painting; it looks once a launch and
+  writes again only when the library, the paintings, the app's build or
+  its language has changed. The reader's own prayers and journal are
+  never given to it. `QuickActions`: Pray Today's Rosary, Continue the
+  Rosary when one was left off today, Prayers, Chant.
 
 ### Not built yet
 

@@ -43,8 +43,20 @@ struct ScripturalRosaryView: View {
     /// cannot open the Rosary twice — as the mysteries' page guards its sets
     @State private var isOpening = false
 
-    init(category: MysteryCategory = ScheduleService.categoryForToday(), form: SpokenForm = .scriptural) {
+    /// What a friend's link asked, when one opened this page
+    private let invitation: RosaryInvitation?
+
+    /// What this Rosary is prayed for, if anything is written
+    @State private var intention: String?
+    @State private var showsInvite = false
+
+    init(
+        category: MysteryCategory = ScheduleService.categoryForToday(), form: SpokenForm = .scriptural,
+        invitation: RosaryInvitation? = nil
+    ) {
         self.form = form
+        self.invitation = invitation
+        _intention = State(initialValue: invitation?.intention)
         _category = State(initialValue: category)
     }
 
@@ -69,11 +81,15 @@ struct ScripturalRosaryView: View {
                     localized: "One verse of Scripture for every Hail Mary.",
                     comment: "The Scriptural Rosary's own page: the italic line under its name"
                 ),
+            invitation: invitation,
+            onInvite: { showsInvite = true },
             onBack: { router.pop() },
             onPray: {
                 guard !isOpening else { return }
                 isOpening = true
-                router.push(.scripturalRosaryPrayer(ScripturalRosaryLaunch(category: category, form: form)))
+                RecentIntentions.shared.note(intention)
+                router.push(.scripturalRosaryPrayer(
+                    ScripturalRosaryLaunch(category: category, form: form, intention: intention)))
             }
         ) {
             // The chosen mysteries' painting, crossfading as the choice
@@ -85,12 +101,15 @@ struct ScripturalRosaryView: View {
             }
             .animation(Motion.crossfade, value: category)
         } choices: {
-            RosaryChoicesSection(form: RosaryForm(form), mysteries: $category)
+            RosaryChoicesSection(form: RosaryForm(form), mysteries: $category, intention: $intention)
         } ledger: {
             sections
                 .animation(Motion.crossfade, value: category)
         }
         .onAppear { isOpening = false }
+        .sheet(isPresented: $showsInvite) {
+            InviteSheet(category: category, form: isPlain ? .aloud : .scriptural, intention: $intention)
+        }
     }
 
     // MARK: - The Ledger

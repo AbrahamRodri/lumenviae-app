@@ -71,6 +71,10 @@ struct PrayerProgressView: View {
                     devotionsSection
                         .devotionalEntrance(delay: 0.32)
 
+                    // What they were prayed for, if anything was written
+                    PrayedForSection(sessions: sessions.filter { $0.intention != nil })
+                        .devotionalEntrance(delay: 0.36)
+
                     // Quote
                     quoteSection
                         .devotionalEntrance(delay: 0.4)
