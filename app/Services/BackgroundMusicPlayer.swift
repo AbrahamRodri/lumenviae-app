@@ -56,6 +56,10 @@ final class BackgroundMusicPlayer {
 
     /// Brings the music to what `cue` asks, fading rather than cutting
     func follow(_ cue: BackgroundMusic.Cue, for owner: AnyHashable) {
+        // A Rosary that is not the music's may take it only to sound it (a
+        // new page opened over one not yet closed): its going quiet, from
+        // under a newer Rosary, is not the music's to follow
+        if let current = self.owner, current != owner, !cue.audible { return }
         self.owner = owner
         self.cue = cue
         if cue.audible, loaded != cue.track {
@@ -90,6 +94,8 @@ final class BackgroundMusicPlayer {
     func keepGoing(for owner: AnyHashable) {
         guard self.owner == owner, let cue, cue.audible, fade == nil else { return }
         guard let player, loaded == cue.track, player.currentItem != nil else {
+            // A loop that cannot be played is not begun again on every prayer
+            if looper?.status == .failed { return }
             start(cue.track, volume: cue.volume, over: BackgroundMusic.fadeRise)
             return
         }
@@ -105,6 +111,13 @@ final class BackgroundMusicPlayer {
         guard self.owner == owner else { return }
         self.owner = nil
         halt()
+    }
+
+    /// The Rosary is being begun again in another voice: the music plays
+    /// on, for the new one to take up with its first cue
+    func release(for owner: AnyHashable) {
+        guard self.owner == owner else { return }
+        self.owner = nil
     }
 
     /// Stops and unloads the music, whoever follows it

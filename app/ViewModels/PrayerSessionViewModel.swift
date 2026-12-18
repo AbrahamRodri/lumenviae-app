@@ -1368,6 +1368,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
         // No recordings to be had: the meditation is still a Rosary, so
         // its own narration comes back, with a word as to why
         if case .failed(let failure) = player.phase, spoken === player {
+            // Put down, so music begun while its recordings were fetched
+            // goes with it
+            player.stop()
             spoken = nil
             spokenFailure = failure
             isPrayedAloud = false

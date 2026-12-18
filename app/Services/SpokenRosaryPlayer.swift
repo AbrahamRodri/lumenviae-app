@@ -498,6 +498,9 @@ final class SpokenRosaryPlayer {
         } catch {
             guard generation == started else { return }
             phase = .failed(.offline)
+            // Could not begin: the music goes now, not after the wait kept
+            // for a recording handing over to the next
+            syncMusicNow()
             return
         }
 
@@ -505,6 +508,7 @@ final class SpokenRosaryPlayer {
         // or the server has not recorded this voice yet
         guard files[.prayer("hail_mary")] != nil else {
             phase = .failed(offline ? .offline : .notRecorded)
+            syncMusicNow()
             return
         }
 
@@ -701,7 +705,9 @@ final class SpokenRosaryPlayer {
         watchingMusic = false
         musicSettling?.cancel()
         musicSettling = nil
-        if musicStarted, !keepingMusic {
+        if keepingMusic {
+            BackgroundMusicPlayer.shared.release(for: musicOwner)
+        } else if musicStarted {
             BackgroundMusicPlayer.shared.stop(for: musicOwner)
         }
         lastMusicCue = nil
