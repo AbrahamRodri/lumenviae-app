@@ -266,6 +266,8 @@ struct ConsecrationJournalView: View {
                 .scrollContentBackground(.hidden)
                 .background(Color.clear)
                 .padding(.horizontal, 20)
+                // The caret in the theme's gold, as every other field's is
+                .tint(AppColors.gold)
                 .focused($bodyFocused)
                 .lineSpacing(6)
         }
