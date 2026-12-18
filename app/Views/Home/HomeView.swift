@@ -596,9 +596,13 @@ struct SacredMysteriesSection: View {
                     AppIcon("ph-caret-right", size: 9)
                 }
                 .foregroundColor(AppColors.gold)
-                .padding(.vertical, 8)
+                // 44 points to press, in a row that stays as tall as it
+                // was: the room is given here and taken back below
+                .padding(.vertical, 14)
                 .padding(.leading, 16)
+                .contentShape(Rectangle())
             }
+            .padding(.vertical, -6)
         }
         .padding(.horizontal, 20)
     }
