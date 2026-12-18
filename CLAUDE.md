@@ -219,7 +219,7 @@ search field, so walks of search use these.
 With the tab set to `consecration`,
 `SIMCTL_CHILD_LUMEN_VIAE_CONSECRATION` opens it on `day:<n>` (the days
 before it prayed), `scheduled` (waiting for its Day 1) or `none` (the
-introduction), replacing any consecration in that simulator
+feast chooser), replacing any consecration in that simulator
 (`ConsecrationViewModel.debugApplyLaunchState`).
 
 **Testing is silent** (Abraham, 15 Nov 2026: "are you able to do testing

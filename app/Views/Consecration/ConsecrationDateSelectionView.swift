@@ -2,7 +2,10 @@
 //  ConsecrationDateSelectionView.swift
 //  Lumen Viae
 //
-//  The final onboarding step: choosing the consecration day (Abraham's
+//  The page the Consecration tab opens on until a consecration is begun
+//  (Abraham, 17 Dec 2026; it was the last of five introduction pages):
+//  the Coronation from the top of the glass dissolving into the page,
+//  the devotion's name, and the choice of the consecration day (Abraham's
 //  pick, option A, 16 Nov 2026, as revised the same night). The feasts
 //  stand in one list in the order they come, the soonest first, and
 //  never move: a tap lights a row in place. A row is the feast's name
@@ -43,6 +46,25 @@ struct ConsecrationDateSelectionView: View {
 
     @Environment(ConsecrationViewModel.self) private var viewModel
 
+    /// The glass, measured: the painting is sized from it
+    @State private var screenHeight: CGFloat = 0
+    /// The clock's height, which the painting runs up behind
+    @State private var safeTop: CGFloat = 0
+    /// Whether the painting has scrolled up behind the clock, so the dark
+    /// ground under it is needed (as on the day's page)
+    @State private var paintingGone = false
+
+    /// The Coronation's height: 300 points on a tall phone, and less on a
+    /// short one so the feasts keep room above the foot
+    private var plateHeight: CGFloat {
+        guard screenHeight > 0 else { return 300 }
+        return min(300, max(200, (screenHeight * 0.34).rounded()))
+    }
+
+    /// An iPhone SE: the spaces close up there, so two feasts stand whole
+    /// and the third shows there are more
+    private var isShortPhone: Bool { screenHeight > 0 && screenHeight < 700 }
+
     /// The feast chosen; until one is, the soonest
     @State private var selectedID: String?
     @State private var showCustomStart: Bool = false
@@ -58,7 +80,6 @@ struct ConsecrationDateSelectionView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     header
-                        .padding(.horizontal, 8)
                         .devotionalEntrance()
 
                     if let completed = viewModel.completedProgress {
@@ -68,22 +89,46 @@ struct ConsecrationDateSelectionView: View {
 
                     if let selected {
                         feastList(preparations, selectedID: selected.id)
-                            .padding(.top, 26)
+                            .padding(.top, isShortPhone ? 16 : 26)
                             .devotionalEntrance(delay: 0.08)
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 12)
+                // The words begin where the painting is dissolving
+                .padding(.top, plateHeight - 88)
                 .padding(.bottom, 24)
+                // The painting rides with the page, behind the title
+                .background(alignment: .top) {
+                    plate
+                }
+                // Gone once the painting's solid part has passed the clock:
+                // the feasts must not run beneath the time and battery
+                .onGeometryChange(for: Bool.self) { [plateHeight, safeTop] page in
+                    page.frame(in: .global).minY + plateHeight * 0.6 < safeTop + 24
+                } action: { gone in
+                    paintingGone = gone
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // The list dissolves into the foot rather than ending on an edge
+            // The list dissolves into the foot rather than ending on an edge.
+            // Before `ignoresSafeArea`, so the mask grows with the list: after
+            // it, the painting was cut off beneath the clock
             .mask(scrollFootFade)
+            .ignoresSafeArea(edges: .top)
 
             if let selected {
                 foot(selected)
                     .devotionalEntrance(delay: 0.16)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+        } action: { height in
+            screenHeight = height
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
+        .overlay(alignment: .top) {
+            ConsecrationClockGround(safeTop: safeTop, isShown: paintingGone)
         }
         .sheet(isPresented: $showCustomStart) {
             customStartSheet
@@ -93,16 +138,52 @@ struct ConsecrationDateSelectionView: View {
 
     // MARK: - Header
 
+    /// The Coronation of the Virgin (Velázquez): Mary crowned by the
+    /// Trinity, the mystery this 33-day path ends on. No arch and no
+    /// frame: it dissolves into the page, as the waiting page's does.
+    private var plate: some View {
+        CachedAssetImage("glorious_coronation", focal: UnitPoint(x: 0.5, y: 0.22))
+            .frame(maxWidth: .infinity)
+            .frame(height: plateHeight)
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.4), location: 0),
+                        .init(color: .black.opacity(0), location: 0.3),
+                        .init(color: AppColors.background.opacity(0.75), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     private var header: some View {
         VStack(spacing: 12) {
             ConsecrationIntroKicker(
-                text: String(localized: "Your consecration day", comment: "Consecration feast chooser: kicker over the title Choose your feast")
+                text: String(localized: "33 DAYS WITH MARY", comment: "Consecration introduction, welcome page: kicker over the title")
             )
 
-            Text("Choose your feast")
+            Text("Consecration to Mary")
                 .font(AppFonts.headlineFont(26))
                 .foregroundColor(AppColors.cream)
-                .multilineTextAlignment(.center)
+                // One line always: a second took a feast's room on a short phone
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
 
             Text("The 33 days end on a feast of Mary.")
@@ -274,8 +355,8 @@ struct ConsecrationDateSelectionView: View {
         .padding(.horizontal, 20)
         // Air between where the list fades out and the two labels, so a
         // half-faded row never crowds YOU BEGIN (design, 16 Nov)
-        .padding(.top, 24)
-        .padding(.bottom, bottomClearance)
+        .padding(.top, isShortPhone ? 12 : 24)
+        .padding(.bottom, isShortPhone ? bottomClearance - 18 : bottomClearance)
     }
 
     // MARK: - Custom Start Link
@@ -435,9 +516,9 @@ struct ConsecrationDateSelectionView: View {
 // MARK: - FeastSpan
 
 /// YOU BEGIN over Day 1's date, a thin gold arrow, YOU CONSECRATE over the
-/// feast's, right-aligned. Each date stays on one line; where the two
-/// cannot stand side by side (the largest text, a narrow phone) they are
-/// stacked, left-aligned, and the arrow is left out.
+/// feast's, right-aligned. Each date stays on one line; a narrow phone
+/// leaves the arrow out, and where the two still cannot stand side by side
+/// they are stacked, left-aligned.
 private struct FeastSpan: View {
     let begin: String
     let consecrate: String
@@ -462,6 +543,14 @@ private struct FeastSpan: View {
                     .foregroundColor(AppColors.gold.opacity(0.8))
                     .alignmentGuide(.lastTextBaseline) { $0[.bottom] - 2 }
                 Spacer(minLength: 0)
+                part(consecrateLabel, consecrate, alignment: .trailing)
+            }
+
+            // A narrow phone: side by side still, without the arrow, since
+            // stacking them leaves the feasts no room
+            HStack(alignment: .lastTextBaseline, spacing: 0) {
+                part(beginLabel, begin, alignment: .leading)
+                Spacer(minLength: 12)
                 part(consecrateLabel, consecrate, alignment: .trailing)
             }
 

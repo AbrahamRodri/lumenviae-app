@@ -135,7 +135,7 @@ struct ConsecrationDayOverviewView: View {
             // The painting begins at the top of the glass, behind the clock
             .ignoresSafeArea(edges: .top)
 
-            clockGround(safeTop: safeTop)
+            ConsecrationClockGround(safeTop: safeTop, isShown: paintingGone)
         }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -150,32 +150,6 @@ struct ConsecrationDayOverviewView: View {
                 profileBilingualOrder = settings.prayerLanguage
             }
         }
-    }
-
-    /// The dark ground under the clock once the painting has gone, so the
-    /// day's cards dissolve beneath the status bar instead of running
-    /// under its time and battery (round 9 walk, 25 Nov)
-    private func clockGround(safeTop: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            AppColors.backgroundDeep
-                .frame(height: safeTop)
-            LinearGradient(
-                stops: [
-                    .init(color: AppColors.backgroundDeep, location: 0),
-                    .init(color: AppColors.backgroundDeep.opacity(0.85), location: 0.35),
-                    .init(color: AppColors.backgroundDeep.opacity(0), location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 28)
-        }
-        .frame(maxWidth: .infinity)
-        .ignoresSafeArea(edges: .top)
-        .opacity(paintingGone ? 1 : 0)
-        .animation(Motion.crossfade, value: paintingGone)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     // MARK: - Hero
