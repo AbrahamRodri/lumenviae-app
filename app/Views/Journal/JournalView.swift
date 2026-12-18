@@ -454,6 +454,10 @@ struct JournalView: View {
                             .font(AppFonts.italicFont(16))
                             .foregroundColor(AppColors.cream.opacity(0.9))
                             .multilineTextAlignment(.leading)
+                            // Its own height, always: inside the scroll a
+                            // question was held to one line and cut where
+                            // the page had room for two
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         AppIcon("ph-caret-right", size: 12)
                             .foregroundColor(AppColors.gold.opacity(0.7))
@@ -485,8 +489,9 @@ struct JournalView: View {
         }
     }
 
-    /// The room the tab bar and the Pray button take at the page's foot
-    private static let tabBarClearance: CGFloat = 100
+    /// The room the tab bar and the Pray button take at the page's foot,
+    /// as Home clears them
+    private static let tabBarClearance: CGFloat = 120
 
     private var emptyStateContent: some View {
         VStack(spacing: 20) {
