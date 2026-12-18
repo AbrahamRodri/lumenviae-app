@@ -411,6 +411,14 @@ final class AudioService {
         onFail: (() -> Void)? = nil,
         onTransport: ((TransportRequest) -> Void)? = nil
     ) {
+        // A sleep timer was set for the flow that had the player: "stop
+        // in thirty minutes", said to a book, once stopped the Rosary
+        // begun after it, mid-prayer
+        if let holder, holder.token != owner {
+            setSleepTimer(nil)
+        } else if let trackNavigationOwner, trackNavigationOwner != owner {
+            setSleepTimer(nil)
+        }
         // A flow taking the arrows takes the player: a claim held by
         // anyone else is at an end, with notice
         if let holder, holder.token != owner {
@@ -832,6 +840,8 @@ final class AudioService {
         onRevoked: @escaping () -> Void = {}
     ) -> AudioClaim? {
         if ifIdle, isInUse { return nil }
+        // A sleep timer is the flow's it was set for, never the next one's
+        setSleepTimer(nil)
         if let holder { revoke(holder) }
         // Arrows a flow without a claim left on the Lock Screen go with the
         // player: they would step a flow that is no longer sounding
@@ -983,6 +993,10 @@ final class AudioService {
     private var sleepTask: Task<Void, Never>?
 
     /// Arms (or re-arms) the sleep timer. Passing nil disarms it.
+    ///
+    /// It is the timer of the flow that holds the player when it is set,
+    /// and ends when another flow takes the player (`claim`,
+    /// `setTrackNavigation`), as it does when its own flow is left.
     ///
     /// A devotional recording is not guillotined: the last four seconds
     /// fade out, so the voice withdraws rather than being cut off, and
