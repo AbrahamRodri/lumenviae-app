@@ -470,10 +470,26 @@ struct JournalView: View {
         }
     }
 
+    /// Stands in the middle of the page where there is room, and scrolls
+    /// where there is not: on a narrow phone its gold act sat partly under
+    /// the tab bar and the Pray button, with no way to bring it up.
     private var emptyState: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        GeometryReader { proxy in
+            ScrollView(showsIndicators: false) {
+                emptyStateContent
+                    .padding(.top, 24)
+                    .padding(.bottom, Self.tabBarClearance)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
 
+    /// The room the tab bar and the Pray button take at the page's foot
+    private static let tabBarClearance: CGFloat = 100
+
+    private var emptyStateContent: some View {
+        VStack(spacing: 20) {
             AppIcon("ph-book-open", size: 52)
                 .foregroundColor(AppColors.gold.opacity(0.3))
 
@@ -509,8 +525,6 @@ struct JournalView: View {
                 )
             }
             .padding(.top, 8)
-
-            Spacer()
         }
         .frame(maxWidth: .infinity)
     }
