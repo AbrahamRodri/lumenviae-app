@@ -689,7 +689,7 @@ struct ReaderTextOptionsSheet: View {
 
 /// Keeps the page in step with the voice, from the recording's real
 /// timings only: the line being said is found in the page's paragraphs
-/// (`SimpleRosary.paragraph(of:in:)`) and that paragraph is followed. A
+/// (`SimpleRosary.paragraph(ofLine:of:in:)`) and that paragraph is followed. A
 /// recording with no timings is not followed at all; its pace is never
 /// guessed (it was once followed by proportion, paragraph N of M at N/M
 /// of the audio).
@@ -715,7 +715,7 @@ private struct ReaderNarrationWatcher: View {
                 // Only the meditation's own voice, and only its real lines
                 guard autoScroll, viewModel.isSpeakingMeditation,
                       let line, let timings = viewModel.spokenTimings, timings.indices.contains(line),
-                      let paragraph = SimpleRosary.paragraph(of: timings[line].text, in: paragraphs),
+                      let paragraph = SimpleRosary.paragraph(ofLine: line, of: timings, in: paragraphs),
                       let target = reader.paragraphToFollow(paragraph)
                 else { return }
 

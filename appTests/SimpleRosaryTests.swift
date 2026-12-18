@@ -226,6 +226,36 @@ struct SimpleRosaryTests {
         #expect(SimpleRosary.paragraph(of: "", in: paragraphs) == nil)
     }
 
+    @Test func wordsThatComeTwiceAreFollowedWhereTheVoiceIs() {
+        // A poem whose last line is its first again
+        let paragraphs = [
+            "Our Lady went into a strange country,\nOur Lady, for she was ours",
+            "And had run on the little hills behind the houses",
+            "But she rose up and went into a strange country",
+            "Our Lady went into a strange country\nAnd they crowned her for a queen",
+        ]
+        let lines = [
+            "Our Lady went into a strange country, Our Lady, for she was ours",
+            "And had run on the little hills behind the houses",
+            "But she rose up and went into a strange country",
+            "Our Lady went into a strange country And they crowned her for a queen",
+        ].enumerated().map { TimedLine(text: $1, start: Double($0) * 10, end: Double($0) * 10 + 9) }
+
+        // Looked for from the top, the last line is found in the first paragraph
+        #expect(SimpleRosary.paragraph(of: lines[3].text, in: paragraphs) == 0)
+        // Followed in the order the voice reads, it is found where the voice is
+        #expect((0..<4).map { SimpleRosary.paragraph(ofLine: $0, of: lines, in: paragraphs) } == [0, 1, 2, 3])
+
+        // A line the page does not hold moves nothing, and the next is still found
+        var broken = lines
+        broken[1] = TimedLine(text: "Words the page does not hold at all", start: 10, end: 19)
+        #expect(SimpleRosary.paragraph(ofLine: 1, of: broken, in: paragraphs) == nil)
+        #expect(SimpleRosary.paragraph(ofLine: 2, of: broken, in: paragraphs) == 2)
+        // A line only an earlier paragraph holds is still found
+        #expect(SimpleRosary.paragraph(ofLine: 1, of: [lines[2], lines[1]], in: paragraphs) == 1)
+        #expect(SimpleRosary.paragraph(ofLine: 9, of: lines, in: paragraphs) == nil)
+    }
+
     @Test func everyPrayerIsSetAtOneSizeThatNeverOutgrowsTheColumn() {
         #expect(SimpleRosary.wordsSize(scale: 0) == 15)
         #expect(SimpleRosary.wordsSize(scale: 1) == 22)
