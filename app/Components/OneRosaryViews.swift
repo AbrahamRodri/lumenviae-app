@@ -1181,7 +1181,7 @@ struct OneRosaryFooter: View {
             )
             .contentShape(Capsule())
         }
-        .buttonStyle(GoldCTAButtonStyle())
+        .buttonStyle(GoldCTAButtonStyle(touches: false))
     }
 }
 

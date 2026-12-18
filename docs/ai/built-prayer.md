@@ -229,8 +229,19 @@
   all credited in Sources & Credits, bundled as
   loops (`music_*.m4a`, -16 LUFS, a crossfade baked in), so they play
   offline. `BackgroundMusicPlayer` (an `AVPlayerLooper`) follows
-  `SpokenRosaryPlayer.musicCue`: in while the voice plays (3 s), out on a
-  pause or a mute (0.6 s), and 4 s out after the last Amen. Never ducked
+  `SpokenRosaryPlayer.musicCue`: up over 3 s while the recordings are
+  fetched and in the stillness, over 0.8 s when the voice begins at once
+  (play on a Rosary opened paused, a new voice, a retry); down with a
+  pause by hand or a mute (0.6 s), and 1.2 s out after the last Amen, done
+  before the page closes itself at 1.5 s. The Rosary going quiet for any
+  other reason waits `BackgroundMusic.settle` (0.35 s) before the music
+  follows, so one recording handing over to the next never dips it, and
+  the transport stopping at a recording's end is not taken as a pause
+  (`AudioService.reachedEnd`). The music follows one Rosary at a time
+  (`follow(_:for:)`, `stop(for:)`, `release(for:)`; a quiet cue from a Rosary that is not the owner is ignored): a page closing late cannot stop the
+  next one's, and a change of voice keeps it playing
+  (`stop(keepingMusic:)`). Each prayer begun starts it again if the
+  system stopped it underneath (`keepGoing`). Never ducked
   under the voice; always 1x; never on the text version or the pray-along
   pages. The same raw values are used on Android and the web.
 - **Audio** — narration for meditations, and chant from the Chant
