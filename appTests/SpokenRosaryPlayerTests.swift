@@ -77,6 +77,17 @@ struct SpokenRosaryPlayerTests {
                 caption: segment.caption, kind: segment.kind.key)
         }
 
+        /// A recording heard to its end: nothing sounding, and the flow
+        /// told. The file here is longer than the test, so its player is
+        /// stopped by hand, as the real one is at a recording's end
+        func endRecording() {
+            audio.pause()
+            audio.itemDidPlayToEnd()
+        }
+
+        /// The prayer at the Rosary's place is the one sounding
+        var speaking: Bool { !player.isFetching && player.isPlaying && audio.isPlaying }
+
         var title: String? { audio.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String }
     }
 
@@ -253,7 +264,7 @@ struct SpokenRosaryPlayerTests {
         let place = rig.player.index
         rig.player.resume()
         #expect(rig.player.isPlaying, "on its way counts as playing")
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.index == place)
     }
 
@@ -285,7 +296,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.player.musicCue.playing)
         #expect(rig.player.musicCue.still, "the music may come up slowly")
         #expect(rig.audio.currentURL == nil)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(!rig.player.isStill)
         #expect(rig.player.index == 0)
         #expect(!rig.player.musicCue.still)
@@ -305,7 +316,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.audio.currentURL == nil)
 
         rig.player.resume()
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.index == 0)
     }
 
@@ -335,7 +346,7 @@ struct SpokenRosaryPlayerTests {
         defer { rig.end() }
         await rig.player.start(mystery: 0, bead: 0)
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(rig.player.inPause)
         #expect(rig.player.isPlaying, "the breath between two prayers is not a pause")
         #expect(rig.player.musicCue.playing, "the music never dips between two prayers")
@@ -350,7 +361,7 @@ struct SpokenRosaryPlayerTests {
         defer { rig.end() }
         await rig.player.start(mystery: 0, bead: 0)
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         rig.player.pause()
         #expect(!rig.player.isPlaying)
         await wait(1.2)
@@ -374,7 +385,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.player.index == 1)
 
         rig.player.resume()
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.index == 1)
         #expect(rig.title == rig.script[1].caption)
     }
@@ -421,7 +432,7 @@ struct SpokenRosaryPlayerTests {
         // Next goes on at once
         rig.player.stepPrayer(forward: true)
         #expect(rig.player.index == 2)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.holdProgress() == nil)
     }
 
@@ -521,7 +532,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.player.index == last)
         #expect(!rig.player.isPlaying, "taken up again paused")
         rig.player.resume()
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
     }
 
     // MARK: - The last Amen
@@ -532,7 +543,7 @@ struct SpokenRosaryPlayerTests {
         let last = rig.script.count - 1
         await rig.player.start(mystery: 4, bead: 11, resumingAt: rig.step(at: last))
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(!rig.player.isFinished, "its breath first")
         #expect(await until { rig.player.isFinished })
         #expect(!rig.player.isPlaying)
@@ -549,7 +560,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.audio.handleRemoteCommand(.previousTrack) == .success)
         #expect(rig.player.phase == .running)
         #expect(rig.player.index == rig.index { $0.phase == .decade && $0.mystery == 4 })
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
     }
 
     // MARK: - The rail and the pill
@@ -571,7 +582,7 @@ struct SpokenRosaryPlayerTests {
         await wait(0.3)
         #expect(!rig.audio.isPlaying)
         rig.player.resume()
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.currentSegment?.bead == 5)
     }
 
@@ -585,7 +596,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.player.isPlaying)
         #expect(rig.player.currentSegment?.kind == .announcement)
         #expect(rig.player.currentSegment?.mystery == 2)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.title == "Mystery 3", "the announcement is named for its mystery")
 
         rig.player.jump(to: .closing)
@@ -609,7 +620,7 @@ struct SpokenRosaryPlayerTests {
 
         // In the breath nothing is playing, and the headphones' one
         // button still holds the next prayer, then lets it go on
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
         #expect(!rig.player.isPlaying)
         await wait(1.2)
@@ -629,29 +640,29 @@ struct SpokenRosaryPlayerTests {
         // From the opening prayers, on to the first decade
         #expect(rig.audio.handleRemoteCommand(.nextTrack) == .success)
         #expect(rig.player.index == decade(0))
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.audio.handleRemoteCommand(.nextTrack) == .success)
         #expect(rig.player.index == decade(1))
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
 
         // Back from a decade's first word is the decade before; from
         // inside it, its own beginning
         #expect(rig.audio.handleRemoteCommand(.previousTrack) == .success)
         #expect(rig.player.index == decade(0))
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         rig.player.move(toMystery: 3, bead: 6)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.audio.handleRemoteCommand(.previousTrack) == .success)
         #expect(rig.player.index == decade(3))
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
 
-        // From the last decade, on to the closing prayers, and no further
+        // No decade follows the last: its arrow is dimmed, and the closing
+        // prayers are reached by praying on
         rig.player.jump(to: .mystery(4))
-        #expect(await until { rig.audio.isPlaying })
-        #expect(rig.audio.handleRemoteCommand(.nextTrack) == .success)
-        #expect(rig.player.currentSegment?.phase == .closing)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
+        #expect(!rig.audio.remoteCommandAvailability.next)
         #expect(rig.audio.handleRemoteCommand(.nextTrack) == .noSuchContent)
+        #expect(rig.player.currentSegment?.mystery == 4)
     }
 
     @Test func anArrowFromAPauseBeginsTheDecade() async {
@@ -662,7 +673,7 @@ struct SpokenRosaryPlayerTests {
 
         #expect(rig.audio.handleRemoteCommand(.nextTrack) == .success)
         #expect(rig.player.isPlaying)
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.player.currentSegment?.kind == .announcement)
     }
 
@@ -677,7 +688,7 @@ struct SpokenRosaryPlayerTests {
         #expect(!rig.player.musicCue.playing)
 
         rig.player.resume()
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         rig.audio.audioRouteLost()
         #expect(!rig.player.isPlaying)
         await wait(1.2)
@@ -685,6 +696,8 @@ struct SpokenRosaryPlayerTests {
         #expect(!rig.audio.isPlaying)
     }
 
+    /// A recording still to be fetched keeps the Rosary getting ready for
+    /// long enough to be paused there
     // MARK: - An interruption
 
     @Test func aPrayerBrokenOffByACallIsSaidAgainFromItsFirstWord() async {
@@ -720,7 +733,7 @@ struct SpokenRosaryPlayerTests {
         defer { rig.end() }
         await rig.player.start(mystery: 0, bead: 0)
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(!rig.audio.isInUse, "a recording heard to its end is not wanted back")
         rig.audio.interruptionBegan()
         // The Rosary goes on to its next prayer and asks to play it
@@ -739,7 +752,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.player.isPlaying)
         #expect(rig.player.musicCue.muted)
         #expect(rig.player.musicCue.playing, "the music runs on, at no volume")
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(await until { rig.player.index == 1 && rig.audio.isPlaying })
         #expect(rig.audio.isMuted, "held across the Rosary's own recordings")
 
@@ -758,7 +771,7 @@ struct SpokenRosaryPlayerTests {
         #expect(rig.audio.playbackRate == 1.3)
 
         rig.player.jump(to: .mystery(0))
-        #expect(await until { rig.audio.isPlaying })
+        #expect(await until { rig.speaking })
         #expect(rig.audio.playbackRate == 1.3, "the announcement is a prayer's pace")
 
         rig.player.stepPrayer(forward: true)
@@ -772,7 +785,7 @@ struct SpokenRosaryPlayerTests {
         // when a prayer follows
         rig.audio.setAppRate(1.2)
         #expect(rig.audio.playbackRate == 1.0)
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(
             await until(seconds: 4) { rig.player.currentSegment?.kind == .prayer("our_father") && rig.audio.isPlaying })
         #expect(rig.audio.playbackRate == 1.2)
@@ -785,7 +798,7 @@ struct SpokenRosaryPlayerTests {
 
         rig.audio.setAppRate(0.8)
         #expect(rig.audio.playbackRate == 0.8)
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(await until { rig.player.index == 1 && rig.audio.isPlaying })
         #expect(rig.audio.playbackRate == 0.8)
     }
@@ -798,7 +811,7 @@ struct SpokenRosaryPlayerTests {
         await rig.player.start(mystery: 0, bead: 0)
         #expect(rig.script[1].kind == .prayer("apostles_creed"))
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         #expect(await until { rig.player.index == 2 && rig.audio.isPlaying })
         #expect(rig.title == rig.script[2].caption)
     }
@@ -809,8 +822,8 @@ struct SpokenRosaryPlayerTests {
         await rig.player.start(mystery: 0, bead: 0)
 
         rig.player.jump(to: .mystery(0))
-        #expect(await until { rig.audio.isPlaying })
-        rig.audio.itemDidPlayToEnd()
+        #expect(await until { rig.speaking })
+        rig.endRecording()
         #expect(
             await until(seconds: 4) { rig.player.currentSegment?.kind == .prayer("our_father") && rig.audio.isPlaying })
     }
@@ -876,7 +889,7 @@ struct SpokenRosaryPlayerTests {
         defer { rig.end() }
         await rig.player.start(mystery: 0, bead: 0)
 
-        rig.audio.itemDidPlayToEnd()
+        rig.endRecording()
         rig.player.stop()
         await wait(1.2)
         #expect(!rig.audio.isPlaying)

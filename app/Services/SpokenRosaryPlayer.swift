@@ -190,7 +190,7 @@ final class SpokenRosaryPlayer {
     /// Finding and loading the segment about to be said: a meditation's
     /// link can take a round trip. The Rosary is going on, not paused,
     /// and a pause here must hold it.
-    private var isFetching = false
+    private(set) var isFetching = false
 
     /// Paused by the person during that breath, so resuming goes on to
     /// the next segment rather than replaying the last
