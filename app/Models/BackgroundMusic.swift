@@ -54,12 +54,32 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// From the voice starting (in the stillness) to the music's level
+    /// From the page opening (the stillness) to the music's level, so it
+    /// has come up by the first word
     static let fadeIn: TimeInterval = 3
-    /// From the last Amen to silence
-    static let fadeOut: TimeInterval = 4
+    /// From silence to the music's level when the voice begins at once
+    /// (play pressed on a Rosary that opened paused, a new voice, a retry):
+    /// three seconds there and the music came in well after the words
+    static let fadeRise: TimeInterval = 0.8
+    /// From the last Amen to silence. Shorter than the breath after which
+    /// the Rosary finishes by itself and its page closes, so the music has
+    /// faded before the page takes it away, never cut off mid-fade
+    static let fadeOut: TimeInterval = 1.2
     /// A pause, a change of track or the speaker
     static let fadeQuick: TimeInterval = 0.6
+    /// How long the Rosary must stay quiet before the music goes down
+    /// with it. One recording handing over to the next can read as "not
+    /// playing" for an instant, and the music dipped and came back there.
+    /// A pause pressed by hand does not wait.
+    static let settle: TimeInterval = 0.35
+
+    /// Whether a change of cue waits for `settle` before the music is told:
+    /// only the music going quiet while the Rosary itself is still going,
+    /// on the same track and before the Amen
+    static func waitsToSettle(from old: Cue?, to new: Cue) -> Bool {
+        guard let old, old.audible else { return false }
+        return !new.audible && !new.finished && new.track == old.track
+    }
 
     /// What the music does, from the Rosary's state: it plays while the
     /// Rosary is heard (the stillness counts), at no volume while the
@@ -69,8 +89,13 @@ enum BackgroundMusic: String, CaseIterable, Identifiable, Sendable {
         var playing: Bool
         var muted: Bool
         var finished: Bool
+        /// Nothing said yet: the recordings being fetched, or the stillness
+        /// before the first word, when the music may come up slowly
+        var still: Bool = false
 
         var audible: Bool { track != .none && playing && !finished }
         var volume: Float { muted ? 0 : track.volume }
+        /// How long the music takes to come up from silence
+        var rise: TimeInterval { still ? BackgroundMusic.fadeIn : BackgroundMusic.fadeRise }
     }
 }

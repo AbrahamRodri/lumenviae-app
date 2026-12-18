@@ -877,7 +877,9 @@ final class PrayerSessionViewModel {
             // on the last, so a new voice chosen during the Hail, Holy
             // Queen went back to the fifth decade's Glory Be
             resumeStep = spoken.currentStep
-            stopSpoken()
+            // The music goes on under the change of voice, for the
+            // Rosary in the new voice to take up
+            stopSpoken(keepingMusic: true)
             await startSpoken(autoplay: keepGoing)
             return
         }
@@ -1366,6 +1368,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
         // No recordings to be had: the meditation is still a Rosary, so
         // its own narration comes back, with a word as to why
         if case .failed(let failure) = player.phase, spoken === player {
+            // Put down, so music begun while its recordings were fetched
+            // goes with it
+            player.stop()
             spoken = nil
             spokenFailure = failure
             isPrayedAloud = false
@@ -1377,8 +1382,8 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     }
 
     @MainActor
-    fileprivate func stopSpoken() {
-        spoken?.stop()
+    fileprivate func stopSpoken(keepingMusic: Bool = false) {
+        spoken?.stop(keepingMusic: keepingMusic)
         spoken = nil
         spokenFailure = nil
         isPrayedAloud = false

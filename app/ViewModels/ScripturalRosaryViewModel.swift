@@ -873,7 +873,9 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         // Taken up at the prayer being said, not at its bead, which the
         // opening and closing prayers share
         resumeStep = spoken.currentStep
-        spoken.stop()
+        // The music goes on under the change of voice, for the Rosary in
+        // the new voice to take up
+        spoken.stop(keepingMusic: true)
         self.spoken = nil
         await setPrayAloud(true, autoplay: keepGoing)
     }
