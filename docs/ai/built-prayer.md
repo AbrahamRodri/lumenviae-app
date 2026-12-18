@@ -322,7 +322,13 @@
   out, holds what the flow would have done next: the Rosary's next
   mystery coming on by itself, the pray-along's next prayer after its
   breath (play then goes on to it), a set of chants' silence, the
-  shelf's place written. The arrows stand where a flow steps tracks and
+  shelf's place written. The Rosary said aloud answers from PRAY, not
+  from its first recording: a pause, or headphones pulled out, in the
+  stillness or while its recordings are fetched holds the first word,
+  and play lets it begin (a Rosary begun paused takes nothing until
+  play, so what held the Lock Screen's entry keeps it). Its player is
+  walked by `appTests/SpokenRosaryPlayerTests.swift`, on recordings
+  kept on disk and a service that keeps off the system. The arrows stand where a flow steps tracks and
   the ten-second skips where it has nowhere to step (a prayer opened
   alone), and a set's silence cannot be scrubbed. A flow that names no painting,
   or one the catalog lacks, gets `AudioService.fallbackArtworkAsset`;

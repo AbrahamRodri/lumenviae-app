@@ -696,8 +696,81 @@ struct SpokenRosaryPlayerTests {
         #expect(!rig.audio.isPlaying)
     }
 
+    @Test func headphonesPulledOutInTheStillnessHoldTheFirstWord() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0, stillSince: Date().addingTimeInterval(-(Stillness.voiceAfter - 0.3)))
+        #expect(rig.player.isStill)
+
+        rig.audio.audioRouteLost()
+        #expect(!rig.player.isPlaying)
+        #expect(!rig.player.musicCue.playing)
+        await wait(0.6)
+        #expect(!rig.audio.isPlaying, "nothing began from the phone's speaker")
+        #expect(rig.audio.currentURL == nil)
+
+        #expect(rig.audio.handleRemoteCommand(.play) == .success)
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 0)
+    }
+
     /// A recording still to be fetched keeps the Rosary getting ready for
     /// long enough to be paused there
+    @Test func aPauseFromOutsideWhileTheRecordingsAreFetchedLeavesTheRosaryReady() async {
+        let rig = await makeRig(leavingOut: [.prayer("fatima_prayer")])
+        defer { rig.end() }
+        let starting = Task { await rig.player.start(mystery: 0, bead: 0) }
+        while rig.player.phase == .idle { await Task.yield() }
+        guard case .preparing = rig.player.phase else {
+            Issue.record("the Rosary was ready before it could be paused")
+            return
+        }
+        #expect(rig.player.isPlayingOrAboutTo)
+
+        rig.audio.audioRouteLost()
+        #expect(!rig.player.isPlayingOrAboutTo)
+        #expect(!rig.player.musicCue.playing)
+        await starting.value
+
+        #expect(rig.player.phase == .running)
+        #expect(!rig.player.isPlaying)
+        await wait(0.4)
+        #expect(!rig.audio.isPlaying, "nothing began from the phone's speaker")
+        #expect(rig.audio.currentURL == nil)
+
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 0)
+    }
+
+    @Test func aPauseThenAPlayWhileTheRecordingsAreFetchedBeginsByItself() async {
+        let rig = await makeRig(leavingOut: [.prayer("fatima_prayer")])
+        defer { rig.end() }
+        let starting = Task { await rig.player.start(mystery: 0, bead: 0) }
+        while rig.player.phase == .idle { await Task.yield() }
+        guard case .preparing = rig.player.phase else {
+            Issue.record("the Rosary was ready before it could be paused")
+            return
+        }
+
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(!rig.player.isPlayingOrAboutTo)
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(rig.player.isPlayingOrAboutTo)
+        await starting.value
+        #expect(rig.player.isPlaying)
+        #expect(rig.audio.isPlaying)
+    }
+
+    @Test func aRosaryThatCouldNotBeginLeavesNothingOnTheHeadphones() async {
+        let rig = await makeRig(recorded: false)
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+
+        #expect(rig.player.phase == .failed(.notRecorded))
+        #expect(rig.audio.handleRemoteCommand(.play) == .noActionableNowPlayingItem)
+    }
+
     // MARK: - An interruption
 
     @Test func aPrayerBrokenOffByACallIsSaidAgainFromItsFirstWord() async {
