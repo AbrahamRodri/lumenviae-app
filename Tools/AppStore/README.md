@@ -86,7 +86,7 @@ session then commits the bump with the change it belongs to.
 # 0. Where things stand, and what to fix first
 Tools/dev asc versioning
 
-# 1. The version and build number (app target only; shows the diff)
+# 1. The version and build number (the app, widgets and watch together; shows the diff)
 Tools/dev asc bump --version 4.1 --build 1            # dry run
 Tools/dev asc bump --version 4.1 --build 1 --confirm
 # ...commit the bump with the release's other changes
@@ -221,7 +221,7 @@ python3 Tools/AppStore/test_asc.py
 The tests sign with a P-256 key made in a temporary directory and check
 each signature with openssl, along with the token's header and claims
 (`aud` appstoreconnect-v1, a lifetime of at most 20 minutes). They also
-check the bump (the app target only, a dry run unless confirmed) and that
+check the bump (every shipped target and not the tests, a dry run unless confirmed) and that
 a dry run sends nothing. The listing commands run against a fake App
 Store Connect: only changed fields are sent, the limits hold, and
 screenshots are uploaded in file-name order, the old ones deleted after

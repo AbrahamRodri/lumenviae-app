@@ -48,7 +48,19 @@ struct MeditationSetDetailView: View {
     private let beginner: Bool
     private let onDecline: (() -> Void)?
 
-    init(summary: MeditationSetSummary, beginner: Bool = false, onDecline: (() -> Void)? = nil) {
+    /// What a friend's link asked, when one opened this page
+    private let invitation: RosaryInvitation?
+
+    /// What this Rosary is prayed for, if anything is written
+    @State private var intention: String?
+    @State private var showsInvite = false
+
+    init(
+        summary: MeditationSetSummary, beginner: Bool = false, invitation: RosaryInvitation? = nil,
+        onDecline: (() -> Void)? = nil
+    ) {
+        self.invitation = invitation
+        self._intention = State(initialValue: invitation?.intention)
         self._viewModel = State(initialValue: MeditationSetDetailViewModel(summary: summary))
         self.beginner = beginner
         self.onDecline = onDecline
@@ -56,6 +68,7 @@ struct MeditationSetDetailView: View {
 
     /// Preview/testing entry point with a pre-configured view model
     init(viewModel: MeditationSetDetailViewModel) {
+        self.invitation = nil
         self._viewModel = State(initialValue: viewModel)
         self.beginner = false
         self.onDecline = nil
@@ -93,6 +106,8 @@ struct MeditationSetDetailView: View {
                     comment: "Simple Rosary, the beginner's path: the quiet button that declines and opens the day's mysteries' page"),
                 onDecline: { onDecline?() }
             ) : nil,
+            invitation: invitation,
+            onInvite: viewModel.category == nil ? nil : { showsInvite = true },
             footLink: viewModel.previewText == nil ? nil : RosaryConfirmFootLink(
                 title: String(
                     localized: "Read the first meditation",
@@ -107,7 +122,7 @@ struct MeditationSetDetailView: View {
                 category: viewModel.category
             )
         } choices: {
-            SetSettingsCard(category: viewModel.category, offline: viewModel.offlineState) {
+            SetSettingsCard(category: viewModel.category, offline: viewModel.offlineState, intention: $intention) {
                 Task { await viewModel.toggleOfflineCopy() }
             }
             .animation(Motion.crossfade, value: viewModel.offlineState == nil)
@@ -120,6 +135,12 @@ struct MeditationSetDetailView: View {
                 .presentationDragIndicator(.visible)
                 .sheetGround()
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
+        .sheet(isPresented: $showsInvite) {
+            if let category = viewModel.category {
+                InviteSheet(
+                    category: category, form: RosaryInvitation.Form(setID: viewModel.summary.id), intention: $intention)
+            }
         }
         .task {
             await viewModel.load()
@@ -218,11 +239,13 @@ struct MeditationSetDetailView: View {
             do {
                 let fullSet = try await viewModel.resolve()
                 guard router.generation == generation else { return }
+                RecentIntentions.shared.note(intention)
                 // A learner who knows the prayers keeps the path and
                 // leaves the helps off
                 router.navigateToPrayerSession(
                     meditationSet: fullSet,
-                    showsHelps: beginner && !UserSettings.shared.learnerKnowsPrayers
+                    showsHelps: beginner && !UserSettings.shared.learnerKnowsPrayers,
+                    intention: intention
                 )
             } catch {
                 guard router.generation == generation else { return }

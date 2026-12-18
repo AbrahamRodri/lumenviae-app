@@ -1056,12 +1056,10 @@ final class UserSettings {
 
     private func scheduleDailyReminder() {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: reminderIdentifiers)
-
         let week = reminderWeek(offset: rotationOffset)
         guard week.count == 7 else { return }
 
-        for weekday in 1...7 {
+        let requests = (1...7).map { weekday in
             let message = week[weekday - 1]
 
             let content = UNMutableNotificationContent()
@@ -1070,6 +1068,10 @@ final class UserSettings {
             content.sound =
                 SilentTesting.isOn
                 ? nil : UNNotificationSound(named: UNNotificationSoundName(reminderSound.fileName))
+            content.categoryIdentifier = DailyReminder.category
+            if let mysteries = DailyReminder.mysteries(weekday: weekday, hour: reminderHour, minute: reminderMinute) {
+                content.userInfo[DailyReminder.paintingKey] = mysteries.cardImageName
+            }
 
             var dateComponents = DateComponents()
             dateComponents.weekday = weekday
@@ -1077,17 +1079,39 @@ final class UserSettings {
             dateComponents.minute = reminderMinute
 
             let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-            let request = UNNotificationRequest(
+            return UNNotificationRequest(
                 identifier: "lumenviae.dailyReminder.\(weekday)",
                 content: content,
                 trigger: trigger
             )
-            center.add(request)
+        }
+
+        // The paintings are read off the main thread; a week asked for
+        // since, or reminders turned off, leaves this one unsent
+        reminderSchedule?.cancel()
+        reminderSchedule = Task {
+            let paintings = await DailyReminder.attachments(
+                for: requests.map { $0.content.userInfo[DailyReminder.paintingKey] as? String })
+            // Each takes the place of the one standing under its name: the
+            // week is never taken down first, or an app left at that
+            // moment would leave days with no reminder
+            for (request, painting) in zip(requests, paintings) {
+                if Task.isCancelled {
+                    DailyReminder.discard(painting)
+                } else {
+                    await DailyReminder.send(request, with: painting) { try await center.add($0) }
+                }
+            }
         }
     }
 
+    /// The week being laid, while its paintings are read
+    @ObservationIgnored private var reminderSchedule: Task<Void, Never>?
+
     private func cancelDailyReminder() {
+        reminderSchedule?.cancel()
         UNUserNotificationCenter.current()
             .removePendingNotificationRequests(withIdentifiers: reminderIdentifiers)
+        DailyReminder.cancelLater()
     }
 }

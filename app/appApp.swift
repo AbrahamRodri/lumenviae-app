@@ -8,6 +8,8 @@
 //  (first launch only) → ContentView.
 //
 
+import AppIntents
+import CoreSpotlight
 import SwiftUI
 import SwiftData
 import UIKit
@@ -25,7 +27,10 @@ struct appApp: App {
             PrayerSession.self, JournalEntry.self, ConsecrationProgress.self, TrueDevotionReadingProgress.self,
             BookReadingProgress.self,
         ])
-        let configuration = ModelConfiguration(schema: schema, groupContainer: .none)
+        // Never CloudKit: left to choose for itself, SwiftData turns it on
+        // with the iCloud container entitlement, refuses these models, and
+        // the app would stand on an empty store (docs/ai/icloud.md)
+        let configuration = ModelConfiguration(schema: schema, groupContainer: .none, cloudKitDatabase: .none)
         do {
             return try ModelContainer(for: schema, configurations: configuration)
         } catch {
@@ -49,6 +54,9 @@ struct appApp: App {
 
     private let userSettings = UserSettings.shared
 
+    /// Hears the app icon's quick actions (`QuickActions`)
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     /// Whether this launch has asked the server for the library yet
     @State private var libraryChecked = false
 
@@ -59,7 +67,10 @@ struct appApp: App {
         // Before launch finishes, so a tap on the Angelus bell that
         // launched the app is heard
         UNUserNotificationCenter.current().delegate = PrayerNotificationRouter.shared
+        DailyReminder.registerActions()
         PrayerBookStore.shared.refreshAngelusBell()
+        // A Lock Screen Rosary left up by an app that was killed goes
+        RosaryLiveActivity.shared.beginLaunch()
         // Once: the unlicensed chants earlier builds saved offline go,
         // whether or not the offline library is ever opened again
         OfflineContentService.retireUnlicensedChants()
@@ -76,6 +87,9 @@ struct appApp: App {
         MyPrayersStore.shared.sweepUnusedPhotos()
         // The family's morning prayers, on the TestFlight build only, once
         FamilyPrayersSeed.seedIfDue()
+        // iOS may have opened the app only to hand over a Rosary finished
+        // on the watch
+        WatchLink.shared.start()
     }
 
     var body: some Scene {
@@ -113,6 +127,10 @@ struct appApp: App {
             // listens, and ContentView opens it once it is drawn: a link
             // that launched the app came while the splash stood
             .onOpenURL { AppLinkInbox.shared.receive($0) }
+            // So is a prayer, chant or mystery found in the phone's search
+            .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                if let link = SpotlightIndex.link(from: activity) { AppLinkInbox.shared.receive(link) }
+            }
             .onChange(of: isLaunched) { _, launched in
                 // A new install reads at the phone's own text size
                 if launched, !hasSeenOnboarding {
@@ -128,7 +146,13 @@ struct appApp: App {
         .environment(userSettings)
         .modelContainer(Self.modelContainer)
         .onChange(of: scenePhase) { _, newPhase in
+            // The reader's other iPhones, when they keep this in iCloud
+            if newPhase == .background { CloudKeeper.shared.wentBack() }
+            // The watch follows the weekly schedule chosen here
+            WatchLink.shared.tellChoices()
             if newPhase == .active {
+                CloudKeeper.shared.cameForward()
+                WatchLink.shared.countWaiting()
                 resetAlternateIconIfNeeded()
                 // Fires at launch too: keeps scheduled reminders in step
                 // with stored settings and OS-level permission changes.
@@ -145,6 +169,7 @@ struct appApp: App {
                 // (never while the app only hosts the tests: a hundred
                 // megabytes of chant on every simulator they run on)
                 if !LibraryContent.hostsTests {
+                    if !libraryChecked { refreshSystemNames() }
                     LibraryContentSync.shared.refreshIfDue(force: !libraryChecked)
                     libraryChecked = true
                     // The chants' recordings and sheet music, on Wi-Fi,
@@ -155,6 +180,20 @@ struct appApp: App {
                     PaintingAssetStore.shared.syncInBackground()
                 }
             }
+            // Left: the icon's menu names the Rosary left off
+            if newPhase == .background { QuickActions.refresh() }
+        }
+    }
+
+    /// Once a launch: the icon's menu, the names Siri knows, and the
+    /// phone's search, written again only when the library has changed
+    private func refreshSystemNames() {
+        QuickActions.refresh()
+        Task(priority: .utility) {
+            // After the launch, which has enough to do
+            try? await Task.sleep(for: .seconds(4))
+            LumenShortcuts.updateAppShortcutParameters()
+            await SpotlightIndex.refreshIfChanged()
         }
     }
 

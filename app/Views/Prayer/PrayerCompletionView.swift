@@ -38,6 +38,9 @@ struct PrayerCompletionView: View {
     /// Controls the post-prayer journal editor sheet
     @State private var showingJournalEditor = false
 
+    /// The sheet that asks others to pray the same Rosary
+    @State private var showingInvite = false
+
     /// The days in a row and the milestone, once this prayer is counted.
     /// The page waits for them, so it is laid out once and nothing on it
     /// moves when they come
@@ -58,7 +61,9 @@ struct PrayerCompletionView: View {
                     onReflect: { showingJournalEditor = true },
                     // A single decade is named as itself, never as the
                     // five mysteries
-                    prayed: completed.oneDecade ? HomeLead.decade(first: false).title : nil
+                    prayed: completed.oneDecade ? HomeLead.decade(first: false).title : nil,
+                    intention: completed.intention,
+                    onInvite: canInvite ? { showingInvite = true } : nil
                 )
             }
         }
@@ -70,7 +75,7 @@ struct PrayerCompletionView: View {
         .task {
             try? await Task.sleep(for: ReviewPrompt.delay(reduceMotion: reduceMotion))
             // Never after a learner's first decade: they have barely begun
-            guard !Task.isCancelled, !showingJournalEditor, !completed.oneDecade else { return }
+            guard !Task.isCancelled, !showingJournalEditor, !showingInvite, !completed.oneDecade else { return }
             askForReviewIfDue()
         }
         .sheet(isPresented: $showingJournalEditor) {
@@ -85,6 +90,17 @@ struct PrayerCompletionView: View {
             .presentationBackground(AppColors.background)
             .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
+        .sheet(isPresented: $showingInvite) {
+            if let category = completed.category, let form = completed.invites {
+                InviteSheet(category: category, form: form, intention: .constant(completed.intention))
+            }
+        }
+    }
+
+    /// A novena's Rosary belongs to its own days, and a single decade is
+    /// not the Rosary a link would open
+    private var canInvite: Bool {
+        completed.category != nil && completed.invites != nil && completed.novena == nil && !completed.oneDecade
     }
 
     /// Home, whichever tab the prayer was begun from: the stack the
@@ -126,7 +142,8 @@ struct PrayerCompletionView: View {
         service.recordSession(
             category: category,
             durationSeconds: completed.durationSeconds,
-            meditationType: completed.devotionName
+            meditationType: completed.devotionName,
+            intention: completed.intention
         )
         hasRecordedSession = true
 
@@ -178,6 +195,12 @@ struct PrayerCompletionPage: View {
     /// learner's "One Decade". Nil names the mysteries.
     var prayed: String? = nil
 
+    /// What it was prayed for, if anything was written
+    var intention: String? = nil
+
+    /// Asks others to pray the same Rosary; nil where there is none to name
+    var onInvite: (() -> Void)? = nil
+
     /// Set as the page comes up; every part follows it in its own time
     @State private var revealed = false
 
@@ -226,6 +249,13 @@ struct PrayerCompletionPage: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 16)
                 .padding(.top, 8)
+
+                if let onInvite {
+                    PrayerHeaderButton(icon: InviteButton.icon, size: 14, label: InviteButton.label, action: onInvite)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 16)
+                        .padding(.top, 8)
+                }
             }
         }
         .background(AppColors.background.ignoresSafeArea())
@@ -257,9 +287,17 @@ struct PrayerCompletionPage: View {
             title
                 .padding(.top, 26)
 
+            if let intention {
+                // In the name's own time, so nothing on the page moves after
+                IntentionWords(intention: intention)
+                    .padding(.top, 18)
+                    .opacity(revealed ? 1 : 0)
+                    .animation(timed(.easeOut(duration: 1), at: 2.8), value: revealed)
+            }
+
             if streak.days > 0 {
                 days
-                    .padding(.top, 14)
+                    .padding(.top, intention == nil ? 14 : 22)
             }
 
             afterPraying

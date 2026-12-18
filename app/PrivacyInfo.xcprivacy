@@ -3,8 +3,9 @@
 <plist version="1.0">
 <dict>
 	<!-- Nothing is tracked. The journal, the prayer record, reading
-	     places and every preference stay on the device, and the app has
-	     no account and no advertising.
+	     places and every preference stay on the device, or in the reader's own
+	     iCloud when they turn on Keep in iCloud, where we cannot see
+	     them; the app has no account and no advertising.
 
 	     Two things are collected (PrayerReport is the whole of them).
 	     When a Rosary is finished, POST /completions says the meditation

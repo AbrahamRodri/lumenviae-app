@@ -28,7 +28,8 @@ extension AppRouter {
                 startIndex: session.mysteryIndex,
                 startBead: session.beadIndex ?? 0,
                 priorSeconds: session.accumulatedSeconds,
-                startedAt: session.startedAt
+                startedAt: session.startedAt,
+                intention: session.intention
             )))
             return true
         }
@@ -48,7 +49,8 @@ extension AppRouter {
             startAtIndex: session.mysteryIndex,
             startAtBead: session.beadIndex ?? 0,
             priorSeconds: session.accumulatedSeconds,
-            startedAt: session.startedAt
+            startedAt: session.startedAt,
+            intention: session.intention
         )
         return true
     }

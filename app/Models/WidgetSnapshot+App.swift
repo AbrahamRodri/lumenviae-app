@@ -161,7 +161,6 @@ extension WidgetSnapshot {
         let mysteries = MysteryData.mysteries(for: category)
         let index = max(0, min(prayer.mysteryIndex, mysteries.count - 1))
         let chaplet = category == .sevenSorrows
-        let ordinal = ordinalFormatter.string(from: NSNumber(value: index + 1)) ?? "\(index + 1)"
         return Rosary(
             category: prayer.category,
             form: kind.rawValue,
@@ -174,12 +173,19 @@ extension WidgetSnapshot {
             shortTitle: category.displayName,
             mysteryName: mysteries.indices.contains(index) ? mysteries[index].name : "",
             painting: Constants.mysteryImageURL(category: category.rawValue, index: index) ?? "",
-            placeLine: chaplet
-                ? String(localized: "\(ordinal) sorrow", comment: "Widgets, Continue Your Rosary: which sorrow of the chaplet the hand is on, its number as an ordinal figure, like 4th sorrow")
-                : String(localized: "\(ordinal) mystery", comment: "Widgets, Continue Your Rosary: which mystery the hand is on, its number as an ordinal figure, like 4th mystery"),
+            placeLine: placeLine(mysteryIndex: index, chaplet: chaplet),
             beadLine: prayer.beadLabel ?? "",
             hailMarys: chaplet ? 7 : 10
         )
+    }
+
+    /// "4th mystery", or "4th sorrow" in the chaplet, from a 0-based index.
+    /// The Lock Screen Rosary says it too.
+    static func placeLine(mysteryIndex index: Int, chaplet: Bool) -> String {
+        let ordinal = ordinalFormatter.string(from: NSNumber(value: index + 1)) ?? "\(index + 1)"
+        return chaplet
+            ? String(localized: "\(ordinal) sorrow", comment: "Widgets, Continue Your Rosary: which sorrow of the chaplet the hand is on, its number as an ordinal figure, like 4th sorrow")
+            : String(localized: "\(ordinal) mystery", comment: "Widgets, Continue Your Rosary: which mystery the hand is on, its number as an ordinal figure, like 4th mystery")
     }
 
     // MARK: - Novenas

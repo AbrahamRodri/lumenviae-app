@@ -29,6 +29,15 @@ struct PlayerFootRowTests {
         #expect(width(of: items, in: 331) <= 331)
     }
 
+    @Test func fiveItemsFitASmallPhone() {
+        let items = [
+            OneRosaryUtilityRow.read {}, OneRosaryUtilityRow.voice {}, OneRosaryUtilityRow.airPlay,
+            OneRosaryUtilityRow.text {}, OneRosaryUtilityRow.more {},
+        ]
+        // Five equal cells are each rounded to a pixel
+        #expect(width(of: items, in: 331) < 332)
+    }
+
     @Test func threeItemsFitASmallPhone() {
         let items = [OneRosaryUtilityRow.voice {}, OneRosaryUtilityRow.text {}, OneRosaryUtilityRow.more {}]
         #expect(width(of: items, in: 331) <= 331)

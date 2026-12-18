@@ -59,6 +59,9 @@ struct ContentView: View {
     /// Computed, so the memberwise init keeps its one argument.
     private var firstUseTour: FirstUseTour { FirstUseTour.shared }
 
+    /// What a painted card and the page it opens share (`PaintingDoor`)
+    @Namespace private var paintingDoors
+
     /// The mini player's height and the tab bar's, so pages make room for
     /// the one standing over them
     @State private var chantPlayerHeight: CGFloat = 0
@@ -73,6 +76,12 @@ struct ContentView: View {
     private var shouldShowTabBar: Bool {
         (router.path.isEmpty || router.topRoute?.keepsTabBar == true)
             && !isConsecrationNavigating && !router.chapelArranging
+    }
+
+    /// Whether a tab's own page stands with no prayer, reader or
+    /// arranging over it, nor one about to open
+    private var standsAtRest: Bool {
+        router.path.isEmpty && !isConsecrationNavigating && !router.chapelArranging && !isStartingPrayer
     }
 
     // MARK: - Body
@@ -108,8 +117,10 @@ struct ContentView: View {
                 .navigationDestination(for: AppRoute.self) { route in
                     destinationView(for: route)
                         .modifier(ChantPlayerRoom(height: chantPlayerRoom))
+                        .opensFromPainting(router.doors[route])
                 }
             }
+            .environment(\.paintingDoors, paintingDoors)
             // Up only when a keyboard stands that tall on the glass: with
             // a hardware keyboard iOS still shows its shortcut bar, and
             // the player is not under that
@@ -363,6 +374,11 @@ struct ContentView: View {
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .onChange(of: router.selectedTab) { _, _ in
+            WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
+        }
+        // Another iPhone's changes wait until a tab's own page stands bare
+        .onChange(of: standsAtRest, initial: true) { _, rests in CloudKeeper.shared.isAtRest = rests }
+        .onReceive(NotificationCenter.default.publisher(for: .keptChangesArrived)) { _ in
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .sheet(item: $whatsNewRelease, onDismiss: {
@@ -706,6 +722,12 @@ struct ContentView: View {
         case .beginnerRosary(let category):
             BeginnerRosaryView(category: category)
 
+        case .rosaryInvitation(let invitation):
+            // A second link replaces the first on the stack in one step,
+            // which would keep the first one's page and its intention
+            RosaryInvitationView(invitation: invitation)
+                .id(invitation)
+
         // A player, like the meditation's: it hides the bar and carries
         // its own way out
         case .scripturalRosaryPrayer(let launch):
@@ -776,7 +798,7 @@ struct ContentView: View {
     /// Whether a sheet or a cover stands over the app — an editor, a
     /// tray, a form — which SwiftUI keeps no list of, so it is read off
     /// the window's root
-    private static var isPresentingSheet: Bool {
+    static var isPresentingSheet: Bool {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
@@ -796,7 +818,7 @@ struct ContentView: View {
         guard let top = router.topRoute else { return true }
         switch top {
         case .chant, .prayerSession, .completion, .guidedRosary, .scripturalRosaryPrayer, .prayAlong,
-             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryLesson:
+             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryInvitation, .rosaryLesson:
             return false
         default:
             return true

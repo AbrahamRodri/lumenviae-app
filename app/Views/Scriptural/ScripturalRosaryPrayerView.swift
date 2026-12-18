@@ -77,8 +77,12 @@ struct ScripturalRosaryPrayerView: View {
     /// snapshot continuity; never used for duration)
     private let sessionStartedAt: Date
 
+    /// What this Rosary is prayed for, if anything was written
+    private let intention: String?
+
     init(launch: ScripturalRosaryLaunch) {
         self.sessionStartedAt = launch.startedAt
+        self.intention = launch.intention
         let model = ScripturalRosaryViewModel(
             category: launch.category,
             form: launch.form,
@@ -127,7 +131,7 @@ struct ScripturalRosaryPrayerView: View {
             // decade the voice moved on to reports back here to be kept
             // as the place to resume. Value copies and a weak model: the
             // View's @State box holds the model that holds this closure.
-            viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt] index in
+            viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt, intention] index in
                 guard let viewModel, viewModel.novena == nil else { return }
                 PrayerResumeService.shared.save(
                     kind: viewModel.resumeKind,
@@ -137,7 +141,8 @@ struct ScripturalRosaryPrayerView: View {
                     mysteryIndex: index,
                     beadIndex: viewModel.currentBeadIndex,
                     startedAt: sessionStartedAt,
-                    accumulatedSeconds: viewModel.sessionDuration
+                    accumulatedSeconds: viewModel.sessionDuration,
+                    intention: intention
                 )
             }
             await viewModel.setPrayAloud(aloudWanted)
@@ -224,6 +229,15 @@ struct ScripturalRosaryPrayerView: View {
                 .presentationBackground(AppColors.backgroundDeep)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
+            case .line:
+                if let lineShare {
+                    LineShareSheet(share: lineShare)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                        .presentationBackground(AppColors.backgroundDeep)
+                        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                }
+
             case .stops:
                 RosaryStopsSheet(
                     title: viewModel.novena.map(\.goToTitle) ?? viewModel.category.devotionTitle,
@@ -267,6 +281,17 @@ struct ScripturalRosaryPrayerView: View {
         ).flatMap { PrayerPainting.bundled($0) }
     }
 
+    /// The verse on screen on its painting; the Audio Rosary shows none
+    private var lineShare: LineShare? {
+        guard !viewModel.isPlain else { return nil }
+        let reading = viewModel.reading
+        return LineShare(
+            text: reading.text,
+            name: viewModel.currentMystery?.name ?? viewModel.mysteryKicker,
+            byline: reading.reference,
+            painting: painting?.uiImage, focal: painting?.focal ?? .center)
+    }
+
     /// What the ⋯ tray can do here. The player's own tray, given a
     /// devotion with no narration: it offers a reflection, feedback and
     /// a share, and never a download of silence.
@@ -284,6 +309,7 @@ struct ScripturalRosaryPrayerView: View {
             shareText: viewModel.isPlain
                 ? ShareText.compose(title: viewModel.displayName, body: mysteryName, byline: nil)
                 : ShareText.compose(title: mysteryName, body: reading.text, byline: reading.reference),
+            onShareLine: viewModel.isPlain ? nil : { if lineShare != nil { activeSheet = .line } },
             feedbackContext: FeedbackContext(
                 meditationTitle: mysteryName,
                 setName: viewModel.displayName
@@ -432,7 +458,8 @@ struct ScripturalRosaryPrayerView: View {
             mysteryIndex: mystery,
             beadIndex: bead,
             startedAt: sessionStartedAt,
-            accumulatedSeconds: viewModel.sessionDuration
+            accumulatedSeconds: viewModel.sessionDuration,
+            intention: intention
         )
     }
 
@@ -458,7 +485,9 @@ struct ScripturalRosaryPrayerView: View {
             category: viewModel.category,
             devotionName: viewModel.devotionName,
             durationSeconds: viewModel.sessionDuration,
-            novena: prayed
+            novena: prayed,
+            intention: intention,
+            invites: viewModel.isPlain ? .aloud : .scriptural
         ))
     }
 }
@@ -583,6 +612,9 @@ extension ScripturalRosaryPrayerView {
                 oneRosaryHeader
                     .padding(.top, 12)
                     .resting(chromeResting)
+            }
+            .overlay(alignment: .top) {
+                OpeningIntention(intention).padding(.top, 12 + 44 + 14)
             }
             .oneRosaryRail(
                 rail,
@@ -929,12 +961,15 @@ extension ScripturalRosaryPrayerView {
             .padding(.top, 16)
             .onPreferenceChange(OneRosaryWayWidthKey.self) { footWayWidth = $0 }
 
-            // The meditation's player's row, the same three
-            OneRosaryUtilityRow(items: [
-                OneRosaryUtilityRow.voice { activeSheet = .playback },
-                OneRosaryUtilityRow.text { activeSheet = .text },
-                OneRosaryUtilityRow.more { activeSheet = .tray },
-            ], columnWidth: footWayWidth)
+            // The meditation's player's row, without READ
+            OneRosaryUtilityRow(
+                items: [OneRosaryUtilityRow.voice { activeSheet = .playback }]
+                    + (aloud ? [OneRosaryUtilityRow.airPlay] : [])
+                    + [
+                        OneRosaryUtilityRow.text { activeSheet = .text },
+                        OneRosaryUtilityRow.more { activeSheet = .tray },
+                    ],
+                columnWidth: footWayWidth)
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)
@@ -985,6 +1020,8 @@ private enum ScripturalSheet: String, Identifiable {
     case feedback
     /// The simple Rosary: every part of the Rosary, to go to
     case stops
+    /// One line on its painting, to share
+    case line
 
     var id: String { rawValue }
 }

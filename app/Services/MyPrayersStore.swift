@@ -32,7 +32,11 @@ final class MyPrayersStore {
     /// False when the library file is there but could not be read (the
     /// phone still locked since it started): nothing is written over it
     /// and no photo is swept until a launch that can read it
-    private var canWrite = true
+    private(set) var canWrite = true
+
+    /// Whether this launch found a library it could not make out and set it
+    /// aside: the reader deleted nothing, though nothing is here
+    var wasSetAside = false
 
     /// Where the reader's photos are kept, beside the library file
     let photosDirectory: URL
@@ -137,6 +141,14 @@ final class MyPrayersStore {
         write()
     }
 
+    /// The library as another of the reader's iPhones left it. Photos that
+    /// nothing hangs any more go at the next launch (`sweepUnusedPhotos`).
+    func replace(prayers: [CustomPrayer], playlists: [PrayerPlaylist]) {
+        self.prayers = prayers
+        self.playlists = playlists
+        write()
+    }
+
     /// The playlist's prayers that can still be prayed: a prayer of the
     /// reader's since deleted, or one the book no longer holds, is passed
     /// over
@@ -202,6 +214,7 @@ final class MyPrayersStore {
             let aside = fileURL.deletingPathExtension()
                 .appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
             try? FileManager.default.moveItem(at: fileURL, to: aside)
+            wasSetAside = true
             return
         }
         prayers = library.prayers

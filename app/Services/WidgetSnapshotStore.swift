@@ -140,7 +140,8 @@ final class WidgetSnapshotStore {
     /// Copies each painting `names` names that is not there yet, or is an
     /// older picture, small
     nonisolated static func copyPaintings(
-        _ names: Set<String>, into folder: URL, library: PaintingLibrary = .current
+        _ names: Set<String>, into folder: URL, library: PaintingLibrary = .current,
+        longestSide: CGFloat = paintingPixels
     ) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let outdated = outdated(names, in: folder, library: library)
@@ -155,7 +156,7 @@ final class WidgetSnapshotStore {
             guard outdated.contains(name) || !FileManager.default.fileExists(atPath: file.path),
                   let image = PaintingSource.image(named: name) else { continue }
             versions[name] = library.file(for: name)?.lastPathComponent
-            let scale = min(1, paintingPixels / max(image.size.width * image.scale, image.size.height * image.scale))
+            let scale = min(1, longestSide / max(image.size.width * image.scale, image.size.height * image.scale))
             let size = CGSize(
                 width: (image.size.width * image.scale * scale).rounded(),
                 height: (image.size.height * image.scale * scale).rounded())

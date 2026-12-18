@@ -59,6 +59,12 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     /// saying what this Rosary is, and a plain way to say no
     var prompt: RosaryConfirmPrompt? = nil
 
+    /// What a friend's link asked, when one opened this page
+    var invitation: RosaryInvitation? = nil
+
+    /// Asks others to pray this Rosary: the share glyph across from Back
+    var onInvite: (() -> Void)? = nil
+
     /// A quiet link under PRAY (a set's "Read the first meditation")
     var footLink: RosaryConfirmFootLink? = nil
 
@@ -100,6 +106,13 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
                     if let prompt {
                         promptBlock(prompt)
+                            .padding(.top, 22)
+                            .padding(.horizontal, 24)
+                            .devotionalEntrance(delay: 0.04)
+                    }
+
+                    if let invitation {
+                        InvitationBlock(invitation: invitation)
                             .padding(.top, 22)
                             .padding(.horizontal, 24)
                             .devotionalEntrance(delay: 0.04)
@@ -269,6 +282,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: paintingHeight)
             .accessibilityHidden(true)
     }
 
@@ -314,6 +328,9 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                 comment: "A Rosary's own page: VoiceOver name of the back button"
             ), action: onBack)
             Spacer()
+            if let onInvite {
+                PrayerHeaderButton(icon: InviteButton.icon, size: 16, label: InviteButton.label, action: onInvite)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -381,10 +398,13 @@ struct SetSettingsCard: View {
     /// Where the set stands on the device; nil until the set has loaded,
     /// when what it weighs offline is not yet known
     let offline: OfflineContentService.SetOfflineState?
+    /// What this Rosary is prayed for, if the reader writes it
+    @Binding var intention: String?
     let onOffline: () -> Void
 
     @Environment(UserSettings.self) private var settings
     @State private var showsVoice = false
+    @State private var showsPrayFor = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -419,6 +439,24 @@ struct SetSettingsCard: View {
             .accessibilityLabel(String(localized: "Show words and beads", comment: "A meditation set's page, its settings card: the switch for the player's words and beads"))
             .accessibilityValue(settings.rosaryShowsWordsAndBeads ? Text("On") : Text("Off"))
             .accessibilityAddTraits(.isButton)
+            rule
+
+            Button {
+                showsPrayFor = true
+            } label: {
+                row(PrayForRow.title) {
+                    Text(verbatim: PrayForRow.value(intention))
+                        .font(AppFonts.readingFont(17))
+                        .foregroundColor(AppColors.textSecondary)
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(2)
+                        .padding(.vertical, 8)
+                    AppIcon("ph-caret-right", size: 12).foregroundColor(AppColors.gold.opacity(0.7))
+                }
+            }
+            .buttonStyle(SacredCardButtonStyle())
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(PrayForRow.hint)
 
             if let offline {
                 rule
@@ -430,6 +468,7 @@ struct SetSettingsCard: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
         )
+        .prayForSheet(isPresented: $showsPrayFor, intention: $intention)
         .sheet(isPresented: $showsVoice) {
             VoiceAndSpeedSheet(category: category)
                 .presentationDetents([.large])
@@ -545,9 +584,12 @@ struct RosaryChoicesSection: View {
     /// offers no prayers after the Rosary
     var category: MysteryCategory? = nil
 
+    /// What this Rosary is prayed for, if the reader writes it
+    @Binding var intention: String?
 
     @Environment(UserSettings.self) private var settings
     @State private var sheet: RosaryChoicesSheet?
+    @State private var showsPrayFor = false
 
     /// The day's mysteries, marked in the Mysteries row and its sheet
     private let today = ScheduleService.categoryForToday()
@@ -564,9 +606,19 @@ struct RosaryChoicesSection: View {
             // The last row leaves its rule to the ledger's own, below,
             // or the gap between the two read as an empty row
             ForEach(trailingInfoRows, id: \.self) { row in
-                infoRow(row, ruled: row != trailingInfoRows.last)
+                infoRow(row, ruled: true)
+            }
+            RosaryInfoRowView(
+                title: PrayForRow.title,
+                showsRule: false,
+                value: PrayForRow.value(intention),
+                valueLineLimit: 2,
+                hint: PrayForRow.hint
+            ) {
+                showsPrayFor = true
             }
         }
+        .prayForSheet(isPresented: $showsPrayFor, intention: $intention)
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .voice:
@@ -839,6 +891,7 @@ struct RosaryInfoRowView: View {
     /// Whether the row closes on its own hairline
     var showsRule: Bool = true
     let value: String
+    var valueLineLimit: Int? = nil
     var icon: String = "ph-caret-right"
     var hint: String = ""
     var action: (() -> Void)? = nil
@@ -874,6 +927,7 @@ struct RosaryInfoRowView: View {
                 .font(AppFonts.bodyFont(15))
                 .foregroundColor(AppColors.textSecondary)
                 .multilineTextAlignment(.trailing)
+                .lineLimit(valueLineLimit)
                 .contentTransition(.opacity)
 
             AppIcon(icon, size: 11)

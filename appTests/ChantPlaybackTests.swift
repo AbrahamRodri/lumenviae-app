@@ -180,7 +180,8 @@ struct ChantPlaybackTests {
         let defaults = try #require(UserDefaults(suiteName: "ChantPlaybackTests.\(UUID().uuidString)"))
         let shelf = ChantShelfStore(defaults: defaults, writes: .afterAPause, appIsActive: { true })
         let set = shelf.newSet(named: "Night prayer")
-        for _ in 0..<40 {
+        // Up to ten seconds: a busy Mac has taken more than two
+        for _ in 0..<200 {
             if ChantShelfStore(defaults: defaults).set(set.id) != nil { break }
             try await Task.sleep(for: .milliseconds(50))
         }

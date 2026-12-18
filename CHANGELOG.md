@@ -12,32 +12,48 @@ at all — only the net difference from the version before it.
 
 ## 4.6 - Unreleased
 
-A new introduction, a moment of stillness before the prayers begin, a
-simpler My Prayers, and the chants on one screen.
+A Rosary for an intention, prayed with others and followed on the Lock
+Screen; a moment of stillness before the prayers begin, a simpler My
+Prayers, and the chants on one screen.
 
 ### Added
 
-- Let a learner begin with one decade, and keep their next step on Home
-  for their first week (#260)
-- Let each voice be heard before it is chosen in the introduction (#260)
-- Lead Home with the devotion chosen in the introduction (#260)
-- Let the Rosary begin with its voice muted, and remember the speaker's
-  last setting for the next Rosary (#260)
 - Open the Rosary and every prayer said aloud in stillness: the page
   comes up dark, the painting, then the words, and the first word three
   seconds later (#250)
 - Add any prayer to a playlist from its More menu (#247)
-- Play quiet music beneath the Rosary said aloud, Piano and Strings,
-  Soft Pad or Sleepy Head, off by default and bundled for offline (#256,
-  #259)
-- Choose the app's icon in Settings: Our Lady or the Nativity (#257)
+- Play quiet music beneath the Rosary said aloud, Piano and Strings or
+  Soft Pad, off by default and bundled for offline (#256)
 - Turn the phone sideways on a chant's page to read its score one large
   row at a time, with a hint the first time (#255)
+- Let a learner begin with one decade, and keep their next step on Home
+  for their first week
+- Let each voice be heard before it is chosen in the introduction
+- Lead Home with the devotion chosen in the introduction
+- Let the Rosary begin with its voice muted, and remember the speaker's
+  last setting for the next Rosary
+- Choose between the two app icons in Settings (#257)
+- Share one line of a meditation or a prayer as a picture on its painting
+- Open a painted card into its page, and let a page's painting answer the
+  hand
+- Add Sleepy Head, a third music beneath the Rosary (#259)
+- Write whom or what a Rosary is for, and keep it in the Prayer Record
+- Send a link to a Rosary, with the intention and an hour if wished, to
+  pray it with others; without the app it opens a page on the website
+- Follow a Rosary said aloud on the Lock Screen and in the Dynamic Island,
+  bead by bead
+- Keep the prayer record, the journal and the rest the same on every
+  iPhone through iCloud, off until turned on in Settings
+- Pray, or open a prayer or a chant, from Siri, Shortcuts, the phone's
+  search and the app icon's menu
+- Pray the Rosary on Apple Watch, bead by bead, with a touch on the wrist
+  at each; a finished one goes to the iPhone's Prayer Record
+- Send the Rosary's voice to another speaker from the player (AirPlay)
+- Show the day's painting in the daily reminder, with Pray Now and Remind
+  Me in an Hour
 
 ### Changed
 
-- Make the introduction a road chosen by one answer, with a few lines
-  on each slide and its two buttons side by side (#260)
 - Redraw the page after a finished Rosary: its painting, the logo drawing
   itself, the mysteries, the streak and the quote (#246)
 - Make My Prayers simpler: one shelf of covers, a playlist named in one
@@ -53,10 +69,11 @@ simpler My Prayers, and the chants on one screen.
   dissolving in (#253)
 - Show a loading page as its empty cards, and fade a painting in once
   (#245)
-- Open the Consecration tab on the feast chooser itself, under the
-  Coronation, in place of five welcome pages (#262)
 - Open the Consecration day page on its painting with no words over it,
   and polish its cards (#258)
+- Make the introduction a road chosen by one answer, with a few lines
+  on each slide and its two buttons side by side
+- Open the Consecration tab on its feast chooser, under the Coronation
 - Name Fulton J. Sheen Blessed (#240)
 - Give the app one language of touch: a light tap for keeping something
   and for the gold button, a firmer one at the decade's last Hail Mary
@@ -74,6 +91,8 @@ simpler My Prayers, and the chants on one screen.
 
 ### Fixed
 
+- Open from the Angelus bell or a novena's reminder without closing the app
+- Keep every day's reminder in place while the week is laid again
 - Keep the Mass and Hours readers' header steady while the page scrolls
   (#242)
 - Build on Xcode 27.3 (30e5fce)

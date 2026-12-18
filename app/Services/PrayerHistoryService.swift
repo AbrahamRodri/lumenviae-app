@@ -30,16 +30,40 @@ final class PrayerHistoryService {
     func recordSession(
         category: MysteryCategory,
         durationSeconds: Int? = nil,
-        meditationType: String? = nil
+        meditationType: String? = nil,
+        intention: String? = nil
     ) {
         let session = PrayerSession(
             category: category,
             completedAt: Date(),
             durationSeconds: durationSeconds,
-            meditationType: meditationType
+            meditationType: meditationType,
+            intention: intention
         )
         modelContext.insert(session)
         try? modelContext.save()
+    }
+
+    enum Recorded { case recorded, alreadyThere, notSaved }
+
+    /// Records a Rosary finished elsewhere, on the watch, once: `id` is its
+    /// own, and one already here is left as it is.
+    func recordSession(
+        id: UUID, category: MysteryCategory, completedAt: Date, durationSeconds: Int?
+    ) -> Recorded {
+        let known = FetchDescriptor<PrayerSession>(predicate: #Predicate { $0.id == id })
+        guard let count = try? modelContext.fetchCount(known) else { return .notSaved }
+        guard count == 0 else { return .alreadyThere }
+        let session = PrayerSession(category: category, completedAt: completedAt, durationSeconds: durationSeconds)
+        session.id = id
+        modelContext.insert(session)
+        do {
+            try modelContext.save()
+            return .recorded
+        } catch {
+            modelContext.delete(session)
+            return .notSaved
+        }
     }
 
     // MARK: - Fetching Sessions

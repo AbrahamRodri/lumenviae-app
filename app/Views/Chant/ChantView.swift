@@ -502,6 +502,7 @@ private struct ChantHero: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: height)
             .accessibilityHidden(true)
     }
 }

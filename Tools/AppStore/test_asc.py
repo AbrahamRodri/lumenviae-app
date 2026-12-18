@@ -108,6 +108,24 @@ PBX = """
 \t\t\t};
 \t\t\tname = Release;
 \t\t};
+\t\tDDDDDDDDDDDDDDDDDDDDDDDD /* Release */ = {
+\t\t\tisa = XCBuildConfiguration;
+\t\t\tbuildSettings = {
+\t\t\t\tCURRENT_PROJECT_VERSION = 5;
+\t\t\t\tMARKETING_VERSION = 4.0;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.widgets;
+\t\t\t};
+\t\t\tname = Release;
+\t\t};
+\t\tEEEEEEEEEEEEEEEEEEEEEEEE /* Release */ = {
+\t\t\tisa = XCBuildConfiguration;
+\t\t\tbuildSettings = {
+\t\t\t\tCURRENT_PROJECT_VERSION = 5;
+\t\t\t\tMARKETING_VERSION = 4.0;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.watchkitapp;
+\t\t\t};
+\t\t\tname = Release;
+\t\t};
 \t\tCCCCCCCCCCCCCCCCCCCCCCCC /* Debug */ = {
 \t\t\tisa = XCBuildConfiguration;
 \t\t\tbuildSettings = {
@@ -124,12 +142,20 @@ class BumpTests(unittest.TestCase):
     def test_reads_the_app_target(self):
         self.assertEqual(asc.project_versions(PBX), ("4.0", "5"))
 
-    def test_bumps_only_the_app_target(self):
+    def test_bumps_every_shipped_target_and_not_the_tests(self):
         out = asc.bumped(PBX, "4.1", "6")
         self.assertEqual(asc.project_versions(out), ("4.1", "6"))
         self.assertIn("CURRENT_PROJECT_VERSION = 1;", out)    # the tests' target untouched
         self.assertIn("MARKETING_VERSION = 1.0;", out)
-        self.assertEqual(out.count("MARKETING_VERSION = 4.1;"), 2)
+        self.assertEqual(out.count("MARKETING_VERSION = 4.1;"), 4)    # the app's two, the widgets, the watch
+
+    def test_refuses_a_shipped_target_left_behind(self):
+        behind = PBX.replace(
+            "MARKETING_VERSION = 4.0;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.watchkitapp;",
+            "MARKETING_VERSION = 3.9;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.lumenviae.app.watchkitapp;")
+        self.assertNotEqual(behind, PBX)
+        with self.assertRaises(asc.Fail):
+            asc.project_versions(behind)
 
     def test_real_project_is_readable(self):
         version, build = asc.project_versions()

@@ -17,6 +17,9 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<!-- The Lock Screen Rosary (RosaryLiveActivity) -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<!--
 	  The launch screen's mark and ground. Like UIBackgroundModes, the
 	  UILaunchScreen dictionary's keys have no INFOPLIST_KEY_* build

@@ -8,8 +8,10 @@
 - **Minimum iOS:** 17.0 (uses `@Observable`); newer APIs are gated behind
   `#available`. Building needs Xcode 26 (Swift 6.2 toolchain:
   `@concurrent`, approachable concurrency).
-- **Framework:** SwiftUI throughout; the one UIKit view is the system mail
-  composer (`MailComposeSheet` in the feedback form). UIKit is imported
+- **Framework:** SwiftUI throughout; the UIKit views are the system's own:
+  the mail composer (`MailComposeSheet` in the feedback form) and the
+  AirPlay button (`AirPlayButton`). `AppDelegate` is there only to hear the
+  icon's quick actions, which SwiftUI cannot. UIKit is imported
   elsewhere only for values and services (`UIImage`, `UIApplication`,
   `UIPasteboard`, `UIFont`, `UIColor`, `UIDevice`, the image renderer), never a view.
 - **State Management:** `@State`, `@Observable`, `@Environment`
@@ -28,7 +30,10 @@
   (`AppRouter.destination(of:)`, the paths the widgets use):
   `rosary/today` (today's mysteries' page), `rosary/continue` (the
   Rosary left off today, as the Pray button takes it up, else today's
-  mysteries' page), `novena/<id>`, `missal/today`, `prayer/<id>` (or `prayers/<id>`)
+  mysteries' page), `rosary/pray` (today's Rosary straight to prayer, as
+  the Pray button begins it), `rosary/pray/<category>` (those mysteries
+  straight to prayer), `mysteries/<category>` (that set's page),
+  `prayers` (the Prayers tab), `novena/<id>`, `missal/today`, `prayer/<id>` (or `prayers/<id>`)
   (`angelus` as the bell opens it; an unknown prayer stays Home),
   `record`, `office/now`, `consecration/today` (the tab), `chant` (the
   Chant Library) and `chant/<id>` (that chant's page over the library;
@@ -37,7 +42,15 @@
   other path is Home. Over a prayer or its completion screen
   (`AppRoute.isPrayerUnderWay`), a consecration day, or any sheet (an
   editor's words live only while it is up), a link only brings the app
-  forward, as the Angelus notification does. There are no universal links.
+  forward, as the Angelus notification does.
+- **Universal links:** one path of the website opens the app, an invitation
+  to pray (`https://www.lumenviae.org/pray-together/<mysteries>/<form>`,
+  `docs/ai/built-prayer.md`, "Praying with others"). It comes through the
+  same `onOpenURL` and `AppRouter.open`, and
+  `lumenviae://pray-together/...` is the same link: try it with
+  `simctl openurl`. It needs both halves: the associated domain in
+  `Config/app.entitlements`, and the website's
+  `/.well-known/apple-app-site-association`, which names the paths.
 - **Persistence:** SwiftData for prayer sessions, journal entries,
   consecration progress and reading progress; UserDefaults for settings,
   favorites and the resume snapshot; Application Support for offline
@@ -271,8 +284,9 @@ no connection for any of this.
 **On device:**
 - Preferences, favorites and the resume snapshot (UserDefaults)
 - Prayer sessions, journal entries, consecration and reading progress
-  (SwiftData). None of it is synced; what leaves the device is the
-  anonymous reports in `content-api.md`.
+  (SwiftData). What leaves the device is the anonymous reports in
+  `content-api.md`, and, for a reader who turns on Keep in iCloud, files in
+  their own iCloud Drive (`icloud.md`). The store itself never syncs.
 - Downloaded sets, audio, and set paintings (Application Support, excluded
   from iCloud backup). Paintings are `images/set_<id>_<hash>.jpg`, so a
   replaced painting is a missing file, never a HEAD; a library downloaded

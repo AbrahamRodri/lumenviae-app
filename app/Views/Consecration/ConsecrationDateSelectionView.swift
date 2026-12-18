@@ -168,6 +168,7 @@ struct ConsecrationDateSelectionView: View {
                     endPoint: .bottom
                 )
             )
+            .paintingAnswersHand(height: plateHeight)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

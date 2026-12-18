@@ -107,7 +107,13 @@ struct AppLinkTests {
         ("lumenviae://missal/today", .missalToday),
         ("lumenviae://prayer/angelus", .prayer(id: "angelus")),
         ("lumenviae://prayers/o_antiphons", .prayer(id: "o_antiphons")),
-        ("lumenviae://prayers", .home),
+        ("lumenviae://prayers", .prayers),
+        ("lumenviae://rosary/pray", .prayTodaysRosary),
+        ("lumenviae://rosary/pray/sorrowful", .pray(.sorrowful)),
+        ("lumenviae://rosary/pray/seven_sorrows", .pray(.sevenSorrows)),
+        ("lumenviae://rosary/pray/nonsense", .home),
+        ("lumenviae://mysteries/luminous", .mysteries(.luminous)),
+        ("lumenviae://mysteries", .home),
         ("lumenviae://record", .record),
         ("lumenviae://office/now", .officeNow),
         ("lumenviae://consecration/today", .consecrationToday),
@@ -135,6 +141,25 @@ struct AppLinkTests {
         let router = try opened("lumenviae://rosary/today")
         #expect(router.selectedTab == .home)
         #expect(router.routes == [.meditationSelection(category: ScheduleService.categoryForToday())])
+    }
+
+    @Test func rosaryPrayAsksForTodaysRosary() throws {
+        let router = try opened("lumenviae://rosary/pray")
+        #expect(router.path.isEmpty)
+        #expect(router.shortcutRequest == .todaysRosary)
+    }
+
+    @Test func mysteriesOpenTheirOwnPage() throws {
+        let router = try opened("lumenviae://mysteries/glorious")
+        #expect(router.routes == [.meditationSelection(category: .glorious)])
+    }
+
+    @Test func prayersOpensItsTab() throws {
+        let router = AppRouter()
+        router.push(.spiritualReading)
+        router.open(try #require(URL(string: "lumenviae://prayers")))
+        #expect(router.selectedTab == .prayers)
+        #expect(router.path.isEmpty)
     }
 
     /// The O Antiphons' In-App Event (3 Dec) opens the Chant Library
