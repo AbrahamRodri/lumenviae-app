@@ -903,6 +903,10 @@ final class SpokenRosaryPlayer {
     @MainActor
     private func load(_ url: String, for segment: SpokenSegment) async -> Bool {
         let onPendant = segment.phase != .decade
+        // The speaker's state is the Rosary's, kept here: a player torn
+        // down under it (the audio system reset) forgets it, and the
+        // next prayer was heard under a speaker still shown off
+        if audio.isMuted != isMuted { audio.isMuted = isMuted }
         return await audio.loadAudio(
             from: url,
             title: title(for: segment),
