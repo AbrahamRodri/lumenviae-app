@@ -1582,6 +1582,13 @@ final class AudioService {
         updateNowPlayingPlaybackState()
     }
 
+    /// Whether a recording's playhead stands at its end, where the
+    /// transport stopping is the end being reached, not a pause
+    nonisolated static func reachedEnd(at time: Double, of duration: Double) -> Bool {
+        guard time.isFinite, duration.isFinite, duration > 0 else { return false }
+        return time >= duration - 0.05
+    }
+
     /// Whether a play eases the voice in: a resume partway through a
     /// recording, or a play that interrupts a pause still letting the
     /// voice down
@@ -1862,6 +1869,16 @@ final class AudioService {
                     if !self.isPlaying { self.isPlaying = true }
                 case .paused:
                     self.isBuffering = false
+                    // The transport stops at a recording's end a moment
+                    // before the end is told (`itemDidPlayToEnd`), which
+                    // says so itself and moves the flow on. Taken as a
+                    // pause here, the spoken Rosary read as stopped for an
+                    // instant between two prayers: the play button
+                    // flickered and the music beneath began to go down.
+                    if let item = player.currentItem,
+                       Self.reachedEnd(at: item.currentTime().seconds, of: item.duration.seconds) {
+                        break
+                    }
                     // A pause we did not ask for (interruption, route loss,
                     // media reset) must show as paused, not as a lying
                     // pause-icon over silence.

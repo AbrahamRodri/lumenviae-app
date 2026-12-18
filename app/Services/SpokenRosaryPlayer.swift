@@ -291,24 +291,37 @@ final class SpokenRosaryPlayer {
     /// on while the Rosary is heard, the stillness included; silent with
     /// the speaker; fading out after the last Amen
     var musicCue: BackgroundMusic.Cue {
-        BackgroundMusic.Cue(
+        let preparing: Bool
+        if case .preparing = phase { preparing = true } else { preparing = false }
+        return BackgroundMusic.Cue(
             track: UserSettings.shared.backgroundMusic,
             playing: isPlayingOrAboutTo,
             muted: isMuted,
-            finished: phase == .finished
+            finished: phase == .finished,
+            still: preparing || isStill
         )
     }
 
     /// Whether this Rosary has sounded any music, so a Rosary with none
     /// never builds the music's player
     private var musicStarted = false
+    /// From the start until the Rosary is put down: a Rosary stopped no
+    /// longer tells the music anything, so a change it sees afterwards
+    /// (the track chosen on another page) cannot reach the next one's
     private var watchingMusic = false
     /// The cue last told to the music: the observation fires on every
     /// write to what the cue reads, and a fade must not restart for those
     private var lastMusicCue: BackgroundMusic.Cue?
+    /// The music going quiet, held for `BackgroundMusic.settle` in case
+    /// the Rosary is only handing one recording to the next
+    private var musicSettling: Task<Void, Never>?
 
-    /// Follows `musicCue` for as long as this player lives: every change
-    /// to what it reads tells the music, and watches again
+    /// The music follows this Rosary by this name, so a Rosary put down
+    /// late cannot stop another's music
+    private var musicOwner: AnyHashable { AnyHashable(owner) }
+
+    /// Follows `musicCue` until the Rosary stops: every change to what it
+    /// reads tells the music, and watches again
     @MainActor
     private func watchMusic() {
         guard !watchingMusic else { return }
@@ -323,20 +336,55 @@ final class SpokenRosaryPlayer {
             _ = musicCue
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.watchingMusic else { return }
                 self.syncMusic()
                 self.observeMusic()
             }
         }
     }
 
+    /// Tells the music what the Rosary is doing now. The music going quiet
+    /// while the Rosary goes on waits a moment first (`settle`): a pause by
+    /// hand tells it at once (`syncMusicNow`).
     @MainActor
     private func syncMusic() {
         let cue = musicCue
-        guard cue.audible || musicStarted, cue != lastMusicCue else { return }
+        // Music another Rosary left playing (a voice changed) is this
+        // one's to follow from its first cue
+        guard cue.audible || musicStarted || BackgroundMusicPlayer.shared.isLoaded else { return }
+        guard cue != lastMusicCue else {
+            musicSettling?.cancel()
+            musicSettling = nil
+            return
+        }
+        if BackgroundMusic.waitsToSettle(from: lastMusicCue, to: cue) {
+            guard musicSettling == nil else { return }
+            musicSettling = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(BackgroundMusic.settle))
+                guard let self, !Task.isCancelled, self.watchingMusic else { return }
+                self.musicSettling = nil
+                self.tellMusic(self.musicCue)
+            }
+            return
+        }
+        tellMusic(cue)
+    }
+
+    @MainActor
+    private func syncMusicNow() {
+        guard watchingMusic else { return }
+        tellMusic(musicCue)
+    }
+
+    @MainActor
+    private func tellMusic(_ cue: BackgroundMusic.Cue) {
+        musicSettling?.cancel()
+        musicSettling = nil
+        guard cue.audible || musicStarted || BackgroundMusicPlayer.shared.isLoaded,
+              cue != lastMusicCue else { return }
         musicStarted = true
         lastMusicCue = cue
-        BackgroundMusicPlayer.shared.follow(cue)
+        BackgroundMusicPlayer.shared.follow(cue, for: musicOwner)
     }
 
     // MARK: - Dependencies
@@ -416,12 +464,14 @@ final class SpokenRosaryPlayer {
         advanceTask?.cancel()
         isFetching = false
         playsWhenReady = autoplay
-        watchMusic()
 
         let needed = SpokenRosaryScript.clips(in: script)
         index = SpokenRosaryScript.resumeIndex(in: script, step: step)
             ?? SpokenRosaryScript.startIndex(in: script, mystery: mystery, bead: bead, includingOpening: true)
         phase = .preparing(done: 0, total: 0)
+        // Watched from here, so its first cue is already the Rosary on its
+        // way (music a Rosary in the old voice left playing goes on)
+        watchMusic()
 
         #if DEBUG
             // `-LVNoVoice YES`: the recordings cannot be had, for walking
@@ -448,6 +498,9 @@ final class SpokenRosaryPlayer {
         } catch {
             guard generation == started else { return }
             phase = .failed(.offline)
+            // Could not begin: the music goes now, not after the wait kept
+            // for a recording handing over to the next
+            syncMusicNow()
             return
         }
 
@@ -455,6 +508,7 @@ final class SpokenRosaryPlayer {
         // or the server has not recorded this voice yet
         guard files[.prayer("hail_mary")] != nil else {
             phase = .failed(offline ? .offline : .notRecorded)
+            syncMusicNow()
             return
         }
 
@@ -506,6 +560,9 @@ final class SpokenRosaryPlayer {
         audio.pauseGently()
         pausedAt = Date()
         letAppSleep()
+        // Paused by hand: the music goes down with the voice, not after
+        // the wait kept for a recording handing over to the next
+        syncMusicNow()
     }
 
     /// Resumes where it paused: mid-prayer, or on to the next one
@@ -631,7 +688,7 @@ final class SpokenRosaryPlayer {
     /// Stops for good and hands the audio back. The caller deactivates
     /// the session if it is leaving the flow.
     @MainActor
-    func stop() {
+    func stop(keepingMusic: Bool = false) {
         generation &+= 1
         advanceTask?.cancel()
         advanceTask = nil
@@ -643,11 +700,18 @@ final class SpokenRosaryPlayer {
         letAppSleep()
         // The Rosary closing ends the music, even mid-fade after the Amen:
         // the caller lets the audio session go next, and music still
-        // playing would keep it
-        if musicStarted {
-            BackgroundMusicPlayer.shared.stop()
-            lastMusicCue = nil
+        // playing would keep it. A Rosary begun again in another voice
+        // keeps it, for the new one to take up where it is.
+        watchingMusic = false
+        musicSettling?.cancel()
+        musicSettling = nil
+        if keepingMusic {
+            BackgroundMusicPlayer.shared.release(for: musicOwner)
+        } else if musicStarted {
+            BackgroundMusicPlayer.shared.stop(for: musicOwner)
         }
+        lastMusicCue = nil
+        musicStarted = false
         if phase != .finished { phase = .idle }
         if isMuted {
             isMuted = false
@@ -773,6 +837,9 @@ final class SpokenRosaryPlayer {
         setPace(for: segment.kind)
         audio.play()
         letAppSleep()
+        // The music, if the system stopped it under the Rosary between
+        // two prayers, comes back with this one
+        if musicStarted { BackgroundMusicPlayer.shared.keepGoing(for: musicOwner) }
     }
 
     /// The name the meditations' 1× is borrowed under, so the prayers'
