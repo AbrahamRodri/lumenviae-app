@@ -327,7 +327,6 @@ struct MysteryPrayerView: View {
 
             case .playback:
                 PlaybackSettingsSheet()
-                    .presentationDetents(PlaybackSettingsSheet.detents(for: min(phoneTypeSize, .playerMaximum)))
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
