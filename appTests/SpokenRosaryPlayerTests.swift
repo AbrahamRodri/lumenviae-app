@@ -91,6 +91,18 @@ struct SpokenRosaryPlayerTests {
         var title: String? { audio.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String }
     }
 
+    /// Every recording's lines, as the server times them: the first from
+    /// the recording's start, the last to its end
+    private static let lines = [
+        TimedLine(text: "A line", start: 0, end: 1),
+        TimedLine(text: "A second", start: 1, end: 2),
+        TimedLine(text: "The last", start: 2, end: 5),
+    ]
+
+    private func litLine(_ rig: Rig) -> Int? {
+        SimpleRosary.highlightedLine(timings: rig.player.currentTimings, at: rig.player.elapsed)
+    }
+
     /// A recording the app ships, five seconds long
     private var recording: URL { Bundle.main.url(forResource: "chant_silence", withExtension: "m4a")! }
 
@@ -119,7 +131,7 @@ struct SpokenRosaryPlayerTests {
             // A link that fails at once: a recording not on disk cannot be had
             RosaryAudioClip(
                 file: file, audioUrl: "file:///nowhere/\(file)", text: nil, reference: nil,
-                lines: [TimedLine(text: "A line", start: 0, end: 1)])
+                lines: Self.lines)
         }
         var prayers: [String: RosaryAudioClip] = [:]
         var announcements: [String: RosaryAudioClip] = [:]
@@ -769,6 +781,55 @@ struct SpokenRosaryPlayerTests {
 
         #expect(rig.player.phase == .failed(.notRecorded))
         #expect(rig.audio.handleRemoteCommand(.play) == .noActionableNowPlayingItem)
+    }
+
+    // MARK: - The words lit with the voice
+
+    @Test func theLastLineStaysLitThroughTheBreathAfterAPrayer() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(litLine(rig) == 0)
+
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        // Heard to its end: the player is wound back to its start, and the
+        // words are not
+        rig.endRecording()
+        #expect(rig.player.index == 0, "the breath, before the next prayer")
+        #expect(litLine(rig) == 2, "the first line is not lit again")
+        #expect(SimpleRosary.litLineProgress(timings: rig.player.currentTimings, at: rig.player.elapsed) == 1)
+
+        // Held there by a pause too
+        rig.player.pause()
+        #expect(litLine(rig) == 2)
+
+        // The next prayer begins on its own first line
+        rig.player.resume()
+        #expect(await until { rig.player.index == 1 && rig.speaking })
+        #expect(litLine(rig) == 0)
+    }
+
+    @Test func aStepToAnotherPrayerLightsNothingOfTheOneLeft() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        rig.player.stepPrayer(forward: true)
+        #expect(litLine(rig) == nil, "the new prayer's words wait for its recording")
+        #expect(await until { rig.speaking })
+        #expect(litLine(rig) == 0)
+
+        // The same recording again, a Hail Mary after a Hail Mary
+        rig.player.move(toMystery: 0, bead: 1)
+        #expect(await until { rig.speaking })
+        rig.audio.seek(to: 2.5)
+        rig.player.stepPrayer(forward: true)
+        #expect(await until { rig.speaking && rig.player.currentSegment?.bead == 2 })
+        #expect(litLine(rig) == 0)
     }
 
     // MARK: - An interruption
