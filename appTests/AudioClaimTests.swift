@@ -458,6 +458,53 @@ struct AudioClaimTests {
         #expect(service.holder == nil)
     }
 
+    // MARK: - The sleep timer
+
+    /// "Stop in thirty minutes" is said to a book. A Rosary begun since
+    /// is not the book's to stop: the timer once ran on under it and
+    /// paused it mid-prayer, on a page with no timer to be seen.
+    @Test func aSleepTimerEndsWhenAnotherFlowTakesTheArrows() {
+        let service = makeService()
+        let arrows = { (owner: String) in
+            service.setTrackNavigation(owner: owner, canGoNext: true, canGoPrevious: false, onNext: {}, onPrevious: {})
+        }
+        arrows("shelf")
+        service.setSleepTimer(.after(minutes: 30))
+
+        // The same flow stepping to its next track keeps its timer
+        arrows("shelf")
+        #expect(service.sleepTimer == .after(minutes: 30))
+        #expect(service.sleepRemaining == 30 * 60)
+
+        arrows("rosary")
+        #expect(service.sleepTimer == nil)
+        #expect(service.sleepRemaining == nil)
+    }
+
+    @Test func aSleepTimerEndsWhenAClaimTakesThePlayer() {
+        let service = makeService()
+        service.setTrackNavigation(owner: "shelf", canGoNext: true, canGoPrevious: false, onNext: {}, onPrevious: {})
+        service.setSleepTimer(.endOfTrack)
+
+        _ = service.claim(.chant)
+        #expect(service.sleepTimer == nil)
+    }
+
+    /// A claim's own timer outlives its own arrows going on and off
+    @Test func aClaimKeepsItsOwnSleepTimerAcrossItsArrows() async {
+        let service = makeService()
+        let book = service.claim(.library)!
+        #expect(await book.load(recording))
+        service.setSleepTimer(.endOfTrack)
+
+        book.navigation = navigation()
+        #expect(service.sleepTimer == .endOfTrack)
+        book.navigation = nil
+        #expect(service.sleepTimer == .endOfTrack)
+        book.release()
+        #expect(service.sleepTimer == nil)
+    }
+
     @Test func aResetFromElsewhereLeavesTheClaimHoldingNothing() async {
         let service = makeService()
         let chant = service.claim(.chant)!
