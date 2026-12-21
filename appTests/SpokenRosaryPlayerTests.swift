@@ -94,9 +94,9 @@ struct SpokenRosaryPlayerTests {
     /// Every recording's lines, as the server times them: the first from
     /// the recording's start, the last to its end
     private static let lines = [
-        TimedLine(text: "A line", start: 0, end: 1),
-        TimedLine(text: "A second", start: 1, end: 2),
-        TimedLine(text: "The last", start: 2, end: 5),
+        TimedLine(text: "A line", start: 0, end: 1.2),
+        TimedLine(text: "A second", start: 1.2, end: 2.3),
+        TimedLine(text: "The last", start: 2.3, end: 5),
     ]
 
     private func litLine(_ rig: Rig) -> Int? {
@@ -845,6 +845,24 @@ struct SpokenRosaryPlayerTests {
         rig.player.stepPrayer(forward: true)
         #expect(await until { rig.speaking && rig.player.currentSegment?.bead == 2 })
         #expect(litLine(rig) == 0)
+    }
+
+    @Test func aLineIsLitAsTheVoiceBeginsItNotAtTheClocksNextTick() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(litLine(rig) == 0)
+
+        // The second line begins 1.2 s in. The player's clock ticks at
+        // 1.0 and 1.5, so on it alone the line waited for 1.5
+        var lit: Double?
+        _ = await until(seconds: 2.2) {
+            if lit == nil, litLine(rig) == 1 { lit = rig.audio.currentTime }
+            return lit != nil
+        }
+        let at = try? #require(lit)
+        #expect((at ?? 9) >= 1.2)
+        #expect((at ?? 9) < 1.45, "lit with the voice, within a breath of the line's start")
     }
 
     // MARK: - An interruption

@@ -110,6 +110,9 @@ final class AudioService {
     /// Token for the periodic time observer (must be removed on cleanup)
     private var timeObserver: Any?
 
+    /// Token for the observer of a timed recording's moments (`keepTime`)
+    private var momentObserver: Any?
+
     /// Currently loaded audio URL (for avoiding redundant loads)
     /// Readable so a surface that shares the player (the Chapel's chant
     /// tile) can tell whether the loaded audio is still its own — a
@@ -1947,6 +1950,33 @@ final class AudioService {
             player.removeTimeObserver(observer)
         }
         timeObserver = nil
+        removeMomentObserver()
+    }
+
+    /// Brings `currentTime` up to date the moment the recording reaches
+    /// each of `moments` (seconds into it), for words lit with a voice:
+    /// the clock above ticks twice a second, and read from it alone a line
+    /// lit up to half a second after the voice had begun it. For the
+    /// recording now in the player only; the next load ends it.
+    func keepTime(at moments: [Double]) {
+        removeMomentObserver()
+        let times = moments.filter { $0.isFinite && $0 > 0 }
+            .map { NSValue(time: CMTime(seconds: $0, preferredTimescale: 600)) }
+        guard let player, !times.isEmpty else { return }
+        momentObserver = player.addBoundaryTimeObserver(forTimes: times, queue: .main) { [weak self, weak player] in
+            guard let self, let player, self.player === player, !self.isScrubbing else { return }
+            let seconds = CMTimeGetSeconds(player.currentTime())
+            if !seconds.isNaN && !seconds.isInfinite {
+                self.currentTime = seconds
+            }
+        }
+    }
+
+    private func removeMomentObserver() {
+        if let observer = momentObserver, let player {
+            player.removeTimeObserver(observer)
+        }
+        momentObserver = nil
     }
 
     // MARK: - Notifications

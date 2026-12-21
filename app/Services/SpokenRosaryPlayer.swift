@@ -258,6 +258,14 @@ final class SpokenRosaryPlayer {
               let url = audio.currentURL?.absoluteString
         else { return }
         currentTimings = host?.spokenMeditationTimings(decade: segment.mystery, url: url)
+        keepTimeWithLines()
+    }
+
+    /// Each line is lit as the voice begins it, not at the clock's next
+    /// tick
+    @MainActor
+    private func keepTimeWithLines() {
+        audio.keepTime(at: currentTimings?.map(\.start) ?? [])
     }
 
     @MainActor
@@ -875,6 +883,7 @@ final class SpokenRosaryPlayer {
         default:
             currentTimings = RosaryAudioPack.ClipID(segment: segment).flatMap { timings[$0] }
         }
+        keepTimeWithLines()
 
         // Every prayer is said from its first word. The same recording
         // twice in a row — ten Hail Marys — is not loaded again, and
