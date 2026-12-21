@@ -443,7 +443,11 @@
   between two silences without re-encoding it and writes the cut chant's
   line file; `chants.json`'s `plain` says where, `Tools/Chants/full.json`
   and `Tools/ChantLines/full/` keep what the full recordings were. The
-  Magnificat is the plain one sung inside "O Sapientia". Stabat Mater,
+  Magnificat is the plain one sung inside "O Sapientia"; its source writes
+  out two verses only, so its score, all twelve verses a row to each line,
+  is our own (`Tools/Chants/engrave.py`, `Tools/Chants/engraved/`; Abraham,
+  21 Dec 2026: "the magnificat score should just be the prayer like the
+  chant"). Stabat Mater,
   Veni Sancte Spiritus, Flos Carmeli and Lauda Sion keep their "Amen.
   Alleluia.", sung in one breath with nowhere to cut.
   A row of a shelf, of the library page and of the Add a chant sheet
