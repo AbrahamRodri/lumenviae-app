@@ -95,7 +95,7 @@
   `[english, latin]` pairs whose line counts align, and pair line for line in
   the shared `MissalPassage` views (also used by the Office and the Ordo
   page; the section list is built once per real change into `@State`, not
-  derived in the body, which the scroll invalidates every frame); in stacked mode the translation is indented 20pt under its line.
+  derived in the body, which the scroll invalidates every frame); in stacked mode the translation stands flush under its line, smaller and italic.
   Citations (`*Ps 138:17*`) are a quiet line of their own
   (`MissalReferenceText`); ℣ ℟ ✠ are rubricated in `Rubric.red`, the
   muted vestment red shared with every prayer . The marks (P., S., ℣, ℟) stand once, on the Latin, and not again on

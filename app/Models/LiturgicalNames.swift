@@ -17,6 +17,10 @@ nonisolated enum LiturgicalNames {
     /// of Advent", "XIII Sunday after Pentecost" as "Thirteenth Sunday
     /// after Pentecost". Anything it does not know comes back as it came.
     static func plain(_ title: String) -> String {
+        // "III Mass of the B. V. M. – Salve, Sancta Parens", Our Lady's
+        // Mass on a Saturday, numbered by the season
+        if title.contains("Mass of the B. V. M.") { return "Mass of the Blessed Virgin Mary" }
+        if title == "For the Rogations" { return "the Rogation Days" }
         if title == "Feria" { return "Weekday" }
         if title.hasPrefix("Feria in ") { return "Weekday" + title.dropFirst("Feria".count) }
 

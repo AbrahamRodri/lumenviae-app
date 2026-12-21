@@ -692,9 +692,9 @@ struct DailyMissalView: View {
                     viewModel.selectedIndex = index
                 } label: {
                     if index == viewModel.selectedIndex {
-                        Label(proper.info.title, systemImage: "checkmark")
+                        Label(proper.info.plainTitle, systemImage: "checkmark")
                     } else {
-                        Text(proper.info.title)
+                        Text(proper.info.plainTitle)
                     }
                 }
             }

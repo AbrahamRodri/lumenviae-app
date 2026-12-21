@@ -13,7 +13,9 @@ import SwiftUI
 enum MissalPaintings {
 
     static func painting(for title: String, on date: Date) -> PrayerBookPainting {
-        if let asset = feasts[title] ?? votive(title) { return painting(asset) }
+        // "Commemoration of All Souls – Second Mass" is still All Souls
+        let feast = title.components(separatedBy: " – ")[0]
+        if let asset = feasts[title] ?? feasts[feast] ?? votive(title) { return painting(asset) }
         return painting(season(on: date))
     }
 

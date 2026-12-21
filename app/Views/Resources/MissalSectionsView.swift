@@ -89,7 +89,7 @@ struct MissalSectionsView: View {
                 LiturgyHeading(name: heading.name, latin: heading.latin)
             }
 
-            ForEach(Array(section.body.enumerated()), id: \.offset) { index, pair in
+            ForEach(Array(section.body.flatMap { MissalText.parts(of: $0) }.enumerated()), id: \.offset) { index, pair in
                 MissalPassage(
                     pair: pair,
                     size: size,
@@ -279,9 +279,8 @@ struct MissalPassage: View {
     }
 
     private func sharedReference(_ primary: [String], _ secondary: [String], primaryIsLatin: Bool) -> String? {
-        guard let first = primary.first.flatMap(missalReference),
-              let second = secondary.first.flatMap(missalReference) else { return nil }
-        return primaryIsLatin ? second : first
+        guard let first = primary.first, let second = secondary.first else { return nil }
+        return missalSharedReference(first, second, primaryIsLatin: primaryIsLatin)
     }
 }
 
@@ -302,9 +301,31 @@ enum MissalText {
     static func direction(in pair: [String]) -> String? {
         let first = (pair.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if pair.count == 1 { return first }
-        guard first.hasPrefix("–"), let end = first.range(of: " in today Mass –") else { return nil }
+        guard isPlaceholder(first), let end = first.range(of: " in today Mass –") else { return nil }
         let part = first[first.index(after: first.startIndex)..<end.lowerBound].trimmingCharacters(in: .whitespaces)
         return String(localized: "The day's \(part)", comment: "The Order of Mass page: where a text that changes each day belongs, in place of it; the part's name in English, like The day's Introit")
+    }
+
+    /// A passage cut where the day's own text belongs, so the words around
+    /// it are kept: the Epistle's is followed by "Thanks be to God", and
+    /// the Collect's stands between "Let us pray" and "Amen".
+    static func parts(of pair: [String]) -> [[String]] {
+        guard pair.count == 2 else { return [pair] }
+        let sides = pair.map { $0.components(separatedBy: "\n") }
+        guard let english = sides[0].firstIndex(where: isPlaceholder),
+              let latin = sides[1].firstIndex(where: isPlaceholder) else { return [pair] }
+
+        let join: (ArraySlice<String>) -> String = {
+            $0.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let before = [join(sides[0][..<english]), join(sides[1][..<latin])]
+        let after = [join(sides[0][(english + 1)...]), join(sides[1][(latin + 1)...])]
+        return [before, [sides[0][english], sides[1][latin]], after].filter { $0 != ["", ""] }
+    }
+
+    private static func isPlaceholder(_ line: String) -> Bool {
+        let line = line.trimmingCharacters(in: .whitespaces)
+        return line.hasPrefix("–") && line.hasSuffix(" in today Mass –")
     }
 
     // MARK: Marks
@@ -336,6 +357,9 @@ enum MissalText {
         return line.components(separatedBy: " ")
             .filter { $0 != "*" && $0 != "✠" }
             .joined(separator: " ")
+            // "Through Him ✠, and with Him ✠," keeps no gap where the
+            // cross stood
+            .replacingOccurrences(of: #" +([,.;:!?])"#, with: "$1", options: .regularExpression)
     }
 
     /// The line being prayed, its marks in the rubric's red
@@ -509,12 +533,26 @@ private struct MissalLinePair {
 
 private func missalLinePairs(_ primary: [String], _ secondary: [String], primaryIsLatin: Bool) -> [MissalLinePair] {
     zip(primary, secondary).map { first, second in
-        let references = (missalReference(in: first), missalReference(in: second))
-        let shared = references.0 != nil && references.1 != nil
-            ? (primaryIsLatin ? references.1 : references.0)
-            : nil
-        return MissalLinePair(primary: first, secondary: second, reference: shared)
+        MissalLinePair(
+            primary: first, secondary: second,
+            reference: missalSharedReference(first, second, primaryIsLatin: primaryIsLatin)
+        )
     }
+}
+
+/// The one citation two lines both are, as the English has it. The source
+/// wraps a rubric in the same asterisks ("*Deinde Sacerdos absolute
+/// dicit:*"), and two of those may not say the same thing: only a chapter
+/// and verse, a day remembered, or the same words twice are set once.
+func missalSharedReference(_ primary: String, _ secondary: String, primaryIsLatin: Bool) -> String? {
+    guard let first = missalReference(in: primary), let second = missalReference(in: secondary) else { return nil }
+    let (latin, english) = primaryIsLatin ? (first, second) : (second, first)
+    let latinLine = primaryIsLatin ? primary : secondary
+    // "Pro S. Anastasia", "Commemoratio Feria II infra Hebd IV Adventus"
+    let names = latinLine.hasPrefix("*Commemoratio") || latinLine.hasPrefix("*Pro S")
+    let bothCite = latin.count < 60 && latin.contains(where: \.isNumber) && english.contains(where: \.isNumber)
+    guard latin == english || bothCite || names else { return nil }
+    return english
 }
 
 /// Where the illuminated initial goes: the first text line after a

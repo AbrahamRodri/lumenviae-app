@@ -5820,16 +5820,6 @@
         }
       }
     },
-    "Also remembered today: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "También se recuerda hoy: %@"
-          }
-        }
-      }
-    },
     "Also what a tap on the Pray button does" : {
       "localizations" : {
         "es" : {

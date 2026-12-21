@@ -39,6 +39,7 @@ struct OfficeReaderSection: Identifiable {
 
     /// "Nocturn II", on the psalm that begins one
     let nocturn: String?
+    let latinNocturn: String?
 
     /// Only a named section stands in the rail and the index
     var hasName: Bool { !latinName.isEmpty || !englishName.isEmpty }
@@ -91,8 +92,10 @@ struct OfficeReaderSection: Identifiable {
 
             // "Nocturnus II" stands over the first psalm of three
             var nocturn: String?
+            var latinNocturn: String?
             if let first = latin.lines.first, first.hasPrefix("Nocturnus ") {
                 latin.lines.removeFirst()
+                latinNocturn = first
                 nocturn = vernacular.lines.isEmpty ? first : vernacular.lines.removeFirst()
             }
 
@@ -117,7 +120,8 @@ struct OfficeReaderSection: Identifiable {
                 latin: latin.lines,
                 vernacular: vernacular.lines,
                 verses: verses,
-                nocturn: nocturn
+                nocturn: nocturn,
+                latinNocturn: latinNocturn
             )
         }
     }
@@ -129,7 +133,6 @@ struct OfficeReaderSection: Identifiable {
     static let spanishHeadings: [String: String] = [
         "Martyrology": "Martirologio",
         "The Capitular Office": "Oficio capitular",
-        "Verse (taking the place of the Chapter)": "Verso (en lugar del capítulo)",
     ]
 
     private static func slug(_ name: String) -> String {
@@ -244,7 +247,7 @@ enum OfficeText {
 
     // MARK: Verses
 
-    /// Takes "92:1" from the head of every line that has one, on both
+    /// Takes "92:1", or a lesson's "16", from the head of every line that has one, on both
     /// sides, and gives the verse alone, a line for a line. A citation on
     /// a line of its own ("Eph 2:19-20") is wrapped as the Missal's are,
     /// so the two books set them alike.
@@ -259,14 +262,15 @@ enum OfficeText {
         var verses: [String?] = []
         for index in lines.indices {
             let line = lines[index]
-            if let match = line.firstMatch(of: #/^\d+:(\d+)[a-z]?\s+/#) {
+            if line.wholeMatch(of: #/(?:[1-4] )?\p{L}+\.? \d+:\d+(?:[-,;: ]+\d+)*\.?/#) != nil {
+                verses.append(nil)
+                lines[index] = "*\(line)*"
+            } else if let match = line.firstMatch(of: #/^(?:\d+:)?(\d+)[a-z]?\s+(?=\P{N})/#) {
+                // A psalm's "109:1", a lesson's bare "16"
                 verses.append(String(match.1))
                 lines[index] = String(line[match.range.upperBound...])
             } else {
                 verses.append(nil)
-                if line.wholeMatch(of: #/(?:[1-4] )?\p{L}+\.? \d+:\d+(?:[-,;: ]+\d+)*\.?/#) != nil {
-                    lines[index] = "*\(line)*"
-                }
             }
         }
         return verses
@@ -312,7 +316,7 @@ struct OfficeSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let name = section.displayName(language) {
-                LiturgyHeading(name: name, latin: section.nocturn ?? section.secondaryLatin)
+                LiturgyHeading(name: name, latin: (language == .latin ? section.latinNocturn : section.nocturn) ?? section.secondaryLatin)
             }
 
             MissalPassage(

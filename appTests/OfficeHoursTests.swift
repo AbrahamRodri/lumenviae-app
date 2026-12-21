@@ -172,11 +172,13 @@ struct OfficeReaderSectionTests {
                 ("Nocturnus I", "Nocturn I"), ("Ant. In omnem terram.", "Ant. Their sound."),
                 ("Psalmus 18 [1]", "Psalm 18 [1]"), ("18:2 Cæli.", "18:2 The heavens."),
             ]),
-            section(nil, nil, [("℣. Iube, Dómine.", "℣. Grant, Lord."), ("Lectio 1", "Reading 1"), ("In princípio.", "In the beginning.")]),
+            section(nil, nil, [("℣. Iube, Dómine.", "℣. Grant, Lord."), ("Lectio 1", "Reading 1"), ("1 Cor 4:1-5", "1 Cor 4:1-5"), ("16 In princípio.", "16 In the beginning.")]),
         ])
         #expect(built.first?.nocturn == "Nocturn I")
+        #expect(built.first?.latinNocturn == "Nocturnus I")
         #expect(built.map(\.railName) == ["Psalm 18", "Reading 1"])
-        #expect(built.last?.latin == ["℣. Iube, Dómine.", "In princípio."])
+        #expect(built.last?.latin == ["℣. Iube, Dómine.", "*1 Cor 4:1-5*", "In princípio."])
+        #expect(built.last?.verses == [nil, nil, "16"])
     }
 
     @Test func theGospelCanticleKeepsTheNameItIsKnownBy() throws {
