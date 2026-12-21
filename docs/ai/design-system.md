@@ -400,6 +400,32 @@ lays a simulator recording out as a contact sheet of timestamped frames.
 Single screenshots run at three or four a second and miss a 0.3s
 transition entirely.
 
+**A page that moves by itself goes through `ScrollDriver`**
+(`DesignSystem/ScrollDriver.swift`), not a `scrollTo` under an animation
+of its own. The page owns a driver, puts `scrollDriven(by:)` on its
+ScrollView, `scrollDrivenContent()` on the one (not lazy) stack inside it
+and `scrollUnit(_:)` on each line or paragraph, then asks for a named
+behaviour from `ScrollMotion.swift`: `follow(.reading, clock:place:)` for
+a page that follows a voice, `go(to:)` for one travel, `jump(to:)` for
+none. Once a frame the driver steps a spring that never bounces
+(`ScrollChase`, pure and unit tested) and sets the page there, so the
+page keeps its speed when the target changes (the next line lighting, a
+long paragraph being read down), stops with the voice, never leaves the
+page, and reaches a far place at once. The voice's time comes from
+`PlaybackClock` (the chant's clock, shared): the player reports twice a
+second and the clock carries the time between reports, so the target
+moves every frame. A finger takes the page at once and the voice has it
+back the preset's wait after the page comes to rest (`ScrollYield`; the
+driver's `isYielding` is the only thing a view may watch). Reduce Motion
+is built in: the page is set, never glided, and a unit taller than the
+window is set down in fiftieths. Built 21 Dec 2026 as the core only; the
+screens move onto it one at a time, so most still scroll their own way.
+To see it: a debug build launched with
+`SIMCTL_CHILD_LUMEN_VIAE_SCROLL_LAB=1` opens a lab page (`ScrollLab`)
+with a long text and a clock like the player's, and `-LVScrollTrace YES`
+writes one row a frame (time, target, offset, speed, state) to
+`scroll-trace.csv` in the app's temporary folder.
+
 ### Lines and Edges
 
 - **Every hairline is `AppLine.hairline`** (`DesignSystem/Theme.swift`):
