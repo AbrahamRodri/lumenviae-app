@@ -610,7 +610,9 @@ struct LibraryBookView: View {
         .padding(.trailing, Self.indexRowHeight)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity)
-        .background(AppColors.cardBackground.opacity(0.97))
+        // Opaque: at 97 percent the chapters passing under it showed
+        // through the part's name as a faint second line
+        .background(AppColors.cardBackground)
         .overlay(alignment: .top) {
             Rectangle().fill(AppColors.gold.opacity(0.14)).frame(height: AppLine.hairline)
         }
