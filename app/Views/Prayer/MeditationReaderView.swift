@@ -428,6 +428,11 @@ struct MeditationReaderView: View {
         }
     }
 
+    /// How far above the header's foot the page is gone: the room the
+    /// header keeps under its ornament (22), less a little so the fade
+    /// begins right beneath it
+    private static let ornamentClearance: CGFloat = 18
+
     /// The band's stops, hung from the header's foot. Nothing is left of
     /// the text 18pt above that foot, which is just under the ornament
     /// (`ornamentClearance`), so neither the title nor the ornament is
@@ -442,11 +447,6 @@ struct MeditationReaderView: View {
     /// keeps its length by starting higher when the foot stands taller.
     /// The pill alone used to let the page show through at 30% behind
     /// it; a row of words above the pill cannot.
-    /// How far above the header's foot the page is gone: the room the
-    /// header keeps under its ornament (22), less a little so the fade
-    /// begins right beneath it
-    private static let ornamentClearance: CGFloat = 18
-
     private static func focusStops(headerFoot: CGFloat, footTop: CGFloat, height: CGFloat) -> [Gradient.Stop] {
         let end = min(max((footTop - 4) / height, 0), 1)
         let lit = min(0.72, max((footTop - 110) / height, 0.3))
@@ -711,6 +711,8 @@ private struct ReaderNarrationWatcher: View {
     let autoScroll: Bool
     let proxy: ScrollViewProxy
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
@@ -724,7 +726,9 @@ private struct ReaderNarrationWatcher: View {
                       let target = reader.paragraphToFollow(paragraph)
                 else { return }
 
-                withAnimation(.easeInOut(duration: 1.2)) {
+                // With Reduce Motion the page is set at the paragraph, not
+                // glided to it
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.2)) {
                     proxy.scrollTo("para-\(target)", anchor: UnitPoint(x: 0.5, y: 0.32))
                 }
             }
