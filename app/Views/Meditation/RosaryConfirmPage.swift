@@ -424,7 +424,7 @@ struct SetSettingsCard: View {
             }
             .buttonStyle(SacredCardButtonStyle())
             .accessibilityElement(children: .combine)
-            .accessibilityHint(String(localized: "Choose the voice and its speed", comment: "A Rosary's own page: VoiceOver hint on the Voice & speed row"))
+            .accessibilityHint(String(localized: "Choose the voice and its speed", comment: "A Rosary's own page: VoiceOver hint on the Voice and speed row"))
             rule
 
             Button {
@@ -638,7 +638,7 @@ struct RosaryChoicesSection: View {
         }
     }
 
-    /// The rows. Every form is said aloud, so Voice & speed always stands
+    /// The rows. Every form is said aloud, so Voice and speed always stands
     private var trailingInfoRows: [RosaryInfoRow] {
         RosaryInfoRow.rows(for: form, aloud: true)
     }
@@ -677,7 +677,7 @@ struct RosaryChoicesSection: View {
                 ),
                 hint: String(
                     localized: "Choose the voice and its speed",
-                    comment: "A Rosary's own page: VoiceOver hint on the Voice & speed row"
+                    comment: "A Rosary's own page: VoiceOver hint on the Voice and speed row"
                 )
             ) {
                 sheet = .voice
@@ -964,10 +964,10 @@ private struct VoiceAndSpeedSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(kicker: String(
                     localized: "Your Rosary today",
-                    comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"
+                    comment: "Voice and speed sheet from a Rosary's own page: small capitals over its title"
                 ), title: String(
-                    localized: "Voice & speed",
-                    comment: "Voice & speed sheet from a Rosary's own page: its title"
+                    localized: "Voice and speed",
+                    comment: "Voice and speed sheet from a Rosary's own page: its title"
                 )) {
                     SheetHeaderAction(title: String(
                         localized: "Done",
@@ -977,7 +977,7 @@ private struct VoiceAndSpeedSheet: View {
 
                 SheetSectionLabel(String(
                     localized: "Voice",
-                    comment: "Voice & speed sheet: section label over the narration voices"
+                    comment: "Voice and speed sheet: section label over the narration voices"
                 ))
                 NarrationVoiceChoice()
                     .padding(.horizontal, SheetMetrics.gutter)
@@ -985,19 +985,19 @@ private struct VoiceAndSpeedSheet: View {
 
                 SheetSectionLabel(String(
                     localized: "Prayer Speed",
-                    comment: "Voice & speed sheet: section label over the steps that set how fast the prayers are said"
+                    comment: "Voice and speed sheet: section label over the steps that set how fast the prayers are said"
                 ))
                 PlaybackSpeedChoice()
                     .padding(.horizontal, SheetMetrics.gutter)
                 SheetNote(String(
                     localized: "Meditations are always read at 1×.",
-                    comment: "Voice & speed sheet: the note under the prayers' speed: it does not change the meditations"
+                    comment: "Voice and speed sheet: the note under the prayers' speed: it does not change the meditations"
                 ))
 
                 if category != .sevenSorrows {
                     SheetSectionLabel(String(
                         localized: "After the Rosary",
-                        comment: "Voice & speed sheet: section label over the prayers that may be said after the Rosary"
+                        comment: "Voice and speed sheet: section label over the prayers that may be said after the Rosary"
                     ))
                     ForEach(RosaryClosingExtra.allCases, id: \.self) { extra in
                         switchRow(
@@ -1011,7 +1011,7 @@ private struct VoiceAndSpeedSheet: View {
                     }
                     SheetNote(String(
                         localized: "Played after the closing prayer.",
-                        comment: "Voice & speed sheet, Audio Rosary: note under the prayers after the Rosary"
+                        comment: "Voice and speed sheet, Audio Rosary: note under the prayers after the Rosary"
                     ))
                 }
             }
