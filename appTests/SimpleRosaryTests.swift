@@ -265,32 +265,55 @@ struct SimpleRosaryTests {
     @Test("A tall line's foot comes to rest above the fade")
     func aTallLineEndsAboveTheFade() {
         let h: CGFloat = 600, v: CGFloat = 300
-        #expect(SimpleRosaryWords.tallLineAnchor(progress: 0, lineHeight: h, wordsHeight: v) == 0)
-        let end = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: h, wordsHeight: v)
-        // The line's top sits at end * (V - H); its foot at that plus H
-        let foot = end * Double(v - h) + Double(h)
-        #expect(abs(foot - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
+        #expect(SimpleRosaryWords.tallLineTop(progress: 0, lineHeight: h, wordsHeight: v) == 0)
+        let end = SimpleRosaryWords.tallLineTop(progress: 1, lineHeight: h, wordsHeight: v)
+        #expect(abs(end + Double(h) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
         // A line a little shorter than the words ends above the fade too
         let near: CGFloat = 280
-        let nearEnd = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: near, wordsHeight: v)
-        #expect(abs(nearEnd * Double(v - near) + Double(near) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
+        let nearEnd = SimpleRosaryWords.tallLineTop(progress: 1, lineHeight: near, wordsHeight: v)
+        #expect(abs(nearEnd + Double(near) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
     }
 
     @Test("A tall line begins where it lit, its first words clear of the top fade")
     func aTallLineBeginsWhereItLit() {
         let h: CGFloat = 362, v: CGFloat = 318, rest: CGFloat = 58
-        let start = SimpleRosaryWords.tallLineAnchor(progress: 0, lineHeight: h, wordsHeight: v, restTop: rest)
-        // The line's top sits at anchor * (V - H)
-        #expect(abs(start * Double(v - h) - Double(rest)) < 0.001)
-        let end = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: h, wordsHeight: v, restTop: rest)
-        #expect(abs(end * Double(v - h) + Double(h) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
+        let start = SimpleRosaryWords.tallLineTop(progress: 0, lineHeight: h, wordsHeight: v, restTop: rest)
+        #expect(start == Double(rest))
+        let end = SimpleRosaryWords.tallLineTop(progress: 1, lineHeight: h, wordsHeight: v, restTop: rest)
+        #expect(abs(end + Double(h) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
         // Halfway through, halfway between the two
-        let middle = SimpleRosaryWords.tallLineAnchor(progress: 0.5, lineHeight: h, wordsHeight: v, restTop: rest)
+        let middle = SimpleRosaryWords.tallLineTop(progress: 0.5, lineHeight: h, wordsHeight: v, restTop: rest)
         #expect(abs(middle - (start + end) / 2) < 0.001)
         // A line whose foot is clear where it rests does not move
         let short: CGFloat = 200
-        let shortEnd = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: short, wordsHeight: v, restTop: rest)
-        #expect(abs(shortEnd * Double(v - short) - Double(rest)) < 0.001)
+        #expect(SimpleRosaryWords.tallLineTop(progress: 1, lineHeight: short, wordsHeight: v, restTop: rest) == Double(rest))
+    }
+
+    @Test("The read-down is asked of the whole column, so a line as tall as the words still gets a plain anchor")
+    func theReadDownAnchorStaysBetweenNoughtAndOne() {
+        // A line 0.2pt taller than the words: its own anchor would be in the hundreds
+        let v: CGFloat = 318, lineTop: CGFloat = 130, content: CGFloat = 130 + 318.2 + 24
+        let start = SimpleRosaryWords.readDownAnchor(top: 58, lineTop: lineTop, contentHeight: content, wordsHeight: v)
+        let end = SimpleRosaryWords.readDownAnchor(top: -51, lineTop: lineTop, contentHeight: content, wordsHeight: v)
+        // The column scrolls by lineTop - top of its room (content - words)
+        let expected: Double = 72 / 154.2
+        let startValue: Double = start ?? -1
+        #expect(abs(startValue - expected) < 0.001)
+        // Never past the column's end
+        #expect(end == 1)
+        // Never above its top, and nothing to do when the column does not scroll
+        #expect(SimpleRosaryWords.readDownAnchor(top: 58, lineTop: 14, contentHeight: content, wordsHeight: v) == 0)
+        #expect(SimpleRosaryWords.readDownAnchor(top: 0, lineTop: 14, contentHeight: 300, wordsHeight: v) == nil)
+    }
+
+    @Test("Each move of a tall line's read-down outlasts the next two, so the words never rest between them")
+    func theReadDownMovesWithoutRests() {
+        // The clock ticks twice a second: each move runs three ticks
+        #expect(SimpleRosaryWords.readDownDuration(sinceLast: 0.5) == 1.5)
+        #expect(SimpleRosaryWords.readDownDuration(sinceLast: 0.25) == 0.75)
+        // A tick that comes at once, or late (a pause), neither jerks nor trails
+        #expect(SimpleRosaryWords.readDownDuration(sinceLast: 0.01) == 0.6)
+        #expect(SimpleRosaryWords.readDownDuration(sinceLast: 30) == 3)
     }
 
     @Test("With the words put away, the head is set low over the foot, not left where the words were")
