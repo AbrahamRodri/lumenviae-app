@@ -621,7 +621,7 @@ struct ContentView: View {
             if let launch = router.pendingPrayer {
                 MysteryPrayerView(launch: launch)
             } else {
-                ProgressView("Loading...")
+                ProgressView("Loading…")
                     .tint(AppColors.gold)
             }
 
@@ -631,7 +631,7 @@ struct ContentView: View {
             } else if let completed = router.completedPrayer {
                 PrayerCompletionView(completed: completed)
             } else {
-                ProgressView("Loading...")
+                ProgressView("Loading…")
                     .tint(AppColors.gold)
             }
 

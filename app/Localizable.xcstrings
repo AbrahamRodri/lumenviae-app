@@ -762,12 +762,12 @@
     },
     " · %@" : {},
     " ↗" : {},
-    "\"Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.\"" : {
+    "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.\""
+            "value" : "“Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.”"
           }
         }
       }
@@ -10116,7 +10116,7 @@
         }
       }
     },
-    "Every prayer aloud · pause anytime" : {
+    "Every prayer aloud · pause any time" : {
       "comment" : "The Audio Rosary's own page: the Audio row's value, a fact rather than a choice: every prayer is said aloud and can be paused",
       "localizations" : {
         "es" : {
@@ -13821,12 +13821,12 @@
         }
       }
     },
-    "Loading..." : {
+    "Loading…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cargando..."
+            "value" : "Cargando…"
           }
         }
       }
@@ -17146,17 +17146,6 @@
     },
     "Our Lady of Mount Carmel" : {
       "comment" : "Consecration feast chooser: one short line saying what the feast of Our Lady remembers",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuestra Señora del Carmen"
-          }
-        }
-      }
-    },
-    "Our Lady of Mt. Carmel" : {
-      "comment" : "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20540,17 +20529,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con la voz que elijas · diez Ave Marías por misterio, siete por dolor"
-          }
-        }
-      }
-    },
-    "Saint Michael Prayer" : {
-      "comment" : "Settings, After the Rosary: name of a prayer said after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración a san Miguel"
           }
         }
       }
@@ -30783,12 +30761,12 @@
         }
       }
     },
-    "– 1 THESSALONIANS 5:17-18" : {
+    "– 1 THESSALONIANS 5:17–18" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "– 1 TESALONICENSES 5:17-18"
+            "value" : "– 1 TESALONICENSES 5:17–18"
           }
         }
       }
