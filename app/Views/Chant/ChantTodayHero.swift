@@ -17,18 +17,42 @@ import SwiftUI
 
 /// The day's painting behind the Chant page's head: full width, run up
 /// under the status bar, held back and fading out toward the tiles, with
-/// the page's ground over its top so the head stays legible.
+/// the page's ground over its top so the head stays legible. Drawn behind
+/// the page's scroll view, as the Saved page's painting is, and risen with
+/// it (`ChantSavedScroll`), so it reaches under the status bar, which the
+/// scroll view's top fade would not let a painting inside it do.
 struct ChantTodayPainting: View {
     let name: String
+    let scroll: ChantSavedScroll
 
     /// The painting's height below the status bar
     static let height: CGFloat = 360
 
+    /// How far the veil of the page's ground over the painting's top
+    /// reaches below the status bar
+    static let veil: CGFloat = 150
+
     var body: some View {
+        // A band as tall as the painting below the status bar, whose
+        // painting runs on up under it: drawn as its background with the
+        // top safe area ignored, so its height never waits on a
+        // measurement
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Self.height)
+            .background(alignment: .bottom) {
+                painting
+                    .ignoresSafeArea(edges: .top)
+            }
+            .offset(y: -scroll.rise)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var painting: some View {
         ZStack(alignment: .top) {
             CachedAssetImage(name, focal: ChantThumbnail.focalPoint(for: name))
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .opacity(0.62)
                 .mask(
@@ -46,17 +70,19 @@ struct ChantTodayPainting: View {
                 .id(name)
                 .transition(.opacity)
 
-            LinearGradient(
-                colors: [AppColors.background, AppColors.background.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 150)
+            // The veil reaches its depth below the status bar, however
+            // tall the status bar is: what the painting runs up past the
+            // band is that height
+            GeometryReader { geometry in
+                LinearGradient(
+                    colors: [AppColors.background, AppColors.background.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: Self.veil + max(0, geometry.size.height - Self.height))
+            }
         }
-        .frame(height: Self.height, alignment: .top)
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

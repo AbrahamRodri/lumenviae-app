@@ -60,6 +60,9 @@ struct ChantLibraryView: View {
     /// the tab bar
     private let isTabRoot: Bool
 
+    /// How far the page has scrolled, for today's painting to rise with it
+    @State private var paintingScroll = ChantSavedScroll()
+
     init(isTabRoot: Bool = false) {
         self.isTabRoot = isTabRoot
     }
@@ -74,9 +77,14 @@ struct ChantLibraryView: View {
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
+            if let today {
+                ChantTodayPainting(name: today.painting, scroll: paintingScroll)
+                    .animation(Motion.crossfade, value: today.painting)
+            }
             library
+                .modifier(ChantSavedScrollReading(scroll: paintingScroll))
         }
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -119,12 +127,6 @@ struct ChantLibraryView: View {
                         .padding(.top, today == nil ? 22 : 16)
                 }
                 .padding(.horizontal, 18)
-                .background(alignment: .top) {
-                    if let today {
-                        ChantTodayPainting(name: today.painting)
-                            .animation(Motion.crossfade, value: today.painting)
-                    }
-                }
 
                 if !played.isEmpty {
                     shelfSection(String(localized: "Played lately", comment: "Chant page: heading of the shelf of the last chants played")) { playedLately }
