@@ -7,16 +7,49 @@ Apple's entitlement `com.apple.developer.carplay-audio`, which Abraham asks
 for at [developer.apple.com/carplay](https://developer.apple.com/carplay)
 (category: audio). Until it is granted the key stays out of
 `Config/app.entitlements`: a build signed with it has no profile to match
-and will not sign. Nothing else keeps the code from running.
+and will not sign. The scene is not in the Info.plist
+either (step 3 below). The code is otherwise whole.
 
-**To turn it on**, once granted: turn CarPlay on for the App ID
-`com.lumenviae.app`, make its profiles again, add
-`<key>com.apple.developer.carplay-audio</key><true/>` to
-`Config/app.entitlements`, walk it in a real car or with a phone on a
-CarPlay unit, locked too, then ship. Everyone on that version sees it.
+**To turn it on**, once granted:
 
-**On a simulator**: add the key by hand and do not commit it, build, then
-the Simulator's I/O, External Displays, CarPlay.
+1. Turn CarPlay on for the App ID `com.lumenviae.app` and make its profiles
+   again.
+2. Add `<key>com.apple.developer.carplay-audio</key><true/>` to
+   `Config/app.entitlements`.
+3. Declare the car's scene. With the entitlement alone the app is not on the
+   car's home screen (seen on the simulator, 21 Dec 2026): iOS reads the
+   Info.plist before the app has run. Set
+   `INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO` on the app
+   target, both configurations, and add this to `Config/Info.plist`:
+
+   ```xml
+   <key>UIApplicationSceneManifest</key>
+   <dict>
+       <key>UIApplicationSupportsMultipleScenes</key>
+       <true/>
+       <key>UISceneConfigurations</key>
+       <dict>
+           <key>CPTemplateApplicationSceneSessionRoleApplication</key>
+           <array>
+               <dict>
+                   <key>UISceneConfigurationName</key>
+                   <string>CarPlay</string>
+                   <key>UISceneClassName</key>
+                   <string>CPTemplateApplicationScene</string>
+                   <key>UISceneDelegateClassName</key>
+                   <string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+               </dict>
+           </array>
+       </dict>
+   </dict>
+   ```
+
+4. Walk it in a real car or with a phone on a CarPlay unit, locked too, and
+   open the app on the phone as well, since the manifest is the phone's too.
+   Then ship. Everyone on that version sees it.
+
+**On a simulator**: do steps 2 and 3 by hand and do not commit them, build,
+then the Simulator's I/O, External Displays, CarPlay.
 `xcrun simctl io <udid> screenshot --display=external` takes its picture.
 
 **What is there** (`app/CarPlay`), all heard and never read:
@@ -42,6 +75,5 @@ car's is put down with its place kept. A chant or a book taking the player
 puts the car's down too, and leaves the audio session to it. When the car
 goes, the Rosary is put down and Home offers it.
 
-The scene is given in code (`AppDelegate`, by the scene's role), not in the
-Info.plist: the app may be launched for the car alone, with the phone locked
-and no page drawn.
+`AppDelegate` gives the scene in code too, by its role: the app may be
+launched for the car alone, with the phone locked and no page drawn.
