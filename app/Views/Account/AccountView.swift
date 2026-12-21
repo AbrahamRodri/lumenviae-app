@@ -291,7 +291,7 @@ struct AccountView: View {
                             // whoever came to learn the Rosary eventually has.
                             ActionRow(
                                 icon: "ph-heart",
-                                title: String(localized: "What Brings You to the Rosary", comment: "Settings: a row\'s name"),
+                                title: String(localized: "What Brings You to the Rosary?", comment: "Settings: a row\'s name"),
                                 subtitle: userSettings.intentions.isEmpty
                                     ? String(localized: "Not set", comment: "Settings: the line under a row")
                                     : userSettings.intentions.map(\.displayName).joined(separator: " · ")

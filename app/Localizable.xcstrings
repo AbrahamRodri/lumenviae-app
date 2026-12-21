@@ -27788,19 +27788,8 @@
         }
       }
     },
-    "What Brings You to the Rosary" : {
-      "comment" : "Settings, What Brings You to the Rosary sheet: its title\nSettings: a row's name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué te trae al Rosario"
-          }
-        }
-      }
-    },
     "What Brings You to the Rosary?" : {
-      "comment" : "Onboarding, second slide: its title, asking the reader's reasons for praying the Rosary",
+      "comment" : "Onboarding, second slide: its title, asking the reader's reasons for praying the Rosary\nSettings, What Brings You to the Rosary sheet: its title\nSettings: a row's name",
       "localizations" : {
         "es" : {
           "stringUnit" : {
