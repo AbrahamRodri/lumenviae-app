@@ -28418,6 +28418,17 @@
         }
       }
     },
+    "With Meditations" : {
+      "comment" : "Car screen: the Rosary with a meditation read on each mystery",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con meditaciones"
+          }
+        }
+      }
+    },
     "With the Rosary. Begin any day." : {
       "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
       "extractionState" : "manual",

@@ -58,6 +58,9 @@ protocol SpokenRosaryHost: AnyObject {
     /// The app's link back to this Rosary, for the Lock Screen's Live
     /// Activity once the Rosary is no longer open
     var spokenRosaryLink: String { get }
+
+    /// Another Rosary is about to be said: this one stands aside
+    func spokenRosaryGivesWay()
 }
 
 extension SpokenRosaryHost {
@@ -70,6 +73,8 @@ extension SpokenRosaryHost {
 
     /// The Rosary left off today, where it stopped
     var spokenRosaryLink: String { "lumenviae://rosary/continue" }
+
+    func spokenRosaryGivesWay() {}
 }
 
 @Observable
@@ -108,6 +113,10 @@ final class SpokenRosaryPlayer {
             }
         }
     }
+
+    /// The Rosary under way, wherever it was begun: a page of the phone, or
+    /// the car (`CarRosary`). One is said at a time.
+    private(set) static weak var underWay: SpokenRosaryPlayer?
 
     // MARK: - State
 
@@ -424,6 +433,10 @@ final class SpokenRosaryPlayer {
         loadedGeneration == audio.loadGeneration && audio.currentURL != nil
     }
 
+    /// Whether the Lock Screen's arrows, and so the shared player, are this
+    /// Rosary's: no longer once a chant or a book has taken it
+    var holdsPlayer: Bool { audio.isTrackNavigationOwner(owner) }
+
     /// Keeps the app running through the silence between two prayers.
     /// Nothing plays in the breath, and a locked phone whose app has
     /// stopped playing may suspend it there, the next prayer waiting
@@ -466,6 +479,8 @@ final class SpokenRosaryPlayer {
         resumingAt step: SpokenStep? = nil,
         stillSince: Date? = nil
     ) async {
+        if let other = Self.underWay, other !== self { other.host?.spokenRosaryGivesWay() }
+        Self.underWay = self
         generation &+= 1
         let started = generation
         advanceTask?.cancel()
@@ -696,6 +711,7 @@ final class SpokenRosaryPlayer {
     /// the session if it is leaving the flow.
     @MainActor
     func stop(keepingMusic: Bool = false) {
+        if Self.underWay === self { Self.underWay = nil }
         generation &+= 1
         advanceTask?.cancel()
         advanceTask = nil

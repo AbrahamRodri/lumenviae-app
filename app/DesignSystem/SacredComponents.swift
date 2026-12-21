@@ -517,6 +517,11 @@ struct DropCapText: View {
     /// prints (ios-review, #206)
     var marksRubrics = false
 
+    /// On a page whose paragraphs can be held and copied, the opening one
+    /// copies whole: its words stand on the page without their first
+    /// letter, which is drawn apart from them
+    var copiesWhole = false
+
     /// The versal against the body — standing proud of the first line
     /// by more than half its height, as a versal initial should. It is
     /// no longer part of that line's text box (see `illuminated`), so
@@ -587,8 +592,21 @@ struct DropCapText: View {
                 .padding(.leading, leadWidth)
                 .accessibilityHidden(true)
         }
+        .textSelection(.disabled)
+        .overlay(alignment: .topLeading) { wholeText }
         .accessibilityElement(children: .ignore)
         .spokenRubrics(text)
+    }
+
+    /// The paragraph as written, unseen over the one drawn, for a hold to
+    /// copy
+    @ViewBuilder
+    private var wholeText: some View {
+        if copiesWhole {
+            plain(text)
+                .opacity(0.001)
+                .textSelection(.enabled)
+        }
     }
 
     /// A paragraph that opens on a quotation: the opening mark itself
@@ -603,6 +621,8 @@ struct DropCapText: View {
             .foregroundColor(textColor)
             .lineSpacing(ReadingTypography.lineSpacing(for: bodySize))
             .gildedQuotationMark(cut.lead, bodySize: bodySize)
+            .textSelection(.disabled)
+            .overlay(alignment: .topLeading) { wholeText }
             .accessibilityElement(children: .ignore)
             .spokenRubrics(text)
     }

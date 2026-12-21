@@ -51,6 +51,9 @@ default to Candlelit**:
   size; short blocks (a title, a card's blurb, a verse under a heading)
   set their own `lineSpacing`. Reading blocks are 15–16pt
   minimum in cards, 17–18pt in immersive readers; tap targets stay ≥44pt.
+  Both can be held to copy, a paragraph or a stanza at a time; the book
+  readers' own passages are tapped instead, and `DropCapText(copiesWhole:)`
+  gives a hold the paragraph with its first letter.
 - **The text follows the phone's Larger Text up to `.xLarge` and no
   further.** Every `AppFonts` face is `Font.custom(_:size:)`, which
   scales with the body style, so the whole app grows with the phone's

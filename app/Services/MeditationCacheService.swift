@@ -89,11 +89,14 @@ final class MeditationCacheService {
     /// Waits for an in-flight prefetch first, retries the network if the
     /// prefetch failed, and falls back to the built-in traditional set so
     /// the Pray button always works offline.
-    func randomSet(for category: MysteryCategory) async -> MeditationSet {
+    ///
+    /// With `heard`, one with a recording when there is one: in the car
+    /// nothing can be read.
+    func randomSet(for category: MysteryCategory, heard: Bool = false) async -> MeditationSet {
         // If a prefetch is running, its result is moments away — wait for it.
         await prefetchTask?.value
 
-        if let sets = cachedSets[category], let set = sets.randomElement() {
+        if let set = cachedSet(for: category, heard: heard) {
             return set
         }
 
@@ -108,10 +111,15 @@ final class MeditationCacheService {
         // Nothing on disk — retry the network now.
         await prefetch(category: category)
 
-        if let sets = cachedSets[category], let set = sets.randomElement() {
+        if let set = cachedSet(for: category, heard: heard) {
             return set
         }
 
         return MockDataService.meditationSet(for: category)
+    }
+
+    private func cachedSet(for category: MysteryCategory, heard: Bool) -> MeditationSet? {
+        guard let sets = cachedSets[category] else { return nil }
+        return (heard ? sets.filter(\.hasAudio).randomElement() : nil) ?? sets.randomElement()
     }
 }

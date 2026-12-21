@@ -1056,6 +1056,9 @@ final class PrayerSessionViewModel {
     /// and an interrupted Rosary reopens at the wrong mystery.
     var onMysteryChanged: ((Int) -> Void)?
 
+    /// What to do when another Rosary is begun, in place of pausing
+    @ObservationIgnored var onGivesWay: (() -> Void)?
+
     private func startRemoteLoad() {
         remoteLoadTask?.cancel()
         remoteLoadTask = Task { [weak self] in
@@ -1125,8 +1128,10 @@ final class PrayerSessionViewModel {
     }
 
     /// Stops any playing meditation audio and hands the audio session back
-    /// to the system; call when leaving the prayer flow.
-    func stopAudio() {
+    /// to the system; call when leaving the prayer flow. The session stays
+    /// (`handingBack` false) when something else of the app's is already
+    /// sounding in it.
+    func stopAudio(handingBack: Bool = true) {
         // Disown any load still in flight before tearing down, so it
         // can't republish Now Playing or start narration over the screen
         // the user just moved to.
@@ -1147,7 +1152,7 @@ final class PrayerSessionViewModel {
             // left standing, its entry stayed with a play that did nothing
             narrationClaim?.release()
             narrationClaim = nil
-            audioService.deactivateSession()
+            if handingBack { audioService.deactivateSession() }
             return
         }
 
@@ -1441,6 +1446,12 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
 
     func spokenArtwork(decade: Int) -> String? {
         Constants.mysteryImageURL(category: meditationSet.category, index: decade)
+    }
+
+    /// A Rosary open on the phone waits, paused, on its own page; the car's
+    /// has no page and is put down (`CarRosary`)
+    func spokenRosaryGivesWay() {
+        if let onGivesWay { onGivesWay() } else { spoken?.pause() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {

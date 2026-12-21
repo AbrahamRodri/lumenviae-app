@@ -188,6 +188,8 @@ struct ReadingText: View {
             }
         }
         .multilineTextAlignment(alignment)
+        // A paragraph held can be copied
+        .textSelection(.enabled)
     }
 
     @ViewBuilder
@@ -223,7 +225,8 @@ struct ReadingText: View {
                     text: paragraph,
                     bodySize: size,
                     textColor: textColor,
-                    minimumLength: dropCapMinimumLength
+                    minimumLength: dropCapMinimumLength,
+                    copiesWhole: true
                 )
                 .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -575,6 +578,8 @@ struct PrayerText: View {
             }
         }
         .multilineTextAlignment(alignment)
+        // A stanza held can be copied
+        .textSelection(.enabled)
     }
 
     // MARK: - Stanzas
@@ -683,7 +688,7 @@ struct PrayerText: View {
     @ViewBuilder
     private func proseLine(_ text: String, role: Role, showsDropCap: Bool) -> some View {
         if showsDropCap, role == .primary {
-            DropCapText(text: text, bodySize: size, textColor: primaryColor)
+            DropCapText(text: text, bodySize: size, textColor: primaryColor, copiesWhole: true)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             styled(text, role: role, prose: true)

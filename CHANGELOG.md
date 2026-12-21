@@ -51,6 +51,7 @@ Prayers, and the chants on one screen.
 - Send the Rosary's voice to another speaker from the player (AirPlay)
 - Show the day's painting in the daily reminder, with Pray Now and Remind
   Me in an Hour
+- Hold a paragraph of a meditation, a prayer or a reading to copy it
 
 ### Changed
 
