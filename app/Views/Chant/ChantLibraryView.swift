@@ -421,7 +421,7 @@ struct ChantLibraryView: View {
 
             Link(destination: ChantCatalog.licenceURL) {
                 (Text(String(
-                    localized: "Shared under their free licence",
+                    localized: "Shared under their free license",
                     comment: "Chant page's foot: link to the copyleft licence the chant recordings and scores are shared under"
                 )).underline(color: AppColors.gold.opacity(0.5))
                     + Text(" ↗").foregroundColor(AppColors.gold))
@@ -430,7 +430,7 @@ struct ChantLibraryView: View {
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 44)
             }
-            .accessibilityHint("Opens Verbum Gloriae's licence")
+            .accessibilityHint("Opens Verbum Gloriae's license")
         }
         .frame(maxWidth: .infinity)
     }
