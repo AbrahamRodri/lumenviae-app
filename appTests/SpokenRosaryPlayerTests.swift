@@ -811,6 +811,21 @@ struct SpokenRosaryPlayerTests {
         #expect(litLine(rig) == 0)
     }
 
+    @Test func theLastLineStaysLitAfterTheLastAmen() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        let last = rig.script.count - 1
+        await rig.player.start(mystery: 4, bead: 11, resumingAt: rig.step(at: last))
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        // Nothing comes after it, so nothing takes its place
+        rig.endRecording()
+        #expect(litLine(rig) == 2)
+        #expect(await until { rig.player.isFinished })
+        #expect(litLine(rig) == 2, "the first line is not lit again while AMEN waits")
+    }
+
     @Test func aStepToAnotherPrayerLightsNothingOfTheOneLeft() async {
         let rig = await makeRig()
         defer { rig.end() }

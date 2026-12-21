@@ -483,6 +483,7 @@ final class SpokenRosaryPlayer {
         let started = generation
         advanceTask?.cancel()
         isFetching = false
+        saidToEnd = false
         playsWhenReady = autoplay
 
         let needed = SpokenRosaryScript.clips(in: script)
@@ -742,6 +743,7 @@ final class SpokenRosaryPlayer {
         heldInPause = false
         isStill = false
         isFetching = false
+        saidToEnd = false
         clearHold()
         letAppSleep()
         RosaryLiveActivity.shared.stop()
@@ -796,12 +798,13 @@ final class SpokenRosaryPlayer {
         inPause = false
         heldInPause = false
         isStill = false
-        saidToEnd = false
 
+        // After the last Amen there is nothing next: its last line stays lit
         guard let segment = currentSegment else {
             finish()
             return
         }
+        saidToEnd = false
 
         isFetching = true
         currentTimings = nil
