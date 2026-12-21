@@ -100,7 +100,8 @@
     over the player, the voice going on beneath. The reader follows the
     voice by its real timed lines alone, the paragraph holding the line
     being said kept in view (`SimpleRosary.paragraph(of:in:)`, matching its
-    first words); untimed, it stays where the reader leaves it. A set read
+    first words), glided to, or with Reduce Motion set there at once;
+    untimed, it stays where the reader leaves it. A set read
     as text opens on that same reader as the Rosary itself.
   - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×
     (`PlaybackSpeedChoice`, "Prayer Speed", in the playback sheet and the
