@@ -252,6 +252,11 @@
   only the three things that differ — the day's mark, what the day is
   called, and the offline row. They were two copies of the same four
   hundred lines, which is how the same defect came to be fixed twice.
+  The Office's sheet names a day as its page does: the Missal's English
+  where its year's calendar can be had (`OfficeViewModel.feastTitle`, the
+  kept copy first), else the breviary's Latin. It once showed the Latin
+  alone ("Feria VI Quattuor Temporum Adventus") under a page titled
+  "Ember Friday of Advent".
   The office names no vestment colour, so each day is marked by
   **rank** instead (`OfficeRank`, parsed from "I. classis" and named in the
   Missal's words through `DayRank`), a gold dot

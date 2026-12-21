@@ -895,6 +895,24 @@ struct SpokenRosaryPlayerTests {
         #expect(!rig.player.musicCue.muted)
     }
 
+    @Test func theSpeakerStaysOffWhenThePlayerIsTornDownUnderTheRosary() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        rig.player.setMuted(true)
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(rig.audio.isMuted)
+
+        // The audio system reset: every player gone, the Rosary shown paused
+        rig.audio.reset()
+        #expect(!rig.player.isPlaying)
+        #expect(rig.player.isMuted, "the speaker is still shown off")
+
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(rig.audio.isMuted, "and the prayer said again is not heard")
+        #expect(rig.player.index == 0)
+    }
+
     // MARK: - The speeds
 
     @Test func aMeditationIsReadAtItsOwnPaceAndThePrayersAtTheirs() async {

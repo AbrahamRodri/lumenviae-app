@@ -26,6 +26,13 @@ struct OfficeCalendarSheet: View {
     /// The breviary's calendar, keyed "yyyy-MM-dd"
     @State private var days: [String: OfficeDay] = [:]
 
+    /// The Missal's English name of each day, by its date, so the sheet
+    /// names a day as the Office's own page does ("Ember Friday of
+    /// Advent"), not in the breviary's Latin. Absent when the Missal's
+    /// calendar cannot be had; the breviary's name stands then.
+    @State private var missalTitles: [String: String] = [:]
+    @State private var loadedMissalYears: Set<Int> = []
+
     /// Months whose calendar is here. A month is only recorded once it
     /// has actually arrived — see `loadMonth`.
     @State private var loadedMonths: Set<String> = []
@@ -60,7 +67,7 @@ struct OfficeCalendarSheet: View {
         MissalSheetShell(title: "") {
             LiturgicalMonthGrid(
                 month: $month,
-                title: { title(of: entry(for: $0)) },
+                title: { title(of: entry(for: $0), missal: missalTitles[OfficeAPIService.dayString(for: $0)]) },
                 spokenTitle: { spokenTitle($0) },
                 onSelect: onSelect,
                 dayMark: { date, _ in dayMark(date) },
@@ -70,6 +77,7 @@ struct OfficeCalendarSheet: View {
             .padding(.horizontal, SheetMetrics.gutter)
         }
         .task { await loadMonth() }
+        .task(id: calendar.component(.year, from: month)) { await loadMissalTitles() }
         .onChange(of: month) {
             // Stepping the month puts down whatever the last one was
             // saving: the reader has moved on, and the row they are
@@ -102,15 +110,20 @@ struct OfficeCalendarSheet: View {
     /// A day the calendar titles, or the season line it falls under — a
     /// feria is a real answer, not a blank. A month that could not be
     /// reached says so rather than calling every day an em dash.
-    private func title(of entry: OfficeDay?) -> String {
+    private func title(of entry: OfficeDay?, missal: String? = nil) -> String {
         guard let entry else {
             if isLoading { return "…" }
             return loadFailed
                 ? String(localized: "The calendar could not be reached", comment: "Hours of Prayer, calendar sheet: in place of a day's name when the month could not be loaded")
                 : "—"
         }
-        if let celebration = entry.celebration?.title, !celebration.isEmpty {
-            return celebration
+        // Named as the Office's page names it: the Missal's English where
+        // it has come, else the breviary's own
+        if let name = OfficeViewModel.feastTitle(
+            missal: missal, breviary: entry.celebration?.title,
+            rank: entry.celebration?.rank, spanish: SpanishContent.isActive
+        ), !name.isEmpty {
+            return name
         }
         if let text = entry.detail?.text, !text.isEmpty {
             return text
@@ -123,7 +136,7 @@ struct OfficeCalendarSheet: View {
     private func spokenTitle(_ date: Date) -> String {
         let day = LiturgicalCalendarFormat.spokenDate.string(from: date)
         guard let entry = entry(for: date) else { return day }
-        return "\(day). \(title(of: entry))"
+        return "\(day). \(title(of: entry, missal: missalTitles[OfficeAPIService.dayString(for: date)]))"
     }
 
     // MARK: - Offline
@@ -344,6 +357,21 @@ struct OfficeCalendarSheet: View {
         for day in entries {
             days[day.date] = day
         }
+    }
+
+    /// The Missal's names for the year on screen: the kept copy, else the
+    /// server's, kept for next time as the Missal's own calendar keeps it
+    private func loadMissalTitles() async {
+        let year = calendar.component(.year, from: month)
+        guard !loadedMissalYears.contains(year) else { return }
+        var entries = MissalCacheService.shared.loadCalendar(for: year) ?? []
+        if entries.isEmpty, let fetched = try? await MissalAPIService.shared.fetchCalendar(year: year) {
+            MissalCacheService.shared.saveCalendar(fetched, for: year)
+            entries = fetched
+        }
+        guard !entries.isEmpty else { return }
+        loadedMissalYears.insert(year)
+        for day in entries { missalTitles[day.id] = day.title }
     }
 
     private func monthEntries(year: Int, month: Int) async -> [OfficeDay] {
