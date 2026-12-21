@@ -166,7 +166,7 @@ struct ExploreView: View {
                         .scrollDismissesKeyboard(.interactively)
                         .onChange(of: trimmedQuery) { _, _ in proxy.scrollTo(Self.topID, anchor: .top) }
                         .onChange(of: filter) { _, _ in
-                            withAnimation(Motion.ease(0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
+                            proxy.go(to: Self.topID)
                         }
                     }
                     // The pictures dissolve as they pass under the field,

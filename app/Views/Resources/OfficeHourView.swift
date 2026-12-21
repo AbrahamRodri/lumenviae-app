@@ -173,12 +173,6 @@ struct OfficeHourView: View {
         reduceMotion ? nil : Motion.ease(duration)
     }
 
-    /// Ease-in-out for travel — the jump to a section leaves as gently
-    /// as it arrives.
-    private func travelAnim(_ duration: Double) -> Animation? {
-        reduceMotion ? nil : Motion.travel(duration)
-    }
-
     // MARK: - Body
 
     var body: some View {
@@ -253,9 +247,7 @@ struct OfficeHourView: View {
                 let index = readerSections.first { $0.id == target }?.index ?? 0
                 jumpHold = index
                 scroll.activeIndex = index
-                withAnimation(travelAnim(0.5)) {
-                    proxy.scrollTo(target, anchor: anchor)
-                } completion: {
+                proxy.go(to: target, anchor: anchor) {
                     jumpHold = nil
                     refreshActiveSection()
                 }

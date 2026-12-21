@@ -685,10 +685,10 @@ struct LibraryBookView: View {
             // The opened rows are laid out on the next pass; scrolling in
             // this one would aim at a heading that does not exist yet.
             DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(anchor, anchor: .top) }
+                proxy.go(to: anchor)
             }
         } else {
-            withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(anchor, anchor: .top) }
+            proxy.go(to: anchor)
         }
     }
 
