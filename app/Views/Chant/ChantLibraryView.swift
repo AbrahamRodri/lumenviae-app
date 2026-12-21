@@ -38,6 +38,10 @@
 //  the recordings come down on Wi-Fi (`ChantAssetStore`): once they have,
 //  a chapel with no signal still has every chant.
 //
+//  Today's chant opens the page (`ChantTodayHero`, Dec 2026): the day's
+//  painting behind the head, and over its foot the chant a feast or the
+//  weekday sings, one door to its page.
+//
 //  Reached from the Chapel's Chant tile, Explore, and a chant's page.
 //
 
@@ -90,7 +94,7 @@ struct ChantLibraryView: View {
     private var library: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 40) {
-                VStack(spacing: 22) {
+                VStack(spacing: 0) {
                     PageSearchHead(
                         title: String(localized: "Chant", comment: "The Chant tab's page title: the library of Gregorian chant"),
                         count: String(
@@ -103,9 +107,24 @@ struct ChantLibraryView: View {
                             comment: "VoiceOver hint on the Chant page's search glass: the app's one search, with chants listed first"
                         )
                     )
+                    if let today {
+                        // Over the painting's foot, a little inside the
+                        // tiles' edge, as design C1 sets it
+                        ChantTodayHero(today: today) { openChant(today.chant) }
+                            .padding(.top, 150)
+                            .padding(.leading, 6)
+                            .padding(.trailing, 2)
+                    }
                     tiles
+                        .padding(.top, today == nil ? 22 : 16)
                 }
                 .padding(.horizontal, 18)
+                .background(alignment: .top) {
+                    if let today {
+                        ChantTodayPainting(name: today.painting)
+                            .animation(Motion.crossfade, value: today.painting)
+                    }
+                }
 
                 if !played.isEmpty {
                     shelfSection(String(localized: "Played lately", comment: "Chant page: heading of the shelf of the last chants played")) { playedLately }
@@ -244,10 +263,21 @@ struct ChantLibraryView: View {
 
     /// The chant sounding, else the one sung last. A chant that would not
     /// play is neither: the mini player says it failed, and this tile
-    /// keeps the last one really sung.
+    /// keeps the last one really sung. Today's chant stands over the
+    /// tiles, so the tile names it only while it sounds, and otherwise
+    /// passes on to the one sung before it, so the first screen never
+    /// names one chant twice.
     private var lastChant: Chant? {
         if player.holdsAChant { return player.current }
-        return shelf.recent.lazy.compactMap { ChantCatalog.chant($0.chantID) }.first
+        return shelf.recent.lazy
+            .compactMap { ChantCatalog.chant($0.chantID) }
+            .first { $0.id != today?.chant.id }
+    }
+
+    /// Today's chant, at the head of the page: a feast's, else the
+    /// weekday's (`ChantOfTheDay`)
+    private var today: ChantOfTheDay? {
+        ChantOfTheDay.on(ScheduleService.today)
     }
 
     /// The season's song to Mary for tonight, the first of Songs to Mary
