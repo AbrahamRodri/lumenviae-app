@@ -276,6 +276,23 @@ struct SimpleRosaryTests {
         #expect(abs(nearEnd * Double(v - near) + Double(near) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
     }
 
+    @Test("A tall line begins where it lit, its first words clear of the top fade")
+    func aTallLineBeginsWhereItLit() {
+        let h: CGFloat = 362, v: CGFloat = 318, rest: CGFloat = 58
+        let start = SimpleRosaryWords.tallLineAnchor(progress: 0, lineHeight: h, wordsHeight: v, restTop: rest)
+        // The line's top sits at anchor * (V - H)
+        #expect(abs(start * Double(v - h) - Double(rest)) < 0.001)
+        let end = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: h, wordsHeight: v, restTop: rest)
+        #expect(abs(end * Double(v - h) + Double(h) - SimpleRosaryWords.tallLineFoot * Double(v)) < 0.001)
+        // Halfway through, halfway between the two
+        let middle = SimpleRosaryWords.tallLineAnchor(progress: 0.5, lineHeight: h, wordsHeight: v, restTop: rest)
+        #expect(abs(middle - (start + end) / 2) < 0.001)
+        // A line whose foot is clear where it rests does not move
+        let short: CGFloat = 200
+        let shortEnd = SimpleRosaryWords.tallLineAnchor(progress: 1, lineHeight: short, wordsHeight: v, restTop: rest)
+        #expect(abs(shortEnd * Double(v - short) - Double(rest)) < 0.001)
+    }
+
     @Test("With the words put away, the head is set low over the foot, not left where the words were")
     func theHeadIsPlacedWhenTheWordsArePutAway() {
         let shown = OneRosaryColumn<EmptyView>.layout(showsWords: true, columnTop: 300, headerFoot: 70)

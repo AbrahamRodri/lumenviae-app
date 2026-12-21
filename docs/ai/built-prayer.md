@@ -69,7 +69,10 @@
     once served); a recording with no lines is never lit, since its pace
     is never guessed. A lit line is kept near the top of the column
     (`litLineAnchor`). A timed line can run 39 seconds and several lines
-    of text: it wraps and scrolls with the column, and is lit whole.
+    of text: it wraps and scrolls with the column, and is lit whole. One
+    taller than the words is read down as it is said, from where it lit
+    (its first words clear of the top fade) to its foot above the lower
+    fade (`tallLineAnchor`).
   - **The rail** (`OneRosaryRailView`, built from `OneRosaryRail`) is the
     whole Rosary as one string at the right edge: the cross at its foot,
     the pendant, the medal, the decades, the medal again. Prayed beads run
