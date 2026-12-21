@@ -9,8 +9,8 @@
 //  device, and a way to save the rest.
 //
 //  The grid itself is `LiturgicalMonthGrid`, which the breviary's
-//  calendar draws too; what belongs to the missal alone is the vestment
-//  mark, the feast's name, and the offline line.
+//  calendar draws too; what belongs to the missal alone is the saving
+//  of a month's Masses.
 //
 //  The year's calendar is fetched once and kept on disk beside the
 //  cached propers.
@@ -43,11 +43,15 @@ struct MissalCalendarSheet: View {
 
     private let calendar = Calendar.current
 
-    init(onSelect: @escaping (Date) -> Void) {
+    /// The day the Mass lies open at
+    private let openDay: Date
+
+    init(openDay: Date, onSelect: @escaping (Date) -> Void) {
+        self.openDay = openDay
         self.onSelect = onSelect
         _month = State(
             initialValue: LiturgicalCalendarFormat.firstOfMonth(
-                containing: .now, calendar: Calendar.current
+                containing: openDay, calendar: Calendar.current
             )
         )
     }
@@ -58,10 +62,11 @@ struct MissalCalendarSheet: View {
         MissalSheetShell(title: "") {
             LiturgicalMonthGrid(
                 month: $month,
-                title: { days[MissalAPIService.dayString(for: $0)]?.title ?? "—" },
+                openDay: openDay,
+                title: { entry(for: $0)?.plainTitle ?? "—" },
                 spokenTitle: { spokenTitle($0) },
                 onSelect: onSelect,
-                dayMark: { date, isToday in dayMark(date, isToday: isToday) },
+                vestment: { entry(for: $0)?.vestment },
                 offline: { offlineRow }
             )
             // The shell draws no margin; the grid keeps the sheets' gutter
@@ -80,17 +85,8 @@ struct MissalCalendarSheet: View {
         .onDisappear { cancelDownload() }
     }
 
-    // MARK: - The day's mark
-
-    /// The vestment the day is kept in, as a small dot.
-    private func dayMark(_ date: Date, isToday: Bool) -> some View {
-        let entry = days[MissalAPIService.dayString(for: date)]
-        let vestment = entry?.colors?.first.flatMap { MissalVestment(rawValue: $0) }
-
-        return Circle()
-            .fill(vestment?.swatch ?? .clear)
-            .frame(width: 5, height: 5)
-            .opacity(isToday ? 1 : 0.65)
+    private func entry(for date: Date) -> MissalCalendarDay? {
+        days[MissalAPIService.dayString(for: date)]
     }
 
     // MARK: - Naming a day
@@ -100,89 +96,26 @@ struct MissalCalendarSheet: View {
     /// which feast it is, and told VoiceOver nothing at all.
     private func spokenTitle(_ date: Date) -> String {
         let day = LiturgicalCalendarFormat.spokenDate.string(from: date)
-        guard let title = days[MissalAPIService.dayString(for: date)]?.title,
-              !title.isEmpty else { return day }
+        guard let title = entry(for: date)?.plainTitle, !title.isEmpty else { return day }
         return "\(day). \(title)"
     }
 
     // MARK: - Offline
 
-    /// The month's offline standing, told honestly: what is saved, and
-    /// a way to save the rest. Propers for a date never change, so a
-    /// saved month is a settled matter.
+    /// Propers for a date never change, so a saved month is a settled
+    /// matter.
     private var offlineRow: some View {
-        HStack(spacing: 10) {
-            if monthFullySaved {
-                AppIcon("ph-check-circle-fill", size: 18)
-                    .foregroundColor(AppColors.gold.opacity(0.75))
-            }
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(offlineTitle)
-                    .font(AppFonts.bodyFont(14))
-                    .foregroundColor(AppColors.cream)
-
-                Text(offlineDetail)
-                    .font(AppFonts.bodyFont(12))
-                    .foregroundColor(AppColors.textSecondary)
-            }
-
-            Spacer(minLength: 8)
-
-            if isDownloading {
-                ProgressView()
-                    .tint(AppColors.gold)
-            } else if !monthFullySaved {
-                Button {
-                    downloadMonth()
-                } label: {
-                    Text("SAVE")
-                        .font(AppFonts.labelFont(9))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(
-                    "Save \(LiturgicalCalendarFormat.monthName.string(from: month)) for offline"
-                )
-            }
-        }
-        .frame(minHeight: 44)
+        LiturgicalOfflineRow(
+            month: month,
+            savedCount: savedCount,
+            dayCount: monthDates.count,
+            isSaving: isDownloading,
+            onSave: downloadMonth
+        )
     }
 
     private var monthDates: [Date] {
         LiturgicalCalendarFormat.monthDates(of: month, calendar: calendar)
-    }
-
-    private var monthDayCount: Int { monthDates.count }
-
-    private var monthFullySaved: Bool {
-        monthDayCount > 0 && savedCount >= monthDayCount
-    }
-
-    private var offlineTitle: String {
-        let name = LiturgicalCalendarFormat.monthName.string(from: month)
-        if monthFullySaved {
-            return String(localized: "\(name) is saved for offline", comment: "The Mass's calendar sheet, offline row:  every day of the month (the month's name) is saved on the device")
-        }
-        if savedCount > 0 {
-            return String(localized: "Part of \(name) is saved for offline", comment: "The Mass's calendar sheet, offline row:  some days of the month (the month's name) are saved on the device")
-        }
-        return String(localized: "\(name) is not yet saved for offline", comment: "The Mass's calendar sheet, offline row:  no day of the month (the month's name) is saved yet")
-    }
-
-    private var offlineDetail: String {
-        monthFullySaved
-            ? String(
-                localized: "\(monthDayCount) days · every part of the Mass",
-                comment: "The Mass's calendar sheet, offline row:  line under the title once the whole month is saved: how many days, all of each Mass"
-            )
-            : String(
-                localized: "\(savedCount) of \(monthDayCount) days on this device",
-                comment: "The Mass's calendar sheet, offline row:  line under the title: how many of the month's days are saved"
-            )
     }
 
     private func refreshSavedCount() {
@@ -254,7 +187,7 @@ struct MissalCalendarSheet: View {
         let year = calendar.component(.year, from: month)
         guard !loadedYears.contains(year) else { return }
 
-        let entries = await yearEntries(year)
+        let entries = await MissalCalendarYear.entries(year)
         guard !entries.isEmpty else { return }
 
         loadedYears.insert(year)
@@ -263,7 +196,15 @@ struct MissalCalendarSheet: View {
         }
     }
 
-    private func yearEntries(_ year: Int) async -> [MissalCalendarDay] {
+}
+
+// MARK: - MissalCalendarYear
+
+/// A year of the 1962 calendar, from the disk where it is kept, else from
+/// the Missal. The breviary's calendar reads it too: the two books keep
+/// the same days, and only this one names them in English and by colour.
+enum MissalCalendarYear {
+    static func entries(_ year: Int) async -> [MissalCalendarDay] {
         if let stored = MissalCacheService.shared.loadCalendar(for: year) {
             return stored
         }
@@ -275,8 +216,14 @@ struct MissalCalendarSheet: View {
     }
 }
 
+extension MissalCalendarDay {
+    var vestment: MissalVestment? {
+        colors?.first.flatMap { MissalVestment(rawValue: $0) }
+    }
+}
+
 // MARK: - Preview
 
 #Preview {
-    MissalCalendarSheet { _ in }
+    MissalCalendarSheet(openDay: .now) { _ in }
 }

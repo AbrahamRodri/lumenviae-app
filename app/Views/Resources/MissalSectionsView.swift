@@ -6,8 +6,8 @@
 //  prayer language preference. Each passage arrives as an
 //  [english, latin] pair; the bilingual modes set the second language
 //  beneath the first as quiet italic, the same visual grammar
-//  PrayerText uses for line pairs, but at passage level: scripture
-//  never lines up one-to-one across languages.
+//  PrayerText uses for line pairs. The Office's hours read through the
+//  same views, so both books are one page.
 //
 
 import SwiftUI
@@ -35,6 +35,9 @@ enum MissalVestment: String {
         }
     }
 
+    /// "red vestments", after the day's rank in one sentence
+    var phrase: String { plainName.prefix(1).lowercased() + plainName.dropFirst() }
+
     /// The colour as it is said, never bare: "Green vestments". Where a
     /// dot or silk already shows the colour, the screen may drop the
     /// words and keep these for VoiceOver.
@@ -50,17 +53,10 @@ enum MissalVestment: String {
     }
 }
 
-// MARK: - MissalRubric
-
-/// Rubric red — the mark colour of a printed missal. The design
-/// system's `Rubric.red`, named here for the missal's own pages: one
-/// red for the vestment dot, the ℣ ℟ ✠ marks and the Office's notes.
-enum MissalRubric {
-    static let red = Rubric.red
-}
-
 // MARK: - MissalSectionsView
 
+/// The Order of Mass's sections, whole and in order: each with its
+/// heading, its prayers, and the book's directions between them.
 struct MissalSectionsView: View {
 
     let sections: [MissalSection]
@@ -78,7 +74,7 @@ struct MissalSectionsView: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: (size * 1.7).rounded()) {
+        VStack(alignment: .leading, spacing: (size * 1.9).rounded()) {
             ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
                 sectionView(section)
             }
@@ -88,17 +84,20 @@ struct MissalSectionsView: View {
     // MARK: - Section
 
     private func sectionView(_ section: MissalSection) -> some View {
-        VStack(alignment: .leading, spacing: (size * 0.65).rounded()) {
-            if let heading = heading(for: section) {
-                Text(heading)
-                    .font(AppFonts.labelFont(11))
-                    .tracking(2.5)
-                    .foregroundColor(AppColors.gold.opacity(0.8))
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            if let heading = names(of: section) {
+                LiturgyHeading(name: heading.name, latin: heading.latin)
             }
 
             ForEach(Array(section.body.enumerated()), id: \.offset) { index, pair in
-                passage(pair, showsDropCap: index == 0 && showsDropCap(section))
+                MissalPassage(
+                    pair: pair,
+                    size: size,
+                    language: language,
+                    layout: layout,
+                    showsDropCap: index == 0 && showsDropCap(section),
+                    showsDirections: true
+                )
             }
         }
     }
@@ -109,30 +108,13 @@ struct MissalSectionsView: View {
             .contains { Self.dropCapSections.contains($0) }
     }
 
-    /// The section name in the language being read — "INTROITUS" when
-    /// praying in Latin, "INTROIT" in English, both when bilingual, in
-    /// the user's own order.
-    private func heading(for section: MissalSection) -> String? {
+    /// The plain English name where the Mass's map knows one ("Entrance
+    /// Chant" for the Introit, "Lord, Have Mercy" for the Kyrie), the
+    /// API's own label otherwise, over the Latin where the API has it
+    private func names(of section: MissalSection) -> (name: String, latin: String?)? {
         let latin = nonEmpty(section.id)
-        // The plain English name where the Mass's map knows one
-        // ("Entrance Chant" for the Introit, "Lord, Have Mercy" for the
-        // Kyrie); the API's own label otherwise
-        let english = MissalOrderData.plainName(for: section) ?? nonEmpty(section.label)
-        let distinct = latin != nil && english != nil
-            && latin!.caseInsensitiveCompare(english!) != .orderedSame
-
-        let text: String?
-        switch language {
-        case .english:
-            text = english ?? latin
-        case .latin:
-            text = latin ?? english
-        case .both:
-            text = distinct ? "\(latin!) · \(english!)" : (latin ?? english)
-        case .latinUnderEnglish:
-            text = distinct ? "\(english!) · \(latin!)" : (english ?? latin)
-        }
-        return text?.uppercased()
+        guard let name = MissalOrderData.plainName(for: section) ?? nonEmpty(section.label) ?? latin else { return nil }
+        return (name, latin)
     }
 
     private func nonEmpty(_ string: String?) -> String? {
@@ -140,17 +122,58 @@ struct MissalSectionsView: View {
               !trimmed.isEmpty else { return nil }
         return trimmed
     }
+}
 
-    // MARK: - Passage
+// MARK: - LiturgyHeading
 
-    private func passage(_ pair: [String], showsDropCap: Bool) -> some View {
-        MissalPassage(
-            pair: pair,
-            size: size,
-            language: language,
-            layout: layout,
-            showsDropCap: showsDropCap
-        )
+/// The heading over a part of the Mass or of an hour: its name in small
+/// gold capitals, its Latin in quiet italic beneath, so the part can be
+/// found in a hand missal, and at the right what the people do there,
+/// where that changes. One view for both books and the Order of Mass.
+struct LiturgyHeading: View {
+
+    let name: String
+    var latin: String?
+
+    /// "Stand", where the posture is not the one before it
+    var posture: String?
+
+    private var shownLatin: String? {
+        guard let latin, !latin.isEmpty,
+              SearchText.fold(latin) != SearchText.fold(name) else { return nil }
+        return latin
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(name.uppercased())
+                    .font(AppFonts.headlineFont(12))
+                    .tracking(2.2)
+                    .lineSpacing(4)
+                    .foregroundColor(AppColors.gold)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(name)
+
+                if let posture {
+                    Spacer(minLength: 0)
+                    Text(posture)
+                        .font(AppFonts.italicFont(14))
+                        .foregroundColor(Rubric.text)
+                        .fixedSize()
+                }
+            }
+
+            if let shownLatin {
+                Text(shownLatin)
+                    .font(AppFonts.italicFont(14))
+                    .foregroundColor(AppColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -162,7 +185,8 @@ struct MissalSectionsView: View {
 /// the app's prayers read, and stacked passages when they don't. Side
 /// by side: facing columns, corresponding lines on the same row, like
 /// the page of a printed hand missal. Standing alone so the Daily
-/// Missal's reader sets its sections through the same pairing rules.
+/// Missal's reader and the Office's set their sections through the same
+/// pairing rules.
 struct MissalPassage: View {
 
     let pair: [String]
@@ -171,64 +195,189 @@ struct MissalPassage: View {
     var layout: MissalLayout = .interlinear
     var showsDropCap: Bool = false
 
-    var body: some View {
-        let english = pair.first ?? ""
-        let latin = pair.count > 1 ? pair[1] : english
+    /// Whether a one-sided passage is the book speaking, as it is in the
+    /// Order of Mass. A day's own text on one side alone is still prayed.
+    var showsDirections: Bool = false
 
-        switch language {
-        case .english:
-            MissalPassageText(text: english, size: size, role: .primary, isLatin: false, showsDropCap: showsDropCap)
-        case .latin:
-            MissalPassageText(text: latin, size: size, role: .primary, showsDropCap: showsDropCap)
-        case .both:
-            bilingual(primary: latin, secondary: english, primaryIsLatin: true)
-        case .latinUnderEnglish:
-            bilingual(primary: english, secondary: latin, primaryIsLatin: false)
+    /// Each line's verse number, for a psalm; empty for every other text
+    var verses: [String?] = []
+
+    var body: some View {
+        if showsDirections, let direction = MissalText.direction(in: pair) {
+            Text(direction)
+                .font(AppFonts.readingItalicFont(max(13, size - 2)))
+                .foregroundColor(Rubric.text)
+                .lineSpacing((size * 0.25).rounded())
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            text
         }
     }
 
     @ViewBuilder
-    private func bilingual(primary: String, secondary: String, primaryIsLatin: Bool) -> some View {
-        let paired = missalCanPair(primary, secondary)
+    private var text: some View {
+        let latin = missalLines(of: pair.count > 1 ? pair[1] : (pair.first ?? ""), latin: true)
+        let english = missalEnglish(pair.first ?? "", beside: pair.count > 1 ? pair[1] : "")
+        let same = latin == english
 
-        switch layout {
-        case .interlinear where paired:
-            MissalPairedPassageText(
-                primary: primary,
-                secondary: secondary,
-                size: size,
-                primaryIsLatin: primaryIsLatin,
-                showsDropCap: showsDropCap
-            )
-        case .sideBySide where paired:
-            MissalColumnPassageText(
-                primary: primary,
-                secondary: secondary,
-                size: size,
-                primaryIsLatin: primaryIsLatin,
-                showsDropCap: showsDropCap
-            )
-        case .sideBySide:
-            HStack(alignment: .top, spacing: 18) {
-                MissalPassageText(text: primary, size: max(13, size - 2), role: .primary, isLatin: primaryIsLatin, showsDropCap: showsDropCap)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                MissalPassageText(text: secondary, size: max(13, size - 2), role: .secondary, isLatin: !primaryIsLatin)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        case .interlinear:
-            VStack(alignment: .leading, spacing: (size * 0.55).rounded()) {
-                MissalPassageText(text: primary, size: size, role: .primary, isLatin: primaryIsLatin, showsDropCap: showsDropCap)
-                MissalPassageText(text: secondary, size: size, role: .secondary, isLatin: !primaryIsLatin)
-                    .padding(.leading, 20)
+        switch language {
+        case .english:
+            MissalPassageText(lines: english, size: size, isLatin: false, showsDropCap: showsDropCap, verses: verses)
+        case .latin:
+            MissalPassageText(lines: latin, size: size, showsDropCap: showsDropCap, verses: verses)
+        case .both, .latinUnderEnglish:
+            if same {
+                // "Amen." on both sides is said once
+                MissalPassageText(lines: latin, size: size, showsDropCap: showsDropCap, verses: verses)
+            } else if language == .both {
+                bilingual(primary: latin, secondary: english, primaryIsLatin: true)
+            } else {
+                bilingual(primary: english, secondary: latin, primaryIsLatin: false)
             }
         }
     }
+
+    @ViewBuilder
+    private func bilingual(primary: [String], secondary: [String], primaryIsLatin: Bool) -> some View {
+        let paired = !primary.isEmpty && primary.count == secondary.count
+
+        if paired {
+            MissalPairedText(
+                pairs: missalLinePairs(primary, secondary, primaryIsLatin: primaryIsLatin),
+                size: size,
+                columns: layout == .sideBySide,
+                primaryIsLatin: primaryIsLatin,
+                showsDropCap: showsDropCap,
+                verses: verses
+            )
+        } else {
+            // A citation both sides open on is set once, over the two
+            let reference = sharedReference(primary, secondary, primaryIsLatin: primaryIsLatin)
+            let primary = reference == nil ? primary : Array(primary.dropFirst())
+            let secondary = reference == nil ? secondary : Array(secondary.dropFirst())
+
+            VStack(alignment: .leading, spacing: (size * 0.4).rounded()) {
+                if let reference {
+                    MissalReferenceText(reference: reference, size: size)
+                }
+
+                if layout == .sideBySide {
+                    HStack(alignment: .top, spacing: 18) {
+                        MissalPassageText(lines: primary, size: max(13, size - 2), isLatin: primaryIsLatin)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        MissalPassageText(lines: secondary, size: max(13, size - 2), role: .secondary, isLatin: !primaryIsLatin)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: (size * 0.55).rounded()) {
+                        MissalPassageText(lines: primary, size: size, isLatin: primaryIsLatin, showsDropCap: showsDropCap)
+                        MissalPassageText(lines: secondary, size: size, role: .secondary, isLatin: !primaryIsLatin)
+                    }
+                }
+            }
+        }
+    }
+
+    private func sharedReference(_ primary: [String], _ secondary: [String], primaryIsLatin: Bool) -> String? {
+        guard let first = primary.first.flatMap(missalReference),
+              let second = secondary.first.flatMap(missalReference) else { return nil }
+        return primaryIsLatin ? second : first
+    }
 }
 
-// MARK: - Rubrication
+// MARK: - MissalText
 
-// ℣ ℟ ✠ are coloured by `Rubric.rubricated` (DesignSystem/ReadingText),
-// the same helper every prayer surface uses.
+/// How a line of the Mass or the Office is drawn: the marks a printed
+/// book sets in red (who speaks, ℣ and ℟, Antiphon, the cross, the
+/// asterisk where a psalm verse breathes), once, on the text being
+/// prayed. A translation beneath it carries none of them: the line
+/// above has already said who speaks.
+enum MissalText {
+
+    // MARK: Directions
+
+    /// A passage that is the book speaking and not a prayer: the Ordo's
+    /// one-sided commentary, and its "– Introit in today Mass –" where a
+    /// proper belongs. Nil for a text to be prayed.
+    static func direction(in pair: [String]) -> String? {
+        let first = (pair.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if pair.count == 1 { return first }
+        guard first.hasPrefix("–"), let end = first.range(of: " in today Mass –") else { return nil }
+        let part = first[first.index(after: first.startIndex)..<end.lowerBound].trimmingCharacters(in: .whitespaces)
+        return String(localized: "The day's \(part)", comment: "The Order of Mass page: where a text that changes each day belongs, in place of it; the part's name in English, like The day's Introit")
+    }
+
+    // MARK: Marks
+
+    private static let lineMark = try? NSRegularExpression(
+        pattern: #"^(?:([℣℟]\.?(?:\s?br\.)?)|([PSVR]\.)|(\#(NSRegularExpression.escapedPattern(for: antiphonMark))))\s*"#
+    )
+
+    /// The mark a line opens on, and the line after it. A letter counts
+    /// only on a line that ends as a sentence does: "S. Joánnis Baptístæ"
+    /// is a saint.
+    static func split(_ line: String) -> (mark: String, rest: String)? {
+        guard let lineMark,
+              let found = lineMark.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+              let whole = Range(found.range, in: line) else { return nil }
+        if found.range(at: 2).location != NSNotFound {
+            guard let last = line.last, ".!?:,".contains(last) else { return nil }
+        }
+        let mark = line[whole].trimmingCharacters(in: .whitespaces)
+        return (mark, String(line[whole.upperBound...]))
+    }
+
+    /// The line without the marks, for the translation under a line that
+    /// has them
+    static func unmarked(_ line: String, dropsOpening: Bool = true) -> String {
+        var line = line
+        if dropsOpening, let parts = split(line) { line = parts.rest }
+        guard line.contains("*") || line.contains("✠") else { return line }
+        return line.components(separatedBy: " ")
+            .filter { $0 != "*" && $0 != "✠" }
+            .joined(separator: " ")
+    }
+
+    /// The line being prayed, its marks in the rubric's red
+    static func marked(_ line: String, noteSize: CGFloat, bodySize: CGFloat) -> AttributedString {
+        guard let parts = split(line) else { return body(line, noteSize: noteSize) }
+        var mark = AttributedString(parts.mark + " ")
+        mark.foregroundColor = Rubric.text
+        if parts.mark == antiphonMark { mark.font = AppFonts.readingItalicFont(bodySize) }
+        return mark + body(parts.rest, noteSize: noteSize)
+    }
+
+    /// The marks inside a line, and its small rubrics out of their braces
+    private static func body(_ line: String, noteSize: CGFloat) -> AttributedString {
+        var result = AttributedString()
+        var rest = Substring(line)
+        while let open = rest.firstIndex(of: "{"),
+              let close = rest[open...].firstIndex(of: "}") {
+            result += glyphs(String(rest[..<open]))
+            var note = AttributedString(rest[rest.index(after: open)..<close].trimmingCharacters(in: .whitespaces))
+            note.font = AppFonts.readingItalicFont(noteSize)
+            note.foregroundColor = Rubric.text
+            result += note
+            rest = rest[rest.index(after: close)...]
+        }
+        return result + glyphs(String(rest))
+    }
+
+    private static func glyphs(_ string: String) -> AttributedString {
+        var attributed = AttributedString(string)
+        var index = attributed.startIndex
+        while index < attributed.endIndex {
+            let next = attributed.characters.index(after: index)
+            if "℣℟✠*".contains(attributed.characters[index]) {
+                attributed[index..<next].foregroundColor = Rubric.text
+            }
+            index = next
+        }
+        return attributed
+    }
+}
+
+// MARK: - Lines
 
 /// The source texts mark the sign of the cross unevenly — ☩ in the
 /// propers, a bare "+" in the Ordo. Both become the traditional ✠, the
@@ -239,6 +388,10 @@ private func missalNormalized(_ line: String, latin: Bool) -> String {
     var normalized = missalSpeakerMarked(line, latin: latin)
     if normalized.contains("☩") {
         normalized = normalized.replacingOccurrences(of: "☩", with: "✠")
+    }
+    // The one misprint in the source's Order of Mass
+    if normalized.contains("afflictech") {
+        normalized = normalized.replacingOccurrences(of: "afflictech", with: "afflicteth")
     }
     guard normalized.contains("+"), let pattern = missalCrossPattern else { return normalized }
 
@@ -253,15 +406,23 @@ private func missalNormalized(_ line: String, latin: Bool) -> String {
     )
 }
 
-/// A line wholly wrapped in asterisks — "*Ps 138:17*" — is a citation
-private func missalReference(in line: String) -> String? {
+/// A line wholly wrapped in asterisks — "*Ps 138:17*" — is a citation.
+/// One that names the day in the Latin calendar's count is named plainly.
+func missalReference(in line: String) -> String? {
     guard line.count > 2, line.hasPrefix("*"), line.hasSuffix("*") else { return nil }
-    return String(line.dropFirst().dropLast())
+    var reference = line.dropFirst().dropLast().trimmingCharacters(in: .whitespaces)
+    if reference.hasSuffix("."), reference.dropLast().last?.isNumber == true { reference.removeLast() }
+
+    let commemoration = "Commemoration "
+    guard reference.hasPrefix(commemoration) else { return reference }
+    let day = String(reference.dropFirst(commemoration.count))
+    let plain = LiturgicalNames.plain(day)
+    return plain == day ? reference : plain
 }
 
-/// A citation, unwrapped — set as a small engraved caption in dim gold.
-/// The old red was outside the palette; the vestment reds stay for the
-/// vestment dots alone.
+/// A citation, unwrapped, as it was given ("Eph 2:19-22"): a quiet
+/// caption over the words it cites. It was engraved in dim gold capitals,
+/// which made it louder than the reading and read as another heading.
 struct MissalReferenceText: View {
 
     let reference: String
@@ -272,13 +433,10 @@ struct MissalReferenceText: View {
     /// missal's own text-size slider.
     var size: CGFloat = 16
 
-    private var captionSize: CGFloat { max(10, (size - 4).rounded()) }
-
     var body: some View {
-        Text(reference.uppercased())
-            .font(AppFonts.labelFont(captionSize))
-            .tracking(1.5)
-            .foregroundColor(AppColors.gold.opacity(0.72))
+        Text(reference)
+            .font(AppFonts.bodyFont(max(12, (size - 4).rounded())))
+            .foregroundColor(AppColors.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -289,20 +447,44 @@ func missalLines(of text: String, latin: Bool = true) -> [String] {
         .filter { !$0.isEmpty }
 }
 
-/// The Latin source marks the dialogue "S." (sacerdos) and "M." (ministri),
-/// which no newcomer can read, and an antiphon "Ant.": the priest's lines
-/// open "P.", the server's and people's "S.", and an antiphon says the
-/// word. The English already reads "P." and "S." for priest and people, so
-/// only the Latin's marks are rewritten: "S. And with thy spirit." stays
-/// the people's. Only at the head of a line, where the marks
-/// stand, and only on a line that ends as a sentence does: a saint named
-/// "S. Joánnis Baptístæ" at the head of a line is left as it is.
+/// The English's lines, their speakers marked as the Latin's are. The
+/// propers' English says "P." and "S." for priest and server, but the
+/// Order of Mass's keeps the Latin's own S. and M. (sacerdos, ministri),
+/// so the same line read "P." in the Latin and "S." beneath it. Where the
+/// two sides open a line on one letter, or the English has an "M.", its
+/// letters are the Latin's and are rewritten with them.
+func missalEnglish(_ english: String, beside latin: String) -> [String] {
+    let raw: (String) -> [String] = { text in
+        text.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+    let englishLines = raw(english)
+    let latinLines = raw(latin)
+    let paired = englishLines.count == latinLines.count
+    let latinLetters = englishLines.contains { $0.hasPrefix("M. ") }
+
+    return englishLines.enumerated().map { index, line in
+        let sameLetter = paired && line.hasPrefix("S. ") && latinLines[index].hasPrefix("S. ")
+        return missalNormalized(line, latin: latinLetters || sameLetter)
+    }
+}
+
 /// The word an antiphon opens on, in the app's language ("Antífona:")
 let antiphonMark = String(
     localized: "Antiphon:",
     comment: "The Mass and the Hours of Prayer: the word opening an antiphon's line, where the source prints \"Ant.\""
 )
 
+/// The Latin source marks the dialogue "S." (sacerdos) and "M." (ministri),
+/// which no newcomer can read, and an antiphon "Ant.": the priest's lines
+/// open "P.", the server's and people's "S.", and an antiphon says the
+/// word. The propers' English already reads "P." and "S." for priest and
+/// people, so `latin` is false for it: "S. And with thy spirit." stays
+/// the people's (`missalEnglish` decides). Only at the head of a line,
+/// where the marks stand, and only on a line that ends as a sentence
+/// does: a saint named "S. Joánnis Baptístæ" at the head of a line is
+/// left as it is.
 func missalSpeakerMarked(_ line: String, latin: Bool) -> String {
     if line.hasPrefix("Ant. ") { return antiphonMark + " " + line.dropFirst(5) }
     guard latin, let last = line.last, ".!?:,".contains(last) else { return line }
@@ -319,50 +501,96 @@ private struct MissalLinePair {
     let primary: String
     let secondary: String
 
-    /// Both sides carry the citation — set it once, in red. A citation
-    /// on one side only falls through as an ordinary pair rather than
-    /// silently dropping the other side's text.
-    var reference: String? {
-        guard let primaryReference = missalReference(in: primary),
-              missalReference(in: secondary) != nil else { return nil }
-        return primaryReference
+    /// Both sides carry the citation — set it once, as the English has
+    /// it. A citation on one side only falls through as an ordinary pair
+    /// rather than silently dropping the other side's text.
+    let reference: String?
+}
+
+private func missalLinePairs(_ primary: [String], _ secondary: [String], primaryIsLatin: Bool) -> [MissalLinePair] {
+    zip(primary, secondary).map { first, second in
+        let references = (missalReference(in: first), missalReference(in: second))
+        let shared = references.0 != nil && references.1 != nil
+            ? (primaryIsLatin ? references.1 : references.0)
+            : nil
+        return MissalLinePair(primary: first, secondary: second, reference: shared)
     }
 }
 
-private func missalCanPair(_ primary: String, _ secondary: String) -> Bool {
-    let primaryLines = missalLines(of: primary)
-    return !primaryLines.isEmpty && primaryLines.count == missalLines(of: secondary).count
-}
-
-private func missalLinePairs(_ primary: String, _ secondary: String, primaryIsLatin: Bool) -> [MissalLinePair] {
-    zip(missalLines(of: primary, latin: primaryIsLatin), missalLines(of: secondary, latin: !primaryIsLatin))
-        .map { MissalLinePair(primary: $0, secondary: $1) }
-}
-
-/// The line carrying the illuminated initial: the first text line
-/// after a citation when there is one, the first text line otherwise.
-private func missalDropCapIndex(in pairs: [MissalLinePair]) -> Int? {
+/// Where the illuminated initial goes: the first text line after a
+/// citation when there is one, the first text line otherwise. None on a
+/// line that opens on a mark: a gilded ℣ is a misprint.
+private func missalDropCapIndex(in lines: [String]) -> Int? {
     var firstLine: Int?
-    var seenReference = false
-    for (index, pair) in pairs.enumerated() {
-        if pair.reference != nil {
-            seenReference = true
+    for (index, line) in lines.enumerated() {
+        if missalReference(in: line) != nil {
+            firstLine = nil
+            if let next = lines[(index + 1)...].firstIndex(where: { missalReference(in: $0) == nil }) {
+                firstLine = next
+            }
+            break
+        }
+        if firstLine == nil { firstLine = index }
+    }
+    guard let firstLine, MissalText.split(lines[firstLine]) == nil else { return nil }
+    return firstLine
+}
+
+// MARK: - Verse Numbers
+
+/// A psalm's verse numbers, once each in a narrow margin, and the text
+/// beside them on one edge. The numbers once stood inside the lines,
+/// chapter and all, on every half verse and in both languages.
+private struct VerseMargin {
+    let verses: [String?]
+    private let first: Int?
+
+    init(_ verses: [String?], lines: Int) {
+        self.verses = verses.count == lines ? verses : []
+        first = self.verses.firstIndex { $0 != nil }
+    }
+
+    var isEmpty: Bool { first == nil }
+
+    /// From the first verse on, so what follows a psalm keeps its edge
+    func insets(_ index: Int) -> Bool { first.map { index >= $0 } ?? false }
+
+    func number(_ index: Int) -> String? {
+        guard verses.indices.contains(index), let verse = verses[index] else { return nil }
+        let before = verses[..<index].last { $0 != nil } ?? nil
+        return verse == before ? nil : verse
+    }
+}
+
+private extension View {
+
+    @ViewBuilder
+    func verse(_ margin: VerseMargin, _ index: Int, size: CGFloat) -> some View {
+        if margin.insets(index) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(margin.number(index) ?? "")
+                    .font(AppFonts.bodyFont(12))
+                    .foregroundColor(AppColors.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(width: 24, alignment: .leading)
+                    .accessibilityHidden(true)
+                self
+            }
         } else {
-            if firstLine == nil { firstLine = index }
-            if seenReference { return index }
+            self
         }
     }
-    return firstLine
 }
 
 // MARK: - MissalPassageText
 
-/// One passage of missal text. A line wholly wrapped in asterisks is a
-/// scripture reference ("*Ps 138:17*") and is set as small engraved
-/// caps in dim gold, the way a hand missal prints its citations; runs
-/// of ordinary lines share one Text so wrapped verses keep the reading
-/// rhythm, with the ℣ ℟ ✠ marks picked out in rubric red. (The sources'
-/// ☩ is normalized to ✠ by `missalLines` before anything is drawn.)
+/// One passage in one language. A line wholly wrapped in asterisks is a
+/// scripture reference ("*Ps 138:17*") and is set as a quiet caption;
+/// runs of ordinary lines share one Text so wrapped verses keep the
+/// reading rhythm, except in a psalm, whose verses stand one by one
+/// beside their numbers. (The sources' ☩ is normalized to ✠ by
+/// `missalLines` before anything is drawn.)
 struct MissalPassageText: View {
 
     enum Role {
@@ -370,12 +598,11 @@ struct MissalPassageText: View {
         case secondary
     }
 
-    let text: String
+    let lines: [String]
     let size: CGFloat
     var role: Role = .primary
 
-    /// Whether the text is the Latin, whose speaker marks are rewritten;
-    /// the English keeps its own.
+    /// Whether the text is the Latin
     var isLatin: Bool = true
 
     /// Sets an illuminated initial on the passage's opening — the run
@@ -383,28 +610,36 @@ struct MissalPassageText: View {
     /// Epistle's initial lands on "Brethren", not on the announcement.
     var showsDropCap: Bool = false
 
-    private enum Fragment: Hashable {
+    /// Each line's verse number, for a psalm
+    var verses: [String?] = []
+
+    private enum Fragment {
         case reference(String)
-        case lines(String)
+        case lines([String], from: Int)
     }
 
-    private func makeFragments() -> [Fragment] {
+    private func makeFragments(oneByOne: Bool, capIndex: Int?) -> [Fragment] {
         var result: [Fragment] = []
         var run: [String] = []
+        var start = 0
 
         func closeRun() {
             if !run.isEmpty {
-                result.append(.lines(run.joined(separator: "\n")))
+                result.append(.lines(run, from: start))
                 run = []
             }
         }
 
-        for line in missalLines(of: text, latin: isLatin) {
+        for (index, line) in lines.enumerated() {
             if let reference = missalReference(in: line) {
                 closeRun()
                 result.append(.reference(reference))
             } else {
+                if run.isEmpty { start = index }
                 run.append(line)
+                // The line with the initial stands on its own, so the
+                // marks in the lines after it are still drawn in red
+                if oneByOne || index == capIndex { closeRun() }
             }
         }
         closeRun()
@@ -412,54 +647,51 @@ struct MissalPassageText: View {
     }
 
     var body: some View {
-        // Built once per pass: `fragments` was a computed property read
-        // both here and by the drop-cap search, so every passage was cut
-        // into lines and normalized twice over.
-        let fragments = makeFragments()
-        let capIndex = dropCapIndex(in: fragments)
+        // Built once per pass, not once per reader of them
+        let margin = VerseMargin(verses, lines: lines.count)
+        let capIndex = showsDropCap && role == .primary ? missalDropCapIndex(in: lines) : nil
+        let fragments = makeFragments(oneByOne: !margin.isEmpty, capIndex: capIndex)
 
-        return VStack(alignment: .leading, spacing: (size * 0.4).rounded()) {
-            ForEach(Array(fragments.enumerated()), id: \.offset) { index, fragment in
+        return VStack(alignment: .leading, spacing: margin.isEmpty
+            ? (size * 0.4).rounded()
+            : ReadingTypography.verseSpacing(for: size) * 0.6) {
+            ForEach(Array(fragments.enumerated()), id: \.offset) { _, fragment in
                 switch fragment {
                 case .reference(let reference):
-                    MissalReferenceText(reference: reference, size: bodySize)
+                    MissalReferenceText(reference: reference, size: size)
 
-                case .lines(let lines):
-                    if index == capIndex {
-                        DropCapText(text: lines, bodySize: bodySize, textColor: color, marksRubrics: true)
+                case .lines(let run, let start):
+                    if start == capIndex {
+                        DropCapText(text: run.joined(separator: "\n"), bodySize: bodySize, textColor: color, marksRubrics: true)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Rubric.line(lines, noteSize: max(11, bodySize - 3))
+                        Text(attributed(run))
                             .font(font)
                             .foregroundColor(color)
                             .lineSpacing(ReadingTypography.lineSpacing(for: bodySize))
                             .fixedSize(horizontal: false, vertical: true)
-                            .spokenRubrics(lines)
+                            .spokenRubrics(run.joined(separator: "\n"))
+                            .verse(margin, start, size: size)
                     }
                 }
             }
         }
     }
 
-    /// The fragment carrying the illuminated initial: the first run
-    /// after a citation when there is one, the first run otherwise.
-    /// Translations never carry one — the initial belongs to the text
-    /// being prayed.
-    private func dropCapIndex(in fragments: [Fragment]) -> Int? {
-        guard showsDropCap, role == .primary else { return nil }
-
-        var firstRun: Int?
-        var seenReference = false
-        for (index, fragment) in fragments.enumerated() {
-            switch fragment {
-            case .reference:
-                seenReference = true
-            case .lines:
-                if firstRun == nil { firstRun = index }
-                if seenReference { return index }
-            }
+    /// The text being prayed keeps its marks. A translation that does not
+    /// pair with it line for line keeps who speaks, which the lines above
+    /// cannot say for it, and nothing else.
+    private func attributed(_ run: [String]) -> AttributedString {
+        var result = AttributedString()
+        for (index, line) in run.enumerated() {
+            if index > 0 { result += AttributedString("\n") }
+            result += MissalText.marked(
+                role == .primary ? line : MissalText.unmarked(line, dropsOpening: false),
+                noteSize: max(11, bodySize - 3),
+                bodySize: bodySize
+            )
         }
-        return firstRun
+        return result
     }
 
     private var bodySize: CGFloat {
@@ -477,145 +709,104 @@ struct MissalPassageText: View {
     }
 }
 
-// MARK: - MissalPairedPassageText
+// MARK: - MissalPairedText
 
-/// A bilingual passage whose languages align line for line — each line
-/// set with its translation directly beneath it, the way PrayerText
-/// renders the app's prayers. Missale Meum keeps both languages in
-/// Divinum Officium's line structure, so nearly every passage pairs;
-/// the caller falls back to stacked passages when one doesn't.
-struct MissalPairedPassageText: View {
+/// A bilingual passage whose languages align line for line: each line
+/// with its translation directly beneath it, the way PrayerText renders
+/// the app's prayers, or in facing columns with corresponding lines on
+/// the same row, the page of a printed hand missal. Columns are set one
+/// step smaller: half a page is a narrow line. Missale Meum and Divinum
+/// Officium keep both languages in one line structure, so nearly every
+/// passage pairs.
+private struct MissalPairedText: View {
 
-    let primary: String
-    let secondary: String
+    let pairs: [MissalLinePair]
     let size: CGFloat
-    /// Which side is the Latin, whose speaker marks are rewritten.
-    var primaryIsLatin: Bool = true
-    var showsDropCap: Bool = false
+    let columns: Bool
+    let primaryIsLatin: Bool
+    let showsDropCap: Bool
+    let verses: [String?]
+
+    private var columnSize: CGFloat { columns ? max(13, size - 2) : size }
 
     var body: some View {
-        // Cut once per pass: `pairs` was a computed property read both
-        // here and by the drop-cap search, so every passage was split
-        // and normalized twice over.
-        let pairs = missalLinePairs(primary, secondary, primaryIsLatin: primaryIsLatin)
-        let dropCapIndex = showsDropCap ? missalDropCapIndex(in: pairs) : nil
+        // Half a page is too narrow a measure for a floated initial
+        let capIndex = showsDropCap && !columns ? missalDropCapIndex(in: pairs.map(\.primary)) : nil
+        let margin = VerseMargin(verses, lines: pairs.count)
 
-        return VStack(
-            alignment: .leading,
-            spacing: ReadingTypography.verseSpacing(for: size)
-        ) {
-            ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
-                if let reference = pair.reference {
-                    MissalReferenceText(reference: reference, size: size)
-                } else {
-                    linePair(pair, showsDropCap: index == dropCapIndex)
+        if columns {
+            Grid(
+                alignment: .topLeading,
+                horizontalSpacing: 18,
+                verticalSpacing: ReadingTypography.verseSpacing(for: columnSize)
+            ) {
+                ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
+                    if let reference = pair.reference {
+                        // A lone view in a Grid spans both columns
+                        MissalReferenceText(reference: reference, size: size)
+                    } else {
+                        GridRow {
+                            primary(pair, dropCap: false)
+                                .verse(margin, index, size: columnSize)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            secondary(pair)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
             }
-        }
-    }
-
-    private func linePair(_ pair: MissalLinePair, showsDropCap: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if showsDropCap {
-                DropCapText(
-                    text: pair.primary,
-                    bodySize: size,
-                    textColor: AppColors.cream.opacity(0.92),
-                    marksRubrics: true
-                )
-                .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Rubric.line(pair.primary, noteSize: max(11, size - 3))
-                    .font(AppFonts.readingFont(size))
-                    .foregroundColor(AppColors.cream.opacity(0.92))
-                    .lineSpacing((size * 0.3).rounded())
-                    .fixedSize(horizontal: false, vertical: true)
-                    .spokenRubrics(pair.primary)
-            }
-
-            // The translation steps in from the margin — set under its
-            // line the way the handoff recommends, so the eye keeps the
-            // Latin as the text and the English as its shadow.
-            Rubric.line(pair.secondary, noteSize: max(11, size - 4))
-                .font(AppFonts.readingItalicFont(max(12, size - 2)))
-                .foregroundColor(AppColors.accentSoft)
-                .lineSpacing((size * 0.25).rounded())
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, 20)
-                .spokenRubrics(pair.secondary)
-        }
-    }
-}
-
-// MARK: - MissalColumnPassageText
-
-/// A bilingual passage in facing columns, corresponding lines on the
-/// same row — the page of a printed hand missal. Set one step smaller
-/// than the single-column measure: half a page is a narrow line.
-struct MissalColumnPassageText: View {
-
-    let primary: String
-    let secondary: String
-    let size: CGFloat
-    /// Which side is the Latin, whose speaker marks are rewritten.
-    var primaryIsLatin: Bool = true
-    var showsDropCap: Bool = false
-
-    private var columnSize: CGFloat { max(13, size - 2) }
-
-    var body: some View {
-        let pairs = missalLinePairs(primary, secondary, primaryIsLatin: primaryIsLatin)
-        let dropCapIndex = showsDropCap ? missalDropCapIndex(in: pairs) : nil
-
-        return Grid(
-            alignment: .topLeading,
-            horizontalSpacing: 18,
-            verticalSpacing: ReadingTypography.verseSpacing(for: columnSize)
-        ) {
-            ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
-                if let reference = pair.reference {
-                    // A lone view in a Grid spans both columns
-                    MissalReferenceText(reference: reference, size: columnSize)
-                } else {
-                    GridRow {
-                        primaryCell(pair.primary, showsDropCap: index == dropCapIndex)
-                        secondaryCell(pair.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: ReadingTypography.verseSpacing(for: size)) {
+                ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
+                    if let reference = pair.reference {
+                        MissalReferenceText(reference: reference, size: size)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            primary(pair, dropCap: index == capIndex)
+                            secondary(pair)
+                        }
+                        .verse(margin, index, size: size)
                     }
                 }
             }
         }
     }
 
-    private func primaryCell(_ text: String, showsDropCap: Bool) -> some View {
-        Group {
-            if showsDropCap {
-                DropCapText(
-                    text: text,
-                    bodySize: columnSize,
-                    textColor: AppColors.cream.opacity(0.92),
-                    marksRubrics: true
-                )
-            } else {
-                Rubric.line(text, noteSize: max(11, columnSize - 3))
-                    .font(AppFonts.readingFont(columnSize))
-                    .foregroundColor(AppColors.cream.opacity(0.92))
-                    .lineSpacing((columnSize * 0.35).rounded())
-                    .spokenRubrics(text)
-            }
+    @ViewBuilder
+    private func primary(_ pair: MissalLinePair, dropCap: Bool) -> some View {
+        if dropCap {
+            DropCapText(
+                text: pair.primary,
+                bodySize: columnSize,
+                textColor: AppColors.cream.opacity(0.92),
+                marksRubrics: true
+            )
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(MissalText.marked(plain(pair.primary), noteSize: max(11, columnSize - 3), bodySize: columnSize))
+                .font(AppFonts.readingFont(columnSize))
+                .foregroundColor(AppColors.cream.opacity(0.92))
+                .lineSpacing((columnSize * 0.3).rounded())
+                .fixedSize(horizontal: false, vertical: true)
+                .spokenRubrics(pair.primary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func secondaryCell(_ text: String) -> some View {
-        Rubric.line(text, noteSize: max(11, columnSize - 3))
-            .font(AppFonts.readingItalicFont(columnSize))
+    private func secondary(_ pair: MissalLinePair) -> some View {
+        // Bare of marks only where the line above carries them
+        let line = MissalText.unmarked(plain(pair.secondary), dropsOpening: MissalText.split(pair.primary) != nil)
+        let secondarySize = max(12, size - 2)
+
+        return Text(MissalText.marked(line, noteSize: max(11, secondarySize - 3), bodySize: secondarySize))
+            .font(AppFonts.readingItalicFont(secondarySize))
             .foregroundColor(AppColors.accentSoft)
-            .lineSpacing((columnSize * 0.3).rounded())
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .lineSpacing((secondarySize * 0.25).rounded())
             .fixedSize(horizontal: false, vertical: true)
-            .spokenRubrics(text)
+            .spokenRubrics(line)
     }
+
+    /// A citation only one side carries, out of its asterisks
+    private func plain(_ line: String) -> String { missalReference(in: line) ?? line }
 }
 
 // MARK: - MissalLayoutChoiceSheet

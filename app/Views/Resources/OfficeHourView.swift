@@ -6,32 +6,21 @@
 //  sleep — under the missal's own reader.
 //
 //  The hour is named in the bar and nowhere else on the screen. Beneath
-//  it the day is stated once, in two lines: the date with the day's
-//  class, and the feast. An earlier draft repeated the hour as a 28pt
-//  heading under a bar already reading TERCE, carried the full Latin
-//  day-title, set a TERTIA · III. CLASSIS row, and hung a ‹ TODAY ›
-//  stepper below all of it — four ways of saying what the bar and one
-//  line already say. The chrome above the text is now two lines and a
-//  rail, and the reading begins about a third of the way up the screen
-//  instead of halfway down.
+//  it the day is stated once: its feast, and the date, which is kept
+//  because the reader can be opened on another day from the landing's
+//  calendar. It is a statement, not a control: the day is chosen on the
+//  landing.
 //
-//  The date is kept here, unlike the landing, because the reader can be
-//  opened on another day from the landing's calendar and has no other
-//  way of saying which day's office you are in. It is a statement, not
-//  a control: the day is chosen on the landing.
-//
-//  Matins runs to nine psalms and nine lessons. Without a rail and an
-//  index it is a thumb's length of scrolling to find the Te Deum, which
-//  is the whole reason the missal grew this chrome.
+//  Matins runs to nine psalms and nine lessons. Each has its own name in
+//  the rail and the list, which is the whole reason the missal grew this
+//  chrome.
 //
 //  The hour's own painting (`PrayerBookPainting.office`) hangs under
 //  the chrome, run up under the status bar and dissolving into the day's
-//  two lines, and is taken away with the plate as the page scrolls, point
-//  for point. The text options and the hour's index stand behind one
-//  "..." at the top right, as the other players keep theirs; they were
-//  two more round buttons beside the title (the "hours page polish", Oct
-//  2026, which also cut the colophon's ornament and its paragraph of
-//  provenance to one short credit).
+//  lines, and is taken away with the plate as the page scrolls, point
+//  for point. The list and the text options stand as the same two round
+//  buttons as the Mass's (the Mass and Hours polish, Dec 2026; for a
+//  while they hid behind a "...").
 //
 //  The header is the screen's own chrome — back button included — so
 //  this page hides the system bar, and every branch it can draw carries
@@ -85,8 +74,8 @@ struct OfficeHourView: View {
     /// Natural height of the day plate — the part that collapses
     @State private var plateHeight: CGFloat = 60
 
-    /// Measured height of the rail-and-progress block under the plate
-    @State private var railBlockHeight: CGFloat = 70
+    /// Measured height of the rail under the plate
+    @State private var railBlockHeight: CGFloat = 48
 
     /// A section id waiting to be scrolled to
     @State private var pendingJump: String?
@@ -121,7 +110,7 @@ struct OfficeHourView: View {
     private static let chromeHeight: CGFloat = 44
 
     /// The room the plate keeps for the painting above the day's lines
-    private static let paintingRoom: CGFloat = 140
+    private static let paintingRoom: CGFloat = 104
 
     // MARK: - Derived
 
@@ -137,19 +126,9 @@ struct OfficeHourView: View {
     /// A load is owed whenever the day or the hour changes
     private var reloadKey: String { "\(viewModel.dayString)|\(hour.rawValue)" }
 
-    /// The index sheet stands as tall as its own ledger: Prime keeps six
-    /// sections and Matins fifteen, and a fixed detent leaves the short
-    /// hours mostly empty sheet. A row is two lines (the Latin name over
-    /// the English) at 64; the sheet's header, the list's foot and the
-    /// home indicator's inset take the rest.
-    private var indexSheetHeight: CGFloat {
-        let rows = CGFloat(readerSections.named.count)
-        return min(660, max(320, rows * 64 + 170))
-    }
-
     /// The day's place in the calendar — the hour's own copy once it has
     /// landed, the ledger's until then, so the plate is complete before
-    /// the text arrives. Read for the day's class only.
+    /// the text arrives.
     private var celebration: OfficeCelebration? {
         office?.celebration ?? viewModel.day?.celebration
     }
@@ -161,11 +140,6 @@ struct OfficeHourView: View {
     private var feastTitle: String? {
         OfficeViewModel.feastTitle(missal: viewModel.missalDay?.info.title, breviary: celebration?.title,
                                    rank: celebration?.rank, spanish: SpanishContent.isActive)
-    }
-
-    /// What the rank line reads its words from (see `OfficeViewModel.rankTitle`)
-    private var rankTitle: String? {
-        viewModel.missalDay?.info.title ?? celebration?.title
     }
 
     /// The design system's --ease-out — cubic-bezier(0, 0, 0.58, 1).
@@ -200,14 +174,16 @@ struct OfficeHourView: View {
                     .presentationCornerRadius(22)
 
             case .index:
-                OfficeIndexSheet(
-                    hour: hour,
-                    sections: readerSections,
-                    activeIndex: scroll.activeIndex
+                ReaderIndexSheet(
+                    title: hour.plainName,
+                    items: readerSections.named.map {
+                        ReaderIndexItem(id: $0.id, name: $0.railName, latin: $0.secondaryLatin)
+                    },
+                    activeID: readerSections.namedSection(containing: scroll.activeIndex)?.id
                 ) { target in
                     pendingJump = target
                 }
-                .presentationDetents([.height(indexSheetHeight)])
+                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.named.count))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -324,7 +300,7 @@ struct OfficeHourView: View {
         // itself. In one stack with the page's colour, which runs up under
         // the status bar, it was laid from the glass's top instead.
         .background(alignment: .top) {
-            OfficeHourPainting(
+            ReaderHeaderPainting(
                 painting: .office(hour),
                 offset: scroll,
                 height: Self.chromeHeight + plateHeight,
@@ -344,7 +320,14 @@ struct OfficeHourView: View {
 
             Spacer(minLength: 0)
 
-            moreMenu
+            PrayerHeaderButton(icon: "ph-list", size: 17, label: String(localized: "Parts of this prayer", comment: "VoiceOver: the header button on an hour of prayer that lists its parts")) {
+                sheet = .index
+            }
+            .disabled(readerSections.named.isEmpty)
+
+            PrayerHeaderButton(icon: "ph-text-aa", size: 18, label: String(localized: "Text options", comment: "VoiceOver: the Mass's header button (Aa) that opens its text options")) {
+                sheet = .reading
+            }
         }
         .padding(.horizontal, 12)
         .frame(height: Self.chromeHeight)
@@ -353,48 +336,18 @@ struct OfficeHourView: View {
         .overlay { hourTitle }
     }
 
-    /// The hour's index and the text options, behind one "..." — styled
-    /// as the Back beside it, a glyph on a dark disc over the painting
-    private var moreMenu: some View {
-        Menu {
-            Button {
-                sheet = .index
-            } label: {
-                Label("Parts of This Prayer", systemImage: "list.bullet")
-            }
-            .disabled(readerSections.named.isEmpty)
-
-            Button {
-                sheet = .reading
-            } label: {
-                Label("Language and Text Size", systemImage: "textformat.size")
-            }
-        } label: {
-            AppIcon("ph-dots-three", size: 18)
-                .foregroundColor(.white)
-                .padding(13)
-                .background(Color.black.opacity(0.3))
-                .clipShape(Circle())
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Circle())
-        }
-        .accessibilityLabel("More options")
-    }
-
     /// The hour, named here and nowhere else on the screen. It no longer
     /// crossfades with anything: the plate beneath states the day, the
     /// bar states the hour, and neither has to take turns.
     private var hourTitle: some View {
         Text(hour.plainName.uppercased())
-            .font(AppFonts.labelFont(12.5))
-            .tracking(2.5)
+            .font(AppFonts.labelFont(12))
+            .tracking(2.2)
             .foregroundColor(AppColors.cream)
             .shadow(color: AppColors.background.opacity(0.9), radius: 6)
             .lineLimit(1)
-            // "EARLY MORNING PRAYER" is the longest, and comes down a
-            // little to fit between the buttons rather than be cut
             .minimumScaleFactor(0.7)
-            .frame(maxWidth: 210)
+            .frame(maxWidth: 170)
             .accessibilityLabel(hour.plainName)
             .allowsHitTesting(false)
             .accessibilityAddTraits(.isHeader)
@@ -410,30 +363,27 @@ struct OfficeHourView: View {
         }
     }
 
-    /// The day, in two lines, under the painting's room. Never has to
-    /// wait for the text: the date is known before a line is fetched, and
-    /// the day's class and feast come from the ledger's own copy until the
+    /// The day, its feast and its date, under the painting's room. Never
+    /// has to wait for the text: the date is known before a line is
+    /// fetched, and the feast comes from the ledger's own copy until the
     /// hour lands with its.
     private var plateContent: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 6) {
             Color.clear
                 .frame(height: Self.paintingRoom)
                 .accessibilityHidden(true)
 
-            Text(dayLine)
-                .font(AppFonts.labelFont(9.5))
-                .tracking(2.4)
-                .foregroundColor(AppColors.gold)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
             if let feastTitle {
                 Text(feastTitle)
-                    .font(AppFonts.italicFont(14.5))
-                    .foregroundColor(AppColors.cream.opacity(0.85))
+                    .font(AppFonts.titleFont(25))
+                    .foregroundColor(AppColors.cream)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            Text(LiturgicalCalendarFormat.fullDay.string(from: viewModel.date))
+                .font(AppFonts.bodyFont(14))
+                .foregroundColor(AppColors.cream.opacity(0.88))
         }
         // Lifted off the painting's dissolve beneath them
         .shadow(color: AppColors.background.opacity(0.9), radius: 6)
@@ -443,31 +393,15 @@ struct OfficeHourView: View {
         .animation(anim(0.3), value: feastTitle ?? "")
     }
 
-    /// "THURSDAY, 27 AUGUST  ·  LESSER FEAST" — the day's rank in the
-    /// Missal's plain words, mapped from the engine's Latin rather than
-    /// printed as it arrived. A feria reads "WEEKDAY".
-    private var dayLine: String {
-        let date = Self.plateDateFormatter.string(from: viewModel.date)
-        guard let rank = OfficeRank(celebration?.rank).plainLabel(title: rankTitle) else {
-            return date.uppercased()
-        }
-        return "\(date)  ·  \(rank)".uppercased()
-    }
-
-    // MARK: - Rail and Progress
+    // MARK: - Rail
 
     private var railBlock: some View {
         VStack(spacing: 0) {
             if !railSections.isEmpty {
                 sectionRail
-                    .padding(.top, 16)
-
-                progressLine
-                    .padding(.top, 10)
-                    .padding(.horizontal, 20)
             }
         }
-        .padding(.bottom, 12)
+        .padding(.top, 4)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.height
         } action: { height in
@@ -481,25 +415,18 @@ struct OfficeHourView: View {
         readerSections.named
     }
 
-    /// The rail lights its item by the same rule the ☰ ledger lights a
-    /// row with — `namedSection(containing:)` holds it for both. The
-    /// last name runs out under the page's own colour, so the rail reads
-    /// as scrollable without a scrollbar.
+    /// The rail lights its item by the same rule the list lights a row
+    /// with: `namedSection(containing:)` holds it for both.
     private var sectionRail: some View {
         let sections = readerSections
 
         return ReaderRail(
             items: railSections.map { ReaderRailItem(id: $0.index, name: $0.railName) },
             offset: scroll,
-            litItem: { sections.namedSection(containing: $0)?.index },
-            fadesTrailing: true
+            litItem: { sections.namedSection(containing: $0)?.index }
         ) { item in
             pendingJump = sections.first { $0.index == item.id }?.id
         }
-    }
-
-    private var progressLine: some View {
-        ReaderProgressLine(offset: scroll, count: readerSections.count)
     }
 
     // MARK: - Content
@@ -509,11 +436,9 @@ struct OfficeHourView: View {
         // instead of guessing the height of sections not yet built and
         // correcting itself as it arrives.
         VStack(alignment: .leading, spacing: 0) {
-            // The plate's share of the resting header. The first
-            // section's own top padding supplies the jump gap, so this
-            // spacer gives that much back.
+            // The plate's share of the resting header
             Color.clear
-                .frame(height: max(0, plateHeight - Self.jumpGap))
+                .frame(height: plateHeight)
                 .id(Self.topAnchorID)
 
             if isLoading {
@@ -564,55 +489,46 @@ struct OfficeHourView: View {
 
     // MARK: - Colophon
 
-    /// The scribe's close — "here ends Lauds" — and then the way on, to
-    /// the hour before or after this one. Not "Benedicamus Domino": the
-    /// hour's own Conclusio prints those words three lines above, and a
-    /// colophon repeating them reads as a stutter rather than a close.
+    /// The way on, to the hour before or after this one, and whose texts
+    /// these are. The hour's own Closing says that it has ended.
     private var colophon: some View {
         VStack(spacing: 14) {
-            Text(hour.explicit)
-                .font(AppFonts.labelFont(10))
-                .tracking(3)
-                .foregroundColor(AppColors.gold.opacity(0.5))
-
             HStack {
                 if let previous = hour.previous {
-                    QuietGoldButton(
-                        title: previous.plainName,
-                        leadingIcon: "ph-caret-left",
-                        leadingIconSize: 9,
-                        size: 10,
-                        color: AppColors.gold,
-                        horizontalPadding: 0
-                    ) {
-                        hour = previous
-                    }
+                    hourStep(previous, icon: "ph-caret-left", leads: true)
                 }
 
                 Spacer()
 
                 if let next = hour.next {
-                    QuietGoldButton(
-                        title: next.plainName,
-                        trailingIcon: "ph-caret-right",
-                        size: 10,
-                        color: AppColors.gold,
-                        horizontalPadding: 0
-                    ) {
-                        hour = next
-                    }
+                    hourStep(next, icon: "ph-caret-right", leads: false)
                 }
             }
-            .padding(.top, 6)
 
             Text(OfficeCredit.line)
-                .font(AppFonts.bodyFont(11))
-                .foregroundColor(AppColors.textSecondary.opacity(0.8))
+                .font(AppFonts.bodyFont(12))
+                .foregroundColor(AppColors.textSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.top, 10)
         }
-        .padding(.top, 8)
+        .padding(.top, 4)
         .frame(maxWidth: .infinity)
+    }
+
+    private func hourStep(_ step: CanonicalHour, icon: String, leads: Bool) -> some View {
+        Button {
+            hour = step
+        } label: {
+            HStack(spacing: 8) {
+                if leads { AppIcon(icon, size: 11) }
+                Text(step.plainName)
+                    .font(AppFonts.bodyFont(17))
+                if !leads { AppIcon(icon, size: 11) }
+            }
+            .foregroundColor(AppColors.gold)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
     }
 
     // MARK: - States
@@ -669,86 +585,6 @@ struct OfficeHourView: View {
         isLoading = false
     }
 
-    // MARK: - Helpers
-
-    /// "Thursday, 27 August"
-    private static let plateDateFormatter: DateFormatter = {
-        DateFormatter.designed(english: "EEEE, d MMMM", template: "EEEEdMMMM")
-    }()
-}
-
-// MARK: - The Hour's Painting
-
-/// The hour's painting under the reader's chrome: run up past the status
-/// bar, dissolving into the day's two lines, and taken away with the
-/// plate as the page scrolls — risen point for point and faded as the
-/// plate fades. Reads the scroll offset itself, so a scroll frame redraws
-/// the painting and not the page.
-private struct OfficeHourPainting: View {
-    let painting: PrayerBookPainting
-    let offset: ReaderScrollOffset
-
-    /// The chrome and the plate together, under which it hangs
-    let height: CGFloat
-
-    /// The plate's natural height, the whole of the collapse
-    let plateHeight: CGFloat
-
-    /// How far above the header it runs, to reach the top of the glass
-    /// past any status bar
-    private static let overreach: CGFloat = 80
-
-    var body: some View {
-        let risen: CGFloat = min(max(offset.pastTop, 0), plateHeight)
-        let progress: Double = plateHeight > 0 ? Double(risen / plateHeight) : 0
-
-        Color.clear
-            .frame(height: height)
-            .overlay(alignment: .bottom) {
-                ZStack(alignment: .top) {
-                    CachedAssetImage(painting.resolvedAsset, focal: painting.focal)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipped()
-                        .mask(
-                            LinearGradient(
-                                stops: [
-                                    .init(color: .black, location: 0),
-                                    .init(color: .black, location: 0.55),
-                                    .init(color: .black.opacity(0.35), location: 0.82),
-                                    .init(color: .clear, location: 1)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-
-                    // A veil under the status bar and the hour's name, as
-                    // the order pages lay one under their bar: from the top
-                    // of the glass to just below the chrome, measured from
-                    // the painting's foot, since how far it runs above the
-                    // glass depends on the status bar
-                    VStack(spacing: 0) {
-                        LinearGradient(
-                            stops: [
-                                .init(color: AppColors.background.opacity(0.8), location: 0),
-                                .init(color: AppColors.background.opacity(0.6), location: 0.7),
-                                .init(color: AppColors.background.opacity(0), location: 1)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        Color.clear
-                            .frame(height: max(0, plateHeight - 24))
-                    }
-                }
-                .frame(height: height + Self.overreach)
-                .frame(maxWidth: .infinity)
-            }
-            .offset(y: -risen)
-            .opacity(1 - min(1, progress * 1.1))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
 }
 
 // MARK: - Preview

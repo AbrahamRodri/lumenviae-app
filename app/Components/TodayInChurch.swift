@@ -51,7 +51,7 @@ final class TodayInChurch {
     /// never name one feast in two languages.
     var title: String {
         let untitled = String(localized: "Today's Mass", comment: "The day's Mass, named before its feast is known")
-        guard spanish else { return proper?.info.title ?? untitled }
+        guard spanish else { return proper?.info.plainTitle ?? untitled }
         return OfficeViewModel.feastTitle(
             missal: proper?.info.title, breviary: office?.celebration?.title,
             rank: office?.celebration?.rank, spanish: true

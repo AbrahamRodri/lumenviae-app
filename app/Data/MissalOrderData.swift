@@ -54,6 +54,30 @@ struct MissalReaderSection: Identifiable {
     let isProper: Bool
     let posture: MissalPosture?
     let section: MissalSection
+
+    /// The name the page, the rail and the list of parts call it by
+    var name: String { englishName.isEmpty ? latinName : englishName }
+
+    /// The Latin for the list of parts. A commemoration's ("Commemoratio
+    /// Oratio") only says "also remembered" again, and is left out.
+    var indexLatin: String? {
+        latinName.isEmpty || latinName.hasPrefix("Commemoratio") ? nil : latinName
+    }
+}
+
+extension Array where Element == MissalReaderSection {
+
+    /// What the people do at each section, only where it changes from the
+    /// section before: STAND over eight parts in a row said it seven times
+    /// too many
+    var postureChanges: [MissalPosture?] {
+        var current: MissalPosture?
+        return map { section in
+            guard let posture = section.posture, posture != current else { return nil }
+            current = posture
+            return posture
+        }
+    }
 }
 
 // MARK: - MissalOrderData
@@ -98,7 +122,7 @@ enum MissalOrderData {
     private static let plainNames: [String: String] = [
         "introitus": String(localized: "Entrance Chant", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "oratio": String(localized: "Opening Prayer", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
-        "commemoratio oratio": String(localized: "Opening Prayer · Also Remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
+        "commemoratio oratio": String(localized: "Opening Prayer, also remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "lectio": String(localized: "First Reading", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "epistola": String(localized: "First Reading", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "graduale": String(localized: "Chant Between the Readings", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
@@ -107,11 +131,11 @@ enum MissalOrderData {
         "evangelium": String(localized: "Gospel", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "offertorium": String(localized: "Offertory Chant", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "secreta": String(localized: "Prayer over the Gifts", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
-        "commemoratio secreta": String(localized: "Prayer over the Gifts · Also Remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
+        "commemoratio secreta": String(localized: "Prayer over the Gifts, also remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "prefatio": String(localized: "Preface", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "communio": String(localized: "Communion Chant", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
         "postcommunio": String(localized: "Prayer after Communion", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it"),
-        "commemoratio postcommunio": String(localized: "Prayer after Communion · Also Remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it")
+        "commemoratio postcommunio": String(localized: "Prayer after Communion, also remembered", comment: "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it")
     ]
 
     /// A section's plain English name, or nil when the map does not
@@ -301,6 +325,34 @@ enum MissalOrderData {
         )
     ]
 
+    // MARK: - Commemorations
+
+    /// What a day also remembers, so its second prayers can say which day
+    /// they belong to: "Opening Prayer, of the weekday"
+    enum Commemorated { case weekday, sunday, feast }
+
+    static func commemorated(_ info: MissalInfo?) -> Commemorated {
+        guard let remembered = info?.commemorations, remembered.count == 1,
+              let title = remembered.first?.title else { return .feast }
+        if DayRank.isWeekday(title) { return .weekday }
+        return DayRank.isSunday(title) ? .sunday : .feast
+    }
+
+    private static func commemorationName(for section: MissalSection, _ kind: Commemorated) -> String? {
+        let prefix = "commemoratio "
+        let key = sectionKey(section)
+        guard key.hasPrefix(prefix),
+              let part = plainNames[String(key.dropFirst(prefix.count))] else { return nil }
+        switch kind {
+        case .weekday:
+            return String(localized: "\(part), of the weekday", comment: "The Mass: a second prayer said for the weekday a feast falls on; the prayer's name, like Opening Prayer, of the weekday")
+        case .sunday:
+            return String(localized: "\(part), of the Sunday", comment: "The Mass: a second prayer said for the Sunday a feast falls on; the prayer's name, like Opening Prayer, of the Sunday")
+        case .feast:
+            return nil
+        }
+    }
+
     // MARK: - Day Rules
 
     /// The Gloria falls away with the penitential colours — violet,
@@ -337,7 +389,7 @@ enum MissalOrderData {
         date: Date,
         highMass: Bool
     ) -> [MissalReaderSection] {
-        var builder = Builder(ordo: ordo, scope: scope, highMass: highMass)
+        var builder = Builder(ordo: ordo, scope: scope, highMass: highMass, commemorated: commemorated(info))
 
         let keys = propers.map { sectionKey($0) }
         let carried = Set(keys)
@@ -477,6 +529,7 @@ enum MissalOrderData {
         let ordo: [MissalSection]
         let scope: MissalScope
         let highMass: Bool
+        let commemorated: Commemorated
 
         var sections: [MissalReaderSection] = []
 
@@ -491,8 +544,8 @@ enum MissalOrderData {
             prefixedBy prefix: [[String]] = []
         ) {
             // Every section the day served belongs on the day's page,
-            // whatever tier it reads at. `isProper` decides the diamond
-            // stud and nothing else: the Preface is set at the
+            // whatever tier it reads at. `isProper` decides what VoiceOver
+            // calls the day's own and nothing else: the Preface is set at the
             // Ordinary's tier but is the day's own text, and treating
             // the flag as a visibility test dropped it from every
             // propers-only page — and from every page loaded before the
@@ -503,7 +556,8 @@ enum MissalOrderData {
             // The plain name first, from the bundled map; the API's own
             // English ("Introit", "Secret") only for a section the map
             // does not know, which an unusual day may bring
-            let english = MissalOrderData.plainName(for: section)
+            let english = MissalOrderData.commemorationName(for: section, commemorated)
+                ?? MissalOrderData.plainName(for: section)
                 ?? MissalOrderData.trimmed(section.label)
 
             var body = section.body

@@ -7,24 +7,29 @@
 //  the head, chevrons either side, the weeks below, and under them the
 //  day whichever finger is resting names.
 //
-//  The two books differ in exactly three places, and those are the
-//  three this takes from its caller: the mark a day carries (the
-//  missal's vestment colour, the office's class), what the day is
-//  called, and the honest line about what is saved for offline. Every
-//  other part — the stepping, the padding of the weeks, the press-to-
-//  name gesture, the numerals — is one calendar drawn twice, and was
-//  for a while literally two copies of the same four hundred lines.
+//  Both books call a day by the same plain name and mark it with the
+//  vestments it is kept in, so all this takes from its caller is where
+//  those come from and the line about what is saved for offline.
+//
+//  The head was once a small gold line between two round buttons over an
+//  ornament, and the breviary marked a day by its class in gold where the
+//  missal showed the vestments: two calendars of one year that did not
+//  look alike (the Mass and Hours polish, Dec 2026).
 //
 
 import SwiftUI
 
 // MARK: - LiturgicalMonthGrid
 
-struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
+struct LiturgicalMonthGrid<Offline: View>: View {
 
     /// The displayed month, owned by the sheet — stepping it is what
     /// tells the sheet to load and to put down any download in flight.
     @Binding var month: Date
+
+    /// The day the book lies open at: filled in the grid, and the day
+    /// named beneath it until a finger rests on another
+    let openDay: Date
 
     /// The calendar's own title for a day: a feast, a season line, or
     /// "Feria". Never blank — a day with no answer still gets one.
@@ -37,16 +42,16 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
     /// Called with the chosen date. The sheet dismisses itself.
     let onSelect: (Date) -> Void
 
-    /// The day's mark, drawn by the book that knows what it means.
-    @ViewBuilder let dayMark: (Date, _ isToday: Bool) -> DayMark
+    /// The vestments a day is kept in, once the calendar has come
+    let vestment: (Date) -> MissalVestment?
 
-    /// The offline line, with its own counts and its own SAVE.
+    /// The offline line, with its own counts and its own Save.
     @ViewBuilder let offline: () -> Offline
 
     @Environment(\.dismiss) private var dismiss
 
     /// The day being read out under the grid — the one under the finger
-    /// while a cell is pressed, today's the rest of the time.
+    /// while a cell is pressed, the open day the rest of the time.
     @State private var focused: Date?
 
     private let calendar = Calendar.current
@@ -56,11 +61,7 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             monthHeader
-
-            OrnamentDivider()
-                .frame(width: 118)
-                .padding(.top, 4)
-                .padding(.bottom, 16)
+                .padding(.bottom, 10)
 
             weekdayRow
                 .padding(.bottom, 8)
@@ -91,33 +92,38 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
 
     private var monthHeader: some View {
         HStack {
-            PrayerHeaderButton(icon: "ph-caret-left", size: 14, label: String(localized: "Previous month", comment: "VoiceOver: the liturgical calendar sheet's arrow to the month before (the Mass and the Hours of Prayer)")) {
-                step(by: -1)
-            }
+            stepButton(icon: "ph-caret-left", label: String(localized: "Previous month", comment: "VoiceOver: the liturgical calendar sheet's arrow to the month before (the Mass and the Hours of Prayer)"), by: -1)
 
             Spacer()
 
-            Text(monthTitle)
-                .font(AppFonts.headlineFont(12))
-                .tracking(3.5)
-                .foregroundColor(AppColors.gold)
+            Text(Self.monthTitle.string(from: month))
+                .font(AppFonts.headlineFont(18))
+                .foregroundColor(AppColors.cream)
                 .contentTransition(.opacity)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
-            PrayerHeaderButton(icon: "ph-caret-right", size: 14, label: String(localized: "Next month", comment: "VoiceOver: the liturgical calendar sheet's arrow to the month after (the Mass and the Hours of Prayer)")) {
-                step(by: 1)
-            }
+            stepButton(icon: "ph-caret-right", label: String(localized: "Next month", comment: "VoiceOver: the liturgical calendar sheet's arrow to the month after (the Mass and the Hours of Prayer)"), by: 1)
         }
     }
 
-    /// "AUGUST 2026" — the month in words and the year as it is read.
-    /// Roman numerals here were ornament a reader had to decode.
-    private var monthTitle: String {
-        let name = LiturgicalCalendarFormat.monthName.string(from: month).uppercased()
-        let year = calendar.component(.year, from: month)
-        return "\(name) \(year)"
+    private func stepButton(icon: String, label: String, by value: Int) -> some View {
+        Button {
+            step(by: value)
+        } label: {
+            AppIcon(icon, size: 15)
+                .foregroundColor(AppColors.gold)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityLabel(label)
     }
+
+    /// "December 2026": the month in words and the year as it is read.
+    /// Roman numerals here were ornament a reader had to decode.
+    private static var monthTitle: DateFormatter { LiturgicalCalendarFormat.monthAndYear }
 
     private func step(by value: Int) {
         guard let stepped = calendar.date(byAdding: .month, value: value, to: month) else { return }
@@ -137,8 +143,7 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
         HStack(spacing: 2) {
             ForEach(Array(weekdayLetters.enumerated()), id: \.offset) { _, letter in
                 Text(letter)
-                    .font(AppFonts.labelFont(9))
-                    .tracking(1)
+                    .font(AppFonts.bodyFont(13))
                     .foregroundColor(AppColors.textSecondary)
                     .frame(maxWidth: .infinity)
             }
@@ -159,7 +164,7 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
                 if let date {
                     dayCell(date)
                 } else {
-                    Color.clear.frame(height: 42)
+                    Color.clear.frame(height: 46)
                 }
             }
         }
@@ -167,6 +172,7 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
 
     private func dayCell(_ date: Date) -> some View {
         let isToday = calendar.isDateInToday(date)
+        let isOpen = calendar.isDate(date, inSameDayAs: openDay)
 
         return Button {
             onSelect(date)
@@ -174,23 +180,18 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
         } label: {
             VStack(spacing: 4) {
                 Text("\(calendar.component(.day, from: date))")
-                    .font(isToday ? AppFonts.semiboldBodyFont(14) : AppFonts.readingFont(14))
-                    .foregroundColor(isToday ? AppColors.gold : AppColors.cream)
+                    .font(isToday || isOpen ? AppFonts.semiboldBodyFont(16) : AppFonts.readingFont(16))
+                    .foregroundColor(isToday || isOpen ? AppColors.gold : AppColors.cream)
 
-                dayMark(date, isToday)
+                Circle()
+                    .fill(vestment(date)?.dot ?? .clear)
+                    .frame(width: 5, height: 5)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 42)
+            .frame(height: 46)
             .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(isToday ? AppColors.gold.opacity(0.09) : Color.clear)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        isToday ? AppColors.gold.opacity(0.55) : Color.clear,
-                        lineWidth: AppLine.hairline
-                    )
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isOpen ? AppColors.gold.opacity(0.14) : Color.clear)
             )
             .contentShape(Rectangle())
         }
@@ -206,37 +207,33 @@ struct LiturgicalMonthGrid<DayMark: View, Offline: View>: View {
                 }
         )
         .accessibilityLabel(spokenTitle(date))
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 
     // MARK: - Feast Line
 
     /// What a day list answered — "what is kept this Sunday?" — without
     /// a row per day: the calendar's own title for whichever day is
-    /// under the finger, today's until one is.
+    /// under the finger, the open day's until one is.
     private var feastLine: some View {
-        // Today's *day*, not this instant. `Date()` here handed the
-        // animation below a new value on every pass of the body, which
-        // a scroll or a download's progress reports many times a
-        // second, and the readout re-animated over nothing.
-        let date = focused ?? calendar.startOfDay(for: .now)
+        let date = focused ?? openDay
 
         return VStack(spacing: 3) {
-            Text(LiturgicalCalendarFormat.feastDate(date).uppercased())
-                .font(AppFonts.labelFont(9))
-                .tracking(2)
-                .foregroundColor(AppColors.gold.opacity(0.7))
-
             Text(title(date))
-                .font(AppFonts.headlineFont(15))
+                .font(AppFonts.headlineFont(17))
                 .foregroundColor(AppColors.cream)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Text(LiturgicalCalendarFormat.fullDay.string(from: date))
+                .font(AppFonts.bodyFont(14))
+                .foregroundColor(AppColors.textSecondary)
         }
         .frame(maxWidth: .infinity)
-        .frame(minHeight: 46)
-        .animation(.timingCurve(0, 0, 0.58, 1, duration: 0.18), value: date)
+        .frame(minHeight: 50)
+        .animation(Motion.ease(0.18), value: date)
         .accessibilityHidden(true)
     }
 }
@@ -253,15 +250,16 @@ enum LiturgicalCalendarFormat {
         return formatter
     }()
 
-    /// "TUESDAY · 25 AUGUST": the weekday, then the day and month in the
+    /// "December 2026"
+    static let monthAndYear = DateFormatter.designed(english: "MMMM yyyy", template: "MMMMyyyy")
+
+    /// "Monday 21 December": the weekday, then the day and month in the
     /// language's own order
-    static func feastDate(_ date: Date) -> String {
-        "\(weekday.string(from: date)) · \(dayAndMonth.string(from: date))"
-    }
+    static let fullDay = DateFormatter.designed(english: "EEEE d MMMM", template: "EEEEdMMMM")
 
-    private static let weekday = DateFormatter.designed(english: "EEEE", template: "EEEE")
-
-    private static let dayAndMonth = DateFormatter.designed(english: "d MMMM", template: "dMMMM")
+    /// How tall the calendar sheets stand: six weeks, the day's name and
+    /// the offline line
+    static let sheetHeight: CGFloat = 600
 
     static let spokenDate: DateFormatter = {
         let formatter = DateFormatter()
@@ -317,5 +315,86 @@ enum LiturgicalCalendarFormat {
         let start = calendar.startOfDay(for: date)
         let components = calendar.dateComponents([.year, .month], from: start)
         return calendar.date(from: components) ?? start
+    }
+}
+
+// MARK: - LiturgicalOfflineRow
+
+/// The month's offline standing, told honestly in one line: how many of
+/// its days are on this device, and a way to save the rest. Shared by
+/// the two calendars; a day counts in the breviary's only with all eight
+/// of its hours.
+struct LiturgicalOfflineRow: View {
+
+    let month: Date
+    let savedCount: Int
+    let dayCount: Int
+    let isSaving: Bool
+    var loadFailed = false
+    let onSave: () -> Void
+    var onRetry: () -> Void = {}
+
+    private var isWhole: Bool { dayCount > 0 && savedCount >= dayCount }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(line)
+                .font(AppFonts.bodyFont(15))
+                .foregroundColor(AppColors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 8)
+
+            if isSaving {
+                ProgressView()
+                    .tint(AppColors.gold)
+            } else if loadFailed {
+                // Nothing here to save, and a retry is the only useful
+                // act on a month that never arrived
+                act(String(localized: "Try again", comment: "Hours of Prayer, calendar sheet: quiet act that retries loading the month"), onRetry)
+            } else if !isWhole {
+                act(
+                    savedCount > 0
+                        ? String(localized: "Save the rest", comment: "The Mass's and the Hours of Prayer's calendar sheets: saves the month's remaining days for offline")
+                        : String(localized: "Save", comment: "The Mass's and the Hours of Prayer's calendar sheets: saves the whole month for offline"),
+                    onSave
+                )
+                .accessibilityLabel(
+                    "Save \(LiturgicalCalendarFormat.monthName.string(from: month)) for offline"
+                )
+            }
+        }
+        .frame(minHeight: 44)
+    }
+
+    private func act(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(AppFonts.bodyFont(16))
+                .foregroundColor(AppColors.gold)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+    }
+
+    private var line: String {
+        let name = LiturgicalCalendarFormat.monthName.string(from: month)
+        if loadFailed {
+            return String(localized: "\(name) could not be reached", comment: "Hours of Prayer, calendar sheet, offline row:  the month (its name) could not be loaded")
+        }
+        if isWhole {
+            return String(localized: "All of \(name) is saved", comment: "The Mass's and the Hours of Prayer's calendar sheets: every day of the month (its name) is on this device for offline")
+        }
+        if isSaving {
+            return String(localized: "Saving \(name) for offline", comment: "Hours of Prayer, calendar sheet, offline row:  the month (its name) is being saved now")
+        }
+        if savedCount == 1 {
+            return String(localized: "One day of \(name) is saved", comment: "The Mass's and the Hours of Prayer's calendar sheets: one day of the month (its name) is on this device for offline")
+        }
+        if savedCount > 1 {
+            return String(localized: "\(savedCount) days of \(name) are saved", comment: "The Mass's and the Hours of Prayer's calendar sheets: how many days of the month (its name) are on this device for offline")
+        }
+        return String(localized: "\(name) is not saved yet", comment: "The Mass's and the Hours of Prayer's calendar sheets: no day of the month (its name) is on this device yet")
     }
 }

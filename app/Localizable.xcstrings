@@ -1,6 +1,292 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is not saved yet" : {
+      "comment" : "The Mass's and the Hours of Prayer's calendar sheets: no day of the month (its name) is on this device yet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no está guardado"
+          }
+        }
+      }
+    },
+    "%@, a feast" : {
+      "comment" : "Hours of Prayer landing: the day's name, then its rank in plain words: a second-class feast",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, fiesta"
+          }
+        }
+      }
+    },
+    "%@, a great feast" : {
+      "comment" : "Hours of Prayer landing: the day's name, then its rank in plain words: a first-class feast",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, fiesta mayor"
+          }
+        }
+      }
+    },
+    "%@, a lesser feast" : {
+      "comment" : "Hours of Prayer landing: the day's name, then its rank in plain words: a third-class feast",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, fiesta menor"
+          }
+        }
+      }
+    },
+    "%@, of the Sunday" : {
+      "comment" : "The Mass: a second prayer said for the Sunday a feast falls on; the prayer's name, like Opening Prayer, of the Sunday",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, del domingo"
+          }
+        }
+      }
+    },
+    "%@, of the weekday" : {
+      "comment" : "The Mass: a second prayer said for the weekday a feast falls on; the prayer's name, like Opening Prayer, of the weekday",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, de la feria"
+          }
+        }
+      }
+    },
+    "%lld days of %@ are saved" : {
+      "comment" : "The Mass's and the Hours of Prayer's calendar sheets: how many days of the month (its name) are on this device for offline",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld días de %2$@ están guardados"
+          }
+        }
+      }
+    },
+    "%lld Masses today" : {
+      "comment" : "The Mass: under the feast on a day with several Masses, like Christmas; opens the list of them",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Misas hoy"
+          }
+        }
+      }
+    },
+    "About this day" : {
+      "comment" : "The Mass: quiet act over the day's texts that opens a few words about the feast",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre este día"
+          }
+        }
+      }
+    },
+    "All of %@ is saved" : {
+      "comment" : "The Mass's and the Hours of Prayer's calendar sheets: every day of the month (its name) is on this device for offline",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo %@ está guardado"
+          }
+        }
+      }
+    },
+    "Also %@" : {
+      "comment" : "The Mass: under the day's feast, what else the day remembers, like Also Monday of the fourth week of Advent",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También %@"
+          }
+        }
+      }
+    },
+    "Antiphon of Our Lady" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the song to Mary that ends the night prayer",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antífona de la Virgen"
+          }
+        }
+      }
+    },
+    "Closing" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the closing verses",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conclusión"
+          }
+        }
+      }
+    },
+    "Invitatory" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the psalm that opens Matins",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitatorio"
+          }
+        }
+      }
+    },
+    "One day of %@ is saved" : {
+      "comment" : "The Mass's and the Hours of Prayer's calendar sheets: one day of the month (its name) is on this device for offline",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día de %@ está guardado"
+          }
+        }
+      }
+    },
+    "Opening" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the opening verses",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        }
+      }
+    },
+    "Opening Prayer, also remembered" : {
+      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oración colecta, conmemoración"
+          }
+        }
+      }
+    },
+    "Parts of this prayer" : {
+      "comment" : "VoiceOver: the header button on an hour of prayer that lists its parts",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de esta oración"
+          }
+        }
+      }
+    },
+    "Prayer after Communion, also remembered" : {
+      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oración después de la Comunión, conmemoración"
+          }
+        }
+      }
+    },
+    "Prayer over the Gifts, also remembered" : {
+      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oración sobre las ofrendas, conmemoración"
+          }
+        }
+      }
+    },
+    "Reading and Hymn" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: a short reading, then a hymn",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura e himno"
+          }
+        }
+      }
+    },
+    "Reading and Responsory" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: a short reading, then a responsory",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura y responsorio"
+          }
+        }
+      }
+    },
+    "Short Reading" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura breve"
+          }
+        }
+      }
+    },
+    "Texts from Divinum Officium" : {
+      "comment" : "Hours of Prayer: credit line at the foot naming the source of the texts, the Divinum Officium Project (a name, not translated)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textos de Divinum Officium"
+          }
+        }
+      }
+    },
+    "Texts from Missale Meum" : {
+      "comment" : "Credit at the foot of the Mass and the Order of Mass, second line: the source, Missale Meum (a name, not translated)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textos de Missale Meum"
+          }
+        }
+      }
+    },
+    "The day's %@" : {
+      "comment" : "The Order of Mass page: where a text that changes each day belongs, in place of it; the part's name in English, like The day's Introit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del día: %@"
+          }
+        }
+      }
+    },
     "The line before" : {
       "comment" : "Share a Line sheet, VoiceOver: button to the previous line",
       "localizations" : {
@@ -19,6 +305,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La línea siguiente"
+          }
+        }
+      }
+    },
+    "The prayers said at every traditional Latin Mass" : {
+      "comment" : "The Order of Mass page: one line under the title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las oraciones que se dicen en toda Misa tradicional en latín"
+          }
+        }
+      }
+    },
+    "The traditional Latin Mass, from the 1962 Missal" : {
+      "comment" : "Credit at the foot of the Mass and the Order of Mass, first line",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Misa tradicional en latín, del Misal de 1962"
           }
         }
       }
@@ -272,6 +580,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adviento y Navidad"
+          }
+        }
+      }
+    },
+    "today's own" : {
+      "comment" : "The Mass's list of parts, VoiceOver: said after a part that belongs to this day alone, not to every Mass",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "propia de hoy"
+          }
+        }
+      }
+    },
+    "Verse" : {
+      "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: a verse in place of the reading",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verso"
           }
         }
       }
@@ -1030,28 +1360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "a los %@"
-          }
-        }
-      }
-    },
-    "%@ is not yet saved for offline" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  no day of the month (the month's name) is saved yet\nThe Mass's calendar sheet, offline row:  no day of the month (the month's name) is saved yet",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún no está guardado para usar sin conexión"
-          }
-        }
-      }
-    },
-    "%@ is saved for offline" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  every day of the month (the month's name) is saved on the device\nThe Mass's calendar sheet, offline row:  every day of the month (the month's name) is saved on the device",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ está guardado para usar sin conexión"
           }
         }
       }
@@ -2395,46 +2703,6 @@
         }
       }
     },
-    "%lld Masses today · choose one" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Mass today · choose one"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Masses today · choose one"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Misa hoy · elige una"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Misas hoy · elige una"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld OF %lld" : {
       "localizations" : {
         "en" : {
@@ -2880,88 +3148,6 @@
         }
       }
     },
-    "%lld days · all eight prayers" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  line once the whole month is saved: how many days, each with all eight hours of prayer",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day · all eight prayers"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days · all eight prayers"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld día · las ocho oraciones"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld días · las ocho oraciones"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld days · every part of the Mass" : {
-      "comment" : "The Mass's calendar sheet, offline row:  line under the title once the whole month is saved: how many days, all of each Mass",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day · every part of the Mass"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days · every part of the Mass"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld día · todas las partes de la Misa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld días · todas las partes de la Misa"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld days, %@" : {
       "comment" : "Streak milestone, VoiceOver: the number of days prayed in a row (3 or more), then what the Church calls a run of that length, like 9 days, a novena",
       "localizations" : {
@@ -3317,128 +3503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
-          }
-        }
-      }
-    },
-    "%lld of %lld days on this device" : {
-      "comment" : "The Mass's calendar sheet, offline row:  line under the title: how many of the month's days are saved",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %#@days@"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day on this device"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days on this device"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %#@days@"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg día en este dispositivo"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg días en este dispositivo"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld of %lld days on this device · all eight prayers each" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  line: how many of the month's days are saved, a day counting only with all eight hours of prayer",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %#@days@ · all eight prayers each"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day on this device"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days on this device"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %#@days@ · cada uno con las ocho oraciones"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg día en este dispositivo"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg días en este dispositivo"
-                    }
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -5050,16 +5114,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unas palabras con tu Madre"
-          }
-        }
-      }
-    },
-    "ABOUT THIS DAY" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SOBRE ESTE DÍA"
           }
         }
       }
@@ -7527,17 +7581,6 @@
         }
       }
     },
-    "Check your connection" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  line under the title when the month could not be loaded",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa tu conexión"
-          }
-        }
-      }
-    },
     "Children's Privacy" : {
       "comment" : "Privacy Policy: a heading, or the date the policy was last changed",
       "localizations" : {
@@ -9519,44 +9562,12 @@
         }
       }
     },
-    "END OF %@" : {
-      "comment" : "Hours of Prayer: the close at the foot of a finished hour, set in capitals, like END OF EVENING PRAYER; the hour's plain name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FIN DE %@"
-          }
-        }
-      }
-    },
-    "EVENING AND NIGHT" : {
-      "comment" : "Hours of Prayer landing: small capitals heading over a group of the eight hours: evening prayer and bedtime prayer",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TARDE Y NOCHE"
-          }
-        }
-      }
-    },
     "Every book here is in the public domain. Recordings by LibriVox volunteers." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos estos libros son de dominio público. Grabaciones de voluntarios de LibriVox."
-          }
-        }
-      }
-    },
-    "EVERY MASS" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EN CADA MISA"
           }
         }
       }
@@ -11595,16 +11606,6 @@
         }
       }
     },
-    "HOURS OF PRAYER" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HORAS DE ORACIÓN"
-          }
-        }
-      }
-    },
     "Hail Mary" : {
       "comment" : "Daily prayer reminder notification for readers wanting to grow closer to Mary: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters\nStrand margin, first of two short lines naming a Hail Mary bead: Hail Mary / 4 of 10",
       "localizations" : {
@@ -12630,17 +12631,6 @@
         }
       }
     },
-    "In this prayer" : {
-      "comment" : "Hours of Prayer, index sheet: small kicker over the hour's name, above the list of its parts",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En esta oración"
-          }
-        }
-      }
-    },
     "Incensing" : {
       "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -13182,16 +13172,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idioma"
-          }
-        }
-      }
-    },
-    "Language and Text Size" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma y tamaño del texto"
           }
         }
       }
@@ -14218,17 +14198,6 @@
         }
       }
     },
-    "Marked parts are today's own; the rest are said at every Mass." : {
-      "comment" : "The Mass's index sheet: legend for the diamond mark beside the day's own parts",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las partes marcadas son propias de hoy; las demás se dicen en todas las Misas."
-          }
-        }
-      }
-    },
     "Mary conceived without sin" : {
       "comment" : "Consecration feast chooser: one short line saying what the feast of Our Lady remembers",
       "localizations" : {
@@ -14997,26 +14966,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOVENA · NUEVE DÍAS"
-          }
-        }
-      }
-    },
-    "NOW" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AHORA"
-          }
-        }
-      }
-    },
-    "NOW  ·  %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AHORA  ·  %@"
           }
         }
       }
@@ -16711,17 +16660,6 @@
         }
       }
     },
-    "Opening Prayer · Also Remembered" : {
-      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración colecta · Conmemoración"
-          }
-        }
-      }
-    },
     "Opening Prayers" : {
       "comment" : "Simple Rosary player: the pill at the top while the opening prayers are said",
       "localizations" : {
@@ -17469,17 +17407,6 @@
         }
       }
     },
-    "Part of %@ is saved for offline" : {
-      "comment" : "Hours of Prayer, calendar sheet, offline row:  some days of the month (the month's name) are saved on the device\nThe Mass's calendar sheet, offline row:  some days of the month (the month's name) are saved on the device",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte de %@ está guardada para usar sin conexión"
-          }
-        }
-      }
-    },
     "Part, %lld chapters" : {
       "comment" : "VoiceOver, a book's contents sheet: a part with no printed name, then how many chapters it holds",
       "localizations" : {
@@ -17527,16 +17454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partes"
-          }
-        }
-      }
-    },
-    "Parts of This Prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partes de esta oración"
           }
         }
       }
@@ -18678,17 +18595,6 @@
         }
       }
     },
-    "Prayer after Communion · Also Remembered" : {
-      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración después de la Comunión · Conmemoración"
-          }
-        }
-      }
-    },
     "Prayer keeps the day's shape" : {
       "comment" : "Daily prayer reminder notification for readers building a daily habit: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters",
       "localizations" : {
@@ -18707,17 +18613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oración sobre las ofrendas"
-          }
-        }
-      }
-    },
-    "Prayer over the Gifts · Also Remembered" : {
-      "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración sobre las ofrendas · Conmemoración"
           }
         }
       }
@@ -20376,16 +20271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SÁB"
-          }
-        }
-      }
-    },
-    "SAVE" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GUARDAR"
           }
         }
       }
@@ -22930,33 +22815,12 @@
         }
       }
     },
-    "THE MASS IS ENDED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LA MISA HA TERMINADO"
-          }
-        }
-      }
-    },
     "THE MYSTERIES YOU WILL PRAY" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "LOS MISTERIOS QUE VAS A REZAR"
-          }
-        }
-      }
-    },
-    "THE NIGHT AND THE DAWN" : {
-      "comment" : "Hours of Prayer landing: small capitals heading over a group of the eight hours: the night vigil and dawn prayer",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LA NOCHE Y EL ALBA"
           }
         }
       }
@@ -23030,17 +22894,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ESTE TIEMPO"
-          }
-        }
-      }
-    },
-    "THROUGH THE DAY" : {
-      "comment" : "Hours of Prayer landing: small capitals heading over a group of the eight hours: the four little hours of the day",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DURANTE EL DÍA"
           }
         }
       }
@@ -23470,17 +23323,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Textos, grabaciones y tipografía"
-          }
-        }
-      }
-    },
-    "Texts: Divinum Officium" : {
-      "comment" : "Hours of Prayer: credit line at the foot naming the source of the texts, the Divinum Officium Project (a name, not translated)",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Textos: Divinum Officium"
           }
         }
       }
@@ -25658,16 +25500,6 @@
         }
       }
     },
-    "The prayers said at every traditional Latin Mass (Ordo Missæ)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las oraciones que se dicen en toda Misa tradicional en latín (Ordo Missæ)"
-          }
-        }
-      }
-    },
     "The prayers you mean to pray each day, what the saints called a rule of prayer." : {
       "comment" : "Daily prayers editor sheet: the line under its title",
       "localizations" : {
@@ -25990,16 +25822,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las tres cuentas pequeñas"
-          }
-        }
-      }
-    },
-    "The traditional Latin Mass (1962 Missal) · texts from Missale Meum" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La Misa tradicional en latín (Misal de 1962) · textos de Missale Meum"
           }
         }
       }
