@@ -39,10 +39,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
         let rosary = CPListTemplate(title: String(localized: "Rosary"), sections: rosarySections())
         rosary.tabTitle = String(localized: "Rosary")
-        rosary.tabImage = UIImage(named: "lv-rosary")?.withRenderingMode(.alwaysTemplate)
+        rosary.tabImage = AppIcon.uiImage("lv-rosary")
         let chant = CPListTemplate(title: String(localized: "Chant"), sections: chantSections())
         chant.tabTitle = String(localized: "Chant")
-        chant.tabImage = UIImage(named: "ph-music-note")?.withRenderingMode(.alwaysTemplate)
+        chant.tabImage = AppIcon.uiImage("ph-music-note")
         rosaryTab = rosary
         chantTab = chant
 
