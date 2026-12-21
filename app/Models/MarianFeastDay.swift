@@ -117,10 +117,10 @@ extension MarianFeastDay {
             day: 25,
             description: String(localized: "The Angel Gabriel announces to Mary", comment: "Consecration feast chooser: one short line saying what the feast of Our Lady remembers")
         ),
-        // Jul 16 - Our Lady of Mt. Carmel (Start: Jun 13)
+        // Jul 16 - Our Lady of Mount Carmel (Start: Jun 13)
         MarianFeastDay(
             id: "mount_carmel",
-            name: String(localized: "Our Lady of Mt. Carmel", comment: "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on"),
+            name: String(localized: "Our Lady of Mount Carmel", comment: "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on"),
             month: 7,
             day: 16,
             description: String(localized: "Our Lady of Mount Carmel", comment: "Consecration feast chooser: one short line saying what the feast of Our Lady remembers")

@@ -318,7 +318,7 @@ enum RosaryClosingExtra: String, CaseIterable, Hashable {
         switch self {
         case .holyFather: return String(localized: "For the Pope's intentions", comment: "Settings, After the Rosary: name of a prayer said after the Rosary")
         case .memorare: return String(localized: "Memorare", comment: "Settings, After the Rosary: name of a prayer said after the Rosary")
-        case .stMichael: return String(localized: "Saint Michael Prayer", comment: "Settings, After the Rosary: name of a prayer said after the Rosary")
+        case .stMichael: return String(localized: "Prayer to Saint Michael", comment: "Settings, After the Rosary: name of a prayer said after the Rosary")
         }
     }
 
