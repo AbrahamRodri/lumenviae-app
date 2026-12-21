@@ -235,7 +235,20 @@ final class SpokenRosaryPlayer {
 
     /// How far into the recording being said the voice is, for the line
     /// to light
-    var elapsed: Double { ownsPlayer ? audio.currentTime : 0 }
+    ///
+    /// A recording heard to its end stands at its end until the next one
+    /// begins: the player is wound back to its start there, and read from
+    /// it, the first line lit again through the breath, the words jumping
+    /// back to their top before the next prayer came.
+    var elapsed: Double {
+        guard ownsPlayer else { return 0 }
+        if saidToEnd { return currentTimings?.last?.end ?? audio.currentTime }
+        return audio.currentTime
+    }
+
+    /// The recording at the Rosary's place has been heard to its end, and
+    /// the next has not begun
+    private var saidToEnd = false
 
     /// The meditations' timings came after the voice began (they are
     /// fetched beside it): a meditation being said picks its lines up now
@@ -470,6 +483,7 @@ final class SpokenRosaryPlayer {
         let started = generation
         advanceTask?.cancel()
         isFetching = false
+        saidToEnd = false
         playsWhenReady = autoplay
 
         let needed = SpokenRosaryScript.clips(in: script)
@@ -729,6 +743,7 @@ final class SpokenRosaryPlayer {
         heldInPause = false
         isStill = false
         isFetching = false
+        saidToEnd = false
         clearHold()
         letAppSleep()
         RosaryLiveActivity.shared.stop()
@@ -770,6 +785,7 @@ final class SpokenRosaryPlayer {
     private func sayCurrentSoon() {
         let asked = generation
         isFetching = true
+        saidToEnd = false
         Task { [weak self] in
             guard let self, asked == self.generation else { return }
             await self.sayCurrent()
@@ -783,10 +799,12 @@ final class SpokenRosaryPlayer {
         heldInPause = false
         isStill = false
 
+        // After the last Amen there is nothing next: its last line stays lit
         guard let segment = currentSegment else {
             finish()
             return
         }
+        saidToEnd = false
 
         isFetching = true
         currentTimings = nil
@@ -1077,6 +1095,7 @@ final class SpokenRosaryPlayer {
             // the new prayer a breath after it began
             onFinish: { [weak self] in
                 guard let self, !self.isFetching, let segment = self.currentSegment else { return }
+                self.saidToEnd = true
                 self.advance(after: segment.pauseAfter)
             },
             // A recording that stops part-way — a streamed meditation
