@@ -147,10 +147,10 @@
   (`Motion.paintingSettles`; the fade alone under Reduce Motion). No
   kicker, no action line. Then **Everyday Prayers** (the Our Father, the Hail Mary,
   the Glory Be, the Apostles' Creed, each a row with its painting,
-  `PrayersPictureRow`, SEE ALL to The First Prayers); **Prayers to Mary**, a
+  `PrayersPictureRow`, VIEW ALL to The First Prayers); **Prayers to Mary**, a
   shelf of square cards that scrolls sideways, the season's song to Mary
   first (`PrayerBook.antiphon(on:)`) then the Memorare and the Litany of
-  Loreto, SEE ALL to the Mary chapter; and **All Topics**, a shelf of
+  Loreto, VIEW ALL to the Mary chapter; and **All Topics**, a shelf of
   square painted cards for each of the book's five parts, each card the
   topic's painting, name and count. A topic's page
   (`PrayerBookChapterView`, the "simplify the prayer topic" pick, option
@@ -438,7 +438,7 @@
   wrote, as square covers (`MyPrayersCover`) in a row that scrolls, opening
   on a + (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
   or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
-  offers Pray and a prayer's Edit. SEE ALL goes to `AppRoute.myPrayers`.
+  offers Pray and a prayer's Edit. VIEW ALL goes to `AppRoute.myPrayers`.
   A playlist is made in one alert that asks its name and keeps it at once
   (`newPlaylistPrompt`), then opens on its page with Add Prayers up. A
   playlist's page (`.myPlaylist(id:)`, `MyPlaylistView`) is changed where

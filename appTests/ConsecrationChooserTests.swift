@@ -27,8 +27,8 @@ struct ConsecrationChooserTests {
         #expect(ConsecrationDateSelectionView.rowDate(lourdes.feastDate) == "Thu, Feb 11")
         #expect(ConsecrationDateSelectionView.footDate(lourdes.start) == "Saturday, January 9")
         #expect(ConsecrationDateSelectionView.footDate(lourdes.feastDate) == "Thursday, February 11")
-        #expect(ConsecrationDateSelectionView.beginTitle(lourdes, days: 54) == "Begin on January 9")
-        #expect(ConsecrationDateSelectionView.beginTitle(lourdes, days: 0) == "Begin today")
+        #expect(ConsecrationDateSelectionView.beginTitle(lourdes, days: 54) == "Start on January 9")
+        #expect(ConsecrationDateSelectionView.beginTitle(lourdes, days: 0) == "Start today")
     }
 
     @Test func aMovedFeastIsReadByTheDayItIsKept() throws {

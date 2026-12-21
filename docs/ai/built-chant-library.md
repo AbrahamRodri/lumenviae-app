@@ -80,10 +80,10 @@
   so the page reads as a library of songs rather than of prayers. The
   page was asked for when the six sections left a reader not knowing what to
   do. The page has no filled gold act; its plays are the dark discs.
-  Nothing on it stands behind SEE ALL (the "Chant shelves and prayer
+  Nothing on it stands behind VIEW ALL (the "Chant shelves and prayer
   cards" pick, Oct 2026): the sections close the page as All Topics close
   the Prayers page, where they once waited behind BROWSE ALL 104 CHANTS,
-  and Songs to Mary and Sung sets had SEE ALL doors.
+  and Songs to Mary and Sung sets had VIEW ALL doors.
 
   **All Chants is read by what is being prayed** (Dec 2026; Abraham: "a
   lot of the chants seem to be more for the mass"). The server's

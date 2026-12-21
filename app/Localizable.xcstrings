@@ -6727,7 +6727,7 @@
         }
       }
     },
-    "Begin on %@" : {
+    "Start on %@" : {
       "comment" : "Consecration feast chooser: the gold act naming the date Day 1 falls on, like Begin on October 19",
       "localizations" : {
         "es" : {
@@ -6771,7 +6771,7 @@
         }
       }
     },
-    "Begin today" : {
+    "Start today" : {
       "comment" : "Consecration feast chooser: the gold act when the chosen preparation's Day 1 is today",
       "localizations" : {
         "es" : {
@@ -6782,7 +6782,7 @@
         }
       }
     },
-    "Begin today at Day %lld" : {
+    "Start today at Day %lld" : {
       "comment" : "Consecration, Start at Any Day sheet: the gold act, beginning today on the chosen day of the 33",
       "localizations" : {
         "es" : {
@@ -11179,17 +11179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparando las oraciones…"
-          }
-        }
-      }
-    },
-    "Give feedback" : {
-      "comment" : "Prayer screen, More menu: row that opens the feedback form",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar comentarios"
           }
         }
       }
@@ -15647,16 +15636,6 @@
         }
       }
     },
-    "No chant matches “%@”." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ningún canto coincide con “%@”."
-          }
-        }
-      }
-    },
     "No chants yet" : {
       "comment" : "Your Chants: under a set of the reader's that holds no chant",
       "localizations" : {
@@ -16016,16 +15995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay nada oculto. La ✕ de una sección la pone aquí."
-          }
-        }
-      }
-    },
-    "Nothing matches “%@”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada coincide con “%@”"
           }
         }
       }
@@ -20398,16 +20367,6 @@
         }
       }
     },
-    "SEE ALL" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VER TODO"
-          }
-        }
-      }
-    },
     "SHARE" : {
       "comment" : "Capsule over a selected passage: small capitals, shares it",
       "localizations" : {
@@ -21126,7 +21085,7 @@
         }
       }
     },
-    "See all: %@" : {
+    "View all: %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21181,17 +21140,6 @@
     },
     "Send Feedback" : {
       "comment" : "About: a row's name, a heading, or the line under it\nThe feedback sheet's title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar comentarios"
-          }
-        }
-      }
-    },
-    "Send feedback" : {
-      "comment" : "Help & Support: a question, or a button",
       "localizations" : {
         "es" : {
           "stringUnit" : {

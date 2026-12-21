@@ -411,13 +411,13 @@ struct ConsecrationDateSelectionView: View {
         )
     }
 
-    /// "Begin today", or "Begin on October 19": no year, since every
+    /// "Start today", or "Start on October 19": no year, since every
     /// feast offered falls within the twelve months ahead
     static func beginTitle(_ preparation: FeastPreparation, days: Int) -> String {
         days <= 0
-            ? String(localized: "Begin today", comment: "Consecration feast chooser: the gold act when the chosen preparation's Day 1 is today")
+            ? String(localized: "Start today", comment: "Consecration feast chooser: the gold act when the chosen preparation's Day 1 is today")
             : String(
-                localized: "Begin on \(preparation.start.formatted(.dateTime.month(.wide).day()))",
+                localized: "Start on \(preparation.start.formatted(.dateTime.month(.wide).day()))",
                 comment: "Consecration feast chooser: the gold act naming the date Day 1 falls on, like Begin on October 19"
             )
     }
@@ -483,7 +483,7 @@ struct ConsecrationDateSelectionView: View {
 
                 GoldCTAButton(
                     title: String(
-                        localized: "Begin today at Day \(customStartDay)",
+                        localized: "Start today at Day \(customStartDay)",
                         comment: "Consecration, Start at Any Day sheet: the gold act, beginning today on the chosen day of the 33"
                     ),
                     glyph: .chevron
