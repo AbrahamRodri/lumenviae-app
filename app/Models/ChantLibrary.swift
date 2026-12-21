@@ -466,9 +466,13 @@ struct ChantOfTheDay: Hashable {
 
     static func on(_ now: Date, calendar: Calendar = .current) -> ChantOfTheDay? {
         let year = calendar.component(.year, from: now)
-        if let feast = ChantLibraryData.feasts.first(where: { feast in
+        let feasts = ChantLibraryData.feasts.filter { feast in
             feast.date(in: year, calendar: calendar).map { calendar.isDate($0, inSameDayAs: now) } ?? false
-        }) {
+        }
+        // Two feasts on one day: the one counted from Easter, since Holy
+        // Week moves a fixed feast (the Annunciation on Holy Thursday)
+        let movable = feasts.first { if case .easter = $0.rule { return true } else { return false } }
+        if let feast = movable ?? feasts.first {
             return feast.chant.map { ChantOfTheDay(chant: $0, reason: .feast(feast)) }
         }
         let weekday = ChantWeekday.of(PrayerDay.day(of: now, calendar: calendar), calendar: calendar)

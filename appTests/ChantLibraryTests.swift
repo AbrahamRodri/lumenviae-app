@@ -914,7 +914,25 @@ struct ChantOfTheDayTests {
         let oriens = ChantOfTheDay.on(day(2026, 12, 21))
         #expect(oriens?.chant.id == "o_oriens_magnificat")
         #expect(oriens?.line == oriens?.chant.detail)
-        #expect(oriens?.line.contains("O Oriens") == false)
+        if case .feast(let feast)? = oriens?.reason {
+            #expect(oriens?.line != feast.name)
+        } else {
+            Issue.record("21 December should be the O Oriens feast")
+        }
+    }
+
+    @Test func holyWeekOutranksAFixedFeast() {
+        // Holy Thursday 2027 falls on 25 March, the Annunciation
+        if case .feast(let feast)? = ChantOfTheDay.on(day(2027, 3, 25))?.reason {
+            #expect(feast.id == "holy_thursday")
+        } else {
+            Issue.record("25 March 2027 should be a feast")
+        }
+        if case .feast(let feast)? = ChantOfTheDay.on(day(2026, 3, 25))?.reason {
+            #expect(feast.id == "annunciation")
+        } else {
+            Issue.record("25 March 2026 should be a feast")
+        }
     }
 
     @Test func anOrdinaryDaySingsItsWeekdaysDevotion() {
