@@ -274,6 +274,9 @@ struct ConsecrationJournalView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    /// Said only once something is written, as the Rosary's reflection
+    /// page says it (`JournalEntryEditorView`): "0 characters" stood
+    /// under an empty page. The row keeps its height either way.
     private var characterCount: some View {
         HStack {
             Spacer()
@@ -282,6 +285,8 @@ struct ConsecrationJournalView: View {
                 .foregroundColor(AppColors.textSecondary.opacity(0.4))
                 .padding(.trailing, 24)
                 .padding(.bottom, 8)
+                .opacity(text.isEmpty ? 0 : 1)
+                .accessibilityHidden(text.isEmpty)
         }
     }
 
