@@ -32064,7 +32064,7 @@
       }
     },
     "Pray for Someone" : {
-      "comment" : "What's New sheet: name of a 4.6 change, writing whom or what a Rosary is for",
+      "comment" : "What's New sheet: name of a 4.7 change, writing whom or what a Rosary is for",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -32097,7 +32097,7 @@
       }
     },
     "The Rosary on Your Lock Screen" : {
-      "comment" : "What's New sheet: name of a 4.6 change, the Rosary said aloud shown on the Lock Screen",
+      "comment" : "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen",
       "localizations" : {
         "es" : {
           "stringUnit" : {
