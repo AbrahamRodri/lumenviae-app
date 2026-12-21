@@ -497,7 +497,11 @@ writes one row a frame (time, target, offset, speed, state) to
   row's own control. The current or chosen row is lit on a faint wash of
   gold; no filled card stands around the rows. Groups take
   `SheetSectionLabel`, explanations `SheetNote`, header acts
-  `SheetHeaderAction` (DONE, CLOSE, CANCEL — never a ✕ in a disc). A sheet
+  `SheetHeaderAction` (DONE, CLOSE, CANCEL — never a ✕ in a disc). A
+  sheet's title capitalises every word, as most titles do ("Voice &
+  Speed", "Text Options", "Sleep Timer"; Abraham, 21 Dec 2026); the row
+  or button that opens it keeps a row's plain case ("Pray for" opens
+  "Pray For"). A title that is a question stays a sentence. A sheet
   that is something other than a list — the month grids, the journal and
   feedback forms, the reading and footnote pages, the share card, the
   now-playing transport — keeps its own body and takes the ground and the

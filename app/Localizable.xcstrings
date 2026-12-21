@@ -386,6 +386,17 @@
         }
       }
     },
+    "Pray For" : {
+      "comment" : "A Rosary's own page: the optional row, and the title of its sheet, for whom or what this Rosary is offered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por"
+          }
+        }
+      }
+    },
     "Pray the %@ with me on %@." : {
       "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries, then the day and the hour with its time zone",
       "localizations" : {
@@ -4712,7 +4723,7 @@
         }
       }
     },
-    "A pause" : {
+    "A Pause" : {
       "comment" : "Add a pause sheet: its title; a pause is a red note or a silence between chants in a set",
       "localizations" : {
         "es" : {
@@ -4855,7 +4866,7 @@
         }
       }
     },
-    "A reminder each day" : {
+    "A Reminder Each Day" : {
       "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
       "extractionState" : "manual",
       "localizations" : {
@@ -12218,6 +12229,17 @@
       }
     },
     "How to practise" : {
+      "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo practicar"
+          }
+        }
+      }
+    },
+    "How to Practise" : {
       "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
       "localizations" : {
         "es" : {
@@ -21908,6 +21930,17 @@
         }
       }
     },
+    "Sleep Timer" : {
+      "comment" : "Sleep timer sheet: its title; the chant stops playing after a while\nThe reading's speed and sleep timer sheet: section heading over the timer choices",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporizador"
+          }
+        }
+      }
+    },
     "Sleep timer, %lld minutes left" : {
       "comment" : "VoiceOver, the reading's player: minutes left on the sleep timer",
       "localizations" : {
@@ -23420,6 +23453,17 @@
       }
     },
     "Text options" : {
+      "comment" : "Hours of Prayer, text options sheet (the Aa button): title\nMeditation reader: VoiceOver name of the button that opens text size and reading options\nScriptural Rosary's prayer screen: VoiceOver name of the button that opens text size\nThe Mass's text options sheet (the Aa button): title\nThe Order of Mass page's text options sheet: title\nVoiceOver: the Mass's header button (Aa) that opens its text options",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de texto"
+          }
+        }
+      }
+    },
+    "Text Options" : {
       "comment" : "Hours of Prayer, text options sheet (the Aa button): title\nMeditation reader: VoiceOver name of the button that opens text size and reading options\nScriptural Rosary's prayer screen: VoiceOver name of the button that opens text size\nThe Mass's text options sheet (the Aa button): title\nThe Order of Mass page's text options sheet: title\nVoiceOver: the Mass's header button (Aa) that opens its text options",
       "localizations" : {
         "es" : {
@@ -26059,7 +26103,7 @@
         }
       }
     },
-    "The words" : {
+    "The Words" : {
       "comment" : "Words sheet: its title, under the chant's name; the chant's words line by line",
       "localizations" : {
         "es" : {
