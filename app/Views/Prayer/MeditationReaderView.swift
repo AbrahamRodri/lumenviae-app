@@ -429,12 +429,12 @@ struct MeditationReaderView: View {
     }
 
     /// The band's stops, hung from the header's foot. Nothing is left of
-    /// the text 44pt above that foot — which is under the ornament, below
-    /// the title's last line, so the words of the title are never read
-    /// through whatever is scrolling past them, however many lines they
-    /// run to. The ramp finishes 24pt below the foot, and the page at
-    /// rest begins further down still (`pageGap`), so the first line
-    /// never arrives already faded.
+    /// the text 18pt above that foot, which is just under the ornament
+    /// (`ornamentClearance`), so neither the title nor the ornament is
+    /// ever read through a line scrolling past or resting behind it, as
+    /// one does while the page follows the voice. The ramp finishes 24pt
+    /// below the foot, and the page at rest begins further down still
+    /// (`pageGap`), so the first line never arrives already faded.
     ///
     /// The other end hangs from the foot block the same way: the page
     /// is gone a few points above the bead row, so its cue is never
@@ -442,6 +442,11 @@ struct MeditationReaderView: View {
     /// keeps its length by starting higher when the foot stands taller.
     /// The pill alone used to let the page show through at 30% behind
     /// it; a row of words above the pill cannot.
+    /// How far above the header's foot the page is gone: the room the
+    /// header keeps under its ornament (22), less a little so the fade
+    /// begins right beneath it
+    private static let ornamentClearance: CGFloat = 18
+
     private static func focusStops(headerFoot: CGFloat, footTop: CGFloat, height: CGFloat) -> [Gradient.Stop] {
         let end = min(max((footTop - 4) / height, 0), 1)
         let lit = min(0.72, max((footTop - 110) / height, 0.3))
@@ -449,8 +454,8 @@ struct MeditationReaderView: View {
         func at(_ y: CGFloat) -> CGFloat { min(max(y / height, 0), lit) }
         return [
             .init(color: .black.opacity(0), location: 0),
-            .init(color: .black.opacity(0), location: at(headerFoot - 44)),
-            .init(color: .black.opacity(0.45), location: at(headerFoot - 10)),
+            .init(color: .black.opacity(0), location: at(headerFoot - ornamentClearance)),
+            .init(color: .black.opacity(0.45), location: at(headerFoot + 3)),
             .init(color: .black, location: at(headerFoot + 24)),
             .init(color: .black, location: lit),
             .init(color: .black.opacity(0.30), location: mid),
