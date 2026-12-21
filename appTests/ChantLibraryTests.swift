@@ -886,8 +886,18 @@ struct ChantLibraryHomeTests {
         ChantLibraryView.forgetLegacySection(in: store)
         #expect(store.object(forKey: ChantLibraryView.legacySectionKey) == nil)
     }
+}
 
-    // MARK: - Today's chant
+// MARK: - Today's chant
+
+@MainActor
+struct ChantOfTheDayTests {
+
+    private let calendar = Calendar.current
+
+    private func day(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+    }
 
     @Test func aFeastSingsItsOwnChant() {
         let joseph = ChantOfTheDay.on(day(2027, 3, 19))
