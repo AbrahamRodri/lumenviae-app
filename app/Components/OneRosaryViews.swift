@@ -1641,16 +1641,21 @@ struct SimpleRosaryWords: View {
 
     /// The scroll anchor for a line taller than the words, `progress` of
     /// the way through it. An anchor y sets the line's point at y of its
-    /// height on the words' point at y of theirs, so the line's top is
-    /// at the words' top at 0, and its foot at `tallLineFoot` of the
-    /// words at y = (H - fV) / (H - V). It holds for a line a little
-    /// shorter than the words too, whose foot would otherwise end in
-    /// the fade.
-    nonisolated static func tallLineAnchor(progress: Double, lineHeight: CGFloat, wordsHeight: CGFloat) -> Double {
-        let h = Double(lineHeight), v = Double(wordsHeight)
+    /// height on the words' point at y of theirs, so the line's top
+    /// stands at y * (V - H). It begins `restTop` below the words' top,
+    /// where a line is set as it lights (clear of the top fade, so its
+    /// first words are read as they are said), and ends with its foot at
+    /// `tallLineFoot` of the words. It holds for a line a little shorter
+    /// than the words too, whose foot would otherwise end in the fade;
+    /// a line whose foot is clear already stays where it rests.
+    nonisolated static func tallLineAnchor(
+        progress: Double, lineHeight: CGFloat, wordsHeight: CGFloat, restTop: CGFloat = 0
+    ) -> Double {
+        let h = Double(lineHeight), v = Double(wordsHeight), rest = Double(restTop)
         guard v > 0, h != v else { return litLineAnchor.y }
-        let end = (h - tallLineFoot * v) / (h - v)
-        return min(max(progress, 0), 1) * end
+        let endTop = min(tallLineFoot * v - h, rest)
+        let top = rest + min(max(progress, 0), 1) * (endTop - rest)
+        return top / (v - h)
     }
 
     /// The lit line's progress in fiftieths, so the words move in small
@@ -1758,7 +1763,7 @@ struct SimpleRosaryWords: View {
                 }
             }
             // A line too tall for the words (a long verse, a large text
-            // size) is read down as it is said: its top at the top as it
+            // size) is read down as it is said: its top where it lit as it
             // begins, its foot clear of the fade as it ends, at the pace
             // of the line's own start and end in the recording
             .onChange(of: steppedProgress) { _, step in
@@ -1766,7 +1771,8 @@ struct SimpleRosaryWords: View {
                       (lineHeights[line] ?? 0) > viewportHeight * Self.tallLineShare
                 else { return }
                 let anchor = UnitPoint(x: 0, y: Self.tallLineAnchor(
-                    progress: step, lineHeight: lineHeights[line] ?? 0, wordsHeight: viewportHeight))
+                    progress: step, lineHeight: lineHeights[line] ?? 0, wordsHeight: viewportHeight,
+                    restTop: litAnchor.y * viewportHeight))
                 if reduceMotion {
                     proxy.scrollTo(line, anchor: anchor)
                 } else {
