@@ -109,7 +109,7 @@
     as text opens on that same reader as the Rosary itself.
   - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×
     (`PlaybackSpeedChoice`, "Prayer Speed", in the playback sheet and the
-    Voice and speed sheet), and **a meditation is always read at 1×**: the
+    Voice & speed sheet), and **a meditation is always read at 1×**: the
     spoken Rosary borrows 1× for its meditation segments
     (`SpokenRosaryPlayer.playsAtNaturalPace`, `setPace(for:)`) and gives
     the prayers' speed back after, and a set's own narration claim borrows
@@ -150,7 +150,7 @@
   page, the name, then YOUR ROSARY TODAY as ruled rows — Mysteries (not
   for a set, which belongs to its mysteries; "Joyful · today", to a sheet
   of the five sets and the chaplet, where a tap chooses and closes) and
-  Voice and speed ("Male · 1×", to a sheet holding the voice, the prayers'
+  Voice & speed ("Male · 1×", to a sheet holding the voice, the prayers'
   speed and, but for the chaplet, the prayers after the Rosary). The
   Audio Rosary's audio is a plain row, "Every prayer aloud · pause
   anytime". The Audio and Counting pills that stood on this page went
@@ -353,12 +353,12 @@
   stay off the Lock Screen.
 
   **The prayers' speed is six steps** (`PlaybackSpeedChoice`, "Prayer
-  Speed", in the playback sheet and the Voice and speed sheet): 0.8×, 0.9×,
+  Speed", in the playback sheet and the Voice & speed sheet): 0.8×, 0.9×,
   1×, 1.1×, 1.2× and 1.3× as capsules, the chosen one lit
   (`PlaybackSpeedChoice.isChosen`, which lights the nearest step for a
   speed stored between them). A tap sets the app's own speed
   (`AudioService.appRate`, `setAppRate`), never a speed a chant or a book
-  borrowed, and the Voice and speed row on the Rosary's own page names the
+  borrowed, and the Voice & speed row on the Rosary's own page names the
   same speed. A meditation is always read at 1×, whatever is chosen, and
   both sheets say so beneath the steps (see The simple Rosary). A slider
   of 0.7× to 1.7× in twentieths stood here until the simple Rosary

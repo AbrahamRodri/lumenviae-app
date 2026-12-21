@@ -117,7 +117,7 @@ Glory Be bead and the words say so on screen too); then three
 Hail Marys "in honor of her tears", `sorrows_closing_prayer` and the Sign
 of the Cross. The four Rosaries may add `RosaryClosingExtra`s after
 `rosary_closing_prayer`, off by default and chosen in Settings (After the
-Rosary) or in a Rosary's own page's Voice and speed sheet
+Rosary) or in a Rosary's own page's Voice & speed sheet
 (`UserSettings.prayForHolyFather`, `prayMemorare`,
 `praySaintMichael`), always said in this order: for the Pope's
 intentions (Our Father, Hail Mary, Glory Be, captioned "For the Pope's

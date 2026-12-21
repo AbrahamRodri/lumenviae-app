@@ -1436,7 +1436,7 @@ struct HelpSupportSheet: View {
 
                     InfoBlock(
                         title: String(localized: "How does audio work?", comment: "Help & Support: a question, or a button"),
-                        text: String(localized: "Every Rosary is said aloud: the voice says each prayer, and the beads move with it. During the prayer, the play button starts and pauses the voice, Back and Next move a whole prayer, and the speaker at the top mutes the voice so you can pray at your own pace with the words. Voice and speed sets the voice and how fast the prayers are said; meditations are always read at 1×.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
+                        text: String(localized: "Every Rosary is said aloud: the voice says each prayer, and the beads move with it. During the prayer, the play button starts and pauses the voice, Back and Next move a whole prayer, and the speaker at the top mutes the voice so you can pray at your own pace with the words. Voice & speed sets the voice and how fast the prayers are said; meditations are always read at 1×.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
                     )
 
                     InfoBlock(

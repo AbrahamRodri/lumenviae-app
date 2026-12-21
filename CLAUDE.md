@@ -36,7 +36,7 @@ Rosary's and the Audio Rosary's are the same page)
     ├── The painting dissolving into the page, Back over it
     ├── Kicker, name in Cinzel, one italic line (a set's: "From" its book)
     ├── YOUR ROSARY TODAY: rows only, no choices — Mysteries (not for a
-    │   set), Voice and speed (the prayers' speed; meditations stay at 1×);
+    │   set), Voice & speed (the prayers' speed; meditations stay at 1×);
     │   a set's page is one card of settings instead (Voice and speed,
     │   Show words and beads, Save for offline)
     ├── On the beginner's path, a line before PRAY saying it begins on

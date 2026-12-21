@@ -5520,7 +5520,7 @@
       }
     },
     "After the Rosary" : {
-      "comment" : "Voice and speed sheet: section label over the prayers that may be said after the Rosary",
+      "comment" : "Voice & speed sheet: section label over the prayers that may be said after the Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7787,7 +7787,7 @@
       }
     },
     "Choose the voice and its speed" : {
-      "comment" : "A Rosary's own page: VoiceOver hint on the Voice and speed row",
+      "comment" : "A Rosary's own page: VoiceOver hint on the Voice & speed row",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10074,7 +10074,7 @@
         }
       }
     },
-    "Every Rosary is said aloud: the voice says each prayer, and the beads move with it. During the prayer, the play button starts and pauses the voice, Back and Next move a whole prayer, and the speaker at the top mutes the voice so you can pray at your own pace with the words. Voice and speed sets the voice and how fast the prayers are said; meditations are always read at 1×." : {
+    "Every Rosary is said aloud: the voice says each prayer, and the beads move with it. During the prayer, the play button starts and pauses the voice, Back and Next move a whole prayer, and the speaker at the top mutes the voice so you can pray at your own pace with the words. Voice & speed sets the voice and how fast the prayers are said; meditations are always read at 1×." : {
       "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
       "localizations" : {
         "es" : {
@@ -10831,7 +10831,7 @@
       }
     },
     "For spoken prayers and meditations. Chants have one singer." : {
-      "comment" : "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice and speed): the voice does not change chants, which each have one recording",
+      "comment" : "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice & speed): the voice does not change chants, which each have one recording",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14461,7 +14461,7 @@
       }
     },
     "Meditations are always read at 1×." : {
-      "comment" : "Playback settings and Voice and speed sheets: the note under the prayers' speed: it does not change the meditations",
+      "comment" : "Playback settings and Voice & speed sheets: the note under the prayers' speed: it does not change the meditations",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17977,7 +17977,7 @@
       }
     },
     "Played after the closing prayer." : {
-      "comment" : "Settings: the line under a row\nVoice and speed sheet, Audio Rosary: note under the prayers after the Rosary",
+      "comment" : "Settings: the line under a row\nVoice & speed sheet, Audio Rosary: note under the prayers after the Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18624,7 +18624,7 @@
       }
     },
     "Prayer Speed" : {
-      "comment" : "Playback settings and Voice and speed sheets: section label over the steps that set how fast the prayers are said",
+      "comment" : "Playback settings and Voice & speed sheets: section label over the steps that set how fast the prayers are said",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -22276,7 +22276,7 @@
       }
     },
     "Speed" : {
-      "comment" : "Chant practice settings: the singer's pace\nPlayback settings sheet: section label over the narration speed slider\nThe reading's speed and sleep timer sheet: section heading over the speeds\nVoice and speed sheet: section label over the narration speed slider",
+      "comment" : "Chant practice settings: the singer's pace\nPlayback settings sheet: section label over the narration speed slider\nThe reading's speed and sleep timer sheet: section heading over the speeds\nVoice & speed sheet: section label over the narration speed slider",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27603,7 +27603,7 @@
       }
     },
     "Voice" : {
-      "comment" : "Playback settings sheet: section label over the narration voices\nVoice and speed sheet: section label over the narration voices",
+      "comment" : "Playback settings sheet: section label over the narration voices\nVoice & speed sheet: section label over the narration voices",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27613,8 +27613,19 @@
         }
       }
     },
+    "Voice & speed" : {
+      "comment" : "A Rosary's own page: name of the row that opens the narration voice and speed\nVoice & speed sheet from a Rosary's own page: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz y velocidad"
+          }
+        }
+      }
+    },
     "Voice and speed" : {
-      "comment" : "A meditation set's page, its settings card: the row opening the voice and its speed\nA Rosary's own page: name of the row that opens the narration voice and speed\nVoice and speed sheet from a Rosary's own page: its title",
+      "comment" : "A meditation set's page, its settings card: the row opening the voice and its speed",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -29002,7 +29013,7 @@
       }
     },
     "Your Rosary today" : {
-      "comment" : "Voice and speed sheet from a Rosary's own page: small capitals over its title",
+      "comment" : "Voice & speed sheet from a Rosary's own page: small capitals over its title",
       "localizations" : {
         "es" : {
           "stringUnit" : {

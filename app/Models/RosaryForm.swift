@@ -68,7 +68,7 @@ enum RosaryInfoRow: Hashable {
     /// The rows a form's page carries, in order, with `aloud` the Audio
     /// choice. A meditation set belongs to its mysteries, so its page has
     /// no Mysteries row. The Scriptural Rosary read in silence has no
-    /// voice to choose, so no Voice and speed row either; a set's
+    /// voice to choose, so no Voice & speed row either; a set's
     /// meditation is always read aloud, so its row stays.
     static func rows(for form: RosaryForm, aloud: Bool) -> [RosaryInfoRow] {
         switch form {
@@ -84,7 +84,7 @@ enum RosaryInfoRow: Hashable {
         case .mysteries:
             return String(localized: "Mysteries", comment: "A Rosary's own page: name of the row that opens the choice of mysteries")
         case .voice:
-            return String(localized: "Voice and speed", comment: "A Rosary's own page: name of the row that opens the narration voice and speed")
+            return String(localized: "Voice & speed", comment: "A Rosary's own page: name of the row that opens the narration voice and speed")
         }
     }
 

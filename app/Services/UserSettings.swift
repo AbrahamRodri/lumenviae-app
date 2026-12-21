@@ -366,7 +366,7 @@ final class UserSettings {
     /// choosing another voice during a chant changes nothing
     static let narrationVoiceCaption = String(
         localized: "For spoken prayers and meditations. Chants have one singer.",
-        comment: "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice and speed): the voice does not change chants, which each have one recording"
+        comment: "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice & speed): the voice does not change chants, which each have one recording"
     )
 
     // MARK: - Reader

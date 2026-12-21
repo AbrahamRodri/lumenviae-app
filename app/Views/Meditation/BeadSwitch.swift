@@ -3,7 +3,7 @@
 //  Lumen Viae
 //
 //  A switch in the app's own hand, wherever a single setting is on or
-//  off: the prayers after the Rosary in the Voice and speed sheet.
+//  off: the prayers after the Rosary in the Voice & speed sheet.
 //
 
 import SwiftUI
