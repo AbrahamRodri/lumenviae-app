@@ -432,6 +432,20 @@ driver's `isYielding` is the only thing a view may watch). Reduce Motion
 is built in: the page is set, never glided, and a unit taller than the
 window is set down in fiftieths. Built 21 Dec 2026 as the core only; the
 screens move onto it one at a time, so most still scroll their own way.
+**One travel to a section, everywhere**: `proxy.go(to:)`
+(`ScrollMotion.swift`, on `ScrollViewProxy`) is how a page goes to a
+named place when a strip, a contents row or a bookmark is tapped: the
+Missal's and the Office's parts, the Chant Library's shelves and its
+browse sheet, a book's earlier chapters, a lesson's parts, a bookmark in
+the two book readers, Explore's results returning to the top. It takes
+0.45 s on `Motion.travel`, rests the place at the top (`ScrollGoTo
+.section`; `.item` centres), and with Reduce Motion sets the page there.
+Where a page is moved by a `scrollPosition(id:)` binding, wrap the write
+in `withAnimation(ScrollGoTo.section.animation)`. Do not write a
+duration or a curve for such a travel at the call site. (The archived
+Chapel's fold to its list keeps `Motion.chrome`: it moves with the mode's
+own change.)
+
 To see it: a debug build launched with
 `SIMCTL_CHILD_LUMEN_VIAE_SCROLL_LAB=1` opens a lab page (`ScrollLab`)
 with a long text and a clock like the player's, and `-LVScrollTrace YES`

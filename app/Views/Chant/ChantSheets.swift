@@ -130,7 +130,7 @@ struct ChantPickerSheet: View {
                     ForEach(ChantCatalog.shelves) { group in
                         let lit = group.id == litGroupID
                         Button {
-                            withAnimation(reduceMotion ? nil : Motion.travel(0.45)) { topID = "g:\(group.id)" }
+                            withAnimation(ScrollGoTo.section.animation) { topID = "g:\(group.id)" }
                         } label: {
                             Text(group.shortTitle.uppercased())
                                 .font(AppFonts.labelFont(10))

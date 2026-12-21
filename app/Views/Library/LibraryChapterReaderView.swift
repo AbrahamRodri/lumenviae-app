@@ -978,7 +978,7 @@ struct LibraryChapterReaderView: View {
     /// the chapter first where the ribbon lies in another one.
     private func returnToMark(chapter chapterTarget: Int, paragraph: Int) {
         if chapterTarget == currentIndex {
-            withAnimation(.easeInOut(duration: 0.5)) { topParagraph = paragraph }
+            withAnimation(ScrollGoTo.section.animation) { topParagraph = paragraph }
             lastParagraphSeen = paragraph
             return
         }

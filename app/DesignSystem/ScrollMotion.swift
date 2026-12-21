@@ -8,7 +8,8 @@
 //  Values only; the maths is in `ScrollChase`.
 //
 
-import Foundation
+import SwiftUI
+import UIKit
 
 /// Where the thing followed comes to rest in the page's window
 nonisolated enum ScrollRest: Equatable {
@@ -61,12 +62,45 @@ nonisolated struct ScrollGoTo: Equatable {
     var rest: ScrollRest
     var response: Double
     var snapBeyond: Double
+    /// How long the travel takes where the system moves the page (a lazy
+    /// list, reached by id: `ScrollViewProxy.go(to:)`)
+    var duration: Double = 0.45
 
     /// A section of a long page: a part of the Mass, an hour, a shelf
     static let section = ScrollGoTo(rest: .top, response: 0.5, snapBeyond: 3)
 
     /// One thing in a list: a bookmark, a lesson's card
     static let item = ScrollGoTo(rest: .center, response: 0.45, snapBeyond: 3)
+
+    /// Where the place comes to rest, as a ScrollView's anchor
+    var anchor: UnitPoint { UnitPoint(x: 0.5, y: rest.share) }
+
+    /// The travel's animation where the page is moved by a binding
+    /// (`scrollPosition(id:)`), not a proxy: leaves as gently as it
+    /// arrives, and nil with Reduce Motion, when the page is set there
+    @MainActor var animation: Animation? {
+        UIAccessibility.isReduceMotionEnabled ? nil : Motion.travel(duration)
+    }
+}
+
+extension ScrollViewProxy {
+
+    /// One travel to an identified view, the same everywhere: a part of
+    /// the Mass, an hour's section, a shelf, a lesson's part. For a list
+    /// that is lazy, or a page with no driver; a page that has a
+    /// `ScrollDriver` asks it instead. With Reduce Motion the page is set
+    /// there. `anchor` is for the one place that must rest elsewhere (the
+    /// last section of a leaf, by its foot).
+    @MainActor func go(
+        to id: some Hashable, _ how: ScrollGoTo = .section, anchor: UnitPoint? = nil,
+        then: (() -> Void)? = nil
+    ) {
+        withAnimation(how.animation) {
+            scrollTo(id, anchor: anchor ?? how.anchor)
+        } completion: {
+            then?()
+        }
+    }
 }
 
 /// A place in a driven page
