@@ -53,9 +53,13 @@ final class ScrollDriver {
     /// The last few offsets the driver set, to tell its own moves from a
     /// hand's when the measured offset comes back a frame or two late
     @ObservationIgnored private var written: [Double] = []
+    /// Whether the page stands where the chase does
+    @ObservationIgnored private var needsWrite = ScrollWritten()
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var linkTarget: LinkTarget?
     @ObservationIgnored private var lastFrame: CFTimeInterval?
+    @ObservationIgnored private var stillSince: CFTimeInterval?
+    @ObservationIgnored private var isIdling = false
     @ObservationIgnored private var trace = ScrollTrace()
 
     // MARK: - Asking
@@ -63,7 +67,8 @@ final class ScrollDriver {
     /// Follows a place that moves with a clock. `clock` gives the
     /// recording's time now (nil while there is none), and `place` is
     /// asked each frame where the voice is at that time plus the rule's
-    /// lead.
+    /// lead. The follow lasts until `stopFollowing()`; it rests while the
+    /// page is off screen and goes on when the page is come back to.
     func follow(
         _ how: ScrollFollow, clock: @escaping () -> TimeInterval?,
         place: @escaping (TimeInterval) -> ScrollPlace?
@@ -73,6 +78,7 @@ final class ScrollDriver {
         yield = ScrollYield()
         setYielding(false)
         chase = ScrollChase(offset: observed, velocity: 0)
+        needsWrite.forget()
         run()
     }
 
@@ -81,7 +87,9 @@ final class ScrollDriver {
         finish()
     }
 
-    /// One travel to a place; a touch ends it
+    /// One travel to a place; a touch ends it. Asked during a follow it
+    /// takes the follow's place for good: ask to follow again after it
+    /// (`then`) if the voice should have the page back.
     func go(to place: ScrollPlace, _ how: ScrollGoTo = .section, then: (() -> Void)? = nil) {
         guard !reduceMotion else {
             jump(to: place, rest: how.rest)
@@ -90,6 +98,7 @@ final class ScrollDriver {
         }
         job = .travel(how, to: place, then: then)
         chase = ScrollChase(offset: observed, velocity: chase.velocity)
+        needsWrite.forget()
         run()
     }
 
@@ -106,6 +115,7 @@ final class ScrollDriver {
         yield.note(.tappedReturn, at: Date(), rule: how)
         setYielding(false)
         chase = ScrollChase(offset: observed, velocity: 0)
+        needsWrite.forget()
     }
 
     // MARK: - The frame
@@ -116,13 +126,15 @@ final class ScrollDriver {
         if link == nil {
             let target = LinkTarget(driver: self)
             let link = CADisplayLink(target: target, selector: #selector(LinkTarget.tick(_:)))
-            // The moves here are slow: twice the frames would show nothing
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+            link.preferredFrameRateRange = Self.moving
             link.add(to: .main, forMode: .common)
             self.link = link
             linkTarget = target
         }
         lastFrame = nil
+        stillSince = nil
+        isIdling = false
+        link?.preferredFrameRateRange = Self.moving
         link?.isPaused = false
     }
 
@@ -133,12 +145,49 @@ final class ScrollDriver {
         trace.flush()
     }
 
-    fileprivate func detach() {
-        finish()
-        link?.invalidate()
-        link = nil
-        linkTarget = nil
-        proxy = nil
+    /// The link runs at full pace while the page moves, and ten times a
+    /// second once it has stood still for a second (the voice paused, a
+    /// short line being said, the page in the reader's hand): often
+    /// enough to see the target move again, without asking the page's
+    /// owner where the voice is sixty times a second for a whole Rosary
+    private func pace(_ still: Bool) {
+        guard let link else { return }
+        guard still else {
+            stillSince = nil
+            if isIdling {
+                isIdling = false
+                link.preferredFrameRateRange = Self.moving
+            }
+            return
+        }
+        let now = CACurrentMediaTime()
+        guard let since = stillSince else {
+            stillSince = now
+            return
+        }
+        if !isIdling, now - since > 1 {
+            isIdling = true
+            link.preferredFrameRateRange = Self.idling
+        }
+    }
+
+    // The moves here are slow: twice the frames would show nothing
+    private static let moving = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+    private static let idling = CAFrameRateRange(minimum: 8, maximum: 15, preferred: 10)
+
+    /// The page has left the screen: the link stops, and what was asked
+    /// is kept, so a page come back to goes on following
+    fileprivate func suspend() {
+        link?.isPaused = true
+        trace.flush()
+    }
+
+    /// The page is on screen again
+    fileprivate func resume() {
+        guard job != nil else { return }
+        chase = ScrollChase(offset: observed, velocity: 0)
+        needsWrite.forget()
+        run()
     }
 
     fileprivate func frame(at time: CFTimeInterval) {
@@ -155,6 +204,8 @@ final class ScrollDriver {
             guard yield.follows(at: now) else {
                 setYielding(true)
                 chase = ScrollChase(offset: observed, velocity: 0)
+                needsWrite.forget()
+                pace(true)
                 return
             }
             setYielding(false)
@@ -170,13 +221,18 @@ final class ScrollDriver {
                     chase = ScrollChase(offset: goal, velocity: 0)
                     write(goal)
                 }
+                pace(true)
                 return
             }
             let step = chase.step(
                 toward: target, dt: dt, response: how.response, maxSpeed: how.maxSpeed,
                 snapBeyond: how.snapBeyond, viewport: viewport, room: room)
             trace.note(time: time, target: target, chase: chase, step: step)
-            if step != .resting { write(chase.offset) }
+            // Whatever the step says: a target that creeps (a long paragraph
+            // read down from rest) is met inside the rest zone on every frame,
+            // and the page must still go with it
+            if needsWrite.needs(chase.offset) { write(chase.offset) }
+            pace(step == .resting)
 
         case .travel(let how, let to, let then):
             if !hearsTouches, movedByHand {
@@ -219,6 +275,7 @@ final class ScrollDriver {
     private func write(_ offset: Double) {
         guard let proxy, room > 0.5 else { return }
         written.append(offset)
+        needsWrite.wrote(offset)
         if written.count > 8 { written.removeFirst() }
         var transaction = Transaction()
         transaction.disablesAnimations = true
@@ -276,7 +333,13 @@ private final class LinkTarget: NSObject {
     init(driver: ScrollDriver) { self.driver = driver }
 
     @objc func tick(_ link: CADisplayLink) {
-        driver?.frame(at: link.targetTimestamp)
+        // A driver freed with its link still running would be called for
+        // the life of the app
+        guard let driver else {
+            link.invalidate()
+            return
+        }
+        driver.frame(at: link.targetTimestamp)
     }
 }
 
@@ -365,10 +428,12 @@ private struct ScrollDriven: ViewModifier {
                 .environment(\.scrollDriver, driver)
                 .onAppear {
                     driver.proxy = proxy
-                    driver.reduceMotion = reduceMotion || drawsMotionAtRest
+                    driver.resume()
                 }
-                .onChange(of: reduceMotion) { _, value in driver.reduceMotion = value || drawsMotionAtRest }
-                .onDisappear { driver.detach() }
+                .onChange(of: reduceMotion || drawsMotionAtRest, initial: true) { _, value in
+                    driver.reduceMotion = value
+                }
+                .onDisappear { driver.suspend() }
         }
     }
 }

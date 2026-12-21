@@ -113,6 +113,29 @@ nonisolated struct ScrollChase: Equatable {
     }
 }
 
+// MARK: - ScrollWritten
+
+/// Whether the page stands where the chase does. The page is set
+/// whenever the two differ by a tenth of a point, whatever the step
+/// reported: a target that creeps (a long paragraph read down at four
+/// points a second) is met inside the rest zone on every frame, and a
+/// page set only on a "moved" step would stand still under it.
+nonisolated struct ScrollWritten: Equatable {
+    private(set) var last: Double?
+
+    static let grain = 0.1
+
+    func needs(_ offset: Double) -> Bool {
+        guard let last else { return true }
+        return abs(offset - last) >= Self.grain
+    }
+
+    mutating func wrote(_ offset: Double) { last = offset }
+
+    /// The page was moved by something else: the next offset is written
+    mutating func forget() { last = nil }
+}
+
 // MARK: - ScrollYield
 
 /// Whose page it is. A touch takes it from the voice at once; it goes

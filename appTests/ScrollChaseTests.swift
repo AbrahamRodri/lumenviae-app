@@ -72,6 +72,54 @@ struct ScrollChaseTests {
         #expect(abs(lag - speed * 0.9 / Double.pi) < 0.5)
     }
 
+    /// The driver's frame without the page: steps the chase and writes
+    /// as the driver does, and gives back where the page was last set
+    private func page(_ chase: inout ScrollChase, _ written: inout ScrollWritten, seconds: Double, target: (Double) -> Double)
+        -> Double?
+    {
+        var time = 0.0
+        while time < seconds {
+            _ = chase.step(
+                toward: target(time), dt: 1.0 / 60, response: 0.9, maxSpeed: 2, snapBeyond: 1.5,
+                viewport: viewport, room: room)
+            if written.needs(chase.offset) { written.wrote(chase.offset) }
+            time += 1.0 / 60
+        }
+        return written.last
+    }
+
+    @Test("From rest, a target that creeps takes the page with it", arguments: [0.5, 3.6, 10, 14.9, 16])
+    func aCreepingTargetIsFollowedFromRest(speed: Double) {
+        var chase = ScrollChase(offset: 1000, velocity: 0)
+        var written = ScrollWritten()
+        written.wrote(1000)
+        let set = page(&chase, &written, seconds: 2) { 1000 + speed * $0 }
+        #expect(abs((set ?? 0) - (1000 + speed * 2)) < max(1, speed * 0.9 / Double.pi + 0.5))
+    }
+
+    @Test("After the voice stops and starts again, the page goes on with it")
+    func itGoesOnAfterAStop() {
+        var chase = ScrollChase(offset: 1000, velocity: 0)
+        var written = ScrollWritten()
+        _ = page(&chase, &written, seconds: 3) { 1000 + 3.6 * $0 }
+        let paused = 1000 + 3.6 * 3
+        _ = page(&chase, &written, seconds: 2) { _ in paused }
+        #expect(abs((written.last ?? 0) - paused) < 0.2)
+        let set = page(&chase, &written, seconds: 2) { paused + 3.6 * $0 }
+        #expect(abs((set ?? 0) - (paused + 3.6 * 2)) < 1)
+    }
+
+    @Test("The page is set when it is a tenth of a point from the chase, and always after something else moved it")
+    func whenThePageIsSet() {
+        var written = ScrollWritten()
+        #expect(written.needs(40))
+        written.wrote(40)
+        #expect(!written.needs(40.05))
+        #expect(written.needs(40.1))
+        written.forget()
+        #expect(written.needs(40))
+    }
+
     @Test("The path is the same at 60 and 120 frames a second, and with frames dropped")
     func theFrameRateDoesNotChangeThePath() {
         var sixty = ScrollChase(offset: 0, velocity: 0)

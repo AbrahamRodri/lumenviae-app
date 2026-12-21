@@ -414,7 +414,11 @@ long paragraph being read down), stops with the voice, never leaves the
 page, and reaches a far place at once. The voice's time comes from
 `PlaybackClock` (the chant's clock, shared): the player reports twice a
 second and the clock carries the time between reports, so the target
-moves every frame. A finger takes the page at once and the voice has it
+moves every frame. The page is set whenever it is a tenth of a point
+from the chase (`ScrollWritten`), so a target that creeps from rest still
+takes it along; the driver's link drops to ten frames a second after a
+second of stillness, rests while the page is off screen and goes on when
+it is come back to. A finger takes the page at once and the voice has it
 back the preset's wait after the page comes to rest (`ScrollYield`; the
 driver's `isYielding` is the only thing a view may watch). Reduce Motion
 is built in: the page is set, never glided, and a unit taller than the

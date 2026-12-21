@@ -73,7 +73,14 @@
                 .scrollDriven(by: driver)
 
                 HStack(spacing: 24) {
-                    Button(playing ? "Pause" : "Play") { playing.toggle() }
+                    Button(playing ? "Pause" : "Play") {
+                            // As a player does: it stops and starts where it stands
+                            let now = Date()
+                            if playing { state.media += now.timeIntervalSince(state.last) }
+                            state.last = now
+                            playing.toggle()
+                            state.clock.observe(state.media, playing: playing, at: now)
+                        }
                     Button("Skip 30 s") {
                         state.media += 30
                         state.clock.reset()
