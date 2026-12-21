@@ -11004,13 +11004,13 @@
         }
       }
     },
-    "Fridays, and on Our Lady of Sorrows, September 15" : {
-      "comment" : "When the Seven Sorrows chaplet is prayed, under its title on the mysteries' page",
+    "Fridays and September 15" : {
+      "comment" : "When the Seven Sorrows chaplet is prayed, under its title on the mysteries' page: Fridays, and the feast of Our Lady of Sorrows, said short so it keeps to one line",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los viernes, y en la fiesta de Nuestra Señora de los Dolores, el 15 de septiembre"
+            "value" : "Los viernes y el 15 de septiembre"
           }
         }
       }
