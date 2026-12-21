@@ -68,9 +68,17 @@ default to Candlelit**:
   Text, Go to and More sheets cap at `playerMaximum` (the journal editor
   and the feedback form keep `appMaximum`). At an accessibility size the
   player makes room (`playerIsLarge`): the painting folds at 48 percent,
-  the words begin at 38 percent under a taller head, the rail is three
-  beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral, Back, play and
-  Next stand 56 points tall, and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`). Elsewhere:
+  the words begin at 38 percent, the rail is three
+  beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral,
+  and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`).
+  **Only the words grow there.** The player's furniture keeps the app's
+  ceiling through `keepsChromeSize()` (`Typography.swift`): the pill and
+  the header's buttons, the title, the place and the step over the words,
+  Back, play and Next, and the row of glyphs under them, all as at
+  `.xLarge` (Abraham, 21 Dec 2026: "some things even on larger fonts need
+  to just stay smaller to not make things weirder"). Any other page that
+  is ever let past `appMaximum` puts the same modifier on its titles,
+  labels, pills and controls, never a size of its own. Elsewhere:
   the `isAccessibilitySize` and `>= .accessibility1` branches that remain
   (the Chant Library, a set's ledger, the Prayer Book's grid and its
   aloud-or-silence sheet) are unreachable, kept only in case the cap is

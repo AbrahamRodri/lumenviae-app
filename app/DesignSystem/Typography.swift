@@ -97,6 +97,18 @@ struct PhoneTypeSizeRoot<Content: View>: View {
 }
 
 extension View {
+    /// Keeps a page's furniture at the app's own ceiling (`appMaximum`) on
+    /// a page that follows the phone's Larger Text past it: its titles,
+    /// labels, pills, buttons and bars. Only the text a person reads there
+    /// grows (the prayer's words in the Rosary's player). Grown with the
+    /// words, the furniture took their room and made the page odd
+    /// (Abraham, 21 Dec 2026: "some things even on larger fonts need to
+    /// just stay smaller"). One rule for every such page: no size of its
+    /// own at a call site.
+    func keepsChromeSize() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.appMaximum)
+    }
+
     /// Lets a page follow the phone's Larger Text past `appMaximum`, up to
     /// `maximum` (the Rosary's player, to `playerMaximum`)
     func followsPhoneTypeSize(upTo maximum: DynamicTypeSize) -> some View {

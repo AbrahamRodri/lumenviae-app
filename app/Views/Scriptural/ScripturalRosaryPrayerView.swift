@@ -698,6 +698,7 @@ extension ScripturalRosaryPrayerView {
                 SimpleRosaryMuteButton(isMuted: viewModel.isMuted) { viewModel.toggleMuted() }
             }
         }
+        .keepsChromeSize()
     }
 
     /// The hand on the closing prayers, back at the medal or the cross
@@ -956,6 +957,7 @@ extension ScripturalRosaryPrayerView {
                 onNext: prayForward,
                 onAmen: finishRosary
             )
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 16)
             .onPreferenceChange(OneRosaryWayWidthKey.self) { footWayWidth = $0 }
@@ -969,6 +971,7 @@ extension ScripturalRosaryPrayerView {
                         OneRosaryUtilityRow.more { activeSheet = .tray },
                     ],
                 columnWidth: footWayWidth)
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)
