@@ -197,7 +197,9 @@
   instead, and the app's comes back when it ends), or when the
   listening session stops (`restoreRememberedRate(from:)`, which leaves
   a speed some other flow has borrowed since) — so a slow LibriVox
-  volunteer never sets the pace of a Rosary.
+  volunteer never sets the pace of a Rosary. Its sleep timer ends the
+  same way: with another flow taking the arrows or claiming the player,
+  so "stop in thirty minutes" said to a book never stops a Rosary.
 
   The track ledger is cached under the **`librivoxID`**, not the edition
   fingerprint: swapping a recording has to retire the previous
