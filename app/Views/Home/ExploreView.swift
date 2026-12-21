@@ -880,11 +880,15 @@ struct ExploreView: View {
                 )
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 1) {
+                        // A chant's or a prayer's name is its own and cannot
+                        // be shortened, so a long one takes a second line
+                        // where it was once cut with an ellipsis
                         Text(title)
                             .font(AppFonts.bodyFont(15))
                             .foregroundColor(AppColors.cream)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         if let note {
                             Text(note)
                                 .font(AppFonts.italicFont(12))
