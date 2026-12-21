@@ -72,7 +72,11 @@
     of text: it wraps and scrolls with the column, and is lit whole. One
     taller than the words is read down as it is said, from where it lit
     (its first words clear of the top fade) to its foot above the lower
-    fade (`tallLineAnchor`).
+    fade (`tallLineTop`, scrolled on the whole column through
+    `readDownAnchor`), in one unbroken movement: each tick of the
+    voice's clock starts a move three ticks long, and the overlapping
+    moves add up to one pace (`readDownDuration`); with Reduce Motion they are set down in small
+    steps.
   - **The rail** (`OneRosaryRailView`, built from `OneRosaryRail`) is the
     whole Rosary as one string at the right edge: the cross at its foot,
     the pendant, the medal, the decades, the medal again. Prayed beads run
