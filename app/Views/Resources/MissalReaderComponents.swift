@@ -535,13 +535,13 @@ struct ReaderHeaderPainting: View {
                     LinearGradient(
                         stops: [
                             .init(color: AppColors.background.opacity(0.8), location: 0),
-                            .init(color: AppColors.background.opacity(0.5), location: 0.6),
+                            .init(color: AppColors.background.opacity(0.55), location: 0.68),
                             .init(color: AppColors.background.opacity(0), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
                     )
-                    .frame(height: overreach + 60)
+                    .frame(height: overreach + 84)
                 }
                 .frame(height: whole)
                 .frame(maxWidth: .infinity)

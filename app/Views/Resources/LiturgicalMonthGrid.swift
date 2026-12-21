@@ -259,7 +259,7 @@ enum LiturgicalCalendarFormat {
 
     /// How tall the calendar sheets stand: six weeks, the day's name and
     /// the offline line
-    static let sheetHeight: CGFloat = 600
+    static let sheetHeight: CGFloat = 545
 
     static let spokenDate: DateFormatter = {
         let formatter = DateFormatter()

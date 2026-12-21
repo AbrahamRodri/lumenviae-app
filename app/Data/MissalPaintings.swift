@@ -169,7 +169,7 @@ enum MissalPaintings {
         "saint_francis_desert": UnitPoint(x: 0.6, y: 0.6),
         "saint_teresa_purgatory": UnitPoint(x: 0.5, y: 0.28),
         "saint_ambrose": UnitPoint(x: 0.5, y: 0.45),
-        "advent_isaiah": UnitPoint(x: 0.55, y: 0.25),
+        "advent_isaiah": UnitPoint(x: 0.55, y: 0),
         "season_lent": UnitPoint(x: 0.75, y: 0.45),
         "luminous_proclamation": UnitPoint(x: 0.5, y: 0.3)
     ]
