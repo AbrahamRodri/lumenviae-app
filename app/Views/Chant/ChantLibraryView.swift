@@ -200,9 +200,9 @@ struct ChantLibraryView: View {
             }
 
             tile(
-                String(localized: "Your favourites", comment: "Chant page: tile that opens the reader's favourite chants"),
+                String(localized: "Your favorites", comment: "Chant page: tile that opens the reader's favourite chants"),
                 painting: favouritesPainting,
-                spoken: String(localized: "Your favourite chants", comment: "VoiceOver: the Your favourites tile on the Chant page")
+                spoken: String(localized: "Your favorite chants", comment: "VoiceOver: the Your favourites tile on the Chant page")
             ) {
                 router.push(.chantSaved(.favorites))
             }
@@ -543,9 +543,9 @@ struct ChantSongRow: View {
                     shelf.toggleFavorite(chant.id)
                 } label: {
                     if shelf.isFavorite(chant.id) {
-                        Label("Remove from Favourites", systemImage: "heart.slash")
+                        Label("Remove from Favorites", systemImage: "heart.slash")
                     } else {
-                        Label("Add to Favourites", systemImage: "heart")
+                        Label("Add to Favorites", systemImage: "heart")
                     }
                 }
                 if !shelf.sets.isEmpty {

@@ -4486,7 +4486,7 @@
         }
       }
     },
-    "A favourite" : {
+    "A favorite" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5309,7 +5309,7 @@
         }
       }
     },
-    "Add to Favourites" : {
+    "Add to Favorites" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7090,7 +7090,7 @@
         }
       }
     },
-    "By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honour her daily by meditating on her sorrows." : {
+    "By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honor her daily by meditating on her sorrows." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10237,7 +10237,7 @@
         }
       }
     },
-    "Everything in the app that is not our own writing, and the people and places it comes from. Every painting is by a painter dead more than a hundred years, and every text is in the public domain or used under an open licence, but for one short quotation, credited below." : {
+    "Everything in the app that is not our own writing, and the people and places it comes from. Every painting is by a painter dead more than a hundred years, and every text is in the public domain or used under an open license, but for one short quotation, credited below." : {
       "comment" : "About, Sources & Credits: the line under the heading, or a section label",
       "localizations" : {
         "es" : {
@@ -10377,7 +10377,7 @@
         }
       }
     },
-    "Favourites" : {
+    "Favorites" : {
       "comment" : "Your Chants: name of the shelf of chants the reader has marked as favourites",
       "localizations" : {
         "es" : {
@@ -12015,7 +12015,7 @@
         }
       }
     },
-    "Hold any chant to add it to your favourites." : {
+    "Hold any chant to add it to your favorites." : {
       "comment" : "Your Chants: the one line an empty Favourites shelf says",
       "localizations" : {
         "es" : {
@@ -12217,7 +12217,7 @@
         }
       }
     },
-    "How to practise" : {
+    "How to practice" : {
       "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
       "localizations" : {
         "es" : {
@@ -12228,7 +12228,7 @@
         }
       }
     },
-    "How to Practise" : {
+    "How to Practice" : {
       "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
       "localizations" : {
         "es" : {
@@ -12929,7 +12929,7 @@
         }
       }
     },
-    "Kept as yours. Practise it here any time." : {
+    "Kept as yours. Practice it here any time." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -13107,7 +13107,7 @@
         }
       }
     },
-    "Licences" : {
+    "Licenses" : {
       "comment" : "About, Sources & Credits: the line under the heading, or a section label",
       "localizations" : {
         "es" : {
@@ -18077,7 +18077,7 @@
         }
       }
     },
-    "Practise again" : {
+    "Practice again" : {
       "comment" : "Chant page, the Learn card's title once the chant is learned by heart\nChant practice, the path's act for a chant already learned by heart",
       "localizations" : {
         "es" : {
@@ -19548,7 +19548,7 @@
         }
       }
     },
-    "Read the licence" : {
+    "Read the license" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19958,7 +19958,7 @@
         }
       }
     },
-    "Remove from Favourites" : {
+    "Remove from Favorites" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -29090,7 +29090,7 @@
         }
       }
     },
-    "Your favourite chants" : {
+    "Your favorite chants" : {
       "comment" : "VoiceOver: the Your favourites tile on the Chant page",
       "localizations" : {
         "es" : {
@@ -29101,7 +29101,7 @@
         }
       }
     },
-    "Your favourites" : {
+    "Your favorites" : {
       "comment" : "Chant page: tile that opens the reader's favourite chants",
       "localizations" : {
         "es" : {
@@ -31487,7 +31487,7 @@
         }
       }
     },
-    "Verbum Gloriae's Free Licence" : {
+    "Verbum Gloriae's Free License" : {
       "comment" : "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under",
       "localizations" : {
         "es" : {

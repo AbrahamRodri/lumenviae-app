@@ -341,9 +341,9 @@ struct ChantView: View {
                 shelf.toggleFavorite(chant.id)
             } label: {
                 if shelf.isFavorite(chant.id) {
-                    Label("Remove from Favourites", systemImage: "heart.slash")
+                    Label("Remove from Favorites", systemImage: "heart.slash")
                 } else {
-                    Label("Add to Favourites", systemImage: "heart")
+                    Label("Add to Favorites", systemImage: "heart")
                 }
             }
         case .addToSet:
@@ -387,7 +387,7 @@ struct ChantView: View {
                     AppIcon("ph-heart-fill", size: 13)
                         .foregroundColor(AppColors.gold.opacity(0.8))
                         .shadow(color: .black.opacity(0.7), radius: 8)
-                        .accessibilityLabel("A favourite")
+                        .accessibilityLabel("A favorite")
                 }
             }
 
@@ -430,7 +430,7 @@ struct ChantView: View {
     static func learnWords(learned: Bool, step: ChantLearningStep?) -> (title: String, note: String) {
         if learned {
             return (
-                String(localized: "Practise again", comment: "Chant page, Learn's label once the chant is learned by heart"),
+                String(localized: "Practice again", comment: "Chant page, Learn's label once the chant is learned by heart"),
                 String(localized: "Learned", comment: "Chant page, Learn's note: the reader has marked this chant learned by heart")
             )
         }

@@ -27,7 +27,7 @@ struct ChantPageTests {
 
         // Learned outranks a step left behind
         let learned = ChantView.learnWords(learned: true, step: .singAlong)
-        #expect(learned.title == "Practise again")
+        #expect(learned.title == "Practice again")
         #expect(learned.note == "Learned")
     }
 
