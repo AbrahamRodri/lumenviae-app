@@ -583,8 +583,6 @@ extension View {
 /// The words take the room left above the foot, so a long prayer scrolls
 /// in it rather than shrink (`SimpleRosaryWords`).
 struct OneRosaryColumn<Words: View>: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let title: String
     /// Where the Rosary stands, under the title
     let place: String
@@ -618,11 +616,10 @@ struct OneRosaryColumn<Words: View>: View {
     /// less this
     static var headHeight: CGFloat { 112 }
 
-    /// The head's room at the accessibility sizes, where the title and
-    /// the step are set larger
-    static var largeHeadHeight: CGFloat { 168 }
-
-    static func headHeight(large: Bool) -> CGFloat { large ? largeHeadHeight : headHeight }
+    /// The head keeps one height at every text size: the title, the
+    /// place and the step stay at the app's ceiling (`keepsChromeSize`),
+    /// and only the words grow
+    static func headHeight(large: Bool) -> CGFloat { headHeight }
 
     /// The least the words keep under the head: two lines at the largest
     /// size the player follows, with the grace to ask for beneath them on
@@ -652,7 +649,7 @@ struct OneRosaryColumn<Words: View>: View {
     static func wordsTop(fullHeight: CGFloat, large: Bool = false, lift: CGFloat = 0) -> CGFloat {
         // At the accessibility sizes the painting gives up room: the
         // words begin higher, with the larger head above them
-        large ? fullHeight * 0.38 + largeHeadHeight - headHeight : fullHeight * (0.55 - roomForTheHailMary) - lift
+        large ? fullHeight * 0.38 : fullHeight * (0.55 - roomForTheHailMary) - lift
     }
 
     /// How far the words, the painting's fold and the rail's window rise
@@ -691,7 +688,7 @@ struct OneRosaryColumn<Words: View>: View {
     /// is at full strength by then (`PrayerPaintingStage.titleShadeAt`)
     static func largeTitleShadeAt(fullHeight: CGFloat) -> CGFloat? {
         guard fullHeight > 0 else { return nil }
-        return (wordsTop(fullHeight: fullHeight, large: true) - largeHeadHeight) / fullHeight
+        return (wordsTop(fullHeight: fullHeight, large: true) - headHeight) / fullHeight
     }
 
     /// The painting's share of the glass on the players, so it
@@ -767,8 +764,9 @@ struct OneRosaryColumn<Words: View>: View {
                     .accessibilityHidden(bead == nil)
                     .padding(.top, keepsPlaceLine ? 12 : 8)
             }
+            .keepsChromeSize()
             .fixedSize(horizontal: false, vertical: true)
-            .frame(height: Self.headHeight(large: dynamicTypeSize.isAccessibilitySize), alignment: .bottomLeading)
+            .frame(height: Self.headHeight, alignment: .bottomLeading)
 
             VStack(alignment: .leading, spacing: 0) {
                 if let help {
