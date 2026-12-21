@@ -893,6 +893,10 @@ extension ScripturalRosaryPrayerView {
                             .tracking(1.5)
                             .foregroundColor(AppColors.goldLight)
                             .lineLimit(1)
+                            // A label under the words, not words to read:
+                            // grown with them it stood larger than the
+                            // page's title at the largest text
+                            .keepsChromeSize()
                     }
                     if !isAnnouncing, let footnote = reading.footnote {
                         Text(footnote.uppercased())
@@ -903,7 +907,7 @@ extension ScripturalRosaryPrayerView {
                             // A small capital label, held at the app's own
                             // largest size, so it keeps to one line and
                             // leaves the prayer's words their room at AX1
-                            .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                            .keepsChromeSize()
                     }
                 }
             }
