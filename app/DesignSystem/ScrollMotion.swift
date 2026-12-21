@@ -1,0 +1,78 @@
+//
+//  ScrollMotion.swift
+//  app
+//
+//  How a page moves by itself, named once. A page that follows a voice,
+//  or travels to a place, asks for one of these and never writes a
+//  duration or an anchor of its own (`ScrollDriver` does the moving).
+//  Values only; the maths is in `ScrollChase`.
+//
+
+import Foundation
+
+/// Where the thing followed comes to rest in the page's window
+nonisolated enum ScrollRest: Equatable {
+    /// A page of prose: the paragraph being read, three tenths down
+    case reading
+    case top, center, bottom
+
+    /// How far down the window the place's top stands, as a share of the
+    /// window's height
+    var share: Double {
+        switch self {
+        case .reading: return 0.3
+        case .top: return 0
+        case .center: return 0.5
+        case .bottom: return 1
+        }
+    }
+}
+
+/// Following a place that moves with a voice. The page chases it with a
+/// spring that never bounces and keeps its speed from one target to the
+/// next, and gives way to a finger at once. The Rosary player's words
+/// get their own preset when they move onto the driver.
+nonisolated struct ScrollFollow: Equatable {
+    var rest: ScrollRest
+    /// The spring's response, in seconds: how soon the page answers
+    var response: Double
+    /// How far ahead of the voice the page aims, in seconds, so a line has
+    /// arrived as it is begun
+    var lead: Double
+    /// The fastest the page travels, in windows a second
+    var maxSpeed: Double
+    /// A place farther than this many windows away is reached at once,
+    /// not travelled to
+    var snapBeyond: Double
+    /// How long after the finger and its coast the page goes back to the
+    /// voice; nil waits to be asked
+    var resumeAfter: Double?
+    /// Whether a new line or paragraph ends that wait early
+    var resumesOnNewUnit: Bool
+
+    /// A page of prose read aloud: a meditation, a book
+    static let reading = ScrollFollow(
+        rest: .reading, response: 0.9, lead: 0.25, maxSpeed: 2, snapBeyond: 1.5,
+        resumeAfter: 4, resumesOnNewUnit: false)
+}
+
+/// One travel to a place. A touch ends it.
+nonisolated struct ScrollGoTo: Equatable {
+    var rest: ScrollRest
+    var response: Double
+    var snapBeyond: Double
+
+    /// A section of a long page: a part of the Mass, an hour, a shelf
+    static let section = ScrollGoTo(rest: .top, response: 0.5, snapBeyond: 3)
+
+    /// One thing in a list: a bookmark, a lesson's card
+    static let item = ScrollGoTo(rest: .center, response: 0.45, snapBeyond: 3)
+}
+
+/// A place in a driven page
+nonisolated enum ScrollPlace: Equatable {
+    case top
+    /// A measured line or paragraph (`scrollUnit`), and how far through it
+    /// the voice is, 0 to 1
+    case unit(AnyHashable, progress: Double = 0)
+}
