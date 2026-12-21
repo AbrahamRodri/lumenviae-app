@@ -12,6 +12,7 @@
 //
 
 import CarPlay
+import SwiftUI
 import UIKit
 
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
