@@ -75,6 +75,12 @@ struct DailyMissalView: View {
     /// stays on it, rather than lighting every section the page passes.
     @State private var jumpHold: Int?
 
+    /// Where a jump came to rest, holding its section lit while the page
+    /// settles and until the reader moves it, as the Office does: a short
+    /// last part that cannot rise to the line would otherwise light the
+    /// part above it the moment the travel ended
+    @State private var landing: ReaderLanding?
+
     /// The day's Mass as the reader shows it — see `rebuildSections()`
     @State private var readerSections: [MissalReaderSection] = []
 
@@ -180,6 +186,7 @@ struct DailyMissalView: View {
     private func resetSectionTracking() {
         sectionTops = [:]
         jumpHold = nil
+        landing = nil
         scroll.activeIndex = 0
     }
 
@@ -313,10 +320,15 @@ struct DailyMissalView: View {
             .onChange(of: pendingJump) { _, target in
                 guard let target else { return }
                 let index = readerSections.firstIndex { $0.id == target } ?? 0
+                // The last part cannot be pulled to the top: anchored to
+                // its foot it lands without overrunning the end
+                let anchor: UnitPoint? = target == readerSections.last?.id ? .bottom : nil
                 jumpHold = index
+                landing = nil
                 scroll.activeIndex = index
-                proxy.go(to: target, .chosenSection) {
+                proxy.go(to: target, .chosenSection, anchor: anchor) {
                     jumpHold = nil
+                    landing = ReaderLanding(index: index, pastTop: scroll.pastTop)
                     refreshActiveSection()
                 }
                 pendingJump = nil
@@ -360,6 +372,14 @@ struct DailyMissalView: View {
         if let jumpHold {
             if jumpHold != scroll.activeIndex { scroll.activeIndex = jumpHold }
             return
+        }
+        if var landed = landing {
+            if landed.holds(pastTop: scroll.pastTop) {
+                if landed != landing { landing = landed }
+                if landed.index != scroll.activeIndex { scroll.activeIndex = landed.index }
+                return
+            }
+            landing = nil
         }
         let active = ReaderSectionSpy.active(
             tops: sectionTops,
