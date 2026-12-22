@@ -1031,7 +1031,12 @@ struct LibraryChapterReaderView: View {
         if let row = LibraryProgressStore.row(for: bookID, in: modelContext),
            LibraryProgressStore.isCurrent(row),
            row.lastChapterIndex == currentIndex {
-            paragraph = row.lastParagraphIndex
+            // A place kept under an earlier cut of this unit may lie past
+            // its end now (lines that were a later chapter's heading are no
+            // longer its last): the page then opens at the unit's end
+            let chapters = book?.chapters ?? []
+            let last = chapters.indices.contains(currentIndex) ? chapters[currentIndex].paragraphs.count - 1 : 0
+            paragraph = min(row.lastParagraphIndex, max(last, 0))
         }
 
         lastParagraphSeen = paragraph

@@ -504,7 +504,12 @@ struct LibraryBookView: View {
                         pageMarker { listTop = $0 }
                     }
 
+                    let breaks = LibraryGroupBreak.breaks(in: run.chapters)
                     ForEach(run.chapters) { chapter in
+                        LibraryGroupBreakView(mark: breaks[chapter.id])
+                            .padding(.leading, 20)
+                            .padding(.trailing, hasParts ? Self.indexRowHeight : 20)
+
                         LibraryChapterRow(
                             chapter: chapter,
                             isCurrent: chapter.id == currentIndex,

@@ -152,6 +152,25 @@ nonisolated struct LibraryBookInfo: Identifiable, Hashable {
     }
 }
 
+extension LibraryBookInfo {
+    /// The key the parsed book is kept on disk by: the edition's
+    /// fingerprint, and with it any rule that changes what a unit holds
+    /// without moving a unit. A reader's place, finished chapters and
+    /// ribbons are tied to `editionFingerprint` and are let go when it
+    /// changes (`LibraryProgressStore.retire`); a rule that only names
+    /// the chapters over their sections moves no unit, so it makes the
+    /// kept cut again and leaves every place where it was.
+    nonisolated var cutFingerprint: String {
+        guard let groupPattern = parsing.groupPattern else { return editionFingerprint }
+        var hash: UInt32 = 2_166_136_261
+        for byte in (groupPattern + "\u{1}" + (parsing.groupMemberPattern ?? "")).utf8 {
+            hash ^= UInt32(byte)
+            hash = hash &* 16_777_619
+        }
+        return editionFingerprint + "-" + String(format: "%08x", hash)
+    }
+}
+
 // MARK: - LibraryParsingRules
 
 /// Per-edition cutting rules for `LibraryBookParser`. Each pattern is
@@ -164,6 +183,19 @@ nonisolated struct LibraryParsingRules: Hashable {
     /// A line that begins a part — kept as a section header over the
     /// chapters that follow it in the contents
     var partPattern: String? = nil
+
+    /// A line that opens a chapter whose text is all in the units that
+    /// follow it — the Glories of Mary's "CHAPTER II.", which holds
+    /// nothing but its three sections. The line and the short lines
+    /// printed under it (the chapter's own name) are kept as the name
+    /// set over those units in the contents, and are no one's text:
+    /// without this they were read as the last lines of the unit before.
+    var groupPattern: String? = nil
+
+    /// Which unit headings a chapter opened by `groupPattern` holds
+    /// ("SECTION I."). The first heading that does not match ends it.
+    /// Nil: every unit up to the next part or the next such chapter.
+    var groupMemberPattern: String? = nil
 
     /// The line at which the book proper begins. Everything above it —
     /// the title page, the imprimatur, the table of contents, the
@@ -307,6 +339,13 @@ nonisolated struct LibraryChapter: Codable, Hashable, Identifiable {
     /// Book" — nil for books without parts
     let part: String?
 
+    /// The chapter this unit is a section of, with its printed name:
+    /// "Chapter II · Our life, our sweetness". Nil where a unit is the
+    /// chapter itself, which is every book but one whose chapters are
+    /// cut into sections (the Glories of Mary). Decoded leniently, so a
+    /// cut cached before it existed still reads.
+    var group: String? = nil
+
     /// The unit's own label, e.g. "Chapter I" or "Book IV"
     let heading: String
 
@@ -334,12 +373,13 @@ nonisolated struct LibraryChapter: Codable, Hashable, Identifiable {
 
     // Lenient decoding for the one field that postdates the shape.
     enum CodingKeys: String, CodingKey {
-        case id, part, heading, title, paragraphs, notes
+        case id, part, group, heading, title, paragraphs, notes
     }
 
     init(
         id: Int,
         part: String?,
+        group: String? = nil,
         heading: String,
         title: String?,
         paragraphs: [String],
@@ -347,6 +387,7 @@ nonisolated struct LibraryChapter: Codable, Hashable, Identifiable {
     ) {
         self.id = id
         self.part = part
+        self.group = group
         self.heading = heading
         self.title = title
         self.paragraphs = paragraphs
@@ -357,6 +398,7 @@ nonisolated struct LibraryChapter: Codable, Hashable, Identifiable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(Int.self, forKey: .id)
         part = try c.decodeIfPresent(String.self, forKey: .part)
+        group = try c.decodeIfPresent(String.self, forKey: .group)
         heading = try c.decode(String.self, forKey: .heading)
         title = try c.decodeIfPresent(String.self, forKey: .title)
         paragraphs = try c.decode([String].self, forKey: .paragraphs)
