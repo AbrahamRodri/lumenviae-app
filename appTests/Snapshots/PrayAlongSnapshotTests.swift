@@ -61,4 +61,29 @@ struct PrayAlongSnapshotTests {
         let view = PrayAlongView(launch: .prayer(hailMary), store: try silentStore("PrayAlongSnapshotTests.single"))
         ScreenSnapshot.assertScreen(view, named: "pray-along-single")
     }
+
+    /// The examination of conscience opens on its first step, a
+    /// Commandment at a time, with NEXT naming the second
+    @Test func examinationInSilence() throws {
+        let confession = try #require(PrayerBook.order("before_confession"))
+        var launch = PrayAlongLaunch.order(confession)
+        launch.startIndex = try #require(launch.prayerIDs.firstIndex(of: ExaminationSteps.prayerID))
+        let view = PrayAlongView(launch: launch, store: try silentStore("PrayAlongSnapshotTests.examination"))
+        ScreenSnapshot.assertScreen(view, named: "pray-along-examination")
+    }
+
+    /// A step with questions touched, and what they gather into
+    @Test(arguments: [(5, "examination-step"), (11, "examination-to-confess")])
+    func examinationStep(page: Int, name: String) throws {
+        let prayer = try #require(PrayerBook.prayer(ExaminationSteps.prayerID))
+        let steps = try #require(ExaminationSteps(text: prayer.english))
+        let marks: Set<ExaminationSteps.Question> = [
+            .init(part: 1, index: 11), .init(part: 5, index: 1), .init(part: 5, index: 3),
+        ]
+        let view = ZStack(alignment: .top) {
+            AppColors.background.ignoresSafeArea()
+            ExaminationStepView(steps: steps, page: page, marks: .constant(marks), size: 18, source: nil)
+        }
+        ScreenSnapshot.assertScreen(view, named: name)
+    }
 }
