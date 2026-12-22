@@ -343,7 +343,10 @@
   it never follows the Rosary's Audio. Aloud,
   each prayer is the server's ElevenLabs
   recording in the chosen narration voice (below), the stanza being said
-  lit and followed by proportion, the next prayer turning in after a
+  lit and followed by proportion (the page goes with it on the shared
+  `ScrollDriver`, `ScrollFollow.reading`: one steady motion, a touch takes
+  the page and the voice has it back after the wait, and it is not
+  followed while VoiceOver is on; `StanzaMeasures.Measure.place(at:)`), the next prayer turning in after a
   breath; opened aloud, the page waits out the stillness first (as the
   Rosary does, `Stillness`), once, never between its prayers (Abraham's
   pick, 16 Dec 2026), and Audio tapped later speaks at once; the Angelus
