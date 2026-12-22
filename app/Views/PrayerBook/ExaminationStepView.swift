@@ -56,6 +56,14 @@ struct ExaminationStepView: View {
                 .padding(.top, 8)
         }
 
+        if page == 0, let opening = steps.opening {
+            Text(opening)
+                .font(AppFonts.readingFont(size))
+                .foregroundColor(AppColors.cream.opacity(0.92))
+                .lineSpacing(ReadingTypography.quoteLineSpacing(for: size))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+        }
         if page == 0 {
             Text(
                 String(
@@ -157,6 +165,7 @@ private struct ExaminationQuestionRow: View {
         }
         .buttonStyle(QuietGlyphButtonStyle())
         .animation(Motion.choice, value: marked)
-        .accessibilityAddTraits(marked ? [.isToggle, .isSelected] : .isToggle)
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityValue(marked ? Text("On") : Text("Off"))
     }
 }

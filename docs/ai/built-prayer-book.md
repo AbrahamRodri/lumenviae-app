@@ -343,9 +343,10 @@
   closes. Aloud the prayer is read whole, and so is a text not in that
   shape (a phone may keep the one from before). The words are Blessed Be
   God's (1925, pp. 21 to 24), word for word ("Blessed Be God, 1925, word
-  for word"); the paragraph the book opens it with stands on the whole
-  page only. It has no recording since: the two made said the old words
-  (`NOT_RECORDED` in `Tools/PrayerBook/export.py`).
+  for word"), the book's opening paragraph at the head of the first
+  step. It has no recording since: the two made said the old words
+  (`NOT_RECORDED` in `Tools/PrayerBook/export.py`), and a phone that still
+  holds one never plays it (`RosaryAudioPack.replacedFiles`).
   **The book is silent until Audio is tapped**: these are prayers for
   the pew, the tabernacle and the bedside, and it once began reading the
   examination of conscience aloud the moment PRAY was touched. A reader

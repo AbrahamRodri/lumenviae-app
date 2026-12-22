@@ -24,6 +24,7 @@ struct ExaminationStepsTests {
     @Test func theShippedTextIsElevenStepsWithEveryQuestion() throws {
         let steps = try steps()
         #expect(steps.parts.map(\.questions.count) == [5, 13, 4, 3, 4, 6, 3, 7, 2, 6, 9])
+        #expect(steps.opening?.hasPrefix("It is necessary that we tell in confession") == true)
         #expect(steps.parts.allSatisfy { $0.questions.allSatisfy { $0.hasSuffix("?") } })
     }
 
