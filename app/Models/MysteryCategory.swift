@@ -239,7 +239,7 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
         switch self {
         case .sevenSorrows:
             return String(
-                localized: "Fridays, and on Our Lady of Sorrows, September 15",
+                localized: "Fridays and September 15",
                 comment: "When the Seven Sorrows chaplet is prayed, under its title on the mysteries' page"
             )
         default:

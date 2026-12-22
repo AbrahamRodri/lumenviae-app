@@ -104,6 +104,26 @@ struct SearchAndPaintingsTests {
 
     // MARK: - The pray-along's measures
 
+    @Test func aStanzaIsFoundByHowMuchEachHasToSay() {
+        let measure = StanzaMeasures.Measure(weights: [10, 30, 0, 60], total: 100, displayed: 4)
+        let start = measure.place(at: 0)
+        #expect(start?.stanza == 0 && start?.progress == 0)
+        let second = measure.place(at: 0.25)
+        #expect(second?.stanza == 1 && second?.progress == 0.5)
+        // A stanza with nothing spoken is passed over
+        let fourth = measure.place(at: 0.7)
+        #expect(fourth?.stanza == 3 && fourth?.progress == 0.5)
+        let end = measure.place(at: 1.4)
+        #expect(end?.stanza == 3 && end?.progress == 1)
+    }
+
+    @Test func aStanzaNotShownIsTheLastOneShown() {
+        let measure = StanzaMeasures.Measure(weights: [10, 10, 80], total: 100, displayed: 2)
+        let place = measure.place(at: 0.9)
+        #expect(place?.stanza == 1 && place?.progress == 1)
+        #expect(StanzaMeasures.Measure(weights: [], total: 0, displayed: 0).place(at: 0.5) == nil)
+    }
+
     @Test func aPrayersMeasureIsWorkedOutOnceAndRight() throws {
         let measures = StanzaMeasures()
         let loreto = try #require(PrayerBook.prayer("litany_loreto"))

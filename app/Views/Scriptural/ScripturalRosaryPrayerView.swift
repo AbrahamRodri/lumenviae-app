@@ -214,7 +214,6 @@ struct ScripturalRosaryPrayerView: View {
 
             case .playback:
                 PlaybackSettingsSheet()
-                    .presentationDetents(PlaybackSettingsSheet.detents(for: min(phoneTypeSize, .playerMaximum)))
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -699,6 +698,7 @@ extension ScripturalRosaryPrayerView {
                 SimpleRosaryMuteButton(isMuted: viewModel.isMuted) { viewModel.toggleMuted() }
             }
         }
+        .keepsChromeSize()
     }
 
     /// The hand on the closing prayers, back at the medal or the cross
@@ -893,6 +893,10 @@ extension ScripturalRosaryPrayerView {
                             .tracking(1.5)
                             .foregroundColor(AppColors.goldLight)
                             .lineLimit(1)
+                            // A label under the words, not words to read:
+                            // grown with them it stood larger than the
+                            // page's title at the largest text
+                            .keepsChromeSize()
                     }
                     if !isAnnouncing, let footnote = reading.footnote {
                         Text(footnote.uppercased())
@@ -903,7 +907,7 @@ extension ScripturalRosaryPrayerView {
                             // A small capital label, held at the app's own
                             // largest size, so it keeps to one line and
                             // leaves the prayer's words their room at AX1
-                            .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                            .keepsChromeSize()
                     }
                 }
             }
@@ -957,6 +961,7 @@ extension ScripturalRosaryPrayerView {
                 onNext: prayForward,
                 onAmen: finishRosary
             )
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 16)
             .onPreferenceChange(OneRosaryWayWidthKey.self) { footWayWidth = $0 }
@@ -970,6 +975,7 @@ extension ScripturalRosaryPrayerView {
                         OneRosaryUtilityRow.more { activeSheet = .tray },
                     ],
                 columnWidth: footWayWidth)
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)

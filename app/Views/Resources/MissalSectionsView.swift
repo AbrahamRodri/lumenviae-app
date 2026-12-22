@@ -1053,7 +1053,7 @@ struct MissalTextSizeSheet: View {
         return VStack(alignment: .leading, spacing: 0) {
             SheetHeader(
                 kicker: String(localized: "Order of Mass", comment: "The Order of Mass page's text options sheet: small kicker"),
-                title: String(localized: "Text options", comment: "The Order of Mass page's text options sheet: title")
+                title: String(localized: "Text Options", comment: "The Order of Mass page's text options sheet: title")
             ) {
                 SheetHeaderAction(title: String(localized: "Done", comment: "Sheet header act that closes the sheet")) { dismiss() }
             }

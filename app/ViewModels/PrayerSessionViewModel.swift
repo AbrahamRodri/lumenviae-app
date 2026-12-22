@@ -1547,6 +1547,13 @@ extension PrayerSessionViewModel {
         SimpleRosary.litLineProgress(timings: spoken?.currentTimings, at: spoken?.elapsed ?? 0)
     }
 
+    /// Where the recording being said stands, in its own seconds, and
+    /// whether it is sounding: what a page that follows the voice sets
+    /// its clock by (`PlaybackClock`)
+    var spokenElapsed: Double { spoken?.elapsed ?? 0 }
+
+    var isVoiceSounding: Bool { spoken != nil && AudioService.shared.isPlaying }
+
     /// Whether the voice is reading this mystery's meditation now
     var isSpeakingMeditation: Bool {
         spoken?.currentSegment?.kind == .meditation

@@ -130,7 +130,7 @@ struct ChantPickerSheet: View {
                     ForEach(ChantCatalog.shelves) { group in
                         let lit = group.id == litGroupID
                         Button {
-                            withAnimation(reduceMotion ? nil : Motion.travel(0.45)) { topID = "g:\(group.id)" }
+                            withAnimation(ScrollGoTo.section.animation) { topID = "g:\(group.id)" }
                         } label: {
                             Text(group.shortTitle.uppercased())
                                 .font(AppFonts.labelFont(10))
@@ -157,7 +157,7 @@ struct ChantPickerSheet: View {
             .animation(Motion.crossfade, value: litGroupID)
             .onChange(of: litGroupID) { _, id in
                 guard let id else { return }
-                withAnimation(reduceMotion ? nil : Motion.crossfade) { proxy.scrollTo(id, anchor: .center) }
+                proxy.keepLit(id)
             }
         }
         .padding(.top, 4)
@@ -200,7 +200,7 @@ struct ChantPickerSheet: View {
                     row(chant, place: .of(index, in: found))
                 }
                 if found.isEmpty {
-                    Text("No chant matches \u{201C}\(trimmed)\u{201D}.")
+                    Text("Nothing found")
                         .font(AppFonts.readingItalicFont(15))
                         .foregroundColor(AppColors.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -284,7 +284,7 @@ struct ChantPauseSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(title: String(localized: "A pause", comment: "Add a pause sheet: its title; a pause is a red note or a silence between chants in a set")) {
+            SheetHeader(title: String(localized: "A Pause", comment: "Add a pause sheet: its title; a pause is a red note or a silence between chants in a set")) {
                 SheetHeaderAction(title: String(localized: "Cancel", comment: "Sheet header action that closes the sheet without saving")) { dismiss() }
             }
 
@@ -676,7 +676,7 @@ struct ChantWordsSheet: View {
         VStack(spacing: 0) {
             SheetHeader(
                 kicker: chant.englishTitle,
-                title: String(localized: "The words", comment: "Words sheet: its title, under the chant's name; the chant's words line by line")
+                title: String(localized: "The Words", comment: "Words sheet: its title, under the chant's name; the chant's words line by line")
             ) {
                 SheetHeaderAction(title: String(localized: "Done", comment: "Sheet header action that closes the sheet")) { dismiss() }
             }
@@ -771,7 +771,7 @@ struct ChantSleepSheet: View {
         VStack(spacing: 0) {
             SheetHeader(
                 kicker: String(localized: "The Chant Library", comment: "Sleep timer sheet: small kicker naming the Chant tab's library"),
-                title: String(localized: "Sleep timer", comment: "Sleep timer sheet: its title; the chant stops playing after a while"),
+                title: String(localized: "Sleep Timer", comment: "Sleep timer sheet: its title; the chant stops playing after a while"),
                 lead: lead
             ) {
                 SheetHeaderAction(title: String(localized: "Done", comment: "Sheet header action that closes the sheet")) { dismiss() }

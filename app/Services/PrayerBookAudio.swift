@@ -193,6 +193,12 @@ final class PrayAlongVoice {
         return min(max(audio.currentTime / audio.duration, 0), 1)
     }
 
+    /// Where the loaded prayer's recording stands and how long it is, in
+    /// seconds: what a page that follows the voice sets its clock by
+    var elapsed: Double { ownsPlayer ? AudioService.shared.currentTime : 0 }
+
+    var length: Double { ownsPlayer ? AudioService.shared.duration : 0 }
+
     func pause() {
         guard ownsPlayer else { return }
         AudioService.shared.pauseGently()

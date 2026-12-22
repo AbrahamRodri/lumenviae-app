@@ -938,7 +938,13 @@ struct MeditationHeaderView: View {
                         .font(AppFonts.labelFont(9))
                         .tracking(2)
                         .foregroundColor(AppColors.gold.opacity(0.85))
-                        .lineLimit(1)
+                        // Two lines where one will not hold it: the
+                        // chaplet's days were cut off at "SE…" on a
+                        // narrow phone
+                        .lineLimit(2)
+                        .lineSpacing(3)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 8)

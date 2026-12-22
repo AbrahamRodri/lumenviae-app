@@ -918,7 +918,7 @@ struct NovenaReminderSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 SheetHeader(
-                    title: String(localized: "A reminder each day", comment: "Reminder sheet: title"),
+                    title: String(localized: "A Reminder Each Day", comment: "Reminder sheet: title"),
                     lead: String(
                         localized: "For each of the nine days, at the time you choose.",
                         comment: "Reminder sheet: the line under the title")

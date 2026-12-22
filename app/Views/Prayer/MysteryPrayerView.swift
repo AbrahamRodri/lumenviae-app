@@ -327,7 +327,6 @@ struct MysteryPrayerView: View {
 
             case .playback:
                 PlaybackSettingsSheet()
-                    .presentationDetents(PlaybackSettingsSheet.detents(for: min(phoneTypeSize, .playerMaximum)))
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -925,6 +924,7 @@ extension MysteryPrayerView {
                         SimpleRosaryMuteButton(isMuted: viewModel.isMuted) { viewModel.toggleMuted() }
                     }
                 }
+                .keepsChromeSize()
                 .padding(.top, 12)
                 .resting(chromeResting)
             }
@@ -1132,6 +1132,7 @@ extension MysteryPrayerView {
                 onNext: { oneRosaryStep(forward: true) },
                 onAmen: finishRosary
             )
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 16)
             .onPreferenceChange(OneRosaryWayWidthKey.self) { footWayWidth = $0 }
@@ -1154,6 +1155,7 @@ extension MysteryPrayerView {
                     ],
                 columnWidth: footWayWidth
             )
+            .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)

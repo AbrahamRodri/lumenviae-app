@@ -35,7 +35,6 @@ struct RosaryLessonView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppRouter.self) private var router
     @Environment(UserSettings.self) private var settings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @AppStorage(RosaryLesson.seenKey) private var seenLessons: String = ""
 
@@ -173,16 +172,10 @@ struct RosaryLessonView: View {
         }
     }
 
-    /// Brings a part of the page up under the chrome — travelling there
-    /// on the design system's ease, or at once under Reduce Motion
+    /// Brings a part of the page up under the chrome: the app's one
+    /// travel to a section, or at once with Reduce Motion
     private func bringToTop(_ anchor: String, proxy: ScrollViewProxy) {
-        if reduceMotion {
-            proxy.scrollTo(anchor, anchor: .top)
-        } else {
-            withAnimation(Motion.ease(0.35)) {
-                proxy.scrollTo(anchor, anchor: .top)
-            }
-        }
+        proxy.go(to: anchor)
     }
 
     private static func cardAnchor(_ prayerID: String) -> String {

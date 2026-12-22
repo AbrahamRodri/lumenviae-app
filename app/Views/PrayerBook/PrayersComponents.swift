@@ -32,7 +32,7 @@ struct PrayersShelfHeading: View {
             Spacer(minLength: 8)
             if let seeAll {
                 Button(action: seeAll) {
-                    Text("SEE ALL")
+                    Text("VIEW ALL")
                         .font(AppFonts.labelFont(12))
                         .tracking(1.5)
                         .foregroundColor(AppColors.gold)
@@ -40,7 +40,7 @@ struct PrayersShelfHeading: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietGlyphButtonStyle())
-                .accessibilityLabel("See all: \(title)")
+                .accessibilityLabel("View all: \(title)")
             }
         }
         .frame(minHeight: 30)

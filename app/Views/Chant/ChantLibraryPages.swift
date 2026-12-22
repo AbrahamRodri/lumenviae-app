@@ -436,7 +436,7 @@ private struct ChantShelf: View {
                 ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                     if let title = part.title {
                         Button {
-                            withAnimation(Motion.travel(0.4)) { proxy.scrollTo(Self.partID(index), anchor: .top) }
+                            proxy.go(to: Self.partID(index))
                         } label: {
                             Text(title)
                                 .font(AppFonts.bodyFont(14))
