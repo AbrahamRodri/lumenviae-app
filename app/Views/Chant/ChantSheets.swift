@@ -157,7 +157,7 @@ struct ChantPickerSheet: View {
             .animation(Motion.crossfade, value: litGroupID)
             .onChange(of: litGroupID) { _, id in
                 guard let id else { return }
-                withAnimation(reduceMotion ? nil : Motion.crossfade) { proxy.scrollTo(id, anchor: .center) }
+                proxy.keepLit(id)
             }
         }
         .padding(.top, 4)

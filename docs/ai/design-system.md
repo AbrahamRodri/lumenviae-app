@@ -446,6 +446,14 @@ duration or a curve for such a travel at the call site. (The archived
 Chapel's fold to its list keeps `Motion.chrome`: it moves with the mode's
 own change.)
 
+**A strip keeps its lit name in view one way**: `proxy.keepLit(id)`
+(the same file) is how a sideways strip of names follows its lit one:
+the Missal's and the Office's rail (`at: .leading`, so the names still
+to come show beside it), the chant picker's sections and In Scripture's
+tabs (centred). One glide, `Motion.follow`, and with Reduce Motion the
+strip is set there. Do not write `withAnimation { proxy.scrollTo }` on a
+strip.
+
 To see it: a debug build launched with
 `SIMCTL_CHILD_LUMEN_VIAE_SCROLL_LAB=1` opens a lab page (`ScrollLab`)
 with a long text and a clock like the player's, and `-LVScrollTrace YES`
