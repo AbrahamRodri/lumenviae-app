@@ -314,7 +314,9 @@
   Glories of Mary's first eight, on the Salve Regina), each chapter's
   printed name stands once above its sections, in the page's list and
   the reader's contents sheet alike ("Chapter II · Our life, our
-  sweetness": `LibraryChapter.group`, cut by `groupPattern` and
+  sweetness": `LibraryChapter.group`; the rule changes the kept cut's key,
+  `cutFingerprint`, and never `editionFingerprint`, which a reader's
+  place and ribbons are tied to; cut by `groupPattern` and
   `groupMemberPattern`, drawn by `LibraryGroupBreakView`), so the
   sections' numerals no longer start over with nothing to say why. The
   list opens at the

@@ -309,6 +309,8 @@ nonisolated enum LibraryBookParser {
     /// block printed under the heading: where the edition gives the
     /// Latin and then its English, the English, which is what the
     /// sections' own titles are written in.
+    private static let maximumGroupNameLength = 80
+
     private static func groupName(heading: String, lines: [String]) -> String {
         let number = partName(heading)
         var blocks: [[String]] = [[]]
@@ -323,7 +325,9 @@ nonisolated enum LibraryBookParser {
         var name = last.joined(separator: " ").replacingOccurrences(of: "_", with: "")
         while let end = name.last, end == "." || end == ":" { name.removeLast() }
         if name == name.uppercased() { name = titleCased(name) }
-        return name.isEmpty ? number : "\(number) · \(name)"
+        // A name is a line or two; anything longer printed there is not one
+        guard !name.isEmpty, name.count <= maximumGroupNameLength else { return number }
+        return "\(number) · \(name)"
     }
 
     private static func substring(_ line: String, _ range: NSRange) -> String? {

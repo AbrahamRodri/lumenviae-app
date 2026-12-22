@@ -362,18 +362,60 @@ struct LibrarySectionedChapterTests {
         #expect(LibraryGroupBreak.breaks(in: Array(whole[2...])) == [2: .opens("One"), 3: .opens("Two"), 4: .closes])
     }
 
-    @Test func onlyABookOfSuchChaptersCarriesTheRuleInItsFingerprint() {
-        // The other books were cached under a seed without this rule
+    @Test func namingTheChaptersKeepsEveryReadersPlace() {
+        // A reader's place, finished sections and ribbons are tied to the
+        // edition's fingerprint and let go when it changes. This rule moves
+        // no unit, so it must not change it: only the kept cut's key.
         var rules = LibraryParsingRules(chapterPattern: "^X$")
-        func print(_ rules: LibraryParsingRules) -> String {
+        func book(_ rules: LibraryParsingRules) -> LibraryBookInfo {
             LibraryBookInfo(id: "a", title: "A", author: "B", blurb: "", gutenbergID: 1, parsing: rules)
-                .editionFingerprint
         }
-        let plain = print(rules)
-        rules.groupMemberPattern = "^Z$"
-        #expect(print(rules) == plain, "a member rule alone cuts nothing")
+        let plain = book(rules)
+        #expect(plain.cutFingerprint == plain.editionFingerprint, "a book without the rule keeps its kept cut")
         rules.groupPattern = "^Y$"
-        #expect(print(rules) != plain)
+        rules.groupMemberPattern = "^Z$"
+        let named = book(rules)
+        #expect(named.editionFingerprint == plain.editionFingerprint)
+        #expect(named.cutFingerprint != plain.cutFingerprint, "the kept cut is made again")
+        rules.groupMemberPattern = "^W$"
+        #expect(book(rules).cutFingerprint != named.cutFingerprint)
+    }
+
+    @Test func theGloriesOfMaryKeepsTheFingerprintItsReadersPlacesWereMadeUnder() throws {
+        let glories = try #require(LibraryCatalog.book(id: "glories-of-mary"))
+        #expect(glories.parsing.groupPattern != nil)
+        // The print the book had before its chapters were named, read
+        // from the build that shipped it
+        #expect(glories.editionFingerprint == "a5649f4e")
+        #expect(glories.cutFingerprint != glories.editionFingerprint)
+    }
+
+    @Test func proseUnderAChapterHeadingIsNotTakenForItsName() throws {
+        let long = String(repeating: "This is a paragraph of prose and not a name. ", count: 3)
+        let text = """
+        *** START OF THE PROJECT GUTENBERG EBOOK X ***
+
+        CHAPTER I.
+
+        \(long)
+
+        SECTION I.
+
+        ONE.
+
+        \(prose)
+
+        *** END OF THE PROJECT GUTENBERG EBOOK X ***
+        """
+        let info = LibraryBookInfo(
+            id: "x", title: "X", author: "Y", blurb: "", gutenbergID: 1,
+            parsing: LibraryParsingRules(
+                chapterPattern: #"^SECTION [IVX]+\.$"#,
+                groupPattern: #"^CHAPTER (I|II)\.$"#,
+                groupMemberPattern: #"^SECTION [IVX]+\.$"#,
+                minimumChapterLength: 100))
+        let book = LibraryBookParser.parse(text: text, info: info)
+        #expect(book.chapters.first?.group == "Chapter I")
     }
 }
 

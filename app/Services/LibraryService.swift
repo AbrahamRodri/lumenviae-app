@@ -140,7 +140,7 @@ final class LibraryService {
     private static func cacheName(prefix: String, info: LibraryBookInfo) -> String {
         let key = prefix == "audio"
             ? String(info.librivoxID ?? 0)
-            : info.editionFingerprint
+            : info.cutFingerprint
         return "\(prefix)_\(info.id)_\(cacheVersion)_\(key).json"
     }
 

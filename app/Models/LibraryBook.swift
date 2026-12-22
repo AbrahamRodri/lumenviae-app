@@ -142,10 +142,6 @@ nonisolated struct LibraryBookInfo: Identifiable, Hashable {
         if parsing.maximumTitleLength != 140 {
             parts.append(String(parsing.maximumTitleLength))
         }
-        if let groupPattern = parsing.groupPattern {
-            parts.append("group:" + groupPattern)
-            parts.append(parsing.groupMemberPattern ?? "")
-        }
         let seed = parts.joined(separator: "\u{1}")
 
         for byte in seed.utf8 {
@@ -153,6 +149,25 @@ nonisolated struct LibraryBookInfo: Identifiable, Hashable {
             hash = hash &* 16_777_619
         }
         return String(format: "%08x", hash)
+    }
+}
+
+extension LibraryBookInfo {
+    /// The key the parsed book is kept on disk by: the edition's
+    /// fingerprint, and with it any rule that changes what a unit holds
+    /// without moving a unit. A reader's place, finished chapters and
+    /// ribbons are tied to `editionFingerprint` and are let go when it
+    /// changes (`LibraryProgressStore.retire`); a rule that only names
+    /// the chapters over their sections moves no unit, so it makes the
+    /// kept cut again and leaves every place where it was.
+    nonisolated var cutFingerprint: String {
+        guard let groupPattern = parsing.groupPattern else { return editionFingerprint }
+        var hash: UInt32 = 2_166_136_261
+        for byte in (groupPattern + "\u{1}" + (parsing.groupMemberPattern ?? "")).utf8 {
+            hash ^= UInt32(byte)
+            hash = hash &* 16_777_619
+        }
+        return editionFingerprint + "-" + String(format: "%08x", hash)
     }
 }
 
