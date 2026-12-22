@@ -261,6 +261,9 @@
   only the three things that differ — the day's mark, what the day is
   called, and the offline row. They were two copies of the same four
   hundred lines, which is how the same defect came to be fixed twice.
+  A day's name waits ("…") until its year's Missal names are answered
+  for, with names or without (`holdsName`), so the breviary's Latin is
+  never shown and then replaced.
   The Office's sheet names a day as its page does: the Missal's English
   where its year's calendar can be had (`OfficeViewModel.feastTitle`, the
   kept copy first), else the breviary's Latin. It once showed the Latin

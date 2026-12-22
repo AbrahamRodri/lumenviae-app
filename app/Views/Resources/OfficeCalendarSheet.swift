@@ -33,6 +33,13 @@ struct OfficeCalendarSheet: View {
     @State private var missalTitles: [String: String] = [:]
     @State private var loadedMissalYears: Set<Int> = []
 
+    /// Years whose Missal names have been asked for and answered, with
+    /// names or without. Until then a day's name waits ("…") rather than
+    /// show the breviary's Latin and turn English a moment later
+    /// (Abraham, 21 Dec 2026: "Hold the name back until the English is
+    /// ready, so it never changes in front of you.")
+    @State private var settledMissalYears: Set<Int> = []
+
     /// Months whose calendar is here. A month is only recorded once it
     /// has actually arrived — see `loadMonth`.
     @State private var loadedMonths: Set<String> = []
@@ -67,7 +74,7 @@ struct OfficeCalendarSheet: View {
         MissalSheetShell(title: "") {
             LiturgicalMonthGrid(
                 month: $month,
-                title: { title(of: entry(for: $0), missal: missalTitles[OfficeAPIService.dayString(for: $0)]) },
+                title: { title(on: $0) },
                 spokenTitle: { spokenTitle($0) },
                 onSelect: onSelect,
                 dayMark: { date, _ in dayMark(date) },
@@ -131,12 +138,31 @@ struct OfficeCalendarSheet: View {
         return String(localized: "Weekday", comment: "Hours of Prayer, calendar sheet: a day with no feast and no season line, named under the month grid")
     }
 
+    /// A date's name under the grid: held while its year's Missal names
+    /// are still on their way, so the name is never seen to change
+    private func title(on date: Date) -> String {
+        let missal = missalTitles[OfficeAPIService.dayString(for: date)]
+        if Self.holdsName(missal: missal, settled: settledMissalYears.contains(calendar.component(.year, from: date))),
+           entry(for: date) != nil {
+            return "…"
+        }
+        return title(of: entry(for: date), missal: missal)
+    }
+
+    /// Whether a day's name waits: no Missal name yet, and its year's
+    /// names not yet answered for
+    static func holdsName(missal: String?, settled: Bool) -> Bool {
+        missal == nil && !settled
+    }
+
     /// The spoken name of a cell: the date, then the day the calendar
     /// keeps — a mark of light tells VoiceOver nothing at all.
     private func spokenTitle(_ date: Date) -> String {
         let day = LiturgicalCalendarFormat.spokenDate.string(from: date)
-        guard let entry = entry(for: date) else { return day }
-        return "\(day). \(title(of: entry, missal: missalTitles[OfficeAPIService.dayString(for: date)]))"
+        guard entry(for: date) != nil else { return day }
+        // A name still held says nothing: the date alone
+        let name = title(on: date)
+        return name == "…" ? day : "\(day). \(name)"
     }
 
     // MARK: - Offline
@@ -364,6 +390,9 @@ struct OfficeCalendarSheet: View {
     private func loadMissalTitles() async {
         let year = calendar.component(.year, from: month)
         guard !loadedMissalYears.contains(year) else { return }
+        // Answered either way from here on: a year that cannot be had
+        // lets the breviary's own names stand
+        defer { settledMissalYears.insert(year) }
         var entries = MissalCacheService.shared.loadCalendar(for: year) ?? []
         if entries.isEmpty, let fetched = try? await MissalAPIService.shared.fetchCalendar(year: year) {
             MissalCacheService.shared.saveCalendar(fetched, for: year)
