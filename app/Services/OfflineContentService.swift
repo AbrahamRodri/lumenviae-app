@@ -511,12 +511,14 @@ final class OfflineContentService {
     /// that isolation and block the very tap this exists to keep responsive.
     /// The URLs are resolved on the main actor first, then the disk work runs
     /// on the pool.
-    func storedRandomSet(category: MysteryCategory) async -> MeditationSet? {
-        await Self.randomSet(indexURL: indexURL(for: category), setsDir: setsDir)
+    ///
+    /// With `heard`, only one that has a recording.
+    func storedRandomSet(category: MysteryCategory, heard: Bool = false) async -> MeditationSet? {
+        await Self.randomSet(indexURL: indexURL(for: category), setsDir: setsDir, heard: heard)
     }
 
     @concurrent
-    private nonisolated static func randomSet(indexURL: URL, setsDir: URL) async -> MeditationSet? {
+    private nonisolated static func randomSet(indexURL: URL, setsDir: URL, heard: Bool) async -> MeditationSet? {
         guard let data = try? Data(contentsOf: indexURL),
               let summaries = try? decoder().decode([MeditationSetSummary].self, from: data) else {
             return nil
@@ -529,9 +531,15 @@ final class OfflineContentService {
         let available = summaries.filter {
             FileManager.default.fileExists(atPath: file($0.id).path)
         }
-        guard let pick = available.randomElement(),
-              let setData = try? Data(contentsOf: file(pick.id)) else { return nil }
-        return try? decoder().decode(MeditationSet.self, from: setData)
+        let stored: (MeditationSetSummary) -> MeditationSet? = { summary in
+            (try? Data(contentsOf: file(summary.id)))
+                .flatMap { try? decoder().decode(MeditationSet.self, from: $0) }
+        }
+        guard heard else { return available.randomElement().flatMap(stored) }
+        for summary in available.shuffled() {
+            if let set = stored(summary), set.hasAudio { return set }
+        }
+        return nil
     }
 
     /// Local narration audio for a meditation in one voice, if downloaded.

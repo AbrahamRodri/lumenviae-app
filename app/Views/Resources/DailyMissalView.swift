@@ -4,12 +4,12 @@
 //
 //  The Daily Missal: the 1962 propers for any day, served by Missale
 //  Meum, under one collapsing header. A single scroll surface carries
-//  the Mass; the header holds the day's feast on a plate that gives
-//  way — as the reader moves into the text — to the feast's name in
-//  the chrome, a jump-to-section rail, and a hair of progress. Three
-//  sheets do everything the old three-band masthead did without
-//  standing on the page: reading settings (Aa), the Ordo Missæ index
-//  (☰), and the month's calendar (the date pill).
+//  the Mass; the header opens on the feast's painting (the season's on
+//  a day whose feast has none, `MissalPaintings`), and holds the day's
+//  feast on a plate that gives way, as the reader moves into the text,
+//  to the feast's name in the chrome and a jump-to-section rail. Three
+//  sheets do the rest without standing on the page: text options (Aa),
+//  the parts of the Mass (☰), and the month's calendar (the date pill).
 //
 //  The header is the screen's own chrome — back button included — so
 //  this is the one pushed page that hides the system bar.
@@ -62,8 +62,8 @@ struct DailyMissalView: View {
     /// Natural height of the feast plate — the part that collapses
     @State private var plateHeight: CGFloat = 150
 
-    /// Measured height of the rail-and-progress block under the plate
-    @State private var railBlockHeight: CGFloat = 70
+    /// Measured height of the rail under the plate
+    @State private var railBlockHeight: CGFloat = 48
 
     /// A section id waiting to be scrolled to
     @State private var pendingJump: String?
@@ -102,7 +102,12 @@ struct DailyMissalView: View {
     /// How far the chrome's centre slot stands in from each edge: the
     /// right-hand pair of buttons and their margin (12 + 44 + 4 + 44),
     /// and a breath. Held on both sides so the slot stays centred.
-    private static let chromeCenterInset: CGFloat = 112
+    private static let chromeCenterInset: CGFloat = 108
+
+    /// The room the plate keeps for the painting over the feast's name,
+    /// and how far the painting runs on behind the words as it dissolves
+    private static let paintingRoom: CGFloat = 134
+    private static let paintingTail: CGFloat = 86
 
     // MARK: - Derived
 
@@ -157,10 +162,16 @@ struct DailyMissalView: View {
         scroll.activeIndex = 0
     }
 
-    /// The day's vestment — the plate's dot and the calendar's
+    /// The day's vestment — the plate's dot
     private var vestment: MissalVestment? {
         viewModel.selectedProper?.info.colors?.first
             .flatMap { MissalVestment(rawValue: $0) }
+    }
+
+    /// The painting the day opens on, once its Mass has come: until then
+    /// its room stands empty, and nothing stands in for it
+    private var painting: PrayerBookPainting? {
+        viewModel.selectedProper.map { MissalPaintings.painting(for: $0.info.title, on: viewModel.date) }
     }
 
     /// The design system's --ease-out — cubic-bezier(0, 0, 0.58, 1).
@@ -197,23 +208,33 @@ struct DailyMissalView: View {
                     .presentationCornerRadius(22)
 
             case .index:
-                MissalIndexSheet(
-                    sections: readerSections,
-                    activeIndex: scroll.activeIndex
+                ReaderIndexSheet(
+                    title: String(localized: "Order of Mass", comment: "The Mass's index sheet: title over the parts of the Mass, tap one to jump to it"),
+                    items: readerSections.map { section in
+                        ReaderIndexItem(
+                            id: section.id,
+                            name: section.name,
+                            latin: section.indexLatin,
+                            spokenDetail: section.isProper
+                                ? String(localized: "today's own", comment: "The Mass's list of parts, VoiceOver: said after a part that belongs to this day alone, not to every Mass")
+                                : nil
+                        )
+                    },
+                    activeID: readerSections.indices.contains(scroll.activeIndex) ? readerSections[scroll.activeIndex].id : nil
                 ) { target in
                     pendingJump = target
                 }
-                .presentationDetents([.fraction(0.8)])
+                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 .presentationCornerRadius(22)
 
             case .calendar:
-                MissalCalendarSheet { chosen in
+                MissalCalendarSheet(openDay: viewModel.date) { chosen in
                     Task { await viewModel.jump(to: chosen) }
                 }
-                .presentationDetents([.height(640)])
+                .presentationDetents([.height(LiturgicalCalendarFormat.sheetHeight)])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -344,6 +365,23 @@ struct DailyMissalView: View {
             plate
             railBlock
         }
+        .background(alignment: .top) {
+            ZStack {
+                if let painting {
+                    ReaderHeaderPainting(
+                        painting: painting,
+                        offset: scroll,
+                        height: Self.chromeHeight + Self.paintingRoom + Self.paintingTail,
+                        plateHeight: plateHeight,
+                        overreach: 36,
+                        fadesTop: true
+                    )
+                    .id(painting.asset)
+                    .transition(.opacity)
+                }
+            }
+            .animation(anim(0.5), value: painting?.asset)
+        }
         .background(alignment: .top) { ReaderHeaderGround() }
     }
 
@@ -385,36 +423,23 @@ struct DailyMissalView: View {
     }
 
     private var datePill: some View {
-        Button {
-            sheet = .calendar
-        } label: {
-            HStack(spacing: 9) {
-                Text(Self.pillDate(viewModel.date).uppercased())
-                    .font(AppFonts.labelFont(9.5))
-                    .tracking(1.6)
-                    .minimumScaleFactor(0.8)
-
-                AppIcon("ph-caret-down", size: 11)
-            }
-            .foregroundColor(AppColors.gold)
-            .lineLimit(1)
-            .padding(.horizontal, 13)
-            .frame(height: 30)
-            .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.28), lineWidth: AppLine.hairline))
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(GoldCTAButtonStyle())
-        .accessibilityLabel("Choose a day")
+        ReaderDatePill(date: viewModel.date) { sheet = .calendar }
     }
 
+    /// The feast whole, on two lines if it needs them: cut to one, a long
+    /// name lost its saint
     private var collapsedTitle: some View {
-        Text((viewModel.selectedProper?.info.title ?? viewModel.dateLabel).uppercased())
-            .font(AppFonts.labelFont(12.5))
-            .tracking(2.5)
+        let title = viewModel.selectedProper?.info.plainTitle ?? viewModel.dateLabel
+        let isLong = title.count > 20
+
+        return Text(title.uppercased())
+            .font(AppFonts.labelFont(isLong ? 10.5 : 12))
+            .tracking(isLong ? 1.4 : 2.2)
+            .lineSpacing(2)
             .foregroundColor(AppColors.cream)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.75)
     }
 
     // MARK: - Feast Plate
@@ -437,111 +462,120 @@ struct DailyMissalView: View {
     /// stood taller than a third of the reading's first screen.
     private var plateContent: some View {
         VStack(spacing: 0) {
-            if let info = viewModel.selectedProper?.info {
-                feastPlate(info)
-            } else if viewModel.isLoading {
-                // The feast's name, waiting in its place
-                LoadingLines(lines: [.init(width: 0.6, height: 22)], alignment: .center)
-                    .padding(.vertical, 14)
-            } else if let error = viewModel.errorMessage {
-                errorState(error)
-            } else {
-                emptyState
+            // The painting's room, kept while the day is on its way so
+            // the page does not move when it comes
+            if viewModel.errorMessage == nil {
+                Color.clear
+                    .frame(height: Self.paintingRoom)
+                    .accessibilityHidden(true)
+            }
+
+            Group {
+                if let info = viewModel.selectedProper?.info {
+                    Text(info.plainTitle)
+                        .font(AppFonts.titleFont(26))
+                        .foregroundColor(AppColors.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                } else if viewModel.isLoading {
+                    // The feast's name, waiting in its place
+                    LoadingLines(lines: [.init(width: 0.6, height: 22)], alignment: .center)
+                        .padding(.vertical, 5)
+                } else if let error = viewModel.errorMessage {
+                    errorState(error)
+                } else {
+                    emptyState
+                }
+            }
+            .padding(.horizontal, 20)
+
+            if viewModel.propers.count > 1 {
+                celebrationPicker
             }
 
             // Turning the leaf. The date pill opens the month, but a
             // missal is read a day at a time and yesterday and tomorrow
             // should cost one tap, not a sheet.
             dayStepRow
-                .padding(.top, 2)
+                .padding(.top, 4)
+                .padding(.horizontal, 8)
 
             // A reader who has wandered needs the way back to today.
             // Only then does the plate grow a line for it.
             if !viewModel.isToday {
-                QuietGoldButton(
-                    title: String(localized: "Return to today", comment: "The Mass: quiet act under the day's plate, back to today's Mass after stepping to another day"),
-                    leadingIcon: "ph-arrow-counter-clockwise",
-                    leadingIconSize: 10,
-                    size: 10
-                ) {
+                Button {
                     Task { await viewModel.goToToday() }
+                } label: {
+                    Text("Return to today")
+                        .font(AppFonts.bodyFont(15))
+                        .foregroundColor(AppColors.gold)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(SacredCardButtonStyle())
             }
         }
+        // Lifted off the painting's dissolve behind the words
+        .shadow(color: AppColors.background.opacity(0.9), radius: 6)
         .padding(.top, 8)
-        .padding(.horizontal, 20)
+        .padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         // A new day's feast eases onto the plate rather than snapping.
         .animation(anim(0.3), value: viewModel.selectedProper?.id ?? "")
     }
 
-    /// The feast's name, and what it commemorates. No kicker over the
-    /// name: the temporal line ("XIV Sunday after Pentecost") stood
-    /// there, and the date pill already says which day this is.
-    @ViewBuilder
-    private func feastPlate(_ info: MissalInfo) -> some View {
-        Text(info.title)
-            .font(AppFonts.titleFont(26))
-            .foregroundColor(AppColors.textPrimary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
+    /// The day in plain words: its rank and its vestments beside the
+    /// colour they are, and what else the day remembers.
+    private func dayLines(_ info: MissalInfo) -> some View {
+        let words = info.rankLabel.map { rank in
+            vestment.map { "\(rank), \($0.phrase)" } ?? rank
+        } ?? vestment?.plainName
 
-        if let commemorations = info.commemorations, !commemorations.isEmpty {
-            Text("Also remembered today: \(commemorations.map(\.title).formatted(.list(type: .and)))")
-                .font(AppFonts.italicFont(13))
-                .foregroundColor(AppColors.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+        return VStack(spacing: 4) {
+            if let words {
+                HStack(spacing: 8) {
+                    if let vestment {
+                        Circle()
+                            .fill(vestment.dot)
+                            .frame(width: 7, height: 7)
+                            .accessibilityHidden(true)
+                    }
+
+                    Text(words)
+                        .font(AppFonts.bodyFont(14))
+                        .foregroundColor(AppColors.cream.opacity(0.88))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            }
+
+            if let remembered = info.commemorations, !remembered.isEmpty {
+                Text("Also \(remembered.map(\.plainTitle).formatted(.list(type: .and)))", comment: "The Mass: under the day's feast, what else the day remembers, like Also Monday of the fourth week of Advent")
+                    .font(AppFonts.italicFont(14))
+                    .foregroundColor(AppColors.accentSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
-    /// The vestment as a lit dot, then the day's rank in plain words —
-    /// between the day arrows, where TODAY once stood on a row of its own.
-    /// The dot shows the colour, so the row leaves the word to VoiceOver:
-    /// "GREEN VESTMENTS" beside "LENTEN WEEKDAY" did not fit between the
-    /// arrows.
-    @ViewBuilder
-    private func rubricRow(_ info: MissalInfo) -> some View {
-        let rank = info.rankLabel
-
-        HStack(spacing: 9) {
-            if let vestment {
-                Circle()
-                    .fill(vestment.swatch)
-                    .frame(width: 7, height: 7)
-                    .shadow(color: vestment.swatch.opacity(0.45), radius: 3)
-            }
-
-            if let rank {
-                Text(rank.uppercased())
-                    .font(AppFonts.labelFont(9))
-                    .tracking(2.5)
-                    .foregroundColor(AppColors.textSecondary)
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([rank, vestment?.plainName.lowercased()].compactMap { $0 }.joined(separator: ", "))
-    }
-
-    /// Yesterday and tomorrow at the edges, and the day's vestment and
-    /// class between them. It rides on the plate rather than in the
-    /// chrome row: the centre slot there is already the date pill's, and
-    /// squeezing two more controls beside it would crowd the pill into
-    /// an ellipsis.
+    /// Yesterday and tomorrow at the edges, and the day's own lines
+    /// between them. It rides on the plate rather than in the chrome row:
+    /// the centre slot there is already the date pill's.
     private var dayStepRow: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             dayStepButton(icon: "ph-caret-left", label: String(localized: "Previous day", comment: "VoiceOver: the Mass's arrow that steps to the day before"), days: -1)
 
-            Spacer(minLength: 8)
-
-            if let info = viewModel.selectedProper?.info {
-                rubricRow(info)
+            Group {
+                if let info = viewModel.selectedProper?.info {
+                    dayLines(info)
+                } else {
+                    Color.clear.frame(height: 1)
+                }
             }
-
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity)
 
             dayStepButton(icon: "ph-caret-right", label: String(localized: "Next day", comment: "VoiceOver: the Mass's arrow that steps to the day after"), days: 1)
         }
@@ -553,7 +587,7 @@ struct DailyMissalView: View {
             Task { await viewModel.step(by: days) }
         } label: {
             AppIcon(icon, size: 15)
-                .foregroundColor(AppColors.gold.opacity(0.8))
+                .foregroundColor(AppColors.cream)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -561,20 +595,15 @@ struct DailyMissalView: View {
         .accessibilityLabel(label)
     }
 
-    // MARK: - Rail and Progress
+    // MARK: - Rail
 
     private var railBlock: some View {
         VStack(spacing: 0) {
             if !readerSections.isEmpty {
                 sectionRail
-                    .padding(.top, 16)
-
-                progressLine
-                    .padding(.top, 10)
-                    .padding(.horizontal, 20)
             }
         }
-        .padding(.bottom, 12)
+        .padding(.top, 4)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.height
         } action: { height in
@@ -585,7 +614,7 @@ struct DailyMissalView: View {
     private var sectionRail: some View {
         ReaderRail(
             items: readerSections.enumerated().map { index, section in
-                ReaderRailItem(id: index, name: section.englishName)
+                ReaderRailItem(id: index, name: section.name)
             },
             offset: scroll,
             litItem: { $0 }
@@ -595,10 +624,6 @@ struct DailyMissalView: View {
         }
     }
 
-    private var progressLine: some View {
-        ReaderProgressLine(offset: scroll, count: readerSections.count)
-    }
-
     // MARK: - Content
 
     private var content: some View {
@@ -606,18 +631,10 @@ struct DailyMissalView: View {
         // instead of guessing the height of sections not yet built and
         // correcting itself as it arrives.
         VStack(alignment: .leading, spacing: 0) {
-            // The plate's share of the resting header. The first
-            // section's own top padding supplies the jump gap, so this
-            // spacer gives that much back to keep the resting position
-            // level with the full header's foot.
+            // The plate's share of the resting header
             Color.clear
-                .frame(height: max(0, plateHeight - Self.jumpGap))
+                .frame(height: plateHeight)
                 .id(Self.topAnchorID)
-
-            if viewModel.propers.count > 1 {
-                celebrationPicker
-                    .padding(.top, 4)
-            }
 
             if let about = nonEmpty(viewModel.selectedProper?.info.description) {
                 aboutDisclosure(about)
@@ -625,6 +642,7 @@ struct DailyMissalView: View {
             }
 
             let versalID = readerSections.first(where: \.isProper)?.id
+            let postures = readerSections.postureChanges
 
             ForEach(Array(readerSections.enumerated()), id: \.element.id) { index, section in
                 MissalReaderSectionView(
@@ -632,7 +650,7 @@ struct DailyMissalView: View {
                     size: readingSize,
                     language: settings.prayerLanguage,
                     layout: settings.missalLayout,
-                    showsPosture: settings.missalPostureCues,
+                    posture: settings.missalPostureCues ? postures[index] : nil,
                     // The illuminated versal opens the day's own text —
                     // the Introit — not the Ordinary prayers before it.
                     showsDropCap: section.id == versalID
@@ -674,22 +692,23 @@ struct DailyMissalView: View {
                     viewModel.selectedIndex = index
                 } label: {
                     if index == viewModel.selectedIndex {
-                        Label(proper.info.title, systemImage: "checkmark")
+                        Label(proper.info.plainTitle, systemImage: "checkmark")
                     } else {
-                        Text(proper.info.title)
+                        Text(proper.info.plainTitle)
                     }
                 }
             }
         } label: {
             HStack(spacing: 8) {
-                Text("\(viewModel.propers.count) Masses today · choose one")
-                    .font(AppFonts.labelFont(10))
-                    .tracking(2)
+                Text("\(viewModel.propers.count) Masses today", comment: "The Mass: under the feast on a day with several Masses, like Christmas; opens the list of them")
+                    .font(AppFonts.bodyFont(15))
 
-                AppIcon("ph-caret-down", size: 9)
+                AppIcon("ph-caret-down", size: 11)
             }
-            .foregroundColor(AppColors.gold.opacity(0.7))
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundColor(AppColors.gold)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
     }
 
@@ -700,20 +719,19 @@ struct DailyMissalView: View {
     private func aboutDisclosure(_ about: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(anim(0.2)) {
                     showAbout.toggle()
                 }
             } label: {
                 HStack(spacing: 8) {
-                    Text("ABOUT THIS DAY")
-                        .font(AppFonts.labelFont(10))
-                        .tracking(2)
+                    Text("About this day", comment: "The Mass: quiet act over the day's texts that opens a few words about the feast")
+                        .font(AppFonts.bodyFont(15))
 
-                    AppIcon(showAbout ? "ph-caret-up" : "ph-caret-down", size: 9)
+                    AppIcon(showAbout ? "ph-caret-up" : "ph-caret-down", size: 11)
 
                     Spacer()
                 }
-                .foregroundColor(AppColors.gold.opacity(0.7))
+                .foregroundColor(AppColors.gold)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -729,34 +747,30 @@ struct DailyMissalView: View {
 
     // MARK: - Colophon
 
+    /// The way on to the whole Order of Mass, and whose texts these are.
+    /// The page once closed on an ornament and THE MASS IS ENDED, under a
+    /// section already named that.
     private var colophon: some View {
-        VStack(spacing: 14) {
-            OrnamentDivider()
-                .frame(width: 150)
-                .padding(.top, 8)
-
-            Text("THE MASS IS ENDED")
-                .font(AppFonts.labelFont(10))
-                .tracking(3)
-                .foregroundColor(AppColors.gold.opacity(0.5))
-
-            QuietGoldButton(
-                title: String(localized: "The Order of Mass", comment: "The Mass: quiet act at the foot of the day's Mass, opening the full Order of Mass page"),
-                leadingIcon: "ph-book-open",
-                trailingIcon: "ph-caret-right",
-                size: 10,
-                color: AppColors.gold.opacity(0.7)
-            ) {
+        VStack(spacing: 10) {
+            Button {
                 showOrdoPage = true
+            } label: {
+                HStack(spacing: 8) {
+                    Text("The Order of Mass")
+                        .font(AppFonts.bodyFont(16))
+                    AppIcon("ph-caret-right", size: 11)
+                }
+                .foregroundColor(AppColors.gold)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .padding(.top, 4)
+            .buttonStyle(SacredCardButtonStyle())
 
-            Text("The traditional Latin Mass (1962 Missal) · texts from Missale Meum")
-                .font(AppFonts.bodyFont(11))
-                .foregroundColor(AppColors.textSecondary.opacity(0.8))
-                .multilineTextAlignment(.center)
+            MissalCredit()
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 6)
     }
 
     // MARK: - States
@@ -811,16 +825,6 @@ struct DailyMissalView: View {
         return trimmed
     }
 
-    /// "TUE · 25 AUG" (the long form ran under the ☰ button): the
-    /// weekday, then the day and month, in the language's own order
-    /// outside English
-    private static func pillDate(_ date: Date) -> String {
-        "\(pillWeekday.string(from: date)) · \(pillDayMonth.string(from: date))"
-    }
-
-    private static let pillWeekday = DateFormatter.designed(english: "EEE", template: "EEE")
-
-    private static let pillDayMonth = DateFormatter.designed(english: "d MMM", template: "dMMM")
 }
 
 // MARK: - Preview

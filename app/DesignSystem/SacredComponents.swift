@@ -517,6 +517,11 @@ struct DropCapText: View {
     /// prints (ios-review, #206)
     var marksRubrics = false
 
+    /// On a page whose paragraphs can be held and copied, the opening one
+    /// copies whole: its words stand on the page without their first
+    /// letter, which is drawn apart from them
+    var copiesWhole = false
+
     /// The versal against the body — standing proud of the first line
     /// by more than half its height, as a versal initial should. It is
     /// no longer part of that line's text box (see `illuminated`), so
@@ -546,10 +551,10 @@ struct DropCapText: View {
         }
     }
 
-    private func plain(_ string: String) -> some View {
+    private func plain(_ string: String, color: Color? = nil) -> some View {
         Text(string)
             .font(AppFonts.readingFont(bodySize))
-            .foregroundColor(textColor)
+            .foregroundColor(color ?? textColor)
             .lineSpacing(ReadingTypography.lineSpacing(for: bodySize))
     }
 
@@ -587,8 +592,20 @@ struct DropCapText: View {
                 .padding(.leading, leadWidth)
                 .accessibilityHidden(true)
         }
+        .textSelection(.disabled)
+        .overlay(alignment: .topLeading) { wholeText }
         .accessibilityElement(children: .ignore)
         .spokenRubrics(text)
+    }
+
+    /// The paragraph as written, over the one drawn, for a hold to copy.
+    /// Clear, not faded out: a view faded out takes no touches.
+    @ViewBuilder
+    private var wholeText: some View {
+        if copiesWhole {
+            plain(text, color: .clear)
+                .textSelection(.enabled)
+        }
     }
 
     /// A paragraph that opens on a quotation: the opening mark itself
@@ -603,6 +620,8 @@ struct DropCapText: View {
             .foregroundColor(textColor)
             .lineSpacing(ReadingTypography.lineSpacing(for: bodySize))
             .gildedQuotationMark(cut.lead, bodySize: bodySize)
+            .textSelection(.disabled)
+            .overlay(alignment: .topLeading) { wholeText }
             .accessibilityElement(children: .ignore)
             .spokenRubrics(text)
     }

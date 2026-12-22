@@ -58,8 +58,7 @@ final class OfficeViewModel {
     ///
     /// Optional in every sense: silent on failure, never awaited by the
     /// page, and simply absent when the missal cannot be reached. The
-    /// plate then falls back to the breviary's own Latin and reads
-    /// "THIRD CLASS" where it would have read "THIRD CLASS · WHITE".
+    /// page then falls back to the breviary's own Latin, with no dot.
     private(set) var missalDay: MissalProper?
 
     private var missalCache: [Date: MissalProper] = [:]
@@ -79,18 +78,37 @@ final class OfficeViewModel {
                         rank: day?.celebration?.rank, spanish: SpanishContent.isActive)
     }
 
-    /// The title the rank line reads its words from: the Missal's English
-    /// where it has come (it says Advent, Lent, Holy Week), else the
-    /// breviary's Latin. Never the shown title, which in Spanish may be
-    /// "Feria" alone
-    var rankTitle: String? {
-        missalDay?.info.title ?? day?.celebration?.title
+    /// "St. Thomas the Apostle, a feast". A Sunday, a weekday, a vigil or
+    /// a day within an octave says what it is in its own name
+    var feastLine: String? {
+        feastTitle.map {
+            Self.feastLine(name: $0, title: missalDay?.info.title ?? day?.celebration?.title,
+                           rank: day?.celebration?.rank)
+        }
+    }
+
+    static func feastLine(name: String, title: String?, rank: String?) -> String {
+        let words = SearchText.fold(title ?? name)
+        guard !DayRank.isWeekday(title), !DayRank.isSunday(title),
+              !["vigil", "octav", "friday", "saturday", "thursday"].contains(where: words.contains)
+        else { return name }
+
+        switch OfficeRank(rank) {
+        case .first:
+            return String(localized: "\(name), a great feast", comment: "Hours of Prayer landing: the day's name, then its rank in plain words: a first-class feast")
+        case .second:
+            return String(localized: "\(name), a feast", comment: "Hours of Prayer landing: the day's name, then its rank in plain words: a second-class feast")
+        case .third:
+            return String(localized: "\(name), a lesser feast", comment: "Hours of Prayer landing: the day's name, then its rank in plain words: a third-class feast")
+        case .fourth, .feria:
+            return name
+        }
     }
 
     /// A first-class day keeps its own name in Spanish too, even a Sunday
     /// or a weekday ("Dominica Resurrectionis", "Feria IV Cinerum")
     static func feastTitle(missal: String?, breviary: String?, rank: String? = nil, spanish: Bool) -> String? {
-        guard spanish else { return missal ?? breviary }
+        guard spanish else { return missal.map(LiturgicalNames.plain) ?? breviary }
         guard let breviary else { return nil }
         if OfficeRank(rank) == .first { return breviary }
         let day = missal ?? breviary

@@ -20,11 +20,22 @@ import SwiftUI
 
 extension MissalVestment {
 
-    /// The vestment's own colour, for the dot beside a day. Muted so they
+    /// The vestment's own colour, for the silk beside a day. Muted so they
     /// never compete with the gold — only ever a small dot, never a field
     /// of colour. Red is the rubric's red, so a red day's dot and the
     /// missal's ℣ ℟ ✠ are one colour.
     var swatch: Color { Color(hex: swatchHex) }
+
+    /// The vestment as the small dot in the Mass, the Hours and their
+    /// calendars. Red and violet lift off the night: at five points the
+    /// swatches' own were too dark to tell apart
+    var dot: Color {
+        switch self {
+        case .red: return Color(hex: "#B9544A")
+        case .violet: return Color(hex: "#8E72A8")
+        default: return swatch
+        }
+    }
 
     /// The swatch as a hex string, for the widgets, which draw it from
     /// their snapshot. Red is `Rubric.red`'s.

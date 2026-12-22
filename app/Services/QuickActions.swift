@@ -8,6 +8,7 @@
 //  scene's delegate does.
 //
 
+import CarPlay
 import UIKit
 
 enum QuickActions {
@@ -71,6 +72,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> UISceneConfiguration {
         // One that launched the app comes here and not to the scene
         if let item = options.shortcutItem { QuickActions.open(item) }
+        // The car's screen (`CarPlaySceneDelegate`), which iOS asks for only
+        // of an app Apple has granted CarPlay
+        if session.role == .carTemplateApplication {
+            let configuration = UISceneConfiguration(name: "CarPlay", sessionRole: session.role)
+            configuration.sceneClass = CPTemplateApplicationScene.self
+            configuration.delegateClass = CarPlaySceneDelegate.self
+            return configuration
+        }
         let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
         configuration.delegateClass = QuickActionSceneDelegate.self
         return configuration
