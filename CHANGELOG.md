@@ -34,6 +34,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Open today's chant from the head of the Chant tab, under its painting:
   the feast's chant on a feast the library sings for, else the weekday's
   devotion (#297)
+- Pray the examination of conscience a Commandment at a time, in the words
+  of Blessed Be God (1925), and gather what applies on a last page, To
+  Confess, kept only until the page is closed (#322)
 - Follow a Rosary said aloud on the Lock Screen and in the Dynamic Island,
   bead by bead
 - Keep the prayer record, the journal and the rest the same on every

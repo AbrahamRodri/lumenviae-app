@@ -221,6 +221,27 @@
         }
       }
     },
+    "Kept only until you close this page." : {
+      "comment" : "Examination of conscience, under the questions gathered to confess: they are never saved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda solo hasta que cierres esta página."
+          }
+        }
+      }
+    },
+    "Next, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente, %@"
+          }
+        }
+      }
+    },
     "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer" : {
       "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
       "localizations" : {
@@ -485,6 +506,17 @@
         }
       }
     },
+    "To Confess" : {
+      "comment" : "Examination of conscience, the last page's title: the questions the reader touched, gathered to say in confession",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para confesar"
+          }
+        }
+      }
+    },
     "To Our Lady" : {
       "comment" : "Chant shelf title: hymns and chants to the Blessed Virgin Mary",
       "localizations" : {
@@ -745,6 +777,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "propia de hoy"
+          }
+        }
+      }
+    },
+    "Touch a question to keep it for confession." : {
+      "comment" : "Examination of conscience, first page, under the title: how to mark a question that applies",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una pregunta para guardarla para la confesión."
           }
         }
       }

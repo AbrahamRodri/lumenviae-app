@@ -515,11 +515,20 @@ final class RosaryAudioPack {
         let prefix = stem(of: local.lastPathComponent) + "-"
         let present = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
         return present
-            .first { $0.hasPrefix(prefix) && $0 != local.lastPathComponent }
+            .first { $0.hasPrefix(prefix) && $0 != local.lastPathComponent && !replacedFiles.contains($0) }
             .map { dir.appendingPathComponent($0) }
     }
 
-    private static func clip(_ id: ClipID, in manifest: RosaryAudioManifest) -> RosaryAudioClip? {
+    /// Recordings of words the book no longer prints, which a manifest or
+    /// a file kept from before may still offer: the examination of
+    /// conscience's two, from before the 1925 text (December 2026). Never
+    /// played over the new words. A new recording has a new name
+    nonisolated static let replacedFiles: Set<String> = [
+        "examination_of_conscience-6d9f86320e.mp3",
+        "examination_of_conscience-71f7d2bc06.mp3",
+    ]
+
+    static func clip(_ id: ClipID, in manifest: RosaryAudioManifest) -> RosaryAudioClip? {
         switch id {
         case .prayer(let prayerId):
             return manifest.prayers?[prayerId]
@@ -529,7 +538,7 @@ final class RosaryAudioPack {
             guard let verses = manifest.verses?[key], verses.indices.contains(number - 1) else { return nil }
             return verses[number - 1]
         case .book(let prayerId):
-            return manifest.book?[prayerId]
+            return manifest.book?[prayerId].flatMap { replacedFiles.contains($0.file) ? nil : $0 }
         case .reading(let day, let order):
             return manifest.consecration?[String(day)]?.first { $0.order == order }
         }
