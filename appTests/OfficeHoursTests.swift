@@ -174,4 +174,16 @@ struct OfficeHoursTests {
         let again = try JSONDecoder().decode(OfficeCell.self, from: JSONEncoder().encode(original))
         #expect(again == original)
     }
+
+    // MARK: - The Calendar's Names
+
+    /// A day's name waits until its year's Missal names are answered for,
+    /// so the breviary's Latin is never shown and then replaced
+    @Test func aDayNameIsHeldUntilTheMissalNamesAreAnsweredFor() {
+        #expect(OfficeCalendarSheet.holdsName(missal: nil, settled: false))
+        // The English has come: shown at once
+        #expect(!OfficeCalendarSheet.holdsName(missal: "Ember Friday of Advent", settled: false))
+        // Asked and not had (offline): the breviary's own name stands
+        #expect(!OfficeCalendarSheet.holdsName(missal: nil, settled: true))
+    }
 }
