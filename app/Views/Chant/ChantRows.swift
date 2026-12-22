@@ -172,9 +172,9 @@ private struct ChantContextMenu: ViewModifier {
                 shelf.toggleFavorite(chant.id)
             } label: {
                 if shelf.isFavorite(chant.id) {
-                    Label("Remove from Favourites", systemImage: "heart.slash")
+                    Label("Remove from Favorites", systemImage: "heart.slash")
                 } else {
-                    Label("Add to Favourites", systemImage: "heart")
+                    Label("Add to Favorites", systemImage: "heart")
                 }
             }
 

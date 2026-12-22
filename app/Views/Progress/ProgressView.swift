@@ -441,14 +441,14 @@ struct PrayerProgressView: View {
                 .font(.system(size: 32))
                 .foregroundColor(AppColors.gold.opacity(0.6))
 
-            Text("\"Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.\"")
+            Text("“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”")
                 .font(AppFonts.italicFont(16))
                 .foregroundColor(AppColors.cream.opacity(0.9))
                 .multilineTextAlignment(.center)
                 .lineSpacing(6)
                 .padding(.horizontal, 20)
 
-            Text("– 1 THESSALONIANS 5:17-18")
+            Text("– 1 THESSALONIANS 5:17–18")
                 .font(AppFonts.bodyFont(12))
                 .tracking(1)
                 .foregroundColor(AppColors.gold.opacity(0.7))

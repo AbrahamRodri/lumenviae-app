@@ -1018,9 +1018,9 @@ TEXTS = [
          detail="One line in the daily quotations, the Rosary as \"the book of the blind\"; in Spanish, El primer amor del mundo",
          source="Credited here rather than under the line", licence="Short quotation, credited"),
     dict(title="The Roman Missal of 1962", maker="the Missale Meum project",
-         detail="Today's Mass, fetched when opened", source="missalemeum.com, MIT licence", licence="MIT"),
+         detail="Today's Mass, fetched when opened", source="missalemeum.com, MIT license", licence="MIT"),
     dict(title="The Roman Breviary of 1962", maker="The Divinum Officium Project",
-         detail="The Hours of Prayer, fetched when opened", source="divinumofficium.com, MIT licence, by way of Lumen Viae's own server", licence="MIT"),
+         detail="The Hours of Prayer, fetched when opened", source="divinumofficium.com, MIT license, by way of Lumen Viae's own server", licence="MIT"),
     dict(title="Gregorian chant: recordings and scores", maker="Verbum Gloriae (verbumgloriae.es)",
          detail="The Chant Library's 104 recordings and their scores", source="verbumgloriae.es, copyleft licence", licence="Copyleft (share alike, no attribution required)"),
     # The music beneath the Rosary said aloud (Abraham, 16 Dec 2026: "piano and

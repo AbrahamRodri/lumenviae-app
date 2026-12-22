@@ -248,7 +248,20 @@ final class SpokenRosaryPlayer {
 
     /// How far into the recording being said the voice is, for the line
     /// to light
-    var elapsed: Double { ownsPlayer ? audio.currentTime : 0 }
+    ///
+    /// A recording heard to its end stands at its end until the next one
+    /// begins: the player is wound back to its start there, and read from
+    /// it, the first line lit again through the breath, the words jumping
+    /// back to their top before the next prayer came.
+    var elapsed: Double {
+        guard ownsPlayer else { return 0 }
+        if saidToEnd { return currentTimings?.last?.end ?? audio.currentTime }
+        return audio.currentTime
+    }
+
+    /// The recording at the Rosary's place has been heard to its end, and
+    /// the next has not begun
+    private var saidToEnd = false
 
     /// The meditations' timings came after the voice began (they are
     /// fetched beside it): a meditation being said picks its lines up now
@@ -258,6 +271,14 @@ final class SpokenRosaryPlayer {
               let url = audio.currentURL?.absoluteString
         else { return }
         currentTimings = host?.spokenMeditationTimings(decade: segment.mystery, url: url)
+        keepTimeWithLines()
+    }
+
+    /// Each line is lit as the voice begins it, not at the clock's next
+    /// tick
+    @MainActor
+    private func keepTimeWithLines() {
+        audio.keepTime(at: currentTimings?.map(\.start) ?? [])
     }
 
     @MainActor
@@ -509,6 +530,7 @@ final class SpokenRosaryPlayer {
         let started = generation
         advanceTask?.cancel()
         isFetching = false
+        saidToEnd = false
         playsWhenReady = autoplay
 
         let needed = SpokenRosaryScript.clips(in: script)
@@ -528,6 +550,13 @@ final class SpokenRosaryPlayer {
             }
         #endif
 
+        // Headphones pulled out, or a pause from outside the screen, in
+        // the stillness or while the recordings are fetched, is the
+        // Rosary's to hold: with nobody answering, the first word began
+        // from the phone's speaker. Not for a Rosary that waits for play:
+        // what holds the Lock Screen's entry until then keeps it
+        if playsWhenReady { installTransport() }
+
         let offline: Bool
         do {
             let prepared = try await pack.prepare(
@@ -544,6 +573,7 @@ final class SpokenRosaryPlayer {
         } catch {
             guard generation == started else { return }
             phase = .failed(.offline)
+            audio.clearTrackNavigation(owner: owner)
             // Could not begin: the music goes now, not after the wait kept
             // for a recording handing over to the next
             syncMusicNow()
@@ -554,12 +584,15 @@ final class SpokenRosaryPlayer {
         // or the server has not recorded this voice yet
         guard files[.prayer("hail_mary")] != nil else {
             phase = .failed(offline ? .offline : .notRecorded)
+            audio.clearTrackNavigation(owner: owner)
             syncMusicNow()
             return
         }
 
         phase = .running
-        // Not `autoplay`: a pause while the recordings were coming holds it
+        // Still wanted playing, not `autoplay`: a pause taken while the
+        // recordings were fetched leaves the Rosary ready, at its place,
+        // for play
         if playsWhenReady {
             let quiet = stillSince.map { Stillness.remaining(since: $0) } ?? 0
             if quiet > 0 {
@@ -579,8 +612,11 @@ final class SpokenRosaryPlayer {
     @MainActor
     func pause() {
         if case .preparing = phase {
+            // Nothing to stop yet: once its recordings are in hand the
+            // Rosary waits for play
             playsWhenReady = false
             syncMusicNow()
+            return
         }
         guard phase == .running else { return }
         if isStill {
@@ -622,6 +658,9 @@ final class SpokenRosaryPlayer {
         if case .preparing = phase {
             takeOver()
             playsWhenReady = true
+            installTransport()
+            syncMusicNow()
+            return
         }
         guard phase == .running, !isFetching else { return }
         takeOver()
@@ -652,7 +691,9 @@ final class SpokenRosaryPlayer {
 
     @MainActor
     func togglePlayback() {
-        isPlaying ? pause() : resume()
+        // About to play counts: the headphones' one button, pressed while
+        // the recordings are fetched, holds the Rosary
+        isPlayingOrAboutTo ? pause() : resume()
     }
 
     /// The hand moved on the strand: go on from there. Saying carries on
@@ -754,6 +795,7 @@ final class SpokenRosaryPlayer {
         heldInPause = false
         isStill = false
         isFetching = false
+        saidToEnd = false
         clearHold()
         letAppSleep()
         if isAlone { RosaryLiveActivity.shared.stop() }
@@ -795,6 +837,7 @@ final class SpokenRosaryPlayer {
     private func sayCurrentSoon() {
         let asked = generation
         isFetching = true
+        saidToEnd = false
         Task { [weak self] in
             guard let self, asked == self.generation else { return }
             await self.sayCurrent()
@@ -808,10 +851,12 @@ final class SpokenRosaryPlayer {
         heldInPause = false
         isStill = false
 
+        // After the last Amen there is nothing next: its last line stays lit
         guard let segment = currentSegment else {
             finish()
             return
         }
+        saidToEnd = false
 
         isFetching = true
         currentTimings = nil
@@ -882,6 +927,7 @@ final class SpokenRosaryPlayer {
         default:
             currentTimings = RosaryAudioPack.ClipID(segment: segment).flatMap { timings[$0] }
         }
+        keepTimeWithLines()
 
         // Every prayer is said from its first word. The same recording
         // twice in a row — ten Hail Marys — is not loaded again, and
@@ -928,6 +974,10 @@ final class SpokenRosaryPlayer {
     @MainActor
     private func load(_ url: String, for segment: SpokenSegment) async -> Bool {
         let onPendant = segment.phase != .decade
+        // The speaker's state is the Rosary's, kept here: a player torn
+        // down under it (the audio system reset) forgets it, and the
+        // next prayer was heard under a speaker still shown off
+        if audio.isMuted != isMuted { audio.isMuted = isMuted }
         return await audio.loadAudio(
             from: url,
             title: title(for: segment),
@@ -1055,6 +1105,33 @@ final class SpokenRosaryPlayer {
     /// The arrows move a decade at a time — a Hail Mary is too small a
     /// step to find by pressing — and the end of each recording moves the
     /// script on.
+    /// Play and pause from outside the screen, before the first recording
+    /// is in the player: no arrows yet, since an arrow pressed before a
+    /// track of ours is published was meant for whatever played before
+    @MainActor
+    private func installTransport() {
+        audio.setTrackNavigation(
+            owner: owner,
+            canGoNext: false,
+            canGoPrevious: false,
+            onNext: {},
+            onPrevious: {},
+            onTransport: { [weak self] request in self?.answer(request) }
+        )
+    }
+
+    /// Play and pause from the Lock Screen and the headphones, and
+    /// headphones pulled out, are the Rosary's, not the recording's: in
+    /// the breath between prayers nothing is playing to pause
+    @MainActor
+    private func answer(_ request: AudioService.TransportRequest) {
+        switch request {
+        case .play: resume()
+        case .pause: pause()
+        case .toggle: togglePlayback()
+        }
+    }
+
     @MainActor
     private func installNavigation() {
         let decade = currentSegment?.mystery ?? 0
@@ -1071,6 +1148,7 @@ final class SpokenRosaryPlayer {
             // the new prayer a breath after it began
             onFinish: { [weak self] in
                 guard let self, !self.isFetching, let segment = self.currentSegment else { return }
+                self.saidToEnd = true
                 self.advance(after: segment.pauseAfter)
             },
             // A recording that stops part-way — a streamed meditation
@@ -1079,17 +1157,7 @@ final class SpokenRosaryPlayer {
                 guard let self, !self.isFetching else { return }
                 self.advance(after: 0.3)
             },
-            // Play and pause from the Lock Screen and the headphones, and
-            // headphones pulled out, are the Rosary's, not the recording's:
-            // in the breath between prayers nothing is playing to pause
-            onTransport: { [weak self] request in
-                guard let self else { return }
-                switch request {
-                case .play: self.resume()
-                case .pause: self.pause()
-                case .toggle: self.togglePlayback()
-                }
-            }
+            onTransport: { [weak self] request in self?.answer(request) }
         )
     }
 

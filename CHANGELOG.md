@@ -23,6 +23,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Write whom or what a Rosary is for, and keep it in the Prayer Record
 - Send a link to a Rosary, with the intention and an hour if wished, to
   pray it with others; without the app it opens a page on the website
+- Open a hymn, a sequence or the Magnificat in the Chant Library from the
+  list of parts in the Mass and the Hours of Prayer, and the day's Mass
+  with Sing this Mass
 - Hold a paragraph of a meditation, a prayer or a reading to copy it
   (#308)
 - Open today's chant from the head of the Chant tab, under its painting:

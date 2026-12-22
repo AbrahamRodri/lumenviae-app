@@ -92,31 +92,44 @@ struct appApp: App {
         WatchLink.shared.start()
     }
 
+    /// The splash, then the welcome or the app
+    @ViewBuilder private var launchedContent: some View {
+        if isLaunched {
+            if hasSeenOnboarding {
+                ContentView(onboardingFirstStep: $onboardingFirstStep)
+                    .transition(.opacity)
+            } else {
+                OnboardingView { step in
+                    onboardingFirstStep = step
+                    FirstUseTour.shared.markDue()
+                    withAnimation(.easeInOut(duration: 0.4)) {
+                        hasSeenOnboarding = true
+                    }
+                }
+                .transition(.opacity)
+            }
+        } else {
+            LaunchView {
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    isLaunched = true
+                }
+            }
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             PhoneTypeSizeRoot {
             Group {
-                if isLaunched {
-                    if hasSeenOnboarding {
-                        ContentView(onboardingFirstStep: $onboardingFirstStep)
-                            .transition(.opacity)
+                #if DEBUG
+                    if ScrollLab.isRequested {
+                        ScrollLabView()
                     } else {
-                        OnboardingView { step in
-                            onboardingFirstStep = step
-                            FirstUseTour.shared.markDue()
-                            withAnimation(.easeInOut(duration: 0.4)) {
-                                hasSeenOnboarding = true
-                            }
-                        }
-                        .transition(.opacity)
+                        launchedContent
                     }
-                } else {
-                    LaunchView {
-                        withAnimation(.easeInOut(duration: 0.4)) {
-                            isLaunched = true
-                        }
-                    }
-                }
+                #else
+                    launchedContent
+                #endif
             }
             // The Spanish notice is never laid over the introduction: a new
             // reader meets it on the home page once the welcome is done,

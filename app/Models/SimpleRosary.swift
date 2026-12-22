@@ -203,15 +203,66 @@ enum SimpleRosary {
     /// line's opening words, with case, accents and spacing folded. Nil
     /// when no paragraph holds it, and then the page is not moved.
     static func paragraph(of line: String, in paragraphs: [String]) -> Int? {
-        func fold(_ text: String) -> String {
-            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-                .components(separatedBy: CharacterSet.alphanumerics.inverted)
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-        }
-        let words = fold(line).split(separator: " ").prefix(6).joined(separator: " ")
+        let words = opening(of: line)
         guard !words.isEmpty else { return nil }
-        return paragraphs.firstIndex { fold($0).contains(words) }
+        return paragraphs.firstIndex { folded($0).contains(words) }
+    }
+
+    /// The paragraph that holds line `index` of a narration, found in the
+    /// order the voice reads: each line is looked for from the paragraph
+    /// the line before it was in. Words that come twice on a page (a
+    /// refrain, a poem's last line that is also its first) are so found
+    /// where the voice is: looked for from the top each time, the page
+    /// was taken back to their first place, and forward again a line
+    /// later. A line nothing ahead holds is looked for anywhere. Nil when
+    /// no paragraph holds it, and then the page is not moved.
+    static func paragraph(ofLine index: Int, of timings: [TimedLine], in paragraphs: [String]) -> Int? {
+        guard timings.indices.contains(index) else { return nil }
+        let pages = paragraphs.map(folded)
+        var reached = 0
+        var found: Int?
+        for line in timings[...index] {
+            let words = opening(of: line.text)
+            found = nil
+            guard !words.isEmpty else { continue }
+            if let ahead = pages[reached...].firstIndex(where: { $0.contains(words) }) {
+                reached = ahead
+                found = ahead
+            } else {
+                found = pages.firstIndex { $0.contains(words) }
+            }
+        }
+        return found
+    }
+
+    /// The paragraph each line of a narration is in, by the same rule as
+    /// `paragraph(ofLine:of:in:)`, for the whole narration in one pass.
+    /// Nil where no paragraph holds a line.
+    static func paragraphs(ofLinesOf timings: [TimedLine], in paragraphs: [String]) -> [Int?] {
+        let pages = paragraphs.map(folded)
+        var reached = 0
+        return timings.map { line in
+            let words = opening(of: line.text)
+            guard !words.isEmpty, !pages.isEmpty else { return nil }
+            if let ahead = pages[reached...].firstIndex(where: { $0.contains(words) }) {
+                reached = ahead
+                return ahead
+            }
+            return pages.firstIndex { $0.contains(words) }
+        }
+    }
+
+    /// A line's first six words, folded: what it is found on a page by
+    private static func opening(of line: String) -> String {
+        folded(line).split(separator: " ").prefix(6).joined(separator: " ")
+    }
+
+    /// Text with case, accents, punctuation and spacing folded away
+    private static func folded(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     /// The one size every prayer's words are set at on the players, the

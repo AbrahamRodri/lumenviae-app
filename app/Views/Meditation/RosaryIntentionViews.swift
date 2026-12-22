@@ -20,6 +20,12 @@ enum PrayForRow {
         String(localized: "Pray for", comment: "A Rosary's own page: the optional row, and the title of its sheet, for whom or what this Rosary is offered")
     }
 
+    /// The sheet's title: a title capitalises every word (Abraham, 21
+    /// Dec 2026), where the row that opens it reads as a row
+    static var sheetTitle: String {
+        String(localized: "Pray For", comment: "A Rosary's own page: the title of the sheet for whom or what this Rosary is offered")
+    }
+
     static func value(_ intention: String?) -> String {
         intention ?? String(localized: "Add an intention", comment: "A Rosary's own page: the Pray for row's value when nothing is written")
     }
@@ -56,7 +62,7 @@ private struct PrayForSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
                     kicker: String(localized: "Your Rosary today", comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"),
-                    title: PrayForRow.title,
+                    title: PrayForRow.sheetTitle,
                     lead: String(
                         localized: "A person, a need, a thanksgiving. Optional, and yours alone unless you share it.",
                         comment: "Pray for sheet: the line under the title")

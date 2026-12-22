@@ -939,7 +939,7 @@ struct ChantOfTheDayTests {
         // Wednesday 13 January 2027 has no feast the library sings for
         let wednesday = ChantOfTheDay.on(day(2027, 1, 13))
         #expect(wednesday?.chant.id == "te_joseph")
-        #expect(wednesday?.line == "Wednesdays honour St Joseph")
+        #expect(wednesday?.line == "Wednesdays honor St Joseph")
         let friday = ChantOfTheDay.on(day(2027, 1, 15))
         #expect(friday?.chant.id == "vexilla_regis")
     }

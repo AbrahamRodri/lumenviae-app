@@ -79,6 +79,9 @@ struct PrayerPageSectionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(opacity(stanza.index))
         .id(stanza.index)
+        // For a page that follows a voice (`ScrollDriver`); nothing
+        // where the page has no driver
+        .scrollUnit(stanza.index)
     }
 }
 

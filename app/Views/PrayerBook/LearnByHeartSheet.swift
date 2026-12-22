@@ -394,7 +394,7 @@ struct LearnByHeartSheet: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Learned by heart")
 
-                Text("Kept as yours. Practise it here any time.")
+                Text("Kept as yours. Practice it here any time.")
                     .font(AppFonts.readingItalicFont(14))
                     .foregroundColor(AppColors.textSecondary)
                     .multilineTextAlignment(.center)

@@ -349,7 +349,7 @@ struct JournalView: View {
                 .foregroundColor(AppColors.gold.opacity(0.35))
 
             VStack(spacing: 6) {
-                Text("Nothing matches \u{201C}\(searchText)\u{201D}")
+                Text("Nothing found")
                     .font(AppFonts.semiboldBodyFont(16))
                     .foregroundColor(AppColors.cream.opacity(0.85))
                     .multilineTextAlignment(.center)

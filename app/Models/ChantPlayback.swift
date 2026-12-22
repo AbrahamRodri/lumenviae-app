@@ -200,42 +200,10 @@ extension ChantTurn {
 
 // MARK: - ChantClock
 
-/// The chant's place in its recording between the player's readings. The
-/// player reports its time twice a second; between those readings the
-/// time is carried forward from the last one at the pace the chant is
-/// sounding, so a line's end is met within a tenth of a second and the
-/// progress line moves smoothly. Read afresh whenever the reading
-/// changes, and whenever the chant starts or stops, so a resume never
-/// counts the time it was paused.
-struct ChantClock: Equatable {
-    /// The last reading, and when it was taken
-    private(set) var media: Double = 0
-    private(set) var wall: Date = .distantPast
-    private(set) var playing = false
-    /// Nil until the first reading, and after a seek, so the next reading
-    /// anchors the clock even if it repeats the last
-    private var observed: Double?
-
-    /// Takes the player's reading, anchoring the clock again when it has
-    /// moved or the chant has started or stopped
-    mutating func observe(_ time: Double, playing: Bool, at date: Date) {
-        guard observed != time || playing != self.playing else { return }
-        observed = time
-        self.playing = playing
-        media = time
-        wall = date
-    }
-
-    /// Forgets the last reading: after a seek, or a change of pace
-    mutating func reset() {
-        observed = nil
-    }
-
-    /// Where the chant stands at `date`, sounding at `rate`
-    func time(at date: Date, rate: Double) -> Double {
-        playing ? media + date.timeIntervalSince(wall) * rate : media
-    }
-}
+/// The chant's place in its recording between the player's readings: the
+/// app's one playback clock (`PlaybackClock`), under the name the chant
+/// player has always used
+typealias ChantClock = PlaybackClock
 
 // MARK: - ChantPlayError
 
