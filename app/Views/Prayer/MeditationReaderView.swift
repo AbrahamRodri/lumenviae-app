@@ -52,6 +52,10 @@ struct MeditationReaderView: View {
     let onClose: () -> Void
 
     @State private var reader = ReaderScrollModel()
+
+    /// Moves the page with the voice (`ScrollFollow.reading`) and gives
+    /// way to a finger
+    @State private var driver = ScrollDriver()
     /// The one sheet the reader presents at a time — same rule the
     /// player follows, and for the same reason.
     @State private var activeSheet: ReaderSheet?
@@ -331,7 +335,7 @@ struct MeditationReaderView: View {
         // every sheet.
         let paragraphs = ReadingText.paragraphs(of: meditation.content)
 
-        return ScrollViewReader { proxy in
+        return ScrollViewReader { _ in
             ScrollView(showsIndicators: false) {
                 VStack(
                     alignment: .leading,
@@ -345,7 +349,7 @@ struct MeditationReaderView: View {
                             textColor: AppColors.cream.opacity(0.94)
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .id("para-\(index)")
+                        .scrollUnit(index)
                     }
                     MeditationLanguageNote(meditation: meditation)
                 }
@@ -366,7 +370,9 @@ struct MeditationReaderView: View {
                         )
                     }
                 )
+                .scrollDrivenContent()
             }
+            .scrollDriven(by: driver)
             .coordinateSpace(name: "readerPage")
             .scrollDisabled(pulling)
             // Alongside the scroll, not instead of it: the gesture decides
@@ -377,14 +383,19 @@ struct MeditationReaderView: View {
             // Fresh mystery, fresh reading state — expanded header, and
             // follow-along no longer standing aside for a scroll the
             // reader made on the decade before
-            .onChange(of: viewModel.currentMysteryIndex) { reader.reset() }
+            .onChange(of: viewModel.currentMysteryIndex) {
+                reader.reset()
+                // The content is the driver's now, so its identity no
+                // longer changes with the decade: the page is set at its
+                // top by name
+                driver.jump(to: .top)
+            }
             .overlay(alignment: .top) {
                 ReaderNarrationWatcher(
                     viewModel: viewModel,
-                    reader: reader,
+                    driver: driver,
                     paragraphs: paragraphs,
-                    autoScroll: userSettings.readerAutoScroll,
-                    proxy: proxy
+                    autoScroll: userSettings.readerAutoScroll
                 )
             }
         }
@@ -693,45 +704,76 @@ struct ReaderTextOptionsSheet: View {
 // MARK: - Narration Watcher
 
 /// Keeps the page in step with the voice, from the recording's real
-/// timings only: the line being said is found in the page's paragraphs
-/// (`SimpleRosary.paragraph(ofLine:of:in:)`) and that paragraph is followed. A
-/// recording with no timings is not followed at all; its pace is never
-/// guessed (it was once followed by proportion, paragraph N of M at N/M
-/// of the audio).
+/// timings only: the paragraph being read is found from the lines the
+/// voice has timed (`NarrationPath`) and the page's `ScrollDriver`
+/// follows it, on every frame, by a clock carried forward between the
+/// player's reports (`PlaybackClock`). A recording with no timings is not
+/// followed at all; its pace is never guessed (it was once followed by
+/// proportion, paragraph N of M at N/M of the audio).
 ///
-/// Reads the lit line in its own body on purpose: observed from the
+/// The page used to be sent to each paragraph as it began, on a timed
+/// glide of its own: a short paragraph started a new glide before the
+/// last was over, and a touch was only noticed by the next paragraph.
+///
+/// Reads the voice's time in its own body on purpose: observed from the
 /// reader, the twice-a-second tick would make the whole page a
-/// dependency of the clock. Here it invalidates a zero-size view, and
-/// writes outward only when the paragraph actually changes.
+/// dependency of the clock. Here it invalidates a zero-size view.
 private struct ReaderNarrationWatcher: View {
 
     let viewModel: PrayerSessionViewModel
-    let reader: ReaderScrollModel
+    let driver: ScrollDriver
     let paragraphs: [String]
     let autoScroll: Bool
-    let proxy: ScrollViewProxy
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// VoiceOver moves the page itself, to what it reads: the voice does
+    /// not move it as well (Abraham, 21 December 2026)
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    @State private var voice = Voice()
+
+    /// The clock, kept out of state that redraws: the driver reads it on
+    /// every frame
+    private final class Voice {
+        var clock = PlaybackClock()
+    }
+
+    /// What the page follows, or nil when it is left alone: only the
+    /// meditation's own voice, and only its real lines
+    private var followed: Followed? {
+        guard autoScroll, !voiceOver, viewModel.isSpeakingMeditation,
+              let timings = viewModel.spokenTimings, !timings.isEmpty else { return nil }
+        return Followed(timings: timings, paragraphs: paragraphs)
+    }
+
+    private struct Followed: Equatable {
+        let timings: [TimedLine]
+        let paragraphs: [String]
+    }
 
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: viewModel.spokenHighlightedLine) { _, line in
-                // Only the meditation's own voice, and only its real lines
-                guard autoScroll, viewModel.isSpeakingMeditation,
-                      let line, let timings = viewModel.spokenTimings, timings.indices.contains(line),
-                      let paragraph = SimpleRosary.paragraph(ofLine: line, of: timings, in: paragraphs),
-                      let target = reader.paragraphToFollow(paragraph)
-                else { return }
-
-                // With Reduce Motion the page is set at the paragraph, not
-                // glided to it
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.2)) {
-                    proxy.scrollTo("para-\(target)", anchor: UnitPoint(x: 0.5, y: 0.32))
+            .onChange(of: viewModel.spokenElapsed, initial: true) { _, time in
+                voice.clock.observe(time, playing: viewModel.isVoiceSounding, at: Date())
+            }
+            .onChange(of: viewModel.isVoiceSounding) { _, sounding in
+                voice.clock.observe(viewModel.spokenElapsed, playing: sounding, at: Date())
+            }
+            .onChange(of: followed, initial: true) { _, followed in
+                guard let followed else {
+                    driver.stopFollowing()
+                    return
+                }
+                let path = NarrationPath(timings: followed.timings, paragraphs: followed.paragraphs)
+                voice.clock.reset()
+                voice.clock.observe(viewModel.spokenElapsed, playing: viewModel.isVoiceSounding, at: Date())
+                driver.follow(.reading, clock: { [voice] in voice.clock.time(at: Date(), rate: 1) }) { time in
+                    path.place(at: time).map { .unit(AnyHashable($0.paragraph), progress: $0.progress) }
                 }
             }
+            .onDisappear { driver.stopFollowing() }
     }
 }
 
@@ -808,83 +850,29 @@ private extension View {
 
 // MARK: - ReaderScrollModel
 
-/// Reading bookkeeping: where the page stands, whether the reader's own
-/// hand moved it lately, and how far the narration has carried it.
+/// Whether the page rests at its top, which is where a downward pull on
+/// the text means "back to the player" rather than "scroll". Following
+/// the voice, and standing aside for the reader's hand, is the page's
+/// `ScrollDriver`'s.
 ///
 /// A model rather than view state because the scroll offset arrives on
 /// every frame of every scroll. As `@State` each of those writes
-/// invalidated the whole reader — re-splitting the meditation and
-/// rebuilding the page — to move numbers nothing in the body reads.
-/// Nothing here is observed; the view reads it only from gesture and
-/// narration callbacks.
+/// invalidated the whole reader. Nothing here is observed; the view
+/// reads it only from the gesture.
 @Observable
 final class ReaderScrollModel {
 
-    /// True while the page rests at its top — the one place a downward
-    /// pull on the text means "back to the player" rather than "scroll".
     @ObservationIgnored private(set) var isAtTop = true
 
-    /// Last seen scroll offset, for scroll-direction detection
-    @ObservationIgnored private var lastOffset: CGFloat = 0
-
-    /// When the reader last moved the text themselves — follow-along
-    /// stands aside for a few seconds after any manual scroll
-    @ObservationIgnored private var lastManualScrollAt = Date.distantPast
-
-    /// When follow-along last drove the scroll, so its own animated
-    /// movement is never mistaken for the reader's hand
-    @ObservationIgnored private var lastAutoScrollAt = Date.distantPast
-
-    /// The paragraph follow-along last scrolled to
-    @ObservationIgnored private var followTarget = 0
-
-    /// The next offset report comes from a rebuilt page rather than the
-    /// reader's hand: adopt it as the baseline instead of measuring the
-    /// snap back to the top against the mystery just left — that jump
-    /// reads as a manual scroll and mutes follow-along for four seconds
-    /// at the start of every new decade.
-    @ObservationIgnored private var needsBaseline = true
-
-    /// A fresh mystery starts with fresh reading state.
+    /// A fresh mystery starts at its top
     func reset() {
         isAtTop = true
-        lastOffset = 0
-        lastManualScrollAt = .distantPast
-        lastAutoScrollAt = .distantPast
-        followTarget = 0
-        needsBaseline = true
     }
 
-    /// Any movement not caused by a recent follow-along animation counts
-    /// as the reader's own scroll and pauses following.
     func handleScroll(to offset: CGFloat) {
         // At rest the page's top sits at 0; scrolled into, it goes
         // negative. A hair of slack so a settled page counts as at top.
         isAtTop = offset >= -1
-
-        if needsBaseline {
-            needsBaseline = false
-            lastOffset = offset
-            return
-        }
-
-        defer { lastOffset = offset }
-        let delta = offset - lastOffset
-
-        if abs(delta) > 2, Date().timeIntervalSince(lastAutoScrollAt) > 1.5 {
-            lastManualScrollAt = Date()
-        }
-    }
-
-    /// The paragraph the narration has reached, to follow, or nil when
-    /// following should stand aside — the reader scrolled recently, or
-    /// the page is already there.
-    func paragraphToFollow(_ target: Int) -> Int? {
-        guard Date().timeIntervalSince(lastManualScrollAt) > 4,
-              target != followTarget else { return nil }
-        followTarget = target
-        lastAutoScrollAt = Date()
-        return target
     }
 }
 

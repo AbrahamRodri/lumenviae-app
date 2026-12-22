@@ -102,9 +102,14 @@
   - **On a mystery's Our Father**, READ THE MEDITATION (`OneRosaryReadLink`,
     with the meditation's title) opens it as text in `MeditationReaderView`
     over the player, the voice going on beneath. The reader follows the
-    voice by its real timed lines alone, the paragraph holding the line
-    being said kept in view (`SimpleRosary.paragraph(of:in:)`, matching its
-    first words), glided to, or with Reduce Motion set there at once;
+    voice by its real timed lines alone: the paragraph being read
+    (`NarrationPath`, built from `SimpleRosary.paragraphs(ofLinesOf:in:)`,
+    which finds each line by its first words) rests about a third of the
+    way down, and the page goes with it on the shared `ScrollDriver`
+    (`ScrollFollow.reading`), keeping its speed from one paragraph to the
+    next. A touch takes the page at once, and the voice has it back 4
+    seconds after the page comes to rest. With Reduce Motion the page is
+    set, not glided; with VoiceOver on it is not followed at all;
     untimed, it stays where the reader leaves it. A set read
     as text opens on that same reader as the Rosary itself.
   - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×

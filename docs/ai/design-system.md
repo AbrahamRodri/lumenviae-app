@@ -432,6 +432,10 @@ driver's `isYielding` is the only thing a view may watch). Reduce Motion
 is built in: the page is set, never glided, and a unit taller than the
 window is set down in fiftieths. Built 21 Dec 2026 as the core only; the
 screens move onto it one at a time, so most still scroll their own way.
+On it so far: the meditation page (`MeditationReaderView`). A page whose
+content the driver holds no longer returns to its top by changing the
+content's `.id`: ask `driver.jump(to: .top)`. A page that follows a voice
+does not follow while VoiceOver is on.
 **One travel to a section, everywhere**: `proxy.go(to:)`
 (`ScrollMotion.swift`, on `ScrollViewProxy`) is how a page goes to a
 named place when a strip, a contents row or a bookmark is tapped: the

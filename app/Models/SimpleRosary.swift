@@ -235,6 +235,23 @@ enum SimpleRosary {
         return found
     }
 
+    /// The paragraph each line of a narration is in, by the same rule as
+    /// `paragraph(ofLine:of:in:)`, for the whole narration in one pass.
+    /// Nil where no paragraph holds a line.
+    static func paragraphs(ofLinesOf timings: [TimedLine], in paragraphs: [String]) -> [Int?] {
+        let pages = paragraphs.map(folded)
+        var reached = 0
+        return timings.map { line in
+            let words = opening(of: line.text)
+            guard !words.isEmpty, !pages.isEmpty else { return nil }
+            if let ahead = pages[reached...].firstIndex(where: { $0.contains(words) }) {
+                reached = ahead
+                return ahead
+            }
+            return pages.firstIndex { $0.contains(words) }
+        }
+    }
+
     /// A line's first six words, folded: what it is found on a page by
     private static func opening(of line: String) -> String {
         folded(line).split(separator: " ").prefix(6).joined(separator: " ")
