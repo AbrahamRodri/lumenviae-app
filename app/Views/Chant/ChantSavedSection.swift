@@ -34,7 +34,7 @@ enum ChantSavedShelf: Hashable {
 
     var title: String {
         switch self {
-        case .favorites: return String(localized: "Favourites", comment: "Your Chants: name of the shelf of chants the reader has marked as favourites")
+        case .favorites: return String(localized: "Favorites", comment: "Your Chants: name of the shelf of chants the reader has marked as favourites")
         case .learned:   return String(localized: "Learned", comment: "Your Chants: name of the shelf of chants the reader has learned by heart")
         }
     }
@@ -44,7 +44,7 @@ enum ChantSavedShelf: Hashable {
         switch self {
         case .favorites:
             return String(
-                localized: "Hold any chant to add it to your favourites.",
+                localized: "Hold any chant to add it to your favorites.",
                 comment: "Your Chants: the one line an empty Favourites shelf says"
             )
         case .learned:

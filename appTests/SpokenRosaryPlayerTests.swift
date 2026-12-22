@@ -94,6 +94,18 @@ struct SpokenRosaryPlayerTests {
         var title: String? { audio.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String }
     }
 
+    /// Every recording's lines, as the server times them: the first from
+    /// the recording's start, the last to its end
+    private static let lines = [
+        TimedLine(text: "A line", start: 0, end: 1.2),
+        TimedLine(text: "A second", start: 1.2, end: 2.3),
+        TimedLine(text: "The last", start: 2.3, end: 5),
+    ]
+
+    private func litLine(_ rig: Rig) -> Int? {
+        SimpleRosary.highlightedLine(timings: rig.player.currentTimings, at: rig.player.elapsed)
+    }
+
     /// A recording the app ships, five seconds long
     private var recording: URL { Bundle.main.url(forResource: "chant_silence", withExtension: "m4a")! }
 
@@ -122,7 +134,7 @@ struct SpokenRosaryPlayerTests {
             // A link that fails at once: a recording not on disk cannot be had
             RosaryAudioClip(
                 file: file, audioUrl: "file:///nowhere/\(file)", text: nil, reference: nil,
-                lines: [TimedLine(text: "A line", start: 0, end: 1)])
+                lines: Self.lines)
         }
         var prayers: [String: RosaryAudioClip] = [:]
         var announcements: [String: RosaryAudioClip] = [:]
@@ -699,8 +711,163 @@ struct SpokenRosaryPlayerTests {
         #expect(!rig.audio.isPlaying)
     }
 
+    @Test func headphonesPulledOutInTheStillnessHoldTheFirstWord() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0, stillSince: Date().addingTimeInterval(-(Stillness.voiceAfter - 0.3)))
+        #expect(rig.player.isStill)
+
+        rig.audio.audioRouteLost()
+        #expect(!rig.player.isPlaying)
+        #expect(!rig.player.musicCue.playing)
+        await wait(0.6)
+        #expect(!rig.audio.isPlaying, "nothing began from the phone's speaker")
+        #expect(rig.audio.currentURL == nil)
+
+        #expect(rig.audio.handleRemoteCommand(.play) == .success)
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 0)
+    }
+
     /// A recording still to be fetched keeps the Rosary getting ready for
     /// long enough to be paused there
+    @Test func aPauseFromOutsideWhileTheRecordingsAreFetchedLeavesTheRosaryReady() async {
+        let rig = await makeRig(leavingOut: [.prayer("fatima_prayer")])
+        defer { rig.end() }
+        let starting = Task { await rig.player.start(mystery: 0, bead: 0) }
+        while rig.player.phase == .idle { await Task.yield() }
+        guard case .preparing = rig.player.phase else {
+            Issue.record("the Rosary was ready before it could be paused")
+            return
+        }
+        #expect(rig.player.isPlayingOrAboutTo)
+
+        rig.audio.audioRouteLost()
+        #expect(!rig.player.isPlayingOrAboutTo)
+        #expect(!rig.player.musicCue.playing)
+        await starting.value
+
+        #expect(rig.player.phase == .running)
+        #expect(!rig.player.isPlaying)
+        await wait(0.4)
+        #expect(!rig.audio.isPlaying, "nothing began from the phone's speaker")
+        #expect(rig.audio.currentURL == nil)
+
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 0)
+    }
+
+    @Test func aPauseThenAPlayWhileTheRecordingsAreFetchedBeginsByItself() async {
+        let rig = await makeRig(leavingOut: [.prayer("fatima_prayer")])
+        defer { rig.end() }
+        let starting = Task { await rig.player.start(mystery: 0, bead: 0) }
+        while rig.player.phase == .idle { await Task.yield() }
+        guard case .preparing = rig.player.phase else {
+            Issue.record("the Rosary was ready before it could be paused")
+            return
+        }
+
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(!rig.player.isPlayingOrAboutTo)
+        #expect(rig.audio.handleRemoteCommand(.togglePlayPause) == .success)
+        #expect(rig.player.isPlayingOrAboutTo)
+        await starting.value
+        #expect(rig.player.isPlaying)
+        #expect(rig.audio.isPlaying)
+    }
+
+    @Test func aRosaryThatCouldNotBeginLeavesNothingOnTheHeadphones() async {
+        let rig = await makeRig(recorded: false)
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+
+        #expect(rig.player.phase == .failed(.notRecorded))
+        #expect(rig.audio.handleRemoteCommand(.play) == .noActionableNowPlayingItem)
+    }
+
+    // MARK: - The words lit with the voice
+
+    @Test func theLastLineStaysLitThroughTheBreathAfterAPrayer() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(litLine(rig) == 0)
+
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        // Heard to its end: the player is wound back to its start, and the
+        // words are not
+        rig.endRecording()
+        #expect(rig.player.index == 0, "the breath, before the next prayer")
+        #expect(litLine(rig) == 2, "the first line is not lit again")
+        #expect(SimpleRosary.litLineProgress(timings: rig.player.currentTimings, at: rig.player.elapsed) == 1)
+
+        // Held there by a pause too
+        rig.player.pause()
+        #expect(litLine(rig) == 2)
+
+        // The next prayer begins on its own first line
+        rig.player.resume()
+        #expect(await until { rig.player.index == 1 && rig.speaking })
+        #expect(litLine(rig) == 0)
+    }
+
+    @Test func theLastLineStaysLitAfterTheLastAmen() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        let last = rig.script.count - 1
+        await rig.player.start(mystery: 4, bead: 11, resumingAt: rig.step(at: last))
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        // Nothing comes after it, so nothing takes its place
+        rig.endRecording()
+        #expect(litLine(rig) == 2)
+        #expect(await until { rig.player.isFinished })
+        #expect(litLine(rig) == 2, "the first line is not lit again while AMEN waits")
+    }
+
+    @Test func aStepToAnotherPrayerLightsNothingOfTheOneLeft() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        rig.audio.seek(to: 2.5)
+        #expect(litLine(rig) == 2)
+
+        rig.player.stepPrayer(forward: true)
+        #expect(litLine(rig) == nil, "the new prayer's words wait for its recording")
+        #expect(await until { rig.speaking })
+        #expect(litLine(rig) == 0)
+
+        // The same recording again, a Hail Mary after a Hail Mary
+        rig.player.move(toMystery: 0, bead: 1)
+        #expect(await until { rig.speaking })
+        rig.audio.seek(to: 2.5)
+        rig.player.stepPrayer(forward: true)
+        #expect(await until { rig.speaking && rig.player.currentSegment?.bead == 2 })
+        #expect(litLine(rig) == 0)
+    }
+
+    @Test func aLineIsLitAsTheVoiceBeginsItNotAtTheClocksNextTick() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(litLine(rig) == 0)
+
+        // The second line begins 1.2 s in. The player's clock ticks at
+        // 1.0 and 1.5, so on it alone the line waited for 1.5
+        var lit: Double?
+        _ = await until(seconds: 2.2) {
+            if lit == nil, litLine(rig) == 1 { lit = rig.audio.currentTime }
+            return lit != nil
+        }
+        let at = try? #require(lit)
+        #expect((at ?? 9) >= 1.2)
+        #expect((at ?? 9) < 1.45, "lit with the voice, within a breath of the line's start")
+    }
+
     // MARK: - An interruption
 
     @Test func aPrayerBrokenOffByACallIsSaidAgainFromItsFirstWord() async {
@@ -762,6 +929,24 @@ struct SpokenRosaryPlayerTests {
         rig.player.setMuted(false)
         #expect(!rig.audio.isMuted)
         #expect(!rig.player.musicCue.muted)
+    }
+
+    @Test func theSpeakerStaysOffWhenThePlayerIsTornDownUnderTheRosary() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        rig.player.setMuted(true)
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(rig.audio.isMuted)
+
+        // The audio system reset: every player gone, the Rosary shown paused
+        rig.audio.reset()
+        #expect(!rig.player.isPlaying)
+        #expect(rig.player.isMuted, "the speaker is still shown off")
+
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(rig.audio.isMuted, "and the prayer said again is not heard")
+        #expect(rig.player.index == 0)
     }
 
     // MARK: - The speeds

@@ -41,6 +41,8 @@ app/
 │   │                         # the catalog's lookups (by id, prayer, work, kind, length, season) built once
 │   ├── ChantScoreDrawing     # A score's drawing, read from .lvscore; SVG path data
 │   ├── ChantPlayback         # ChantPlayer's pure values: a set unrolled, the line clock, turns, errors
+│   ├── PlaybackClock         # A recording's time between the player's reports (the chant's clock, shared)
+│   ├── ScrollChase           # ScrollDriver's pure maths: the chase, where a unit stands, whose page it is
 │   ├── ChantPracticeWords    # The words a chant is practised from, plain or cut to first letters
 │   ├── LibraryDocuments      # The server's Prayer Book and chant library documents, as decoded
 │   ├── PaintingLibrary       # The server's changes to the paintings and who hangs which, laid over the app's
@@ -105,6 +107,8 @@ app/
 │                             # (a painting drawn small from a copy made off the
 │                             # main actor: the Prayers and Chant pages' paintings)
 ├── DesignSystem/             # Theme, Typography, AppIcon, Motion,
+│                             # ScrollMotion + ScrollDriver (a page that moves by
+│                             # itself; ScrollLab is its debug page),
 │                             # CallToAction (GoldCTAButton, QuietGoldButton,
 │                             # PrayFootScrim + PrayFootGround, the Prayer
 │                             # Book's, GoldBackButton, the pushed page's Back),

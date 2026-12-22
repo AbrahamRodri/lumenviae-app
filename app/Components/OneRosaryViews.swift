@@ -583,8 +583,6 @@ extension View {
 /// The words take the room left above the foot, so a long prayer scrolls
 /// in it rather than shrink (`SimpleRosaryWords`).
 struct OneRosaryColumn<Words: View>: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let title: String
     /// Where the Rosary stands, under the title
     let place: String
@@ -618,11 +616,10 @@ struct OneRosaryColumn<Words: View>: View {
     /// less this
     static var headHeight: CGFloat { 112 }
 
-    /// The head's room at the accessibility sizes, where the title and
-    /// the step are set larger
-    static var largeHeadHeight: CGFloat { 168 }
-
-    static func headHeight(large: Bool) -> CGFloat { large ? largeHeadHeight : headHeight }
+    /// The head keeps one height at every text size: the title, the
+    /// place and the step stay at the app's ceiling (`keepsChromeSize`),
+    /// and only the words grow
+    static func headHeight(large: Bool) -> CGFloat { headHeight }
 
     /// The least the words keep under the head: two lines at the largest
     /// size the player follows, with the grace to ask for beneath them on
@@ -652,7 +649,7 @@ struct OneRosaryColumn<Words: View>: View {
     static func wordsTop(fullHeight: CGFloat, large: Bool = false, lift: CGFloat = 0) -> CGFloat {
         // At the accessibility sizes the painting gives up room: the
         // words begin higher, with the larger head above them
-        large ? fullHeight * 0.38 + largeHeadHeight - headHeight : fullHeight * (0.55 - roomForTheHailMary) - lift
+        large ? fullHeight * 0.38 : fullHeight * (0.55 - roomForTheHailMary) - lift
     }
 
     /// How far the words, the painting's fold and the rail's window rise
@@ -691,7 +688,7 @@ struct OneRosaryColumn<Words: View>: View {
     /// is at full strength by then (`PrayerPaintingStage.titleShadeAt`)
     static func largeTitleShadeAt(fullHeight: CGFloat) -> CGFloat? {
         guard fullHeight > 0 else { return nil }
-        return (wordsTop(fullHeight: fullHeight, large: true) - largeHeadHeight) / fullHeight
+        return (wordsTop(fullHeight: fullHeight, large: true) - headHeight) / fullHeight
     }
 
     /// The painting's share of the glass on the players, so it
@@ -767,8 +764,9 @@ struct OneRosaryColumn<Words: View>: View {
                     .accessibilityHidden(bead == nil)
                     .padding(.top, keepsPlaceLine ? 12 : 8)
             }
+            .keepsChromeSize()
             .fixedSize(horizontal: false, vertical: true)
-            .frame(height: Self.headHeight(large: dynamicTypeSize.isAccessibilitySize), alignment: .bottomLeading)
+            .frame(height: Self.headHeight, alignment: .bottomLeading)
 
             VStack(alignment: .leading, spacing: 0) {
                 if let help {
@@ -1639,24 +1637,73 @@ struct SimpleRosaryWords: View {
     /// height: above the fade
     static let tallLineFoot: Double = 0.84
 
-    /// The scroll anchor for a line taller than the words, `progress` of
-    /// the way through it. An anchor y sets the line's point at y of its
-    /// height on the words' point at y of theirs, so the line's top is
-    /// at the words' top at 0, and its foot at `tallLineFoot` of the
-    /// words at y = (H - fV) / (H - V). It holds for a line a little
-    /// shorter than the words too, whose foot would otherwise end in
-    /// the fade.
-    nonisolated static func tallLineAnchor(progress: Double, lineHeight: CGFloat, wordsHeight: CGFloat) -> Double {
-        let h = Double(lineHeight), v = Double(wordsHeight)
-        guard v > 0, h != v else { return litLineAnchor.y }
-        let end = (h - tallLineFoot * v) / (h - v)
-        return min(max(progress, 0), 1) * end
+    /// Where the top of a line taller than the words stands, in points
+    /// below the words' top, `progress` of the way through it. It begins
+    /// `restTop` below, where a line is set as it lights (clear of the
+    /// top fade, so its first words are read as they are said), and ends
+    /// with its foot at `tallLineFoot` of the words. It holds for a line
+    /// a little shorter than the words too, whose foot would otherwise
+    /// end in the fade; a line whose foot is clear already stays where
+    /// it rests.
+    nonisolated static func tallLineTop(
+        progress: Double, lineHeight: CGFloat, wordsHeight: CGFloat, restTop: CGFloat = 0
+    ) -> Double {
+        let h = Double(lineHeight), v = Double(wordsHeight), rest = Double(restTop)
+        let endTop = min(tallLineFoot * v - h, rest)
+        return rest + min(max(progress, 0), 1) * (endTop - rest)
     }
 
-    /// The lit line's progress in fiftieths, so the words move in small
-    /// steps rather than at every tick of the clock
+    /// The scroll anchor, on the whole column of words, that stands a
+    /// line's top `top` points below the words' top: the share of the
+    /// column's scrolling room to scroll by. Nil when the column does
+    /// not scroll. Asked of the column and not of the line, whose own
+    /// anchor is that top over (V - H) and runs to the hundreds when a
+    /// line is nearly as tall as the words.
+    nonisolated static func readDownAnchor(
+        top: Double, lineTop: CGFloat, contentHeight: CGFloat, wordsHeight: CGFloat
+    ) -> Double? {
+        let room = Double(contentHeight - wordsHeight)
+        guard room > 0.5 else { return nil }
+        return min(max(Double(lineTop) - top, 0), room) / room
+    }
+
+    /// Where a line's top stands in the column: the room above the first
+    /// line, the lines before it and the gaps between them
+    private func lineTop(_ line: Int) -> CGFloat {
+        (0..<line).reduce(Self.topFade) { $0 + (lineHeights[$1] ?? 0) + Self.lineGap }
+    }
+
+    static let lineGap: CGFloat = 6
+    private static let wordsID = "words"
+
+    /// The lit line's progress in fiftieths: with Reduce Motion the words
+    /// are set down in these small steps, with no movement between them
     private var steppedProgress: Double? {
         lineProgress.map { ($0 * 50).rounded() / 50 }
+    }
+
+    /// What a tall line is read down by: every tick of the voice's clock,
+    /// or with Reduce Motion the steps above
+    private var readDownProgress: Double? {
+        reduceMotion ? steppedProgress : lineProgress
+    }
+
+    /// When the read-down last moved the words. Not observed: it is only
+    /// read when the clock next ticks.
+    @State private var readDownClock = ReadDownClock()
+
+    final class ReadDownClock {
+        var last: Date?
+    }
+
+    /// How long one move of the read-down lasts: three times the time
+    /// since the move before it, so each is still under way when the
+    /// next two begin. The moves add up to one pace with no rest between
+    /// them, and a tick that comes late or not at all does not show as
+    /// a stall. Never so short or so long that the words jerk or trail
+    /// far behind the voice.
+    nonisolated static func readDownDuration(sinceLast interval: TimeInterval) -> Double {
+        min(max(interval * 3, 0.6), 3)
     }
 
     /// `litLineAnchor` measured below the top fade, so a lit line rests
@@ -1673,7 +1720,7 @@ struct SimpleRosaryWords: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Self.lineGap) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                         Text(Rubric.paragraph([line], size: size))
                             .accessibilityLabel(Rubric.spokenParagraph([line]))
@@ -1691,6 +1738,7 @@ struct SimpleRosaryWords: View {
                 }
                 .padding(.top, Self.topFade)
                 .padding(.bottom, 24)
+                .id(Self.wordsID)
                 .animation(reduceMotion ? nil : Motion.crossfade, value: highlighted)
                 .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -2 } action: { scrolled in
                     if reduceMotion {
@@ -1747,30 +1795,54 @@ struct SimpleRosaryWords: View {
             )
             .padding(.top, -Self.topFade)
             .onChange(of: highlighted) { _, line in
+                // A new line's read-down keeps its own time
+                readDownClock.last = nil
                 guard let line else { return }
                 // The lit line's top near the top of the words, so a line
                 // that wraps to many (a recording's line can run 39
-                // seconds) is read whole below it, never under the foot
+                // seconds) is read whole below it, never under the foot.
+                // A line as tall as the words is set by the column, where
+                // its read-down begins: its own anchor would stand its top
+                // under the fade.
+                var target: (id: AnyHashable, anchor: UnitPoint) = (AnyHashable(line), litAnchor)
+                if let height = lineHeights[line], height > viewportHeight * Self.tallLineShare,
+                   let y = Self.readDownAnchor(
+                       top: Double(litAnchor.y * viewportHeight), lineTop: lineTop(line),
+                       contentHeight: contentHeight, wordsHeight: viewportHeight) {
+                    target = (AnyHashable(Self.wordsID), UnitPoint(x: 0, y: y))
+                }
                 if reduceMotion {
-                    proxy.scrollTo(line, anchor: litAnchor)
+                    proxy.scrollTo(target.id, anchor: target.anchor)
                 } else {
-                    withAnimation(Motion.crossfade) { proxy.scrollTo(line, anchor: litAnchor) }
+                    withAnimation(Motion.crossfade) { proxy.scrollTo(target.id, anchor: target.anchor) }
                 }
             }
             // A line too tall for the words (a long verse, a large text
-            // size) is read down as it is said: its top at the top as it
+            // size) is read down as it is said: its top where it lit as it
             // begins, its foot clear of the fade as it ends, at the pace
-            // of the line's own start and end in the recording
-            .onChange(of: steppedProgress) { _, step in
-                guard let line = highlighted, let step,
-                      (lineHeights[line] ?? 0) > viewportHeight * Self.tallLineShare
+            // of the line's own start and end in the recording, in one
+            // unbroken movement
+            .onChange(of: readDownProgress) { _, step in
+                guard let line = highlighted, let step, let height = lineHeights[line],
+                      height > viewportHeight * Self.tallLineShare,
+                      let y = Self.readDownAnchor(
+                          top: Self.tallLineTop(
+                              progress: step, lineHeight: height, wordsHeight: viewportHeight,
+                              restTop: litAnchor.y * viewportHeight),
+                          lineTop: lineTop(line), contentHeight: contentHeight, wordsHeight: viewportHeight)
                 else { return }
-                let anchor = UnitPoint(x: 0, y: Self.tallLineAnchor(
-                    progress: step, lineHeight: lineHeights[line] ?? 0, wordsHeight: viewportHeight))
+                let anchor = UnitPoint(x: 0, y: y)
                 if reduceMotion {
-                    proxy.scrollTo(line, anchor: anchor)
+                    proxy.scrollTo(Self.wordsID, anchor: anchor)
                 } else {
-                    withAnimation(.linear(duration: 0.5)) { proxy.scrollTo(line, anchor: anchor) }
+                    let now = Date()
+                    let last = readDownClock.last
+                    readDownClock.last = now
+                    // The first tick after a line lights leaves the move
+                    // that sets it in place alone, so that stays quick
+                    guard let last else { return }
+                    let duration = Self.readDownDuration(sinceLast: now.timeIntervalSince(last))
+                    withAnimation(.linear(duration: duration)) { proxy.scrollTo(Self.wordsID, anchor: anchor) }
                 }
             }
         }

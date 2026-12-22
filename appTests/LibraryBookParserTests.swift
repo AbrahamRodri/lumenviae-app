@@ -254,6 +254,181 @@ struct LibraryHeadingFormsTests {
     }
 }
 
+/// A book whose chapters are cut into sections (the Glories of Mary's
+/// first eight): each chapter's name is kept over the sections it holds.
+@MainActor
+struct LibrarySectionedChapterTests {
+
+    private let prose = """
+    And so it was that the soul, having been drawn by grace out of the
+    noise of the world, came at last to rest in the quiet of God, where
+    nothing is wanting and nothing is feared, for He who made it holds it
+    in the hollow of His hand and does not let it go.
+    """
+
+    private var sectioned: String {
+        """
+        *** START OF THE PROJECT GUTENBERG EBOOK SECTIONS ***
+
+        PART FIRST: ON THE SALVE REGINA.
+
+        CHAPTER I.
+
+        SALVE REGINA.
+
+        Hail, queen.
+
+        SECTION I.
+
+        OF CONFIDENCE.
+
+        \(prose)
+
+        CHAPTER II.
+
+        VITA, DULCEDO.
+
+        Our life, our
+        sweetness.
+
+        SECTION I.
+
+        MARY IS OUR LIFE.
+
+        \(prose)
+
+        SECTION II.
+
+        MARY IS AGAIN OUR LIFE.
+
+        \(prose)
+
+        CHAPTER IX.
+
+        O CLEMENS!
+
+        \(prose)
+
+        OF THE VIRTUES.
+
+        SECTION I.
+
+        OF HUMILITY.
+
+        \(prose)
+
+        *** END OF THE PROJECT GUTENBERG EBOOK SECTIONS ***
+        """
+    }
+
+    private var sectionedInfo: LibraryBookInfo {
+        LibraryBookInfo(
+            id: "sections", title: "Sections", author: "Nobody", blurb: "", gutenbergID: 2,
+            parsing: LibraryParsingRules(
+                chapterPattern: #"^(SECTION [IVXLC]+\.|CHAPTER IX\.)$"#,
+                partPattern: #"^(PART FIRST:.*|OF THE VIRTUES\.)$"#,
+                groupPattern: #"^CHAPTER (I|II)\.$"#,
+                groupMemberPattern: #"^SECTION [IVXLC]+\.$"#,
+                minimumChapterLength: 100
+            )
+        )
+    }
+
+    @Test func aChapterOfSectionsNamesTheSectionsItHolds() {
+        let chapters = LibraryBookParser.parse(text: sectioned, info: sectionedInfo).chapters
+        #expect(chapters.map(\.heading) == ["Section I", "Section I", "Section II", "Chapter IX", "Section I"])
+        #expect(chapters.map(\.group) == [
+            "Chapter I · Hail, queen",
+            "Chapter II · Our life, our sweetness",
+            "Chapter II · Our life, our sweetness",
+            nil,
+            nil
+        ], "a unit that is a chapter itself, and a new part's sections, belong to none")
+    }
+
+    @Test func aChaptersHeadingIsNotTheLastLineOfTheUnitBeforeIt() {
+        let chapters = LibraryBookParser.parse(text: sectioned, info: sectionedInfo).chapters
+        #expect(chapters[0].paragraphs.count == 1)
+        #expect(chapters[0].paragraphs.last?.contains("sweetness") == false)
+    }
+
+    @Test func theContentsNameAChapterOnceAboveItsFirstShownSection() {
+        func unit(_ id: Int, _ group: String?) -> LibraryChapter {
+            LibraryChapter(id: id, part: nil, group: group, heading: "Section", title: nil, paragraphs: [])
+        }
+        let whole = [unit(0, nil), unit(1, "One"), unit(2, "One"), unit(3, "Two"), unit(4, nil), unit(5, nil)]
+        #expect(LibraryGroupBreak.breaks(in: whole) == [1: .opens("One"), 3: .opens("Two"), 4: .closes])
+        // A list that begins part-way through a chapter still names it
+        #expect(LibraryGroupBreak.breaks(in: Array(whole[2...])) == [2: .opens("One"), 3: .opens("Two"), 4: .closes])
+    }
+
+    @Test func namingTheChaptersKeepsEveryReadersPlace() {
+        // A reader's place, finished sections and ribbons are tied to the
+        // edition's fingerprint and let go when it changes. This rule moves
+        // no unit, so it must not change it: only the kept cut's key.
+        var rules = LibraryParsingRules(chapterPattern: "^X$")
+        func book(_ rules: LibraryParsingRules) -> LibraryBookInfo {
+            LibraryBookInfo(id: "a", title: "A", author: "B", blurb: "", gutenbergID: 1, parsing: rules)
+        }
+        let plain = book(rules)
+        #expect(plain.cutFingerprint == plain.editionFingerprint, "a book without the rule keeps its kept cut")
+        rules.groupPattern = "^Y$"
+        rules.groupMemberPattern = "^Z$"
+        let named = book(rules)
+        #expect(named.editionFingerprint == plain.editionFingerprint)
+        #expect(named.cutFingerprint != plain.cutFingerprint, "the kept cut is made again")
+        rules.groupMemberPattern = "^W$"
+        #expect(book(rules).cutFingerprint != named.cutFingerprint)
+    }
+
+    @Test func theGloriesOfMaryKeepsTheFingerprintItsReadersPlacesWereMadeUnder() throws {
+        let glories = try #require(LibraryCatalog.book(id: "glories-of-mary"))
+        #expect(glories.parsing.groupPattern != nil)
+        // The print the book had before its chapters were named, read
+        // from the build that shipped it
+        #expect(glories.editionFingerprint == "a5649f4e")
+        #expect(glories.cutFingerprint != glories.editionFingerprint)
+    }
+
+    @Test func theCutAnEarlierBuildKeptIsStillFoundWithNoConnection() throws {
+        let glories = try #require(LibraryCatalog.book(id: "glories-of-mary"))
+        let older = try #require(LibraryService.olderCutName(for: glories))
+        #expect(older.hasPrefix("book_glories-of-mary_"))
+        #expect(older.hasSuffix("_a5649f4e.json"), "the name the shipped build wrote")
+        // A book cut by the old rules alone has no older cut to fall back to
+        let plain = try #require(LibraryCatalog.books.first { $0.parsing.groupPattern == nil })
+        #expect(LibraryService.olderCutName(for: plain) == nil)
+    }
+
+    @Test func proseUnderAChapterHeadingIsNotTakenForItsName() throws {
+        let long = String(repeating: "This is a paragraph of prose and not a name. ", count: 3)
+        let text = """
+        *** START OF THE PROJECT GUTENBERG EBOOK X ***
+
+        CHAPTER I.
+
+        \(long)
+
+        SECTION I.
+
+        ONE.
+
+        \(prose)
+
+        *** END OF THE PROJECT GUTENBERG EBOOK X ***
+        """
+        let info = LibraryBookInfo(
+            id: "x", title: "X", author: "Y", blurb: "", gutenbergID: 1,
+            parsing: LibraryParsingRules(
+                chapterPattern: #"^SECTION [IVX]+\.$"#,
+                groupPattern: #"^CHAPTER (I|II)\.$"#,
+                groupMemberPattern: #"^SECTION [IVX]+\.$"#,
+                minimumChapterLength: 100))
+        let book = LibraryBookParser.parse(text: text, info: info)
+        #expect(book.chapters.first?.group == "Chapter I")
+    }
+}
+
 @MainActor
 struct LibraryCatalogTests {
 
@@ -269,7 +444,8 @@ struct LibraryCatalogTests {
         for book in LibraryCatalog.books {
             let rules = book.parsing
             let patterns = [rules.chapterPattern, rules.partPattern, rules.startPattern,
-                            rules.stopPattern, rules.notePattern, rules.dropPattern].compactMap { $0 }
+                            rules.stopPattern, rules.notePattern, rules.dropPattern,
+                            rules.groupPattern, rules.groupMemberPattern].compactMap { $0 }
             for pattern in patterns {
                 #expect((try? NSRegularExpression(pattern: pattern)) != nil, "\(book.id): \(pattern)")
             }

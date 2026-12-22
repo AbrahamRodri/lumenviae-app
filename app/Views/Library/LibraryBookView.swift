@@ -504,7 +504,12 @@ struct LibraryBookView: View {
                         pageMarker { listTop = $0 }
                     }
 
+                    let breaks = LibraryGroupBreak.breaks(in: run.chapters)
                     ForEach(run.chapters) { chapter in
+                        LibraryGroupBreakView(mark: breaks[chapter.id])
+                            .padding(.leading, 20)
+                            .padding(.trailing, hasParts ? Self.indexRowHeight : 20)
+
                         LibraryChapterRow(
                             chapter: chapter,
                             isCurrent: chapter.id == currentIndex,
@@ -610,7 +615,9 @@ struct LibraryBookView: View {
         .padding(.trailing, Self.indexRowHeight)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity)
-        .background(AppColors.cardBackground.opacity(0.97))
+        // Opaque: at 97 percent the chapters passing under it showed
+        // through the part's name as a faint second line
+        .background(AppColors.cardBackground)
         .overlay(alignment: .top) {
             Rectangle().fill(AppColors.gold.opacity(0.14)).frame(height: AppLine.hairline)
         }
@@ -683,10 +690,10 @@ struct LibraryBookView: View {
             // The opened rows are laid out on the next pass; scrolling in
             // this one would aim at a heading that does not exist yet.
             DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(anchor, anchor: .top) }
+                proxy.go(to: anchor)
             }
         } else {
-            withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(anchor, anchor: .top) }
+            proxy.go(to: anchor)
         }
     }
 

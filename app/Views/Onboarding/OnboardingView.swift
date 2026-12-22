@@ -886,17 +886,11 @@ struct OnboardingView: View {
         }
     }
 
-    /// A voice as the slide names it. The server's two are a man's and a
-    /// woman's; any other is named as it is sent.
+    /// A voice as the slide names it: as Settings and the player's sheet
+    /// do, "Male" and "Female" (Abraham, 21 Dec 2026: "Use "Male" and
+    /// "Female" in both places"; the cards once said "A Man's Voice")
     private func label(for voice: NarrationVoice) -> String {
-        switch voice.name {
-        case "Male":
-            return String(localized: "A Man's Voice", comment: "Introduction, Choose a Voice: a choice card, the man's narration voice")
-        case "Female":
-            return String(localized: "A Woman's Voice", comment: "Introduction, Choose a Voice: a choice card, the woman's narration voice")
-        default:
-            return voice.displayName
-        }
+        voice.displayName
     }
 
     /// A tap chooses the voice and lets it be heard: the Hail Mary, from

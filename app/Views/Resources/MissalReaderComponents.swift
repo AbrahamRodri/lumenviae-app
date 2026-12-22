@@ -205,7 +205,7 @@ struct MissalReadingSheet: View {
     var body: some View {
         @Bindable var settings = settings
 
-        return MissalSheetShell(kicker: String(localized: "The Mass", comment: "Small kicker over a sheet opened from the Mass"), title: String(localized: "Text options", comment: "The Mass's text options sheet (the Aa button): title")) {
+        return MissalSheetShell(kicker: String(localized: "The Mass", comment: "Small kicker over a sheet opened from the Mass"), title: String(localized: "Text Options", comment: "The Mass's text options sheet (the Aa button): title")) {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     MissalSheetChipGroup(String(localized: "Language", comment: "The Mass's text options sheet (the Aa button): heading over the language choice")) {
@@ -597,6 +597,38 @@ enum ReaderSectionSpy {
     }
 }
 
+/// The section a jump landed on, kept lit while the page rests where
+/// the jump left it. A short last section never rises to the line (the
+/// page ends first), so `ReaderSectionSpy.active` would light the one
+/// before it the moment the jump was over.
+struct ReaderLanding: Equatable {
+
+    /// How long after the travel reports itself done the page may still
+    /// be easing into place: a spring is "done" with its tail to run
+    static let settle: TimeInterval = 0.8
+
+    let index: Int
+    private(set) var pastTop: CGFloat
+    private let settledBy: Date
+
+    init(index: Int, pastTop: CGFloat, at now: Date = .now) {
+        self.index = index
+        self.pastTop = pastTop
+        settledBy = now.addingTimeInterval(Self.settle)
+    }
+
+    /// Whether the jump's section still stands. While the page settles,
+    /// where it rests is still being learned; after that, a move past
+    /// the spy's slack is the reader's own and the line decides again.
+    mutating func holds(pastTop: CGFloat, at now: Date = .now) -> Bool {
+        if now < settledBy {
+            self.pastTop = pastTop
+            return true
+        }
+        return abs(pastTop - self.pastTop) <= ReaderSectionSpy.slack
+    }
+}
+
 // MARK: - Reader Rail
 
 /// One name on a reader's rail. `id` is what the reader lights it by.
@@ -615,8 +647,6 @@ struct ReaderRailItem: Identifiable, Equatable {
 /// at each one.
 struct ReaderRail: View {
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     let items: [ReaderRailItem]
     let offset: ReaderScrollOffset
 
@@ -624,9 +654,6 @@ struct ReaderRail: View {
     let litItem: (Int) -> Int?
 
     let onTap: (ReaderRailItem) -> Void
-
-    /// Where the lit name comes to rest, as a share of the rail's width
-    private static let restAnchor = UnitPoint(x: 0.22, y: 0.5)
 
     /// Whether names run on past each end, which fades that end and no
     /// other: a rail that shows its first name whole starts at an edge
@@ -662,9 +689,7 @@ struct ReaderRail: View {
             }
             .onChange(of: lit) { _, target in
                 guard let target else { return }
-                withAnimation(reduceMotion ? nil : Motion.follow) {
-                    proxy.scrollTo(target, anchor: Self.restAnchor)
-                }
+                proxy.keepLit(target, at: .leading)
             }
         }
     }

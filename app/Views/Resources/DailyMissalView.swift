@@ -181,12 +181,6 @@ struct DailyMissalView: View {
         reduceMotion ? nil : Motion.ease(duration)
     }
 
-    /// Ease-in-out for travel — the jump to a section leaves as gently
-    /// as it arrives.
-    private func travelAnim(_ duration: Double) -> Animation? {
-        reduceMotion ? nil : Motion.travel(duration)
-    }
-
     // MARK: - Body
 
     var body: some View {
@@ -297,9 +291,7 @@ struct DailyMissalView: View {
                 let index = readerSections.firstIndex { $0.id == target } ?? 0
                 jumpHold = index
                 scroll.activeIndex = index
-                withAnimation(travelAnim(0.5)) {
-                    proxy.scrollTo(target, anchor: .top)
-                } completion: {
+                proxy.go(to: target) {
                     jumpHold = nil
                     refreshActiveSection()
                 }

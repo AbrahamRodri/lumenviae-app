@@ -132,6 +132,9 @@ struct JournalEntryEditorView: View {
                         .scrollContentBackground(.hidden)
                         .background(Color.clear)
                         .padding(.horizontal, 20)
+                        // The caret in the theme's gold, as the title's
+                        // and every other field's is; it was system blue
+                        .tint(AppColors.gold)
                         .focused($bodyFocused)
                         .lineSpacing(6)
                 }

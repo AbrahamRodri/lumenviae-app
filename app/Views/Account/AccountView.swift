@@ -291,7 +291,7 @@ struct AccountView: View {
                             // whoever came to learn the Rosary eventually has.
                             ActionRow(
                                 icon: "ph-heart",
-                                title: String(localized: "What Brings You to the Rosary", comment: "Settings: a row\'s name"),
+                                title: String(localized: "What Brings You to the Rosary?", comment: "Settings: a row\'s name"),
                                 subtitle: userSettings.intentions.isEmpty
                                     ? String(localized: "Not set", comment: "Settings: the line under a row")
                                     : userSettings.intentions.map(\.displayName).joined(separator: " · ")
@@ -1426,7 +1426,7 @@ struct HelpSupportSheet: View {
                 VStack(alignment: .leading, spacing: 28) {
                     InfoBlock(
                         title: String(localized: "How do I begin praying?", comment: "Help & Support: a question, or a button"),
-                        text: String(localized: "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the audio and the counting, just above Pray.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
+                        text: String(localized: "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the voice and its speed, just above Pray.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
                     )
 
                     InfoBlock(
@@ -1461,7 +1461,7 @@ struct HelpSupportSheet: View {
                         )
 
                         QuietGoldButton(
-                            title: String(localized: "Send feedback", comment: "Help & Support: a question, or a button"),
+                            title: String(localized: "Send Feedback", comment: "Help & Support: a question, or a button"),
                             leadingIcon: "ph-chat-teardrop-text",
                             horizontalPadding: 0,
                             action: onGiveFeedback

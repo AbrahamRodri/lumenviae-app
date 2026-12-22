@@ -71,9 +71,18 @@ default to Candlelit**:
   Text, Go to and More sheets cap at `playerMaximum` (the journal editor
   and the feedback form keep `appMaximum`). At an accessibility size the
   player makes room (`playerIsLarge`): the painting folds at 48 percent,
-  the words begin at 38 percent under a taller head, the rail is three
-  beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral, Back, play and
-  Next stand 56 points tall, and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`). Elsewhere:
+  the words begin at 38 percent, the rail is three
+  beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral,
+  and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`).
+  **Only the words grow there.** The player's furniture keeps the app's
+  ceiling through `keepsChromeSize()` (`Typography.swift`): the pill and
+  the header's buttons, the title, the place and the step over the words,
+  Back, play and Next, the row of glyphs under them, and the Scriptural
+  Rosary's verse reference and footnote under the words, all as at
+  `.xLarge` (Abraham, 21 Dec 2026: "some things even on larger fonts need
+  to just stay smaller to not make things weirder"). Any other page that
+  is ever let past `appMaximum` puts the same modifier on its titles,
+  labels, pills and controls, never a size of its own. Elsewhere:
   the `isAccessibilitySize` and `>= .accessibility1` branches that remain
   (the Chant Library, a set's ledger, the Prayer Book's grid and its
   aloud-or-silence sheet) are unreachable, kept only in case the cap is
@@ -403,6 +412,71 @@ lays a simulator recording out as a contact sheet of timestamped frames.
 Single screenshots run at three or four a second and miss a 0.3s
 transition entirely.
 
+**A page that moves by itself goes through `ScrollDriver`**
+(`DesignSystem/ScrollDriver.swift`), not a `scrollTo` under an animation
+of its own. The page owns a driver, puts `scrollDriven(by:)` on its
+ScrollView, `scrollDrivenContent()` on the one (not lazy) stack inside it
+and `scrollUnit(_:)` on each line or paragraph, then asks for a named
+behaviour from `ScrollMotion.swift`: `follow(.reading, clock:place:)` for
+a page that follows a voice, `go(to:)` for one travel, `jump(to:)` for
+none. Once a frame the driver steps a spring that never bounces
+(`ScrollChase`, pure and unit tested) and sets the page there, so the
+page keeps its speed when the target changes (the next line lighting, a
+long paragraph being read down), stops with the voice, never leaves the
+page, and reaches a far place (more than the rule's `snapBeyond`
+windows away, three for reading) by fading out, being set there unseen
+and fading in (`isFading`, drawn by `scrollDrivenContent()` with
+`Motion.pageFadeOut` and `pageFadeIn`), never by a jump in plain sight. The voice's time comes from
+`PlaybackClock` (the chant's clock, shared): the player reports twice a
+second and the clock carries the time between reports, so the target
+moves every frame. The page is set whenever it is a tenth of a point
+from the chase (`ScrollWritten`), so a target that creeps from rest still
+takes it along; the driver's link drops to ten frames a second after a
+second of stillness, rests while the page is off screen and goes on when
+it is come back to. The frame that leaves that idle pace steps the
+chase by one frame, not the idle interval (`ScrollDriver.interval`), or
+every move begins with a jump. A finger takes the page at once and the voice has it
+back the preset's wait after the page comes to rest (`ScrollYield`; the
+driver's `isYielding` is the only thing a view may watch). Reduce Motion
+is built in: the page is set, never glided, and a unit taller than the
+window is set down in fiftieths. Built 21 Dec 2026 as the core only; the
+screens move onto it one at a time, so most still scroll their own way.
+On it so far: the meditation page (`MeditationReaderView`) and the
+Prayer Book's pray-along page (`PrayAlongView`). A page whose content the
+driver holds no longer returns to its top by changing the content's
+`.id`: ask `driver.jump(to: .top)`. A page that follows a voice does not
+follow while VoiceOver is on. While a follow has nothing to follow (no
+recording yet, or the voice not yet on the page's words) the chase stays
+with the page, so a place the page was put at meanwhile is where the
+follow begins.
+**One travel to a section, everywhere**: `proxy.go(to:)`
+(`ScrollMotion.swift`, on `ScrollViewProxy`) is how a page goes to a
+named place when a strip, a contents row or a bookmark is tapped: the
+Missal's and the Office's parts, the Chant Library's shelves and its
+browse sheet, a book's earlier chapters, a lesson's parts, a bookmark in
+the two book readers, Explore's results returning to the top. It takes
+0.45 s on `Motion.travel`, rests the place at the top (`ScrollGoTo
+.section`; `.item` centres), and with Reduce Motion sets the page there.
+Where a page is moved by a `scrollPosition(id:)` binding, wrap the write
+in `withAnimation(ScrollGoTo.section.animation)`. Do not write a
+duration or a curve for such a travel at the call site. (The archived
+Chapel's fold to its list keeps `Motion.chrome`: it moves with the mode's
+own change.)
+
+**A strip keeps its lit name in view one way**: `proxy.keepLit(id)`
+(the same file) is how a sideways strip of names follows its lit one:
+the Missal's and the Office's rail (`at: .leading`, so the names still
+to come show beside it), the chant picker's sections and In Scripture's
+tabs (centred). One glide, `Motion.follow`, and with Reduce Motion the
+strip is set there. Do not write `withAnimation { proxy.scrollTo }` on a
+strip.
+
+To see it: a debug build launched with
+`SIMCTL_CHILD_LUMEN_VIAE_SCROLL_LAB=1` opens a lab page (`ScrollLab`)
+with a long text and a clock like the player's, and `-LVScrollTrace YES`
+writes one row a frame (time, target, offset, speed, state) to
+`scroll-trace.csv` in the app's temporary folder.
+
 ### Lines and Edges
 
 - **Every hairline is `AppLine.hairline`** (`DesignSystem/Theme.swift`):
@@ -448,7 +522,11 @@ transition entirely.
   row's own control. The current or chosen row is lit on a faint wash of
   gold; no filled card stands around the rows. Groups take
   `SheetSectionLabel`, explanations `SheetNote`, header acts
-  `SheetHeaderAction` (DONE, CLOSE, CANCEL — never a ✕ in a disc). A sheet
+  `SheetHeaderAction` (DONE, CLOSE, CANCEL — never a ✕ in a disc). A
+  sheet's title capitalises every word, as most titles do ("Voice &
+  Speed", "Text Options", "Sleep Timer"; Abraham, 21 Dec 2026); the row
+  or button that opens it keeps a row's plain case ("Pray for" opens
+  "Pray For"). A title that is a question stays a sentence. A sheet
   that is something other than a list — the month grids, the journal and
   feedback forms, the reading and footnote pages, the share card, the
   now-playing transport — keeps its own body and takes the ground and the

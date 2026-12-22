@@ -17,7 +17,11 @@
   under a single collapsing header. Served live by the third-party Missale Meum API
   (`https://www.missalemeum.com/en/api/v5`, MIT, free to use) through
   `MissalAPIService` — deliberately a separate client from `APIService` so a
-  third-party outage never looks like a Lumen Viae failure. The header is
+  third-party outage never looks like a Lumen Viae failure. A slip in
+  Missale Meum's own text is mended as each section is decoded, from the
+  network or the kept copy (`MissalErrata`: "afflictech" for "afflicteth"
+  in Psalm 42 at the foot of the altar); the website mends the same one,
+  so keep the two lists alike. The header is
   the screen's own chrome — circular back / ☰ / Aa buttons with a date pill
   absolutely centred — so, like the Office's hour reader, it hides the
   system bar and carries its own Back in every branch. The date pill reads "Mon 21 Dec" (`ReaderDatePill`,
@@ -213,7 +217,11 @@
   sliver of frame at its edge); the shared rail; and the active section
   spied from each section's reported top, the same `onGeometryChange`
   machinery, measured in the same content-space coordinates, for the same
-  reasons.
+  reasons. A name chosen on the rail or in the ☰ index stays lit while the
+  page rests where the jump landed (`ReaderLanding`): the last section,
+  "Conclusion", is short and never rises to the line, and the rail used
+  to fall back to the name before it. The reader's first move of the
+  page hands the rail back to the line.
 
   **The hour is named in the bar and nowhere else on the screen**, and
   the day is stated once beneath it: the feast, then the date. An earlier draft repeated the hour as a
@@ -264,7 +272,10 @@
   vestments and its saved state come from. The breviary names a day in
   Latin alone and gives it no colour, so both are read from the Missal's
   year (`MissalCalendarYear`), and its own Latin stands without a dot where
-  that cannot be reached. It was once marked by class in gold instead. A day counts as saved only when all eight of its hours are on
+  that cannot be reached. A day's name waits ("…") until its year's
+  Missal names are answered for, with names or without (`holdsName`), so
+  the breviary's Latin is never shown and then replaced. It was once
+  marked by class in gold instead. A day counts as saved only when all eight of its hours are on
   disk — half a day is no use in a chapel with no signal.
 
   A month is recorded as loaded only once it has **arrived**: marking

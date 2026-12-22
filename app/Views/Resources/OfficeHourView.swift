@@ -84,6 +84,12 @@ struct OfficeHourView: View {
     /// stays on it, rather than lighting every section the page passes.
     @State private var jumpHold: Int?
 
+    /// The section the last jump landed on and where the page stood then.
+    /// The rail keeps that name until the reader moves the page: a short
+    /// last section ("Conclusion") never reaches the line under the
+    /// header, and the rail used to fall back to the one before it.
+    @State private var landing: ReaderLanding?
+
     /// Where the header's inset area begins, in global points
     @State private var headerGlobalTop: CGFloat = 0
 
@@ -145,12 +151,6 @@ struct OfficeHourView: View {
     /// The design system's --ease-out — cubic-bezier(0, 0, 0.58, 1).
     private func anim(_ duration: Double) -> Animation? {
         reduceMotion ? nil : Motion.ease(duration)
-    }
-
-    /// Ease-in-out for travel — the jump to a section leaves as gently
-    /// as it arrives.
-    private func travelAnim(_ duration: Double) -> Animation? {
-        reduceMotion ? nil : Motion.travel(duration)
     }
 
     // MARK: - Body
@@ -228,11 +228,11 @@ struct OfficeHourView: View {
                 let anchor: UnitPoint = target == readerSections.last?.id ? .bottom : .top
                 let index = readerSections.first { $0.id == target }?.index ?? 0
                 jumpHold = index
+                landing = nil
                 scroll.activeIndex = index
-                withAnimation(travelAnim(0.5)) {
-                    proxy.scrollTo(target, anchor: anchor)
-                } completion: {
+                proxy.go(to: target, anchor: anchor) {
                     jumpHold = nil
+                    landing = ReaderLanding(index: index, pastTop: scroll.pastTop)
                     refreshActiveSection()
                 }
                 pendingJump = nil
@@ -266,6 +266,14 @@ struct OfficeHourView: View {
             if jumpHold != scroll.activeIndex { scroll.activeIndex = jumpHold }
             return
         }
+        if var landed = landing {
+            if landed.holds(pastTop: scroll.pastTop) {
+                if landed != landing { landing = landed }
+                if landed.index != scroll.activeIndex { scroll.activeIndex = landed.index }
+                return
+            }
+            landing = nil
+        }
         let active = ReaderSectionSpy.active(
             tops: sectionTops,
             line: scroll.pastTop + 33,
@@ -281,6 +289,7 @@ struct OfficeHourView: View {
     private func resetSectionTracking() {
         sectionTops = [:]
         jumpHold = nil
+        landing = nil
         scroll.activeIndex = 0
         scroll.pastTop = 0
     }
