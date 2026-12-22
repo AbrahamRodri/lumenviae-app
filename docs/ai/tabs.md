@@ -233,7 +233,7 @@ search opened from a page's glass (`.search(from:)`, whose CANCEL is
 its Back), and the prayer and completion screens. A page may hide the bar only if it draws its own Back in every
 branch. Not every push is an `AppRoute`: True Devotion's chapters are
 closure `NavigationLink`s, and the Missal's Ordo page a
-`navigationDestination(isPresented:)`. An hour of the Office is one
+`navigationDestination(isPresented:)`. An hour of the Office is an `AppRoute`
 (`.officeHour`, holding the landing's view model), so it can push a chant's page.
 
 A page that hides the system bar hides the back-swipe with it, so it
