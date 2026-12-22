@@ -190,11 +190,20 @@ final class ScrollDriver {
         run()
     }
 
+    /// How much time a frame steps the chase by. A long gap (the app was
+    /// away) is one frame, not a leap. And the frame that finds the
+    /// target moved after the link idled is charged one frame, not the
+    /// idle interval: charged a tenth of a second, the spring was that
+    /// old when first drawn, and every move began with a jump.
+    nonisolated static func interval(from last: CFTimeInterval?, to time: CFTimeInterval, idling: Bool) -> Double {
+        let gap = min(max(time - (last ?? time), 0), 0.1)
+        return idling ? min(gap, 1.0 / 60) : gap
+    }
+
     fileprivate func frame(at time: CFTimeInterval) {
         defer { lastFrame = time }
         guard let job, proxy != nil, viewport > 0, room > 0.5 else { return }
-        // A long gap (the app was away) is one frame, not a leap
-        let dt = min(max(time - (lastFrame ?? time), 0), 0.1)
+        let dt = Self.interval(from: lastFrame, to: time, idling: isIdling)
         let now = Date()
 
         switch job {

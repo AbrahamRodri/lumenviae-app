@@ -279,4 +279,23 @@ struct ScrollChaseTests {
         #expect(!yield.follows(at: start.addingTimeInterval(6.9)))
         #expect(yield.follows(at: start.addingTimeInterval(7)))
     }
+
+    // MARK: A move from rest
+
+    @Test func theFirstFrameAfterIdlingIsChargedOneFrame() {
+        // Idling, frames come a tenth of a second apart
+        #expect(ScrollDriver.interval(from: 0, to: 0.1, idling: true) == 1.0 / 60)
+        #expect(ScrollDriver.interval(from: 0, to: 0.1, idling: false) == 0.1)
+        #expect(ScrollDriver.interval(from: nil, to: 10, idling: false) == 0)
+        #expect(ScrollDriver.interval(from: 10, to: 14, idling: false) == 0.1, "a long gap is one frame")
+    }
+
+    @Test func aMoveFromRestBeginsSmall() {
+        // The target leaves by more than a window's half while the link idles
+        var chase = ScrollChase(offset: -24, velocity: 0)
+        let dt = ScrollDriver.interval(from: 0, to: 0.1, idling: true)
+        _ = chase.step(
+            toward: 515, dt: dt, response: 0.9, maxSpeed: 2, snapBeyond: 3, viewport: 700, room: 3000)
+        #expect(abs(chase.offset - -24) < 8, "it was 77 points when the idle interval was charged")
+    }
 }
