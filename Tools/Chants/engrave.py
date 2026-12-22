@@ -22,7 +22,9 @@ its source, since another Gregorio draws other bytes) and its rows in
 Tools/ChantLines/places/systems.json, and prints the part as full.json's
 "scores" names it, with the row each half verse begins on ("rows" in
 chants.json's `plain`): a verse begins at its red number, its second half
-after its red star. The last row is drawn to its closing bar.
+after its red star. A timed line that holds a whole verse takes one row, not
+two: the Magnificat's first line is all of verse 1, so its second printed row
+is left out of chants.json. The last row is drawn to its closing bar.
 
 Requires lualatex with gregoriotex 6 and pdftocairo
 (apt: texlive-music texlive-luatex texlive-latex-extra poppler-utils).

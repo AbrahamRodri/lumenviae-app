@@ -25,7 +25,8 @@ are copied, so what is kept sounds exactly as it did.
   parts   where the full recording's lines name their score part, the
           numbers of the parts kept, in the same order as "score"
   rows    the row each line kept stands on, for a score engraved here
-          (the Magnificat's; engrave.py prints them)
+          (the Magnificat's; engrave.py prints one
+          for each half verse)
   crops   for a chant engraved on one sheet with what is cut away (the
           refrain and its psalm): a new score part cut from the sheet,
           { "<new file>": { "of": "<the sheet's file>", "height": 80 } },
