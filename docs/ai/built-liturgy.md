@@ -117,7 +117,19 @@
   on arrival; while a jump travels the rail holds its target. The ☰ button
   raises the Order of Mass list (`ReaderIndexSheet`, the Hours' too): the
   plain name with its Latin at the right, the part being read in gold, tap
-  to jump. The foot is "The Order of Mass", to the full `OrdoMissaeView`
+  to jump. That list also holds the doors to the Chant Library, and the page
+  none of them (Abraham, 22 Dec 2026, "put it in the menu", over a note
+  beside the heading): **Sing this Mass** first, opening the day's sung
+  parts as a shelf (`.chantBrowse(.sungMass)`: Kyrie, Gloria, the sequence,
+  Credo III, Sanctus, Agnus Dei), and a note at the end of each part the
+  library sings, opening the chant's page. `ChantDoors` decides both. A
+  hymn, sequence or antiphon matches only by its own opening Latin, never
+  by the calendar; the unchanging parts follow `MassSetting`: Mass VIII for
+  feasts and white or red Sundays, XI for green Sundays, none on violet,
+  rose and black days and weekdays, because the library has no Mass for
+  them (Pentecost's octave, named as weekdays, is sung as feasts are). An hour's list has the hymn, the Magnificat (from 17 to 23
+  December the day's O antiphon) and the closing song to Mary; the Te Deum
+  of Matins has no name in the list, so no door. The foot is "The Order of Mass", to the full `OrdoMissaeView`
   (the same buttons, ground and headings), and the credit in two short
   lines (`MissalCredit`); no ornament and no "THE MASS IS ENDED". The date
   pill opens `MissalCalendarSheet`, a month grid ("December 2026", a

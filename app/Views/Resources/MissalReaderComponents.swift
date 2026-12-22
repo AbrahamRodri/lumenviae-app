@@ -325,11 +325,19 @@ struct ReaderIndexItem: Identifiable, Equatable {
 
     /// Said to VoiceOver after the name: "today's own"
     var spokenDetail: String?
+
+    /// The chant of the library that sings the part (`ChantDoors`)
+    var chantID: String?
 }
 
 /// The ☰ sheet of both books: every part by name, the one being read in
 /// gold, its Latin at the right where a hand missal would be searched
 /// for it. A tap jumps the page there and puts the sheet away.
+///
+/// The doors to the Chant Library are here and not on the page (Abraham,
+/// 22 Dec 2026, "put it in the menu"): "Sing this Mass" at the head of a
+/// day the library has a Mass for, and a note at the end of each part it
+/// sings, which opens the chant's own page.
 ///
 /// The Mass's list once marked the day's own parts with a diamond and
 /// explained the diamond at its foot, printed a posture on every row and
@@ -342,6 +350,12 @@ struct ReaderIndexSheet: View {
     let title: String
     let items: [ReaderIndexItem]
     let activeID: String?
+
+    /// Opens the day's Mass in the Chant Library; nil hides the row
+    var onSingMass: (() -> Void)?
+
+    /// Opens the chant of a part
+    var onChant: (String) -> Void = { _ in }
     let onJump: (String) -> Void
 
     static let rowHeight: CGFloat = 52
@@ -356,9 +370,16 @@ struct ReaderIndexSheet: View {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
+                        if let onSingMass {
+                            singMassRow(onSingMass)
+                        }
                         ForEach(items) { item in
-                            row(item)
-                                .id(item.id)
+                            HStack(spacing: 0) {
+                                row(item)
+                                if hasChants { chantDoor(item) }
+                            }
+                            .overlay(alignment: .bottom) { SheetRule() }
+                            .id(item.id)
                         }
                     }
                     .padding(.top, 8)
@@ -370,6 +391,56 @@ struct ReaderIndexSheet: View {
             }
         }
     }
+
+    /// Whether the list keeps a column at its end for the notes
+    private var hasChants: Bool { items.contains { $0.chantID != nil } }
+
+    private func singMassRow(_ open: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            open()
+        } label: {
+            HStack(spacing: 12) {
+                AppIcon("ph-music-note", size: 17)
+                    .foregroundColor(AppColors.gold)
+                Text("Sing this Mass", comment: "The Mass's list of parts, its first row: opens the chants this day's Mass is sung to (the Kyrie, the Gloria, the Creed…) in the Chant Library")
+                    .font(AppFonts.bodyFont(17))
+                    .foregroundColor(AppColors.cream)
+                Spacer(minLength: 0)
+                AppIcon("ph-caret-right", size: 12)
+                    .foregroundColor(AppColors.textSecondary)
+            }
+            .padding(.horizontal, SheetMetrics.gutter)
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
+            .overlay(alignment: .bottom) { SheetRule() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+    }
+
+    /// The note of a part the library sings, or its room on one it doesn't,
+    /// so the Latin keeps one edge down the list
+    @ViewBuilder
+    private func chantDoor(_ item: ReaderIndexItem) -> some View {
+        if let id = item.chantID {
+            Button {
+                dismiss()
+                onChant(id)
+            } label: {
+                AppIcon("ph-music-note", size: 17)
+                    .foregroundColor(AppColors.gold)
+                    .frame(width: Self.doorWidth, height: Self.rowHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(SacredCardButtonStyle())
+            .accessibilityLabel(Text("Hear \(item.name) sung", comment: "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library"))
+        } else {
+            Color.clear.frame(width: Self.doorWidth, height: 1)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private static let doorWidth: CGFloat = 56
 
     private func row(_ item: ReaderIndexItem) -> some View {
         let isActive = item.id == activeID
@@ -396,9 +467,9 @@ struct ReaderIndexSheet: View {
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, SheetMetrics.gutter)
+            .padding(.leading, SheetMetrics.gutter)
+            .padding(.trailing, hasChants ? 0 : SheetMetrics.gutter)
             .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
-            .overlay(alignment: .bottom) { SheetRule() }
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())

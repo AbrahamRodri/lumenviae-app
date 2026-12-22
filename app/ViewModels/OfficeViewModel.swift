@@ -342,3 +342,21 @@ final class OfficeViewModel {
         }
     }
 }
+
+// MARK: - OfficeHourDoor
+
+/// One hour as the landing opens it: the hour, and the landing's own state,
+/// so the hour reads the day chosen there and the texts already fetched
+struct OfficeHourDoor: Hashable {
+    let hour: CanonicalHour
+    let viewModel: OfficeViewModel
+
+    static func == (lhs: OfficeHourDoor, rhs: OfficeHourDoor) -> Bool {
+        lhs.hour == rhs.hour && lhs.viewModel === rhs.viewModel
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(hour)
+        hasher.combine(ObjectIdentifier(viewModel))
+    }
+}

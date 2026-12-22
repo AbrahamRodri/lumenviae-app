@@ -39,6 +39,7 @@ app/
 │   ├── PrayerDay             # The prayer day, turning at four: what counts as today for everything prayed
 │   ├── Chant                 # Chant, ChantScorePart, ChantGroup, ChantCatalog, and ChantCatalogIndex:
 │   │                         # the catalog's lookups (by id, prayer, work, kind, length, season) built once
+│   ├── ChantDoors            # Which chant sings a part of the day's Mass or of an hour, and the day's sung Mass
 │   ├── ChantScoreDrawing     # A score's drawing, read from .lvscore; SVG path data
 │   ├── ChantPlayback         # ChantPlayer's pure values: a set unrolled, the line clock, turns, errors
 │   ├── PlaybackClock         # A recording's time between the player's reports (the chant's clock, shared)

@@ -42,6 +42,9 @@ enum ChantBrowseScope: Hashable {
     case group(String)
     /// The Ordinary of the Mass of the Angels, in the order it is sung
     case massOfTheAngels
+    /// One day's Mass as it is sung, from the Missal's "Sing this Mass":
+    /// the setting's parts the day says, its sequence and its Creed
+    case sungMass(MassSetting, chantIDs: [String])
     /// The home's Songs to Mary shelf, every song in the shelf's order
     case songsToMary
 
@@ -61,6 +64,10 @@ enum ChantBrowseScope: Hashable {
                 localized: "Mass of the Angels",
                 comment: "Title of the shelf of the Mass of the Angels (Missa de Angelis, Mass VIII), a sung Mass setting"
             )
+        case .sungMass(let setting, _):
+            return setting == .angels
+                ? Self.massOfTheAngels.title
+                : Self.part(of: setting)?.title ?? ""
         case .songsToMary:
             return String(
                 localized: "Songs to Mary",
@@ -83,7 +90,9 @@ enum ChantBrowseScope: Hashable {
         case .group:
             return group.map { ChantCatalog.chants(in: $0) } ?? []
         case .massOfTheAngels:
-            return massOfTheAngelsPart.map { ChantCatalog.chants(in: $0) } ?? []
+            return Self.part(of: .angels).map { ChantCatalog.chants(in: $0) } ?? []
+        case .sungMass(_, let ids):
+            return ids.compactMap { ChantCatalog.chant($0) }
         case .songsToMary:
             // The shelf's own page keeps one order all year; only the Chant
             // page's row leads with the season's song
@@ -91,9 +100,9 @@ enum ChantBrowseScope: Hashable {
         }
     }
 
-    /// The Ordinary's first Mass is the Mass of the Angels
-    private var massOfTheAngelsPart: ChantGroupPart? {
-        ChantCatalog.groups.first { $0.id == "mass" }?.parts.first
+    /// The Mass of the Ordinary that holds a setting's Kyrie
+    private static func part(of setting: MassSetting) -> ChantGroupPart? {
+        ChantCatalog.groups.first { $0.id == "mass" }?.parts.first { $0.chantIDs.contains(setting.kyrie) }
     }
 
     /// The runs of chants the shelf lists, each under its subheading where
@@ -111,7 +120,8 @@ enum ChantBrowseScope: Hashable {
         switch self {
         case .all, .songsToMary: return nil
         case .group: return group?.note
-        case .massOfTheAngels: return massOfTheAngelsPart?.note.map(Self.withoutTitle)
+        case .massOfTheAngels: return Self.part(of: .angels)?.note.map(Self.withoutTitle)
+        case .sungMass(let setting, _): return Self.part(of: setting)?.note.map(Self.withoutTitle)
         }
     }
 
@@ -123,7 +133,7 @@ enum ChantBrowseScope: Hashable {
             return ChantSet.emptyPainting
         case .group:
             return group.map(\.painting) ?? ChantSet.emptyPainting
-        case .massOfTheAngels:
+        case .massOfTheAngels, .sungMass:
             return ChantCatalog.groups.first { $0.id == "mass" }.map(\.painting) ?? ChantSet.emptyPainting
         case .songsToMary:
             return chants?.first.map { ChantCatalog.painting(for: $0) } ?? ChantSet.emptyPainting
@@ -145,6 +155,12 @@ enum ChantBrowseScope: Hashable {
     /// whose arched top left pale corners at the head of the Litanies
     static func focalPoint(for painting: String) -> UnitPoint {
         painting == "feast_all_saints" ? UnitPoint(x: 0.5, y: 0.85) : ChantThumbnail.focalPoint(for: painting)
+    }
+
+    var numbersItsChants: Bool {
+        // The order of the Mass, whatever its sequence hangs
+        if case .sungMass = self { return true }
+        return Self.numbersItsChants(chants ?? [])
     }
 
     /// Whether a shelf numbers its chants rather than hang a painting on
@@ -319,7 +335,7 @@ private struct ChantShelf: View {
 
     var body: some View {
         let chants = scope.chants ?? []
-        let numbered = ChantBrowseScope.numbersItsChants(chants)
+        let numbered = scope.numbersItsChants
         let parts = scope.parts
 
         ZStack(alignment: .top) {

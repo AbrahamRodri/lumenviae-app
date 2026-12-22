@@ -665,6 +665,9 @@ struct ContentView: View {
         case .office:
             DivineOfficeView()
 
+        case .officeHour(let door):
+            OfficeHourView(viewModel: door.viewModel, hour: door.hour)
+
         case .trueDevotion:
             TrueDevotionView()
 
