@@ -204,7 +204,12 @@
   (faded 52pt at its right edge so it reads as scrollable), a 1pt
   progress line, and the active section spied from each section's
   reported top — the same `onGeometryChange` machinery, measured in the
-  same content-space coordinates, for the same reasons.
+  same content-space coordinates, for the same reasons. A name chosen
+  on the rail or in the ☰ index stays lit while the page rests where the
+  jump landed (`ReaderLanding`): the last section,
+  "Conclusion", is short and never rises to the line, and the rail used
+  to fall back to the name before it. The reader's first move of the
+  page hands the rail back to the line.
 
   **The hour is named in the bar and nowhere else on the screen**, and
   the day is stated once beneath it, in two lines: the date with the
