@@ -1461,7 +1461,7 @@ struct HelpSupportSheet: View {
                         )
 
                         QuietGoldButton(
-                            title: String(localized: "Send feedback", comment: "Help & Support: a question, or a button"),
+                            title: String(localized: "Send Feedback", comment: "Help & Support: a question, or a button"),
                             leadingIcon: "ph-chat-teardrop-text",
                             horizontalPadding: 0,
                             action: onGiveFeedback

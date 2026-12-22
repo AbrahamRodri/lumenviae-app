@@ -200,7 +200,7 @@ struct ChantPickerSheet: View {
                     row(chant, place: .of(index, in: found))
                 }
                 if found.isEmpty {
-                    Text("No chant matches \u{201C}\(trimmed)\u{201D}.")
+                    Text("Nothing found")
                         .font(AppFonts.readingItalicFont(15))
                         .foregroundColor(AppColors.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
