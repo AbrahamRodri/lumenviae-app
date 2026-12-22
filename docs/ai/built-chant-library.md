@@ -60,9 +60,25 @@
   `ChantLibraryView` (`.chantLibrary`) has Back, "Chant" over "104
   recordings" with the glass beside them, the Prayers page's head
   (`PageSearchHead`), set in the page under the bar, the glass opening
-  the app's one search with chants leading. Then, 40 points apart: six tiles, two by three — the chant
-  sounding or sung last (until anything has been, Learned, or tonight's
-  song to Mary while learning is put away), Your
+  the app's one search with chants leading. Behind the head stands
+  **today's chant** (`ChantTodayPainting`, `ChantTodayHero`, design C1
+  of the Dec 2026 round, Abraham's pick): the day's painting, full
+  width, run up under the status bar at 0.62 and fading out toward the
+  tiles, the page's ground over its top so the head reads; over its foot
+  TODAY, the chant's Latin name with an outlined arrow circle on its
+  first line, and one italic line saying why today. The whole is one
+  door to the chant's page; nothing plays there (Abraham, 21 Dec 2026:
+  "i should take you into a regular chant page not play there"). The
+  chant is `ChantOfTheDay`: on a feast the library sings for
+  (`ChantLibraryData.feasts`, by the calendar day) the feast's chant and
+  name, on the seven O days the chant's own `detail` (the feast's name
+  only says the Latin title again); on any other day the first chant of
+  the weekday's devotion (`ChantWeekday`, by the prayer day, which turns
+  at four) and its headline ("Wednesdays honour St Joseph"). The month
+  dedications are not drawn. Then six tiles, two by three — the chant
+  sounding or sung last (never today's chant unless it is sounding, so
+  the first screen names no chant twice; until anything has been,
+  Learned, or tonight's song to Mary while learning is put away), Your
   favourites, A Sung Rosary, Adoration and Blessing, the Mass of the
   Angels, Before Bed; PLAYED LATELY, the last three as a song list (painting,
   names, length, and moving bars, `ChantSoundingBars`, on the one
