@@ -42,14 +42,16 @@ struct IntentionsSnapshotTests {
         written.add("Dad's surgery", now: now.addingTimeInterval(-7 * day))
     }
 
+    // Drawn without its NavigationStack: inside one the snapshot harness
+    // draws a blank screen for this page, so its Back and + are not shown
     @Test func page() {
         ScreenSnapshot.assertScreen(
-            NavigationStack { IntentionsView(store: written, now: now) }, named: "intentions")
+            IntentionsView(store: written, now: now), named: "intentions")
     }
 
     @Test func pageWithNone() {
         ScreenSnapshot.assertScreen(
-            NavigationStack { IntentionsView(store: empty, now: now) }, named: "intentions-empty")
+            IntentionsView(store: empty, now: now), named: "intentions-empty")
     }
 
     @Test func choosing() {
