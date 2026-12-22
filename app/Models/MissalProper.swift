@@ -190,3 +190,34 @@ nonisolated struct MissalSection: Codable, Hashable {
     /// single-element passage carries the same text for both.
     let body: [[String]]
 }
+
+extension MissalSection {
+
+    /// Mends the slips as a section is read, from the network or from
+    /// the copy kept on the phone alike (a phone that kept the Order of
+    /// Mass before this still holds the misprint).
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id)
+        label = try c.decodeIfPresent(String.self, forKey: .label)
+        body = try c.decode([[String]].self, forKey: .body).map { $0.map(MissalErrata.mended) }
+    }
+}
+
+// MARK: - MissalErrata
+
+/// Slips in Missale Meum's own text, mended as it is read. Each is the
+/// exact words and nothing wider, so a text Missale Meum mends itself
+/// passes through untouched. The website mends the same one
+/// (`LumenViae.Office.Missal`, `@errata`): keep the two lists alike.
+nonisolated enum MissalErrata {
+
+    /// A misprint in Psalm 42, in the prayers at the foot of the altar
+    static let slips: [(slip: String, mended: String)] = [
+        ("the enemy afflictech me", "the enemy afflicteth me")
+    ]
+
+    static func mended(_ text: String) -> String {
+        slips.reduce(text) { $0.replacingOccurrences(of: $1.slip, with: $1.mended) }
+    }
+}
