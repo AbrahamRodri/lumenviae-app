@@ -187,6 +187,10 @@ enum LibraryCatalog {
                 chapterPattern:
                     #"^(INTRODUCTION|SECTION [IVXLC]+\.|CHAPTER (IX|X)\.|SOME DEVOUT PRAYERS OF VARIOUS SAINTS TO THE HOLY MOTHER\.|DISCOURSE [IVXLC]+\.|ON THE (FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH) DOLOR\.|VARIOUS PRACTICES OF DEVOTION TO THE DIVINE MOTHER\.|VARIOUS ADDITIONAL EXAMPLES APPERTAINING TO THE MOST HOLY MARY\.|NOVENA OF MEDITATIONS|_For the day of the Purification of Mary and the Presentation of Jesus\._|PRAYERS TO THE DIVINE MOTHER|LITTLE ROSARY OF THE SEVEN DOLORS OF MARY\.|VARIOUS PRAYERS TO MARY\.)$"#,
                 partPattern: #"^(PART (FIRST|SECOND):.*|OF THE VIRTUES OF THE MOST HOLY MARY\.)$"#,
+                // The first eight chapters on the Salve Regina hold only
+                // their sections; IX and X are units themselves
+                groupPattern: #"^CHAPTER (I|II|III|IV|V|VI|VII|VIII)\.$"#,
+                groupMemberPattern: #"^SECTION [IVXLC]+\.$"#,
                 startPattern: #"^INTRODUCTION$"#,
                 stopPattern: #"^FOOTNOTES$"#,
                 dropPattern: #"^MEDITATION$"#

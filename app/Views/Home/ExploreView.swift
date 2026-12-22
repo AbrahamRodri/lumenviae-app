@@ -166,7 +166,7 @@ struct ExploreView: View {
                         .scrollDismissesKeyboard(.interactively)
                         .onChange(of: trimmedQuery) { _, _ in proxy.scrollTo(Self.topID, anchor: .top) }
                         .onChange(of: filter) { _, _ in
-                            withAnimation(Motion.ease(0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
+                            proxy.go(to: Self.topID)
                         }
                     }
                     // The pictures dissolve as they pass under the field,
@@ -880,11 +880,15 @@ struct ExploreView: View {
                 )
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 1) {
+                        // A chant's or a prayer's name is its own and cannot
+                        // be shortened, so a long one takes a second line
+                        // where it was once cut with an ellipsis
                         Text(title)
                             .font(AppFonts.bodyFont(15))
                             .foregroundColor(AppColors.cream)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         if let note {
                             Text(note)
                                 .font(AppFonts.italicFont(12))

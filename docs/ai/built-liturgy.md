@@ -17,7 +17,11 @@
   under a single collapsing header. Served live by the third-party Missale Meum API
   (`https://www.missalemeum.com/en/api/v5`, MIT, free to use) through
   `MissalAPIService` — deliberately a separate client from `APIService` so a
-  third-party outage never looks like a Lumen Viae failure. The header is
+  third-party outage never looks like a Lumen Viae failure. A slip in
+  Missale Meum's own text is mended as each section is decoded, from the
+  network or the kept copy (`MissalErrata`: "afflictech" for "afflicteth"
+  in Psalm 42 at the foot of the altar); the website mends the same one,
+  so keep the two lists alike. The header is
   the screen's own chrome — circular back / ☰ / Aa buttons with a date pill
   absolutely centred — so, like the Office's hour reader, it hides the
   system bar and carries its own Back in every branch. The date pill reads "Mon 21 Dec" (`ReaderDatePill`,
@@ -113,7 +117,19 @@
   on arrival; while a jump travels the rail holds its target. The ☰ button
   raises the Order of Mass list (`ReaderIndexSheet`, the Hours' too): the
   plain name with its Latin at the right, the part being read in gold, tap
-  to jump. The foot is "The Order of Mass", to the full `OrdoMissaeView`
+  to jump. That list also holds the doors to the Chant Library, and the page
+  none of them (Abraham, 22 Dec 2026, "put it in the menu", over a note
+  beside the heading): **Sing this Mass** first, opening the day's sung
+  parts as a shelf (`.chantBrowse(.sungMass)`: Kyrie, Gloria, the sequence,
+  Credo III, Sanctus, Agnus Dei), and a note at the end of each part the
+  library sings, opening the chant's page. `ChantDoors` decides both. A
+  hymn, sequence or antiphon matches only by its own opening Latin, never
+  by the calendar; the unchanging parts follow `MassSetting`: Mass VIII for
+  feasts and white or red Sundays, XI for green Sundays, none on violet,
+  rose and black days and weekdays, because the library has no Mass for
+  them (Pentecost's octave, named as weekdays, is sung as feasts are). An hour's list has the hymn, the Magnificat (from 17 to 23
+  December the day's O antiphon) and the closing song to Mary; the Te Deum
+  of Matins has no name in the list, so no door. The foot is "The Order of Mass", to the full `OrdoMissaeView`
   (the same buttons, ground and headings), and the credit in two short
   lines (`MissalCredit`); no ornament and no "THE MASS IS ENDED". The date
   pill opens `MissalCalendarSheet`, a month grid ("December 2026", a
@@ -213,7 +229,11 @@
   sliver of frame at its edge); the shared rail; and the active section
   spied from each section's reported top, the same `onGeometryChange`
   machinery, measured in the same content-space coordinates, for the same
-  reasons.
+  reasons. A name chosen on the rail or in the ☰ index stays lit while the
+  page rests where the jump landed (`ReaderLanding`): the last section,
+  "Conclusion", is short and never rises to the line, and the rail used
+  to fall back to the name before it. The reader's first move of the
+  page hands the rail back to the line.
 
   **The hour is named in the bar and nowhere else on the screen**, and
   the day is stated once beneath it: the feast, then the date. An earlier draft repeated the hour as a
@@ -264,7 +284,10 @@
   vestments and its saved state come from. The breviary names a day in
   Latin alone and gives it no colour, so both are read from the Missal's
   year (`MissalCalendarYear`), and its own Latin stands without a dot where
-  that cannot be reached. It was once marked by class in gold instead. A day counts as saved only when all eight of its hours are on
+  that cannot be reached. A day's name waits ("…") until its year's
+  Missal names are answered for, with names or without (`holdsName`), so
+  the breviary's Latin is never shown and then replaced. It was once
+  marked by class in gold instead. A day counts as saved only when all eight of its hours are on
   disk — half a day is no use in a chapel with no signal.
 
   A month is recorded as loaded only once it has **arrived**: marking

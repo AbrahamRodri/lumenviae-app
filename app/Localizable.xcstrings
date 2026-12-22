@@ -188,6 +188,17 @@
         }
       }
     },
+    "Hear %@ sung" : {
+      "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar el canto: %@"
+          }
+        }
+      }
+    },
     "Edit Intention" : {
       "comment" : "The alert that changes an intention's words: its title",
       "localizations" : {
@@ -371,6 +382,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura breve"
+          }
+        }
+      }
+    },
+    "Sing this Mass" : {
+      "comment" : "The Mass's list of parts, its first row: opens the chants this day's Mass is sung to (the Kyrie, the Gloria, the Creed…) in the Chant Library",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantar esta Misa"
           }
         }
       }
@@ -848,6 +870,17 @@
         }
       }
     },
+    "Pray For" : {
+      "comment" : "A Rosary's own page: the optional row, and the title of its sheet, for whom or what this Rosary is offered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezar por"
+          }
+        }
+      }
+    },
     "Pray the %@ with me on %@." : {
       "comment" : "Invitation to pray together, the message sent with its link: the name of the mysteries, then the day and the hour with its time zone",
       "localizations" : {
@@ -1213,12 +1246,12 @@
     },
     " · %@" : {},
     " ↗" : {},
-    "\"Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.\"" : {
+    "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.\""
+            "value" : "“Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.”"
           }
         }
       }
@@ -4671,7 +4704,7 @@
         }
       }
     },
-    "A favourite" : {
+    "A favorite" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4908,7 +4941,7 @@
         }
       }
     },
-    "A pause" : {
+    "A Pause" : {
       "comment" : "Add a pause sheet: its title; a pause is a red note or a silence between chants in a set",
       "localizations" : {
         "es" : {
@@ -5051,7 +5084,7 @@
         }
       }
     },
-    "A reminder each day" : {
+    "A Reminder Each Day" : {
       "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
       "extractionState" : "manual",
       "localizations" : {
@@ -5484,7 +5517,7 @@
         }
       }
     },
-    "Add to Favourites" : {
+    "Add to Favorites" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -6903,7 +6936,7 @@
         }
       }
     },
-    "Begin on %@" : {
+    "Start on %@" : {
       "comment" : "Consecration feast chooser: the gold act naming the date Day 1 falls on, like Begin on October 19",
       "localizations" : {
         "es" : {
@@ -6947,7 +6980,7 @@
         }
       }
     },
-    "Begin today" : {
+    "Start today" : {
       "comment" : "Consecration feast chooser: the gold act when the chosen preparation's Day 1 is today",
       "localizations" : {
         "es" : {
@@ -6958,7 +6991,7 @@
         }
       }
     },
-    "Begin today at Day %lld" : {
+    "Start today at Day %lld" : {
       "comment" : "Consecration, Start at Any Day sheet: the gold act, beginning today on the chosen day of the 33",
       "localizations" : {
         "es" : {
@@ -7255,7 +7288,7 @@
         }
       }
     },
-    "By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honour her daily by meditating on her sorrows." : {
+    "By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honor her daily by meditating on her sorrows." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7434,12 +7467,12 @@
         }
       }
     },
-    "CONTINUE YOUR ROSARY" : {
+    "CONTINUE PRAYING" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CONTINÚA TU ROSARIO"
+            "value" : "CONTINÚA REZANDO"
           }
         }
       }
@@ -8591,12 +8624,12 @@
         }
       }
     },
-    "Continue your Rosary at the %@" : {
+    "Continue praying at the %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continúa tu Rosario en el %@"
+            "value" : "Continúa rezando en el %@"
           }
         }
       }
@@ -10249,7 +10282,7 @@
         }
       }
     },
-    "Every prayer aloud · pause anytime" : {
+    "Every prayer aloud · pause any time" : {
       "comment" : "The Audio Rosary's own page: the Audio row's value, a fact rather than a choice: every prayer is said aloud and can be paused",
       "localizations" : {
         "es" : {
@@ -10359,7 +10392,7 @@
         }
       }
     },
-    "Everything in the app that is not our own writing, and the people and places it comes from. Every painting is by a painter dead more than a hundred years, and every text is in the public domain or used under an open licence, but for one short quotation, credited below." : {
+    "Everything in the app that is not our own writing, and the people and places it comes from. Every painting is by a painter dead more than a hundred years, and every text is in the public domain or used under an open license, but for one short quotation, credited below." : {
       "comment" : "About, Sources & Credits: the line under the heading, or a section label",
       "localizations" : {
         "es" : {
@@ -10499,7 +10532,7 @@
         }
       }
     },
-    "Favourites" : {
+    "Favorites" : {
       "comment" : "Your Chants: name of the shelf of chants the reader has marked as favourites",
       "localizations" : {
         "es" : {
@@ -11137,13 +11170,13 @@
         }
       }
     },
-    "Fridays, and on Our Lady of Sorrows, September 15" : {
-      "comment" : "When the Seven Sorrows chaplet is prayed, under its title on the mysteries' page",
+    "Fridays and September 15" : {
+      "comment" : "When the Seven Sorrows chaplet is prayed, under its title on the mysteries' page: Fridays, and the feast of Our Lady of Sorrows, said short so it keeps to one line",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los viernes, y en la fiesta de Nuestra Señora de los Dolores, el 15 de septiembre"
+            "value" : "Los viernes y el 15 de septiembre"
           }
         }
       }
@@ -11197,13 +11230,13 @@
         }
       }
     },
-    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the audio and the counting, just above Pray." : {
+    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the voice and its speed, just above Pray." : {
       "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o el Rosario en audio, donde escuchas y rezas a la par. La siguiente página muestra cómo vas a rezar, el audio y el conteo, justo encima de Rezar."
+            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o el Rosario en audio, donde escuchas y rezas a la par. La siguiente página muestra cómo vas a rezar, la voz y su velocidad, justo encima de Rezar."
           }
         }
       }
@@ -11312,17 +11345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparando las oraciones…"
-          }
-        }
-      }
-    },
-    "Give feedback" : {
-      "comment" : "Prayer screen, More menu: row that opens the feedback form",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar comentarios"
           }
         }
       }
@@ -12138,7 +12160,7 @@
         }
       }
     },
-    "Hold any chant to add it to your favourites." : {
+    "Hold any chant to add it to your favorites." : {
       "comment" : "Your Chants: the one line an empty Favourites shelf says",
       "localizations" : {
         "es" : {
@@ -12340,7 +12362,18 @@
         }
       }
     },
-    "How to practise" : {
+    "How to practice" : {
+      "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo practicar"
+          }
+        }
+      }
+    },
+    "How to Practice" : {
       "comment" : "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)",
       "localizations" : {
         "es" : {
@@ -13030,7 +13063,7 @@
         }
       }
     },
-    "Kept as yours. Practise it here any time." : {
+    "Kept as yours. Practice it here any time." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -13208,7 +13241,7 @@
         }
       }
     },
-    "Licences" : {
+    "Licenses" : {
       "comment" : "About, Sources & Credits: the line under the heading, or a section label",
       "localizations" : {
         "es" : {
@@ -13923,12 +13956,12 @@
         }
       }
     },
-    "Loading..." : {
+    "Loading…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cargando..."
+            "value" : "Cargando…"
           }
         }
       }
@@ -15729,16 +15762,6 @@
         }
       }
     },
-    "No chant matches “%@”." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ningún canto coincide con “%@”."
-          }
-        }
-      }
-    },
     "No chants yet" : {
       "comment" : "Your Chants: under a set of the reader's that holds no chant",
       "localizations" : {
@@ -16098,16 +16121,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay nada oculto. La ✕ de una sección la pone aquí."
-          }
-        }
-      }
-    },
-    "Nothing matches “%@”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada coincide con “%@”"
           }
         }
       }
@@ -17214,17 +17227,6 @@
         }
       }
     },
-    "Our Lady of Mt. Carmel" : {
-      "comment" : "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuestra Señora del Carmen"
-          }
-        }
-      }
-    },
     "Our Lady of Sorrows" : {
       "comment" : "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on\nConsecration feast chooser: one short line saying what the feast of Our Lady remembers",
       "localizations" : {
@@ -18124,7 +18126,7 @@
         }
       }
     },
-    "Practise again" : {
+    "Practice again" : {
       "comment" : "Chant page, the Learn card's title once the chant is learned by heart\nChant practice, the path's act for a chant already learned by heart",
       "localizations" : {
         "es" : {
@@ -18712,17 +18714,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oración sobre las ofrendas"
-          }
-        }
-      }
-    },
-    "Prayer to Saint Michael" : {
-      "comment" : "Prayer screen: caption while the Prayer to Saint Michael is said after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración a san Miguel"
           }
         }
       }
@@ -19573,7 +19564,7 @@
         }
       }
     },
-    "Read the licence" : {
+    "Read the license" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19972,7 +19963,7 @@
         }
       }
     },
-    "Remove from Favourites" : {
+    "Remove from Favorites" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20393,16 +20384,6 @@
         }
       }
     },
-    "SEE ALL" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VER TODO"
-          }
-        }
-      }
-    },
     "SHARE" : {
       "comment" : "Capsule over a selected passage: small capitals, shares it",
       "localizations" : {
@@ -20518,7 +20499,7 @@
       }
     },
     "Saint Michael Prayer" : {
-      "comment" : "Settings, After the Rosary: name of a prayer said after the Rosary",
+      "comment" : "Prayer screen: caption while the Saint Michael Prayer is said after the Rosary\nSettings, After the Rosary: name of a prayer said after the Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21121,7 +21102,7 @@
         }
       }
     },
-    "See all: %@" : {
+    "View all: %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21176,17 +21157,6 @@
     },
     "Send Feedback" : {
       "comment" : "About: a row's name, a heading, or the line under it\nThe feedback sheet's title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar comentarios"
-          }
-        }
-      }
-    },
-    "Send feedback" : {
-      "comment" : "Help & Support: a question, or a button",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21893,6 +21863,17 @@
       }
     },
     "Sleep timer" : {
+      "comment" : "Sleep timer sheet: its title; the chant stops playing after a while\nThe reading's speed and sleep timer sheet: section heading over the timer choices",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporizador"
+          }
+        }
+      }
+    },
+    "Sleep Timer" : {
       "comment" : "Sleep timer sheet: its title; the chant stops playing after a while\nThe reading's speed and sleep timer sheet: section heading over the timer choices",
       "localizations" : {
         "es" : {
@@ -23393,6 +23374,17 @@
         }
       }
     },
+    "Text Options" : {
+      "comment" : "Hours of Prayer, text options sheet (the Aa button): title\nMeditation reader: VoiceOver name of the button that opens text size and reading options\nScriptural Rosary's prayer screen: VoiceOver name of the button that opens text size\nThe Mass's text options sheet (the Aa button): title\nThe Order of Mass page's text options sheet: title\nVoiceOver: the Mass's header button (Aa) that opens its text options",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de texto"
+          }
+        }
+      }
+    },
     "Text size" : {
       "comment" : "Reading options sheets: heading over the text size slider",
       "localizations" : {
@@ -24311,17 +24303,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El devocionario"
-          }
-        }
-      }
-    },
-    "The Prayer to Saint Michael after the Rosary." : {
-      "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La oración a san Miguel después del Rosario."
           }
         }
       }
@@ -26002,7 +25983,7 @@
         }
       }
     },
-    "The words" : {
+    "The Words" : {
       "comment" : "Words sheet: its title, under the chant's name; the chant's words line by line",
       "localizations" : {
         "es" : {
@@ -27545,8 +27526,8 @@
         }
       }
     },
-    "Voice & speed" : {
-      "comment" : "A Rosary's own page: name of the row that opens the narration voice and speed\nVoice & speed sheet from a Rosary's own page: its title",
+    "Voice & Speed" : {
+      "comment" : "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27556,8 +27537,8 @@
         }
       }
     },
-    "Voice and speed" : {
-      "comment" : "A meditation set's page, its settings card: the row opening the voice and its speed",
+    "Voice & speed" : {
+      "comment" : "A Rosary's own page: name of the row that opens the narration voice and speed\nA meditation set's page, its settings card: the row opening the voice and its speed",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27742,19 +27723,8 @@
         }
       }
     },
-    "What Brings You to the Rosary" : {
-      "comment" : "Settings, What Brings You to the Rosary sheet: its title\nSettings: a row's name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué te trae al Rosario"
-          }
-        }
-      }
-    },
     "What Brings You to the Rosary?" : {
-      "comment" : "Onboarding, second slide: its title, asking the reader's reasons for praying the Rosary",
+      "comment" : "Onboarding, second slide: its title, asking the reader's reasons for praying the Rosary\nSettings, What Brings You to the Rosary sheet: its title\nSettings: a row's name",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -29106,7 +29076,7 @@
         }
       }
     },
-    "Your favourite chants" : {
+    "Your favorite chants" : {
       "comment" : "VoiceOver: the Your favourites tile on the Chant page",
       "localizations" : {
         "es" : {
@@ -29117,7 +29087,7 @@
         }
       }
     },
-    "Your favourites" : {
+    "Your favorites" : {
       "comment" : "Chant page: tile that opens the reader's favourite chants",
       "localizations" : {
         "es" : {
@@ -30747,12 +30717,12 @@
         }
       }
     },
-    "– 1 THESSALONIANS 5:17-18" : {
+    "– 1 THESSALONIANS 5:17–18" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "– 1 TESALONICENSES 5:17-18"
+            "value" : "– 1 TESALONICENSES 5:17–18"
           }
         }
       }
@@ -31492,7 +31462,7 @@
         }
       }
     },
-    "Verbum Gloriae's Free Licence" : {
+    "Verbum Gloriae's Free License" : {
       "comment" : "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under",
       "localizations" : {
         "es" : {
@@ -31659,26 +31629,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En silencio"
-          }
-        }
-      }
-    },
-    "A Man's Voice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de hombre"
-          }
-        }
-      }
-    },
-    "A Woman's Voice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de mujer"
           }
         }
       }
@@ -32023,6 +31973,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "The Saint Michael Prayer after the Rosary." : {
+      "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La oración a san Miguel después del Rosario."
           }
         }
       }

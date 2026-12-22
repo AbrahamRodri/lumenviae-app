@@ -28,7 +28,7 @@ struct PrayerIntentionSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
                     kicker: String(localized: "Reminders", comment: "Settings, What Brings You to the Rosary sheet: the small label over its title"),
-                    title: String(localized: "What Brings You to the Rosary", comment: "Settings, What Brings You to the Rosary sheet: its title"),
+                    title: String(localized: "What Brings You to the Rosary?", comment: "Settings, What Brings You to the Rosary sheet: its title"),
                     lead: String(localized: "Choose any that fit. We'll word your reminders to match.", comment: "Settings, What Brings You to the Rosary sheet: the line under its title")
                 )
 

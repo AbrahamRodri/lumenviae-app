@@ -42,6 +42,10 @@ struct HeaderView: View {
                     .tracking(2)
                     .foregroundColor(AppColors.textSecondary)
             }
+            // The name is the app's mark, not words to read: it holds its
+            // size. One step larger on a narrow phone and its L stood
+            // against the About glyph.
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .frame(maxWidth: .infinity)
 
             // Settings and About keep the left, together, as the two

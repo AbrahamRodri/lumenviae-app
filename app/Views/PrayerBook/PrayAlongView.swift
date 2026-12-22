@@ -60,6 +60,29 @@ struct PrayAlongView: View {
 
     /// Each prayer's stanzas measured once, for following the voice
     @State private var measures = StanzaMeasures()
+
+    /// Moves the page with the voice and gives way to a finger
+    @State private var driver = ScrollDriver()
+    /// The voice's time between its reports, read by the driver on every
+    /// frame; kept out of state that redraws
+    @State private var followClock = FollowClock()
+
+    private final class FollowClock {
+        var clock = PlaybackClock()
+    }
+
+    /// What the page follows: this prayer in the voice, or nil when the
+    /// page is left alone
+    private struct Followed: Equatable {
+        let prayer: String
+        let language: PrayerLanguage
+        /// An Advent prayer opened at today's part: the stanza the voice
+        /// must reach before the page goes with it
+        let heldUntil: Int?
+    }
+
+    /// VoiceOver moves the page itself, to what it reads
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     /// Whether the page has made its first sound, the Angelus's bell
     /// with it; a later Audio only takes the voice up again
     @State private var hasSounded = false
@@ -266,6 +289,10 @@ struct PrayAlongView: View {
         .onDisappear(perform: end)
         .onChange(of: voice.progress) { _, progress in
             follow(progress)
+            followClock.clock.observe(voice.elapsed, playing: voice.isPlaying, at: Date())
+        }
+        .onChange(of: voice.isPlaying) { _, playing in
+            followClock.clock.observe(voice.elapsed, playing: playing, at: Date())
         }
         .onChange(of: scenePhase) { _, phase in
             keepAwake(phase == .active && isShowing && !finished)
@@ -753,7 +780,9 @@ struct PrayAlongView: View {
                     Color.clear.frame(height: aloud ? 280 : 220)
                 }
                 .opacity(pageOpacity)
+                .scrollDrivenContent()
             }
+            .scrollDriven(by: driver)
             .scrollBounceBehavior(.basedOnSize)
             // The words dissolve as they pass under the head and the
             // beads rather than being cut through mid-line at the scroll's
@@ -776,19 +805,39 @@ struct PrayAlongView: View {
                         }
                     }
             )
-            .onChange(of: litStanza) { _, lit in
-                guard let lit, aloud else { return }
-                // An Advent prayer opened at today's part stays there while
-                // the voice reads the days before it, and follows it from
-                // today's heading on
-                if twin == nil, let today = adventToday, lit < today { return }
-                withAnimation(reduceMotion ? nil : Motion.travel(0.7)) {
-                    proxy.scrollTo(lit, anchor: UnitPoint(x: 0.5, y: 0.3))
+            // The page goes with the voice on the shared driver: one
+            // steady motion from stanza to stanza, a finger takes it at
+            // once and the voice has it back after the preset's wait. It
+            // was sent to each stanza as it lit, on a travel of its own,
+            // so the next stanza pulled a page the reader was holding.
+            // An Advent prayer opened at today's part stays there while
+            // the voice reads the days before it, and follows it from
+            // today's heading on.
+            .onChange(
+                of: followed(prayer, heldUntil: twin == nil ? adventToday : nil), initial: true
+            ) { _, followed in
+                guard let followed else {
+                    driver.stopFollowing()
+                    return
                 }
+                let measure = measures.of(prayer, in: displayLanguage)
+                followClock.clock.reset()
+                followClock.clock.observe(voice.elapsed, playing: voice.isPlaying, at: Date())
+                driver.follow(
+                    .reading,
+                    clock: { [voice, followClock] in
+                        voice.length > 0 ? followClock.clock.time(at: Date(), rate: 1) : nil
+                    },
+                    place: { [voice] time in
+                        guard voice.length > 0, let place = measure.place(at: time / voice.length) else { return nil }
+                        if let today = followed.heldUntil, place.stanza < today { return nil }
+                        return .unit(AnyHashable(place.stanza), progress: place.progress)
+                    })
             }
             .onChange(of: index) { _, _ in
                 twinPage = nil
                 proxy.scrollTo("top", anchor: .top)
+                driver.jump(to: .top)
             }
             // In Advent, the O Antiphons open at today's antiphon and the
             // wreath's collects at this week's Sunday, not at the top
@@ -799,6 +848,7 @@ struct PrayAlongView: View {
             }
             .onChange(of: twinPage) { _, _ in
                 proxy.scrollTo("top", anchor: .top)
+                driver.jump(to: .top)
             }
         }
     }
@@ -1337,17 +1387,14 @@ struct PrayAlongView: View {
     /// the book readers' is
     private func follow(_ progress: Double) {
         guard aloud, let prayer, voice.currentPrayerID == prayer.id else { return }
-        let measure = measures.of(prayer, in: displayLanguage)
-        guard measure.total > 0 else { return }
-        var running = 0
-        let reached = progress * Double(measure.total)
-        var lit = measure.weights.count - 1
-        for (i, weight) in measure.weights.enumerated() {
-            running += weight
-            if Double(running) > reached { lit = i; break }
-        }
-        lit = min(lit, max(measure.displayed - 1, 0))
+        guard let lit = measures.of(prayer, in: displayLanguage).place(at: progress)?.stanza else { return }
         if lit != litStanza { litStanza = lit }
+    }
+
+    /// What the page's scroll follows now, or nil when it is left alone
+    private func followed(_ prayer: BookPrayer, heldUntil: Int?) -> Followed? {
+        guard aloud, !voiceOver, voice.currentPrayerID == prayer.id else { return nil }
+        return Followed(prayer: prayer.id, language: displayLanguage, heldUntil: heldUntil)
     }
 
     // MARK: - Reading the text
@@ -1404,6 +1451,28 @@ final class StanzaMeasures {
         let weights: [Int]
         let total: Int
         let displayed: Int
+
+        /// The stanza the voice has reached `progress` (0 to 1) of the way
+        /// through the recording, and how far through that stanza it is,
+        /// by how much each stanza has to say. Nil for a prayer with
+        /// nothing spoken. A stanza past the last one shown is the last.
+        func place(at progress: Double) -> (stanza: Int, progress: Double)? {
+            guard total > 0, !weights.isEmpty else { return nil }
+            let reached = min(max(progress, 0), 1) * Double(total)
+            var running = 0
+            var lit = weights.count - 1
+            var within = 1.0
+            for (i, weight) in weights.enumerated() {
+                if Double(running + weight) > reached {
+                    lit = i
+                    within = weight > 0 ? (reached - Double(running)) / Double(weight) : 0
+                    break
+                }
+                running += weight
+            }
+            let last = max(displayed - 1, 0)
+            return lit > last ? (last, 1) : (lit, within)
+        }
     }
 
     private var kept: [String: Measure] = [:]

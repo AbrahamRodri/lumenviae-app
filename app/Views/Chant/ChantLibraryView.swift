@@ -221,9 +221,9 @@ struct ChantLibraryView: View {
             }
 
             tile(
-                String(localized: "Your favourites", comment: "Chant page: tile that opens the reader's favourite chants"),
+                String(localized: "Your favorites", comment: "Chant page: tile that opens the reader's favourite chants"),
                 painting: favouritesPainting,
-                spoken: String(localized: "Your favourite chants", comment: "VoiceOver: the Your favourites tile on the Chant page")
+                spoken: String(localized: "Your favorite chants", comment: "VoiceOver: the Your favourites tile on the Chant page")
             ) {
                 router.push(.chantSaved(.favorites))
             }
@@ -453,7 +453,7 @@ struct ChantLibraryView: View {
 
             Link(destination: ChantCatalog.licenceURL) {
                 (Text(String(
-                    localized: "Shared under their free licence",
+                    localized: "Shared under their free license",
                     comment: "Chant page's foot: link to the copyleft licence the chant recordings and scores are shared under"
                 )).underline(color: AppColors.gold.opacity(0.5))
                     + Text(" ↗").foregroundColor(AppColors.gold))
@@ -462,7 +462,7 @@ struct ChantLibraryView: View {
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 44)
             }
-            .accessibilityHint("Opens Verbum Gloriae's licence")
+            .accessibilityHint("Opens Verbum Gloriae's license")
         }
         .frame(maxWidth: .infinity)
     }
@@ -575,9 +575,9 @@ struct ChantSongRow: View {
                     shelf.toggleFavorite(chant.id)
                 } label: {
                     if shelf.isFavorite(chant.id) {
-                        Label("Remove from Favourites", systemImage: "heart.slash")
+                        Label("Remove from Favorites", systemImage: "heart.slash")
                     } else {
-                        Label("Add to Favourites", systemImage: "heart")
+                        Label("Add to Favorites", systemImage: "heart")
                     }
                 }
                 if !shelf.sets.isEmpty {

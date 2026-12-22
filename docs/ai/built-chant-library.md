@@ -74,7 +74,7 @@
   name, on the seven O days the chant's own `detail` (the feast's name
   only says the Latin title again); on any other day the first chant of
   the weekday's devotion (`ChantWeekday`, by the prayer day, which turns
-  at four) and its headline ("Wednesdays honour St Joseph"). The month
+  at four) and its headline ("Wednesdays honor St Joseph"). The month
   dedications are not drawn. Then six tiles, two by three — the chant
   sounding or sung last (never today's chant unless it is sounding, so
   the first screen names no chant twice; until anything has been,
@@ -96,10 +96,10 @@
   so the page reads as a library of songs rather than of prayers. The
   page was asked for when the six sections left a reader not knowing what to
   do. The page has no filled gold act; its plays are the dark discs.
-  Nothing on it stands behind SEE ALL (the "Chant shelves and prayer
+  Nothing on it stands behind VIEW ALL (the "Chant shelves and prayer
   cards" pick, Oct 2026): the sections close the page as All Topics close
   the Prayers page, where they once waited behind BROWSE ALL 104 CHANTS,
-  and Songs to Mary and Sung sets had SEE ALL doors.
+  and Songs to Mary and Sung sets had VIEW ALL doors.
 
   **All Chants is read by what is being prayed** (Dec 2026; Abraham: "a
   lot of the chants seem to be more for the mass"). The server's
@@ -135,7 +135,8 @@
   opens on, an occasion or the reader's own, from the tiles, the Sets of
   Chants cards, the index and Your Chants; the index of the sung sets
   (`.chantSets`, `ChantSetsPage`); every chant under its topic, a topic,
-  the Mass of the Angels or Songs to Mary (`.chantBrowse(ChantBrowseScope)`,
+  the Mass of the Angels, Songs to Mary or one day's sung Mass, from the
+  Missal's list of parts (`ChantDoors`) (`.chantBrowse(ChantBrowseScope)`,
   `ChantBrowsePage`), which is how every chant stays reachable without a
   search; and the reader's own chants, Your Chants
   (`.chantSaved(ChantSavedShelf)`, `ChantSavedPage`, below).
@@ -459,7 +460,11 @@
   between two silences without re-encoding it and writes the cut chant's
   line file; `chants.json`'s `plain` says where, `Tools/Chants/full.json`
   and `Tools/ChantLines/full/` keep what the full recordings were. The
-  Magnificat is the plain one sung inside "O Sapientia". Stabat Mater,
+  Magnificat is the plain one sung inside "O Sapientia"; its source writes
+  out two verses only, so its score, all twelve verses running on,
+  is our own (`Tools/Chants/engrave.py`, `Tools/Chants/engraved/`; Abraham,
+  21 Dec 2026: "the magnificat score should just be the prayer like the
+  chant"). Stabat Mater,
   Veni Sancte Spiritus, Flos Carmeli and Lauda Sion keep their "Amen.
   Alleluia.", sung in one breath with nowhere to cut.
   A row of a shelf, of the library page and of the Add a chant sheet

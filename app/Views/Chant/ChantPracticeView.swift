@@ -374,7 +374,7 @@ struct ChantPracticeView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(QuietGlyphButtonStyle())
-            .accessibilityLabel("How to practise")
+            .accessibilityLabel("How to practice")
             .accessibilityHint("Repeat, speed and hiding the words")
         }
         .padding(.horizontal, 8)
@@ -808,7 +808,7 @@ struct ChantPracticeView: View {
     /// PRACTISE AGAIN for a chant already learned — the chant page's words
     static func pathAction(begun: Bool, learned: Bool) -> String {
         if learned {
-            return String(localized: "Practise again", comment: "Chant practice, the path's act for a chant already learned by heart")
+            return String(localized: "Practice again", comment: "Chant practice, the path's act for a chant already learned by heart")
         }
         return begun
             ? String(localized: "Continue", comment: "Chant practice, the path's act once a practice is under way: back to where the learner stopped")
@@ -1193,7 +1193,7 @@ private struct PracticeOptionsSheet: View {
             VStack(spacing: 0) {
                 SheetHeader(
                     kicker: step.title,
-                    title: String(localized: "How to practise", comment: "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)")
+                    title: String(localized: "How to Practice", comment: "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)")
                 ) {
                     SheetHeaderAction(title: String(localized: "Done", comment: "Chant practice settings: closes the sheet")) { dismiss() }
                 }

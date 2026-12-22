@@ -389,7 +389,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
 /// A meditation set's settings before it is prayed, as one card of rows
 /// (Abraham's pick, design's set page B: "the main part of this page is
-/// ... to choose the settings before you pray"): Voice and speed, Show
+/// ... to choose the settings before you pray"): Voice & speed, Show
 /// words and beads (the player's own setting), and Save for offline, a
 /// switch that shows how far a save has come and offers Try again when
 /// some of it did not come down. Switch rows carry no icon.
@@ -411,7 +411,7 @@ struct SetSettingsCard: View {
             Button {
                 showsVoice = true
             } label: {
-                row(String(localized: "Voice and speed", comment: "A meditation set's page, its settings card: the row opening the voice and its speed")) {
+                row(String(localized: "Voice & speed", comment: "A meditation set's page, its settings card: the row opening the voice and its speed")) {
                     Text(RosaryInfoRow.voiceValue(
                         voice: NarrationVoiceCatalog.shared.chosenVoice.displayName,
                         rate: PlaybackSpeedChoice.rateLabel(AudioService.shared.appRate)))
@@ -966,8 +966,8 @@ private struct VoiceAndSpeedSheet: View {
                     localized: "Your Rosary today",
                     comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"
                 ), title: String(
-                    localized: "Voice & speed",
-                    comment: "Voice & speed sheet from a Rosary's own page: its title"
+                    localized: "Voice & Speed",
+                    comment: "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word"
                 )) {
                     SheetHeaderAction(title: String(
                         localized: "Done",
