@@ -23,6 +23,9 @@ struct DailyMissalView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(UserSettings.self) private var settings
+
+    /// Optional, for the page drawn alone in a preview or a test
+    @Environment(AppRouter.self) private var router: AppRouter?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: - State
@@ -74,6 +77,12 @@ struct DailyMissalView: View {
 
     /// The day's Mass as the reader shows it — see `rebuildSections()`
     @State private var readerSections: [MissalReaderSection] = []
+
+    /// What `readerSections` was last built from
+    @State private var builtKey: String?
+
+    /// The day's Mass in the Chant Library, on a day it has one for
+    @State private var sungMass: ChantBrowseScope?
 
     /// Where the header's inset area begins, in global points — the
     /// datum the scroll markers are read against, so the offset math
@@ -138,11 +147,19 @@ struct DailyMissalView: View {
     }
 
     private func rebuildSections() {
+        // Back from a page pushed over this one runs the page's task again.
+        // The same Mass keeps its measured tops: nothing would report them
+        // a second time, and the rail would stay on the first part.
+        guard builtKey != sectionsKey else { return }
+        builtKey = sectionsKey
         guard let proper = viewModel.selectedProper else {
             readerSections = []
+            sungMass = nil
             resetSectionTracking()
             return
         }
+        let setting = MassSetting.of(proper.info, date: viewModel.date)
+        sungMass = ChantDoors.sungMass(of: proper, date: viewModel.date)
         readerSections = MissalOrderData.readerSections(
             propers: proper.sections,
             ordo: viewModel.ordo,
@@ -150,7 +167,11 @@ struct DailyMissalView: View {
             info: proper.info,
             date: viewModel.date,
             highMass: settings.missalHighMass
-        )
+        ).map { section in
+            var section = section
+            section.chantID = ChantDoors.chant(for: section, setting: setting, date: viewModel.date)
+            return section
+        }
         resetSectionTracking()
     }
 
@@ -179,12 +200,6 @@ struct DailyMissalView: View {
     /// stills under Reduce Motion.
     private func anim(_ duration: Double) -> Animation? {
         reduceMotion ? nil : Motion.ease(duration)
-    }
-
-    /// Ease-in-out for travel — the jump to a section leaves as gently
-    /// as it arrives.
-    private func travelAnim(_ duration: Double) -> Animation? {
-        reduceMotion ? nil : Motion.travel(duration)
     }
 
     // MARK: - Body
@@ -217,14 +232,17 @@ struct DailyMissalView: View {
                             latin: section.indexLatin,
                             spokenDetail: section.isProper
                                 ? String(localized: "today's own", comment: "The Mass's list of parts, VoiceOver: said after a part that belongs to this day alone, not to every Mass")
-                                : nil
+                                : nil,
+                            chantID: section.chantID
                         )
                     },
-                    activeID: readerSections.indices.contains(scroll.activeIndex) ? readerSections[scroll.activeIndex].id : nil
+                    activeID: readerSections.indices.contains(scroll.activeIndex) ? readerSections[scroll.activeIndex].id : nil,
+                    onSingMass: sungMass.map { mass in { router?.push(.chantBrowse(mass)) } },
+                    onChant: { router?.push(.chant(id: $0)) }
                 ) { target in
                     pendingJump = target
                 }
-                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count))])
+                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count + (sungMass == nil ? 0 : 1)))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -297,9 +315,7 @@ struct DailyMissalView: View {
                 let index = readerSections.firstIndex { $0.id == target } ?? 0
                 jumpHold = index
                 scroll.activeIndex = index
-                withAnimation(travelAnim(0.5)) {
-                    proxy.scrollTo(target, anchor: .top)
-                } completion: {
+                proxy.go(to: target) {
                     jumpHold = nil
                     refreshActiveSection()
                 }

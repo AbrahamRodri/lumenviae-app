@@ -621,7 +621,7 @@ struct ContentView: View {
             if let launch = router.pendingPrayer {
                 MysteryPrayerView(launch: launch)
             } else {
-                ProgressView("Loading...")
+                ProgressView("Loading…")
                     .tint(AppColors.gold)
             }
 
@@ -631,7 +631,7 @@ struct ContentView: View {
             } else if let completed = router.completedPrayer {
                 PrayerCompletionView(completed: completed)
             } else {
-                ProgressView("Loading...")
+                ProgressView("Loading…")
                     .tint(AppColors.gold)
             }
 
@@ -664,6 +664,9 @@ struct ContentView: View {
 
         case .office:
             DivineOfficeView()
+
+        case .officeHour(let door):
+            OfficeHourView(viewModel: door.viewModel, hour: door.hour)
 
         case .trueDevotion:
             TrueDevotionView()

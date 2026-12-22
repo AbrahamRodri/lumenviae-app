@@ -69,7 +69,14 @@
     once served); a recording with no lines is never lit, since its pace
     is never guessed. A lit line is kept near the top of the column
     (`litLineAnchor`). A timed line can run 39 seconds and several lines
-    of text: it wraps and scrolls with the column, and is lit whole.
+    of text: it wraps and scrolls with the column, and is lit whole. One
+    taller than the words is read down as it is said, from where it lit
+    (its first words clear of the top fade) to its foot above the lower
+    fade (`tallLineTop`, scrolled on the whole column through
+    `readDownAnchor`), in one unbroken movement: each tick of the
+    voice's clock starts a move three ticks long, and the overlapping
+    moves add up to one pace (`readDownDuration`); with Reduce Motion they are set down in small
+    steps.
   - **The rail** (`OneRosaryRailView`, built from `OneRosaryRail`) is the
     whole Rosary as one string at the right edge: the cross at its foot,
     the pendant, the medal, the decades, the medal again. Prayed beads run
@@ -95,9 +102,15 @@
   - **On a mystery's Our Father**, READ THE MEDITATION (`OneRosaryReadLink`,
     with the meditation's title) opens it as text in `MeditationReaderView`
     over the player, the voice going on beneath. The reader follows the
-    voice by its real timed lines alone, the paragraph holding the line
-    being said kept in view (`SimpleRosary.paragraph(of:in:)`, matching its
-    first words); untimed, it stays where the reader leaves it. A set read
+    voice by its real timed lines alone: the paragraph being read
+    (`NarrationPath`, built from `SimpleRosary.paragraphs(ofLinesOf:in:)`,
+    which finds each line by its first words) rests about a third of the
+    way down, and the page goes with it on the shared `ScrollDriver`
+    (`ScrollFollow.reading`), keeping its speed from one paragraph to the
+    next. A touch takes the page at once, and the voice has it back 4
+    seconds after the page comes to rest. With Reduce Motion the page is
+    set, not glided; with VoiceOver on it is not followed at all;
+    untimed, it stays where the reader leaves it. A set read
     as text opens on that same reader as the Rosary itself.
   - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×
     (`PlaybackSpeedChoice`, "Prayer Speed", in the playback sheet and the
@@ -156,7 +169,7 @@
   enough to stand there (`MeditationSetDetailViewModel.subtitle(from:)` —
   its own splitter, since the system's sentence tokenizer ends sentences
   at "St." and "Fulton J."). Then one card of settings
-  (`SetSettingsCard`): Voice and speed, Show words and beads (the
+  (`SetSettingsCard`): Voice & speed, Show words and beads (the
   player's switch), and Save for offline as a switch ("Saving, 40
   percent" while it saves, the "Some of it didn't download" line and Try
   again under it on a failure; off removes the copy). The list of the
@@ -332,7 +345,13 @@
   out, holds what the flow would have done next: the Rosary's next
   mystery coming on by itself, the pray-along's next prayer after its
   breath (play then goes on to it), a set of chants' silence, the
-  shelf's place written. The arrows stand where a flow steps tracks and
+  shelf's place written. The Rosary said aloud answers from PRAY, not
+  from its first recording: a pause, or headphones pulled out, in the
+  stillness or while its recordings are fetched holds the first word,
+  and play lets it begin (a Rosary begun paused takes nothing until
+  play, so what held the Lock Screen's entry keeps it). Its player is
+  walked by `appTests/SpokenRosaryPlayerTests.swift`, on recordings
+  kept on disk and a service that keeps off the system. The arrows stand where a flow steps tracks and
   the ten-second skips where it has nowhere to step (a prayer opened
   alone), and a set's silence cannot be scrubbed. A flow that names no painting,
   or one the catalog lacks, gets `AudioService.fallbackArtworkAsset`;

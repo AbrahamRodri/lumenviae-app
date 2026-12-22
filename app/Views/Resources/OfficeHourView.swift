@@ -35,6 +35,9 @@ struct OfficeHourView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(UserSettings.self) private var settings
+
+    /// Optional, for the page drawn alone in a preview or a test
+    @Environment(AppRouter.self) private var router: AppRouter?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let viewModel: OfficeViewModel
@@ -56,6 +59,9 @@ struct OfficeHourView: View {
 
     /// The hours opened on this visit, each counted once
     @State private var opened = CountedOnce<String>()
+
+    /// The day and hour on the page, once read
+    @State private var shownKey: String?
     @State private var isLoading = false
     @State private var loadFailed = false
 
@@ -83,6 +89,12 @@ struct OfficeHourView: View {
     /// The section a jump is travelling to. While it is set the rail
     /// stays on it, rather than lighting every section the page passes.
     @State private var jumpHold: Int?
+
+    /// The section the last jump landed on and where the page stood then.
+    /// The rail keeps that name until the reader moves the page: a short
+    /// last section ("Conclusion") never reaches the line under the
+    /// header, and the rail used to fall back to the one before it.
+    @State private var landing: ReaderLanding?
 
     /// Where the header's inset area begins, in global points
     @State private var headerGlobalTop: CGFloat = 0
@@ -147,12 +159,6 @@ struct OfficeHourView: View {
         reduceMotion ? nil : Motion.ease(duration)
     }
 
-    /// Ease-in-out for travel — the jump to a section leaves as gently
-    /// as it arrives.
-    private func travelAnim(_ duration: Double) -> Animation? {
-        reduceMotion ? nil : Motion.travel(duration)
-    }
-
     // MARK: - Body
 
     var body: some View {
@@ -177,9 +183,10 @@ struct OfficeHourView: View {
                 ReaderIndexSheet(
                     title: hour.plainName,
                     items: readerSections.named.map {
-                        ReaderIndexItem(id: $0.id, name: $0.railName, latin: $0.secondaryLatin)
+                        ReaderIndexItem(id: $0.id, name: $0.railName, latin: $0.secondaryLatin, chantID: $0.chantID)
                     },
-                    activeID: readerSections.namedSection(containing: scroll.activeIndex)?.id
+                    activeID: readerSections.namedSection(containing: scroll.activeIndex)?.id,
+                    onChant: { router?.push(.chant(id: $0)) }
                 ) { target in
                     pendingJump = target
                 }
@@ -228,11 +235,11 @@ struct OfficeHourView: View {
                 let anchor: UnitPoint = target == readerSections.last?.id ? .bottom : .top
                 let index = readerSections.first { $0.id == target }?.index ?? 0
                 jumpHold = index
+                landing = nil
                 scroll.activeIndex = index
-                withAnimation(travelAnim(0.5)) {
-                    proxy.scrollTo(target, anchor: anchor)
-                } completion: {
+                proxy.go(to: target, anchor: anchor) {
                     jumpHold = nil
+                    landing = ReaderLanding(index: index, pastTop: scroll.pastTop)
                     refreshActiveSection()
                 }
                 pendingJump = nil
@@ -266,6 +273,14 @@ struct OfficeHourView: View {
             if jumpHold != scroll.activeIndex { scroll.activeIndex = jumpHold }
             return
         }
+        if var landed = landing {
+            if landed.holds(pastTop: scroll.pastTop) {
+                if landed != landing { landing = landed }
+                if landed.index != scroll.activeIndex { scroll.activeIndex = landed.index }
+                return
+            }
+            landing = nil
+        }
         let active = ReaderSectionSpy.active(
             tops: sectionTops,
             line: scroll.pastTop + 33,
@@ -281,6 +296,7 @@ struct OfficeHourView: View {
     private func resetSectionTracking() {
         sectionTops = [:]
         jumpHold = nil
+        landing = nil
         scroll.activeIndex = 0
         scroll.pastTop = 0
     }
@@ -565,6 +581,10 @@ struct OfficeHourView: View {
     // MARK: - Loading
 
     private func load() async {
+        // Back from a chant's page runs the task again: the hour is on the
+        // page as it was left, and keeps its place and its measured tops
+        guard shownKey != reloadKey else { return }
+        shownKey = nil
         office = nil
         readerSections = []
         resetSectionTracking()
@@ -576,6 +596,7 @@ struct OfficeHourView: View {
         do {
             let fetched = try await viewModel.loadHour(hour)
             office = fetched
+            shownKey = asked
             if asked == reloadKey, opened.isFirst(asked) { PrayerReporter.shared.count(.officeHourOpened) }
             readerSections = OfficeReaderSection.build(from: fetched.sections, language: fetched.language)
         } catch {

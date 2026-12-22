@@ -804,8 +804,8 @@ def main():
         print(f"{entry['id']:24} {duration:6.1f}s  {len(parts)} score part(s)")
 
     # A chant kept plain (plain.py) keeps only the score parts its entry
-    # names, which may be another chant's: the Magnificat's is the part
-    # the "O" antiphons' pages carry
+    # names, which may be another chant's, or one engraved here
+    # (engrave.py), as the Magnificat's is
     every_part = {p["file"]: p for b in built for p in b["parts"]}
     for b in built:
         plain = b["entry"].get("plain")

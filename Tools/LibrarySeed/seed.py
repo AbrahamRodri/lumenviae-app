@@ -47,7 +47,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SEED = ROOT / "app" / "Resources" / "Library"
 NAMES = {"prayer_book": ("prayer-book", "version,updated_at,prayers,chapters,novenas"),
-         "chant_library": ("chant-library", "version,updated_at,groups,chants")}
+         "chant_library": ("chant-library", "version,updated_at,groups,chants,feasts,months,occasions")}
 SECTIONS = {"prayer_book": ["prayers", "chapters"], "chant_library": ["groups", "chants"]}
 
 

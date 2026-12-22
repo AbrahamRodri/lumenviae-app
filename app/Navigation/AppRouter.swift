@@ -58,6 +58,8 @@ enum AppRoute: Hashable {
     // Back pill and pops via `dismiss`.
     case missal
     case office
+    /// One hour of the Office, on the day its landing has open
+    case officeHour(OfficeHourDoor)
     /// Montfort's devotion in summary — what it is, its marks, the false
     /// devotions, the ejaculatory prayers. A topic page, not the book.
     case trueDevotion

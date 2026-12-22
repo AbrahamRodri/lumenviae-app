@@ -41,6 +41,9 @@ struct OfficeReaderSection: Identifiable {
     let nocturn: String?
     let latinNocturn: String?
 
+    /// The chant of the library that sings it (`ChantDoors`)
+    var chantID: String?
+
     /// Only a named section stands in the rail and the index
     var hasName: Bool { !latinName.isEmpty || !englishName.isEmpty }
 
@@ -112,7 +115,7 @@ struct OfficeReaderSection: Identifiable {
             }
 
             let verses = OfficeText.takeVerses(&latin, &vernacular)
-            return OfficeReaderSection(
+            var part = OfficeReaderSection(
                 id: "office-\(index)-\(slug(latinName.isEmpty ? name : latinName))",
                 index: index,
                 latinName: OfficeText.latinName(latinName),
@@ -123,6 +126,8 @@ struct OfficeReaderSection: Identifiable {
                 nocturn: nocturn,
                 latinNocturn: latinNocturn
             )
+            part.chantID = ChantDoors.chant(for: part)
+            return part
         }
     }
 

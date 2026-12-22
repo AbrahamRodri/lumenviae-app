@@ -181,7 +181,7 @@ enum ChantLibraryData {
     ]
 
     static let seasonNotes: [ChantSeason: String] = [
-        .advent: "Four weeks of waiting for Christmas. The chants ask heaven to send the Saviour, and each day ends with “Loving Mother of the Redeemer” (Alma Redemptoris Mater).",
+        .advent: "Four weeks of waiting for Christmas. The chants ask heaven to send the Savior, and each day ends with “Loving Mother of the Redeemer” (Alma Redemptoris Mater).",
         .christmas: "From Christmas, through the Epiphany on January 6, to Pre-Lent: the carols and hymns of the Christ Child.",
         .lent: "From Pre-Lent, the three Sundays before Lent, when the Church stops singing Alleluia, through Lent to Easter.",
         .easter: "The fifty days from Easter to Pentecost. “Queen of Heaven” (Regina Cæli) is sung in place of the Angelus, and at the close of each day.",
@@ -251,7 +251,7 @@ enum ChantLibraryData {
     /// Sunday first, as `Calendar` counts
     static let weekdays: [ChantWeekday] = [
         ChantWeekday(weekday: 1, devotion: "the Holy Trinity",
-                     headline: "Sundays honour the Holy Trinity",
+                     headline: "Sundays honor the Holy Trinity",
                      collective: "chants to the Trinity",
                      chantIDs: ["te_deum_simple", "gloria_patri", "in_nomine_patris"],
                      painting: "devotion_holy_trinity"),
@@ -261,17 +261,17 @@ enum ChantLibraryData {
                      chantIDs: ["dies_irae", "miserere"],
                      painting: "devotion_holy_souls"),
         ChantWeekday(weekday: 3, devotion: "the Holy Angels",
-                     headline: "Tuesdays honour the Holy Angels",
+                     headline: "Tuesdays honor the Holy Angels",
                      collective: "chants of the angels",
                      chantIDs: ["sancte_michael", "litany_saints"],
                      painting: "devotion_guardian_angels"),
         ChantWeekday(weekday: 4, devotion: "St Joseph",
-                     headline: "Wednesdays honour St Joseph",
+                     headline: "Wednesdays honor St Joseph",
                      collective: "chants of St Joseph",
                      chantIDs: ["te_joseph", "litany_st_joseph"],
                      painting: "devotion_st_joseph"),
         ChantWeekday(weekday: 5, devotion: "Jesus present in the Host",
-                     headline: "Thursdays honour Jesus, present in the Host",
+                     headline: "Thursdays honor Jesus, present in the Host",
                      collective: "chants to Jesus in the Host",
                      // The whole Pange Lingua, whose last two verses are
                      // the Tantum Ergo
@@ -283,7 +283,7 @@ enum ChantLibraryData {
                      chantIDs: ["vexilla_regis", "stabat_mater", "anima_christi"],
                      painting: "sorrowful_crucifixion"),
         ChantWeekday(weekday: 7, devotion: "Mary",
-                     headline: "Saturdays honour Mary",
+                     headline: "Saturdays honor Mary",
                      collective: "chants of Mary",
                      chantIDs: ["ave_maris_stella", "sub_tuum", "salve_mater"],
                      painting: "mary_sistine_madonna")
