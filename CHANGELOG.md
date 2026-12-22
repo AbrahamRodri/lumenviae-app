@@ -37,10 +37,6 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Show the day's painting in the daily reminder, with Pray Now and Remind
   Me in an Hour
 
-### Removed
-
-- Take out Fulton J. Sheen's daily quote, for want of permission (#300)
-
 ### Fixed
 
 - Open from the Angelus bell or a novena's reminder without closing the app
