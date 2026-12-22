@@ -419,7 +419,10 @@ none. Once a frame the driver steps a spring that never bounces
 (`ScrollChase`, pure and unit tested) and sets the page there, so the
 page keeps its speed when the target changes (the next line lighting, a
 long paragraph being read down), stops with the voice, never leaves the
-page, and reaches a far place at once. The voice's time comes from
+page, and reaches a far place (more than the rule's `snapBeyond`
+windows away, three for reading) by fading out, being set there unseen
+and fading in (`isFading`, drawn by `scrollDrivenContent()` with
+`Motion.pageFadeOut` and `pageFadeIn`), never by a jump in plain sight. The voice's time comes from
 `PlaybackClock` (the chant's clock, shared): the player reports twice a
 second and the clock carries the time between reports, so the target
 moves every frame. The page is set whenever it is a tenth of a point
