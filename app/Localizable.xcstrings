@@ -27550,8 +27550,8 @@
         }
       }
     },
-    "Voice & speed" : {
-      "comment" : "A Rosary's own page: name of the row that opens the narration voice and speed\nVoice & speed sheet from a Rosary's own page: its title",
+    "Voice & Speed" : {
+      "comment" : "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27561,8 +27561,8 @@
         }
       }
     },
-    "Voice and speed" : {
-      "comment" : "A meditation set's page, its settings card: the row opening the voice and its speed",
+    "Voice & speed" : {
+      "comment" : "A Rosary's own page: name of the row that opens the narration voice and speed\nA meditation set's page, its settings card: the row opening the voice and its speed",
       "localizations" : {
         "es" : {
           "stringUnit" : {

@@ -164,7 +164,7 @@
   enough to stand there (`MeditationSetDetailViewModel.subtitle(from:)` —
   its own splitter, since the system's sentence tokenizer ends sentences
   at "St." and "Fulton J."). Then one card of settings
-  (`SetSettingsCard`): Voice and speed, Show words and beads (the
+  (`SetSettingsCard`): Voice & speed, Show words and beads (the
   player's switch), and Save for offline as a switch ("Saving, 40
   percent" while it saves, the "Some of it didn't download" line and Try
   again under it on a failure; off removes the copy). The list of the
