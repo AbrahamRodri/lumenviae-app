@@ -153,7 +153,7 @@ struct MysteriesInScriptureView: View {
 
                         Button {
                             choose(candidate)
-                            withAnimation { proxy.scrollTo(candidate, anchor: .center) }
+                            proxy.keepLit(candidate)
                         } label: {
                             VStack(spacing: 8) {
                                 HStack(spacing: 5) {

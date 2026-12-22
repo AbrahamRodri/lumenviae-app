@@ -108,6 +108,36 @@ extension ScrollViewProxy {
     }
 }
 
+/// Where a strip of names keeps its lit one: a reader's rail, a row of
+/// tabs, a sheet's sections.
+nonisolated enum ScrollStripRest: Equatable {
+    /// Near the leading edge, so the names still to come show beside it:
+    /// a rail that follows a page being read
+    case leading
+    /// In the middle: a row the reader chooses from
+    case center
+
+    var anchor: UnitPoint {
+        switch self {
+        case .leading: return UnitPoint(x: 0.22, y: 0.5)
+        case .center: return .center
+        }
+    }
+}
+
+extension ScrollViewProxy {
+
+    /// Brings a strip's lit name into view, the same glide on every
+    /// strip: a spring with no bounce (`Motion.follow`), which keeps its
+    /// speed when the lit name changes again mid-flight. With Reduce
+    /// Motion the strip is set there.
+    @MainActor func keepLit(_ id: some Hashable, at rest: ScrollStripRest = .center) {
+        withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : Motion.follow) {
+            scrollTo(id, anchor: rest.anchor)
+        }
+    }
+}
+
 /// A place in a driven page
 nonisolated enum ScrollPlace: Equatable {
     case top

@@ -628,8 +628,6 @@ struct ReaderRailItem: Identifiable, Equatable {
 /// at each one.
 struct ReaderRail: View {
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     let items: [ReaderRailItem]
     let offset: ReaderScrollOffset
 
@@ -640,9 +638,6 @@ struct ReaderRail: View {
     var fadesTrailing = false
 
     let onTap: (ReaderRailItem) -> Void
-
-    /// Where the lit name comes to rest, as a share of the rail's width
-    private static let restAnchor = UnitPoint(x: 0.22, y: 0.5)
 
     var body: some View {
         let lit = litItem(offset.activeIndex)
@@ -661,9 +656,7 @@ struct ReaderRail: View {
             }
             .onChange(of: lit) { _, target in
                 guard let target else { return }
-                withAnimation(reduceMotion ? nil : Motion.follow) {
-                    proxy.scrollTo(target, anchor: Self.restAnchor)
-                }
+                proxy.keepLit(target, at: .leading)
             }
             .overlay(alignment: .trailing) {
                 if fadesTrailing {
