@@ -254,17 +254,6 @@
         }
       }
     },
-    "My Intentions, %lld" : {
-      "comment" : "VoiceOver, Prayers tab: the row to the reader's intentions, with how many there are",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mis intenciones, %lld"
-          }
-        }
-      }
-    },
     "New Intention" : {
       "comment" : "The alert that writes a new intention: its title",
       "localizations" : {

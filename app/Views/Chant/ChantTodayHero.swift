@@ -23,6 +23,11 @@ import SwiftUI
 /// scroll view's top fade would not let a painting inside it do.
 struct ChantTodayPainting: View {
     let name: String
+    /// Where its subject stands; nil is the Chant Library's own for it
+    var focal: UnitPoint?
+    /// How far below the top of the glass it begins, for a painting whose
+    /// faces would stand behind the page's head
+    var drop: CGFloat = 0
     let scroll: ChantSavedScroll
 
     /// The painting's height below the status bar
@@ -51,14 +56,14 @@ struct ChantTodayPainting: View {
 
     private var painting: some View {
         ZStack(alignment: .top) {
-            CachedAssetImage(name, focal: ChantThumbnail.focalPoint(for: name))
+            CachedAssetImage(name, focal: focal ?? ChantThumbnail.focalPoint(for: name))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .opacity(0.62)
                 .mask(
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.35), location: 0),
+                            .init(color: .black.opacity(drop > 0 ? 0 : 0.35), location: 0),
                             .init(color: .black, location: 0.28),
                             .init(color: .black.opacity(0.6), location: 0.62),
                             .init(color: .clear, location: 1)
@@ -67,6 +72,7 @@ struct ChantTodayPainting: View {
                         endPoint: .bottom
                     )
                 )
+                .padding(.top, drop)
                 .id(name)
                 .transition(.opacity)
 
@@ -156,8 +162,15 @@ struct ChantTodayHero: View {
             .contentTransition(.opacity)
     }
 
-    /// An outlined circle, never filled gold: the page has no filled act
-    private var arrow: some View {
+    private var arrow: some View { HeroArrow() }
+}
+
+// MARK: - HeroArrow
+
+/// The arrow of a painting's one door at the head of a tab. An outlined
+/// circle, never filled gold: the page has no filled act
+struct HeroArrow: View {
+    var body: some View {
         AppIcon("ph-arrow-right", size: 15)
             .foregroundColor(AppColors.gold)
             .frame(width: 44, height: 44)
