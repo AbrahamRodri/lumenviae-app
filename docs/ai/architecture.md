@@ -19,7 +19,7 @@ app/
 │   ├── ChapelTile            # + ChapelPlacement — the Chapel page's vocabulary
 │   ├── RosaryStrand          # + BeadPosition — the whole Rosary as one string
 │   ├── RosaryForm            # + RosaryChoice, RosaryInfoRow — one Rosary in three forms
-│   ├── RosaryIntention       # + RecentIntentions — what a Rosary is prayed for
+│   ├── RosaryIntention       # what a Rosary is prayed for, a line each
 │   ├── RosaryInvitation      # the link that asks others to pray it: written and read
 │   ├── SpokenRosary, RosaryAudioManifest, NarrationVoice  # the Rosary said aloud
 │   ├── GuidedRosary          # RosaryPart, RosaryMap, the 75-step first Rosary
@@ -82,7 +82,7 @@ app/
 │   │                         # + PrayersComponents, PrayerBookPaintings),
 │   │                         # PrayerSet (the topic or order a prayer
 │   │                         # was opened from), chapter, order page,
-│   │                         # pray-along, learn by heart
+│   │                         # pray-along, learn by heart, My Intentions
 │   ├── Resources/            # How to Pray (+ RosaryLessonView, GuidedRosaryView),
 │   │                         # Marian Library, In Scripture, Carlo Acutis,
 │   │                         # LibraryReadingView, the Missal and the Office
@@ -140,6 +140,7 @@ app/
 │   ├── LibraryContent        # The server's documents (Prayer Book, chants, paintings, mysteries): seed, kept copy, sync
 │   ├── SpokenRosaryPlayer    # The whole Rosary said aloud, above AudioService
 │   ├── RosaryAudioPack       # The spoken Rosary's recordings, fetched and kept
+│   ├── IntentionStore        # My Intentions, and which of them a prayer stands with
 │   ├── PrayerBookStore       # Ribbons, by heart, orders offered, aloud, the Angelus bell
 │   ├── PrayerBookAudio       # PrayAlongVoice (the book said aloud), AngelusBellSound
 │   ├── OfflineContentService # Full offline download of text + audio

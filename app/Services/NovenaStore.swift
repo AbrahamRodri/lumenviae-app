@@ -152,6 +152,18 @@ final class NovenaStore {
         change(novena, now: PrayerDay.now) { $0.intention = trimmed?.isEmpty == false ? trimmed : nil }
     }
 
+    /// An intention corrected on the list is corrected in the novenas
+    /// under way for it
+    func reword(_ old: String, to new: String, now: Date = PrayerDay.now) {
+        guard let new = RosaryIntention.kept(new) else { return }
+        for (id, p) in progress {
+            let lines = p.intention.map(RosaryIntention.lines) ?? []
+            guard lines.contains(old), let novena = LibraryContent.prayerBook.novenas.first(where: { $0.id == id })
+            else { continue }
+            change(novena, now: now) { $0.intention = RosaryIntention.joined(lines.map { $0 == old ? new : $0 }) }
+        }
+    }
+
     /// Ends a novena not finished: it is let go, with its reminders, and
     /// not kept in the history
     func end(_ novenaID: String) {
@@ -226,7 +238,7 @@ final class NovenaStore {
             guard let at = fire(on: entry.date) else { return nil }
             let body: String
             if p.remindsWithIntention, let intention = p.intention {
-                body = String(intention.prefix(75))
+                body = String(RosaryIntention.onOneLine(intention).prefix(75))
             } else {
                 body = dayLine(entry.day, of: p.length, novenaID: novena.id)
             }

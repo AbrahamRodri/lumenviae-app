@@ -3,7 +3,8 @@
 //  Lumen Viae
 //
 //  What a Rosary is prayed for (`RosaryIntention`), wherever it shows:
-//  the small sheet behind a Rosary's "Pray for" row, and the words
+//  the sheet behind a Rosary's "Pray for" row, which chooses from My
+//  Intentions (a novena and a prayer open it too), and the words
 //  themselves over the painting as the Rosary opens and on the page after
 //  its last Amen. Always optional, and never asked for: a Rosary with no
 //  intention shows none of it.
@@ -21,7 +22,8 @@ enum PrayForRow {
     }
 
     static func value(_ intention: String?) -> String {
-        intention ?? String(localized: "Add an intention", comment: "A Rosary's own page: the Pray for row's value when nothing is written")
+        intention.map(RosaryIntention.onOneLine)
+            ?? String(localized: "Add an intention", comment: "A Rosary's own page: the Pray for row's value when nothing is written")
     }
 
     static var hint: String {
@@ -41,21 +43,44 @@ extension View {
 
 // MARK: - PrayForSheet
 
-private struct PrayForSheet: View {
+/// My Intentions, to choose from: one, several or none. A Rosary, a novena
+/// and a prayer that asks for a request all open it. One written here goes
+/// on the list; what is chosen already but is not on it (a friend's, from
+/// an invitation) stands first, to be kept or let go.
+struct PrayForSheet: View {
 
+    /// What is chosen, a line each (`RosaryIntention.lines`)
     @Binding var intention: String?
 
     @Environment(\.dismiss) private var dismiss
+    @State private var chosen: Set<String>
+    /// Chosen when the sheet opened, and not on the list
+    private let others: [String]
+    @State private var writing: Bool
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    private let recents = RecentIntentions.shared
+    private let store: IntentionStore
+
+    init(intention: Binding<String?>, store: IntentionStore = .shared) {
+        _intention = intention
+        self.store = store
+        let now = intention.wrappedValue.map(RosaryIntention.lines) ?? []
+        let known = store.openWords
+        others = now.filter { !known.contains($0) }
+        _chosen = State(initialValue: Set(now))
+        _writing = State(initialValue: now.isEmpty && known.isEmpty)
+    }
+
+    private var rows: [String] {
+        let listed = store.openWords
+        return others.filter { !listed.contains($0) } + listed
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
-                    kicker: String(localized: "Your Rosary today", comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"),
                     title: PrayForRow.title,
                     lead: String(
                         localized: "A person, a need, a thanksgiving. Optional, and yours alone unless you share it.",
@@ -66,36 +91,64 @@ private struct PrayForSheet: View {
                     }
                 }
 
-                field
-                    .padding(.horizontal, SheetMetrics.gutter)
+                ForEach(rows, id: \.self) { row($0) }
 
-                GoldCTAButton(title: String(localized: "Save", comment: "Intention sheet: keep the edited intention")) {
+                if writing {
+                    field
+                        .padding(.horizontal, SheetMetrics.gutter)
+                        .padding(.top, rows.isEmpty ? 0 : 16)
+                } else {
+                    writeRow
+                }
+
+                GoldCTAButton(title: String(localized: "Done", comment: "Sheet header action that closes the sheet")) {
                     // The keyboard lets go first, so a word still marked
                     // by its suggestions is kept whole
                     focused = false
-                    DispatchQueue.main.async { keep(text) }
+                    DispatchQueue.main.async { finish() }
                 }
                 .padding(.horizontal, SheetMetrics.gutter)
                 .padding(.top, 16)
-
-                if !recents.list.isEmpty {
-                    SheetSectionLabel(String(localized: "Prayed for lately", comment: "Pray for sheet: heading over the intentions last prayed for, to choose one again"))
-                    ForEach(recents.list, id: \.self) { recent in
-                        recentRow(recent)
-                    }
-                }
             }
             .padding(.bottom, 22)
             .sheetContentMeasure()
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
         .fittedScrollingSheet()
         .sheetGround()
-        .onAppear {
-            text = intention ?? ""
-            // With one to choose again, the keyboard would cover it
-            focused = recents.list.isEmpty
+        .sensoryFeedback(.selection, trigger: chosen)
+        // Only with nothing to choose from: the keyboard would cover it
+        .onAppear { focused = writing }
+    }
+
+    private func row(_ words: String) -> some View {
+        let isChosen = chosen.contains(words)
+        return Button {
+            if isChosen { chosen.remove(words) } else { chosen.insert(words) }
+        } label: {
+            SheetRow(words, accessory: isChosen ? .check : .none, isLit: isChosen)
         }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+
+    private var writeRow: some View {
+        Button {
+            withAnimation(Motion.settle) { writing = true }
+            focused = true
+        } label: {
+            HStack(spacing: 12) {
+                AppIcon("ph-plus", size: 14)
+                Text("Write another", comment: "Pray for sheet: the row under the reader's intentions that writes a new one")
+                    .font(AppFonts.bodyFont(16))
+            }
+            .foregroundColor(AppColors.gold)
+            .padding(.horizontal, SheetMetrics.gutter)
+            .frame(maxWidth: .infinity, minHeight: SheetMetrics.rowMinHeight, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(QuietGlyphButtonStyle())
     }
 
     private var field: some View {
@@ -115,43 +168,28 @@ private struct PrayForSheet: View {
             .submitLabel(.done)
             .accessibilityLabel(String(localized: "Your intention, optional", comment: "VoiceOver: the novena intention field"))
             .onChange(of: text) { _, new in
-                // It is one line: Return is done with it
+                // It is one line: Return puts it on the list, chosen
                 if new.contains("\n") {
                     text = new.replacingOccurrences(of: "\n", with: " ")
                     focused = false
+                    withAnimation(Motion.settle) { write() }
                 } else if new.unicodeScalars.count > RosaryIntention.limit {
                     text = RosaryIntention.cut(new)
                 }
             }
     }
 
-    private func recentRow(_ recent: String) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                keep(recent)
-            } label: {
-                SheetRow(recent, accessory: recent == intention ? .check : .none, isLit: recent == intention, showsDivider: false)
-            }
-            .buttonStyle(SacredCardButtonStyle())
-            .accessibilityAddTraits(recent == intention ? .isSelected : [])
-
-            Button {
-                withAnimation(Motion.settle) { recents.remove(recent) }
-            } label: {
-                AppIcon("ph-x", size: 12)
-                    .foregroundColor(AppColors.textSecondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(QuietGlyphButtonStyle())
-            .accessibilityLabel(String(localized: "Remove \(recent)", comment: "Pray for sheet, VoiceOver: takes one recent intention off the list"))
-            .padding(.trailing, SheetMetrics.gutter - 16)
-        }
-        .overlay(alignment: .bottom) { SheetRule() }
+    /// Puts what is in the field on the list, chosen
+    private func write() {
+        guard let added = store.add(text) else { return }
+        chosen.insert(added.words)
+        text = ""
+        writing = false
     }
 
-    private func keep(_ words: String) {
-        intention = RosaryIntention.kept(words)
+    private func finish() {
+        write()
+        intention = RosaryIntention.joined(rows.filter(chosen.contains))
         dismiss()
     }
 }

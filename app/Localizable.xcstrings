@@ -89,6 +89,17 @@
         }
       }
     },
+    "A person, a need, a thanksgiving. Choose from them when you begin a Rosary or a novena." : {
+      "comment" : "My Intentions page, with none written: what the list is for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona, una necesidad, una acción de gracias. Elige entre ellas al comenzar un Rosario o una novena."
+          }
+        }
+      }
+    },
     "About this day" : {
       "comment" : "The Mass: quiet act over the day's texts that opens a few words about the feast",
       "localizations" : {
@@ -122,6 +133,28 @@
         }
       }
     },
+    "Answered" : {
+      "comment" : "My Intentions page: the heading over the intentions the reader marked answered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchadas"
+          }
+        }
+      }
+    },
+    "Answered %@" : {
+      "comment" : "My Intentions page: under an answered intention, the day it was marked, like December 20",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchada el %@"
+          }
+        }
+      }
+    },
     "Antiphon of Our Lady" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the song to Mary that ends the night prayer",
       "localizations" : {
@@ -129,6 +162,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antífona de la Virgen"
+          }
+        }
+      }
+    },
+    "Choose from your intentions" : {
+      "comment" : "VoiceOver hint: the pause in a prayer where the reader names a request; a tap opens the Pray for sheet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige entre tus intenciones"
           }
         }
       }
@@ -144,6 +188,17 @@
         }
       }
     },
+    "Edit Intention" : {
+      "comment" : "The alert that changes an intention's words: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar intención"
+          }
+        }
+      }
+    },
     "Invitatory" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the psalm that opens Matins",
       "localizations" : {
@@ -151,6 +206,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invitatorio"
+          }
+        }
+      }
+    },
+    "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer" : {
+      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda una lista privada de por quién y por qué rezas, y elige de ella para un Rosario, una novena o una oración"
+          }
+        }
+      }
+    },
+    "Mark as Answered" : {
+      "comment" : "My Intentions page, an intention's menu: moves it under Answered",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como escuchada"
+          }
+        }
+      }
+    },
+    "Mark it answered, edit it or remove it" : {
+      "comment" : "VoiceOver hint: an intention on the My Intentions page",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Márcala como escuchada, edítala o quítala"
+          }
+        }
+      }
+    },
+    "My Intentions" : {
+      "comment" : "Prayers tab and its page: the reader's private list of whom and what they pray for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis intenciones"
+          }
+        }
+      }
+    },
+    "My Intentions, %lld" : {
+      "comment" : "VoiceOver, Prayers tab: the row to the reader's intentions, with how many there are",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis intenciones, %lld"
+          }
+        }
+      }
+    },
+    "New Intention" : {
+      "comment" : "The alert that writes a new intention: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva intención"
           }
         }
       }
@@ -195,6 +316,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partes de esta oración"
+          }
+        }
+      }
+    },
+    "Pray for It Again" : {
+      "comment" : "My Intentions page, an answered intention's menu: moves it back among those prayed for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a rezar por ella"
           }
         }
       }
@@ -250,6 +382,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura breve"
+          }
+        }
+      }
+    },
+    "Since %@" : {
+      "comment" : "My Intentions page: under an intention, the day it was written, like December 3",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde el %@"
           }
         }
       }
@@ -762,17 +905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intenciones rezadas"
-          }
-        }
-      }
-    },
-    "Prayed for lately" : {
-      "comment" : "Pray for sheet: heading over the intentions last prayed for, to choose one again",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intenciones recientes"
           }
         }
       }
@@ -16940,18 +17072,6 @@
         }
       }
     },
-    "Optional. Only you see it, and it stays on this phone." : {
-      "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. Solo tú la ves y se queda en este teléfono."
-          }
-        }
-      }
-    },
     "Or press and hold anywhere." : {
       "localizations" : {
         "es" : {
@@ -19826,17 +19946,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar"
-          }
-        }
-      }
-    },
-    "Remove %@" : {
-      "comment" : "Pray for sheet, VoiceOver: takes one recent intention off the list",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar %@"
           }
         }
       }
@@ -27491,6 +27600,17 @@
         }
       }
     },
+    "Whom or what do you pray for?" : {
+      "comment" : "The alert that writes an intention: the line over its field",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por quién o por qué rezas?"
+          }
+        }
+      }
+    },
     "WRITE A REFLECTION" : {
       "localizations" : {
         "es" : {
@@ -27728,18 +27848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cuáles son las tinajas vacías que llevarías a Caná?"
-          }
-        }
-      }
-    },
-    "What are you praying for?" : {
-      "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cuál es tu intención?"
           }
         }
       }
@@ -28285,6 +28393,17 @@
         }
       }
     },
+    "Write another" : {
+      "comment" : "Pray for sheet: the row under the reader's intentions that writes a new one",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir otra"
+          }
+        }
+      }
+    },
     "Write whom or what this Rosary is for" : {
       "comment" : "A Rosary's own page: VoiceOver hint on the Pray for row",
       "localizations" : {
@@ -28432,6 +28551,17 @@
         }
       }
     },
+    "You can write whom and what you pray for, and choose from that list for a Rosary, a novena or a prayer. The list, and what each Rosary was for, are kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website." : {
+      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes escribir por quién y por qué rezas, y elegir de esa lista para un Rosario, una novena o una oración. La lista, y la intención de cada Rosario, se guardan con tu registro de oración y nunca nos llegan. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
+          }
+        }
+      }
+    },
     "YOU HAVE PRAYED" : {
       "comment" : "The page after a finished Rosary: small capitals over the name of the mysteries prayed, like The Joyful Mysteries",
       "localizations" : {
@@ -28460,6 +28590,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TU LUGAR ESTÁ GUARDADO"
+          }
+        }
+      }
+    },
+    "Your prayer record, journal, Consecration, reading places, favorites, My Prayers, intentions and settings, the same on every iPhone you turn this on." : {
+      "comment" : "Settings, Keep in iCloud: what is kept; name exactly these and no more",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración, tu diario, la Consagración, tu lugar en cada libro, tus favoritos, Mis oraciones, tus intenciones y tus ajustes, iguales en cada iPhone donde actives esto."
           }
         }
       }
@@ -31754,17 +31895,6 @@
         }
       }
     },
-    "Your prayer record, journal, Consecration, reading places, favorites, My Prayers and settings, the same on every iPhone you turn this on." : {
-      "comment" : "Settings, Keep in iCloud: what is kept; name exactly these and no more",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu registro de oración, tu diario, la Consagración, tu lugar en cada libro, tus favoritos, Mis oraciones y tus ajustes, iguales en cada iPhone donde actives esto."
-          }
-        }
-      }
-    },
     "iCloud Drive is off for Lumen Viae, so nothing is kept there yet. Turn it on in your iPhone's Settings, under your name." : {
       "comment" : "Settings, Keep in iCloud: on, but the phone is signed out of iCloud or iCloud Drive is off",
       "localizations" : {
@@ -31871,39 +32001,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intenciones y Rosarios compartidos"
-          }
-        }
-      }
-    },
-    "You can write whom or what a Rosary is for. It is kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website." : {
-      "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes escribir por quién o por qué rezas un Rosario. Se guarda con tu registro de oración y nunca nos llega. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
-          }
-        }
-      }
-    },
-    "Pray for Someone" : {
-      "comment" : "What's New sheet: name of a 4.7 change, writing whom or what a Rosary is for",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezar por alguien"
-          }
-        }
-      }
-    },
-    "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record" : {
-      "comment" : "What's New sheet: one plain line under Pray for Someone, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe por quién o por qué rezas tu Rosario; aparece al comenzar y en tu Registro de oración"
           }
         }
       }

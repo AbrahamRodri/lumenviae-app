@@ -15,13 +15,14 @@ import Foundation
 struct KeptPreferences {
 
     static let kinds: Set<KeptKind> = [
-        .favoriteSet, .savedPrayer, .prayerByHeart, .favoriteChant, .learnedChant, .setting,
+        .favoriteSet, .savedPrayer, .prayerByHeart, .favoriteChant, .learnedChant, .intention, .setting,
     ]
 
     let defaults: UserDefaults
     let favorites: FavoritesService
     let book: PrayerBookStore
     let chants: ChantShelfStore
+    let intentions: IntentionStore
     /// Where a setting is written, by its key
     let settings: [String: (KeptValue?) -> Void]
 
@@ -52,6 +53,13 @@ struct KeptPreferences {
         list += members(.prayerByHeart, book.byHeart.sorted())
         list += members(.favoriteChant, chants.favorites.reversed())
         list += members(.learnedChant, chants.learned.reversed())
+        for intention in intentions.list.sorted(by: { $0.addedAt < $1.addedAt }) {
+            list.append(LocalRecord(.intention, intention.id.uuidString, [
+                "words": .text(intention.words),
+                "addedAt": .moment(intention.addedAt),
+                "answeredAt": intention.answeredAt.map(KeptValue.moment),
+            ]))
+        }
         for key in settings.keys.sorted() {
             guard let value = Self.value(defaults.object(forKey: key)) else { continue }
             list.append(LocalRecord(.setting, key, ["value": value]))
@@ -69,6 +77,13 @@ struct KeptPreferences {
             return CFGetTypeID(number) == CFBooleanGetTypeID() ? .flag(number.boolValue) : .number(number.doubleValue)
         default: return nil
         }
+    }
+
+    private static func intention(_ record: KeptRecord) -> Intention? {
+        guard let id = UUID(uuidString: record.key.id), let words = record.fields?["words"]?.text,
+            let addedAt = record.fields?["addedAt"]?.moment
+        else { return nil }
+        return Intention(id: id, words: words, addedAt: addedAt, answeredAt: record.fields?["answeredAt"]?.moment)
     }
 
     // MARK: - Writing
@@ -95,6 +110,9 @@ struct KeptPreferences {
         if touched.contains(.prayerByHeart) { book.replaceByHeart(with: Set(latestFirst(.prayerByHeart))) }
         if touched.contains(.favoriteChant) { chants.replaceFavorites(with: latestFirst(.favoriteChant)) }
         if touched.contains(.learnedChant) { chants.replaceLearned(with: latestFirst(.learnedChant)) }
+        if touched.contains(.intention) {
+            intentions.replace(with: ledger.standing(.intention).compactMap(Self.intention))
+        }
     }
 }
 
@@ -104,7 +122,8 @@ extension KeptPreferences {
 
     static func app() -> KeptPreferences {
         KeptPreferences(
-            defaults: .standard, favorites: .shared, book: .shared, chants: .shared, settings: appSettings())
+            defaults: .standard, favorites: .shared, book: .shared, chants: .shared, intentions: .shared,
+            settings: appSettings())
     }
 
     /// Every setting kept, and how it is set. A value that does not read as

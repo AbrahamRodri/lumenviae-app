@@ -45,9 +45,15 @@ struct WhatsNewRelease: Identifiable {
             WhatsNewItem(
                 icon: "ph-heart",
                 title: String(
-                    localized: "Pray for Someone",
-                    comment: "What's New sheet: name of a 4.7 change, writing whom or what a Rosary is for"
+                    localized: "My Intentions",
+                    comment: "Prayers tab and its page: the reader's private list of whom and what they pray for"
                 ),
+                detail: String(
+                    localized: "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer",
+                    comment: "What's New sheet: one plain line under My Intentions, saying what it is"
+                ),
+                route: .intentions
+            ),
                 detail: String(
                     localized: "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record",
                     comment: "What's New sheet: one plain line under Pray for Someone, saying what it is"

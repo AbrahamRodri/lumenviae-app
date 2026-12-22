@@ -757,6 +757,9 @@ struct ContentView: View {
         case .myPlaylist(let id):
             MyPlaylistView(playlistID: id)
 
+        case .intentions:
+            IntentionsView()
+
         // A player, like the Rosary's
         case .prayAlong(let launch):
             PrayAlongView(launch: launch)

@@ -416,7 +416,25 @@
   "… your intention" prompt, in light gold italic and whole, and the
   line "Pause, and name it in your heart." goes; with none written the
   prompt stays (`PrayerIntentionPause`). It is never sent anywhere and
-  never read aloud.
+  never read aloud. The row opens the Rosary's own `PrayForSheet`.
+
+- **My Intentions** (4.7) — one private list of whom and what the reader
+  prays for (`IntentionStore`, UserDefaults, and iCloud if things are kept
+  there: `KeptKind.intention`), which a Rosary, a novena and a prayer that
+  asks for a request all choose from in one sheet (`PrayForSheet`, in
+  `RosaryIntentionViews`). Its page (`IntentionsView`,
+  `AppRoute.intentions`) opens from one quiet row under the six shortcuts,
+  with how many are prayed for and never their words, since others may
+  glance at the tab. Under Murillo's Christ healing the sick man: the ones
+  prayed for now, newest first with the day each was written, then
+  Answered. A tap on one offers Mark as Answered (or Pray for It Again),
+  Edit and Remove. A Rosary and a novena carry the words, never a link to
+  the list, so removing one changes nothing already prayed; an edit is
+  carried into the novenas under way (`NovenaStore.reword`). In a prayer,
+  the pause for the reader's own request (`PrayerRequest`) is a tap to the
+  sheet, and what is chosen stands there each time that prayer is opened,
+  until it is answered. The first list begins with what the novenas under
+  way are prayed for. Never in a report, a request or a log.
 
 - **My Prayers** (4.1) — the reader's own prayers and playlists, kept on
   the device only (`MyPrayersStore`, `Application Support/MyPrayers/

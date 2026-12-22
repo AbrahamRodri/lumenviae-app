@@ -72,6 +72,9 @@ struct PrayersPaintingThumb: View {
 struct PrayersShortcutTile: View {
     let title: String
     let painting: PrayerBookPainting
+    /// Set on a tile the page's whole width: how many it leads to (nothing
+    /// is said of none), and a caret at its edge
+    var count: Int?
     var spoken: String?
     let action: () -> Void
 
@@ -86,8 +89,18 @@ struct PrayersShortcutTile: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if let count {
+                    if count > 0 {
+                        Text(verbatim: count.formatted())
+                            .font(AppFonts.bodyFont(15))
+                            .foregroundColor(AppColors.textSecondary)
+                            .contentTransition(.numericText())
+                    }
+                    AppIcon("ph-caret-right", size: 12)
+                        .foregroundColor(AppColors.gold.opacity(0.6))
+                }
             }
-            .padding(.trailing, 10)
+            .padding(.trailing, count == nil ? 10 : 14)
             .frame(height: 56)
             .background(AppColors.cardBackground)
             .clipShape(RoundedRectangle(cornerRadius: 12))

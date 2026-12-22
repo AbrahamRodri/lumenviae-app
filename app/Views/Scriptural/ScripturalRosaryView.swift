@@ -87,7 +87,6 @@ struct ScripturalRosaryView: View {
             onPray: {
                 guard !isOpening else { return }
                 isOpening = true
-                RecentIntentions.shared.note(intention)
                 router.push(.scripturalRosaryPrayer(
                     ScripturalRosaryLaunch(category: category, form: form, intention: intention)))
             }

@@ -9,7 +9,8 @@
 //    HEADER          PRAYERS over how many the book holds, and the glass
 //                    that opens the app's one search, prayers first
 //    SHORTCUTS       six ways in, two by three: the day's three orders,
-//                    Saved, Before Mass and Before Confession
+//                    Saved, Before Mass and Before Confession; and one row
+//                    under them to My Intentions
 //    NOW             the order for the hour it is, as one wide card
 //    EVERYDAY        the first prayers, a row each, SEE ALL to the chapter
 //    MARY            her best-known prayers on a shelf, the season's song
@@ -194,28 +195,46 @@ struct PrayerBookView: View {
         let occasions = Self.shortcutOccasionIDs.compactMap { PrayerBook.order($0) }
         let kept = store.keptPrayers.count
 
-        return LazyVGrid(
-            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-            spacing: 10
-        ) {
-            ForEach(day) { order in
-                orderTile(order)
-            }
-            PrayersShortcutTile(
-                title: String(localized: "Saved", comment: "Prayers tab: the shortcut tile to the prayers the reader saved"),
-                painting: .saved,
-                spoken: kept == 0
-                    ? String(localized: "Saved prayers", comment: "VoiceOver, Prayers tab: the Saved shortcut when nothing is saved")
-                    : String(
-                        localized: "Saved prayers, \(kept)",
-                        comment: "VoiceOver, Prayers tab: the Saved shortcut with how many prayers are saved"
-                    )
+        return VStack(spacing: 10) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                spacing: 10
             ) {
-                router.push(.prayerBookSaved)
+                ForEach(day) { order in
+                    orderTile(order)
+                }
+                PrayersShortcutTile(
+                    title: String(localized: "Saved", comment: "Prayers tab: the shortcut tile to the prayers the reader saved"),
+                    painting: .saved,
+                    spoken: kept == 0
+                        ? String(localized: "Saved prayers", comment: "VoiceOver, Prayers tab: the Saved shortcut when nothing is saved")
+                        : String(
+                            localized: "Saved prayers, \(kept)",
+                            comment: "VoiceOver, Prayers tab: the Saved shortcut with how many prayers are saved"
+                        )
+                ) {
+                    router.push(.prayerBookSaved)
+                }
+                ForEach(occasions) { order in
+                    orderTile(order)
+                }
             }
-            ForEach(occasions) { order in
-                orderTile(order)
-            }
+            intentionsRow
+        }
+    }
+
+    /// How many, and never which: the page is open where others may see it
+    private var intentionsRow: some View {
+        let count = IntentionStore.shared.open.count
+        return PrayersShortcutTile(
+            title: IntentionsView.title,
+            painting: .intentions,
+            count: count,
+            spoken: count == 0
+                ? nil
+                : String(localized: "My Intentions, \(count)", comment: "VoiceOver, Prayers tab: the row to the reader's intentions, with how many there are")
+        ) {
+            router.push(.intentions)
         }
     }
 

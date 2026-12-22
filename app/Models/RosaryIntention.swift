@@ -2,9 +2,9 @@
 //  RosaryIntention.swift
 //  Lumen Viae
 //
-//  Whom or what a Rosary is prayed for, in the reader's own words: one
-//  line, optional, never asked for. It is written on the Rosary's own
-//  page, goes with that Rosary to its last Amen and is kept with it in
+//  Whom or what a Rosary is prayed for, in the reader's own words: a
+//  line, or a line for each, optional, never asked for. It is chosen from
+//  My Intentions (`IntentionStore`) on the Rosary's own page, goes with that Rosary to its last Amen and is kept with it in
 //  the Prayer Record. It stays on the phone: it is in no report
 //  (`PrayerReport`), no request and no log. The one way it leaves is an
 //  invitation the reader sends with the intention switched on
@@ -46,6 +46,30 @@ nonisolated enum RosaryIntention {
         return kept.trimmingCharacters(in: .whitespaces)
     }
 
+    // MARK: Several together
+
+    /// A Rosary prayed for more than one thing carries them a line each
+    static func lines(_ intention: String) -> [String] {
+        intention.split(whereSeparator: \.isNewline).map(String.init)
+    }
+
+    static func joined(_ intentions: [String]) -> String? {
+        intentions.isEmpty ? nil : intentions.joined(separator: "\n")
+    }
+
+    /// The same on one line, for a row, a reminder or a link
+    static func onOneLine(_ intention: String) -> String {
+        lines(intention).joined(separator: ", ")
+    }
+
+    /// What a link carries: as many of them, whole, as its limit holds
+    static func forLink(_ intention: String?) -> String? {
+        guard let intention else { return nil }
+        var words = lines(intention)
+        while words.count > 1, words.joined(separator: ", ").unicodeScalars.count > limit { words.removeLast() }
+        return kept(words.joined(separator: ", "))
+    }
+
     /// Breaks and runs of space become one space; control characters and
     /// unseen marks go, those that turn a line's direction among them. The
     /// joiners stay, which some scripts and emoji are written with.
@@ -67,47 +91,5 @@ nonisolated enum RosaryIntention {
         case .format: scalar.value != 0x200C && scalar.value != 0x200D
         default: false
         }
-    }
-}
-
-// MARK: - RecentIntentions
-
-/// The intentions last prayed for, newest first, to be chosen again. In
-/// this phone's UserDefaults alone.
-@Observable
-final class RecentIntentions {
-
-    static let shared = RecentIntentions()
-
-    /// As many as the sheet shows without a scroll of its own
-    static let count = 5
-
-    private static let storageKey = "rosary.recentIntentions"
-
-    private let defaults: UserDefaults
-    private(set) var list: [String]
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        list = defaults.stringArray(forKey: Self.storageKey) ?? []
-    }
-
-    /// Put at the head as a Rosary for it begins; one already there moves
-    func note(_ intention: String?) {
-        guard let intention = RosaryIntention.kept(intention) else { return }
-        keep([intention] + list.filter { !Self.isSame($0, intention) })
-    }
-
-    func remove(_ intention: String) {
-        keep(list.filter { $0 != intention })
-    }
-
-    private func keep(_ intentions: [String]) {
-        list = Array(intentions.prefix(Self.count))
-        defaults.set(list, forKey: Self.storageKey)
-    }
-
-    private static func isSame(_ one: String, _ other: String) -> Bool {
-        one.compare(other, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
     }
 }

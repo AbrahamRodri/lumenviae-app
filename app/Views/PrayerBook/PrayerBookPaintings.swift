@@ -148,6 +148,11 @@ struct PrayerBookPainting: Equatable {
         asset: "mary_virgin_in_prayer", focal: UnitPoint(x: 0.5, y: 0.27), caption: "The Virgin in Prayer"
     )
 
+    /// My Intentions' own: the sick man asking, and Christ's hand out to him
+    static let intentions = PrayerBookPainting(
+        asset: "prayer_healing_sick", focal: UnitPoint(x: 0.45, y: 0.3), caption: "Christ Healing the Sick"
+    )
+
     /// An order's painting on its shortcut, its page and its topic's Pray
     /// together card, never the topic's own painting above that card: the
     /// Last Supper at Mass, Peter weeping before Confession and the

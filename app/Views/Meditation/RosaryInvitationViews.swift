@@ -64,7 +64,7 @@ struct InviteSheet: View {
                 if let intention {
                     SheetToggleRow(
                         title: String(localized: "Include my intention", comment: "Invitation sheet: the switch that puts the sender's intention in the link"),
-                        detail: intention,
+                        detail: RosaryIntention.forLink(intention),
                         isOn: $sendsIntention,
                         detailLineLimit: 3)
                 }

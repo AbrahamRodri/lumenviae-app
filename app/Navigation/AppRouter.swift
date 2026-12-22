@@ -145,6 +145,10 @@ enum AppRoute: Hashable {
     case myPrayers
     case myPlaylist(id: UUID)
 
+    /// My Intentions: whom and what the reader prays for, from the Prayers
+    /// tab
+    case intentions
+
     /// Prayers said one after another on a screen of their own, aloud or
     /// in silence. A player: it hides the bar and carries its own way out.
     case prayAlong(PrayAlongLaunch)
@@ -434,7 +438,8 @@ final class AppRouter {
     /// screenshots (`Tools/AppStore/screenshots`): `missal`, `office`,
     /// `howToPray`, `explore`, `search[:prayers|chant]` (the one search,
     /// with the words of `LUMEN_VIAE_SEARCH` typed in), `spiritualReading`, `allMysteries`,
-    /// `settings`, `about`, `myPrayers`, `myPlaylist` (the first playlist's page),
+    /// `settings`, `about`, `myPrayers`, `myPlaylist` (the first playlist's page), `intentions` (with
+    /// `:seeded`, a few written first, for the page's shots),
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
@@ -470,6 +475,18 @@ final class AppRouter {
         case ("settings", _): return (.settings, nil)
         case ("about", _): return (.about, nil)
         case ("myPrayers", _): return (.myPrayers, nil)
+        case ("intentions", _):
+            if parts.count > 1, IntentionStore.shared.list.isEmpty {
+                let day: TimeInterval = 86_400
+                let shown = SpanishContent.isActive
+                    ? ["La operación de papá", "Paciencia con los niños", "Las almas de mis abuelos", "El nuevo trabajo de mi hermano", "Ana y su bebé"]
+                    : ["Dad's surgery", "Patience with the children", "The souls of my grandparents", "My brother's new job", "For Anna, and her baby"]
+                for (place, words) in shown.enumerated() {
+                    IntentionStore.shared.add(words, now: Date().addingTimeInterval(-day * Double(7 * (5 - place))))
+                }
+                if let first = IntentionStore.shared.open.last { IntentionStore.shared.markAnswered(first.id) }
+            }
+            return (.intentions, nil)
         // `myPlaylist`, the reader's first playlist's page (the family's
         // morning prayer, with `-seedFamilyPrayers`)
         case ("myPlaylist", _):

@@ -357,11 +357,11 @@ struct NovenaPageView: View {
         return VStack(spacing: 0) {
             settingsRow(
                 NovenaPageView.intentionTitle,
-                value: intention.map(Self.firstWords)
+                value: intention.map { Self.firstWords(RosaryIntention.onOneLine($0)) }
                     ?? String(localized: "Add", comment: "Novena page: the intention row's value when none is written"),
                 hint: String(localized: "Write what you pray for.", comment: "VoiceOver hint: the novena's intention row")
             ) {
-                sheet = .intention(.editing)
+                sheet = .intention
             }
             Rectangle().fill(AppColors.gold.opacity(0.14)).frame(height: AppLine.hairline)
                 .padding(.horizontal, 18)
@@ -693,28 +693,17 @@ struct NovenaPageView: View {
     @ViewBuilder
     private func sheetContent(_ which: NovenaSheet, novena: PrayerBookDocument.Novena) -> some View {
         switch which {
-        case .intention(let mode):
-            NovenaIntentionSheet(
-                novena: novena,
-                isBeginning: mode != .editing,
-                initial: progress?.intention ?? pendingIntention ?? ""
-            ) { intention in
-                switch mode {
-                case .editing:
+        case .intention:
+            PrayForSheet(
+                intention: Binding {
+                    progress == nil ? pendingIntention : progress?.intention
+                } set: { chosen in
                     if progress == nil {
-                        let trimmed = intention?.trimmingCharacters(in: .whitespacesAndNewlines)
-                        pendingIntention = trimmed?.isEmpty == false ? trimmed : nil
+                        pendingIntention = chosen
                     } else {
-                        store.setIntention(intention, for: novena)
+                        store.setIntention(chosen, for: novena)
                     }
-                    sheet = nil
-                case .beginning(let tomorrow):
-                    // The reminder comes next; the novena begins there
-                    sheet = .reminder(.beginning(tomorrow: tomorrow, intention: intention))
-                }
-            } onCancel: {
-                sheet = nil
-            }
+                })
         case .reminder(let mode):
             NovenaReminderSheet(
                 initial: progress?.reminder ?? pendingReminder,
@@ -784,115 +773,17 @@ struct NovenaQuestion: ViewModifier {
 // MARK: - Sheets
 
 enum NovenaSheet: Identifiable, Equatable {
-    enum IntentionMode: Equatable {
-        case beginning(tomorrow: Bool)
-        case editing
-    }
     enum ReminderMode: Equatable {
         case beginning(tomorrow: Bool, intention: String?)
         case editing
     }
-    case intention(IntentionMode)
+    case intention
     case reminder(ReminderMode)
 
     var id: String {
         switch self {
         case .intention: return "intention"
         case .reminder: return "reminder"
-        }
-    }
-}
-
-/// What she prays for, optional, kept on the phone only
-struct NovenaIntentionSheet: View {
-    let novena: PrayerBookDocument.Novena
-    let isBeginning: Bool
-    let initial: String
-    let onDone: (String?) -> Void
-    let onCancel: () -> Void
-
-    @State private var text = ""
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                SheetHeader(
-                    kicker: isBeginning
-                        ? String(
-                            localized: "BEGIN A NOVENA", comment: "Intention sheet: kicker when beginning a novena")
-                        : nil,
-                    title: isBeginning
-                        ? novena.title
-                        : NovenaPageView.intentionTitle
-                ) {
-                    if !isBeginning {
-                        SheetHeaderAction(
-                            title: String(localized: "Cancel", comment: "A sheet's way to leave without saving"),
-                            action: onCancel)
-                    }
-                }
-
-                Text(
-                    String(
-                        localized: "What are you praying for?", comment: "Intention sheet: the question over the field")
-                )
-                .font(AppFonts.readingFont(19))
-                .foregroundColor(AppColors.cream)
-
-                TextField("", text: $text, axis: .vertical)
-                    .font(AppFonts.readingFont(18))
-                    .foregroundColor(AppColors.cream)
-                    .lineLimit(2...5)
-                    .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(AppColors.gold.opacity(0.35), lineWidth: AppLine.hairline)
-                    )
-                    .focused($focused)
-                    .tint(AppColors.gold)
-                    .accessibilityLabel(
-                        String(localized: "Your intention, optional", comment: "VoiceOver: the novena intention field"))
-
-                Text(
-                    String(
-                        localized: "Optional. Only you see it, and it stays on this phone.",
-                        comment: "Intention sheet: the line under the field")
-                )
-                .font(AppFonts.readingItalicFont(15))
-                .foregroundColor(AppColors.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-                VStack(spacing: 10) {
-                    GoldCTAButton(
-                        title: isBeginning
-                            ? String(localized: "Continue", comment: "Intention sheet: go on to the reminder")
-                            : String(localized: "Save", comment: "Intention sheet: keep the edited intention")
-                    ) {
-                        // The keyboard lets go first, so a word still
-                        // marked by its suggestions is kept whole
-                        focused = false
-                        DispatchQueue.main.async { onDone(text) }
-                    }
-                    if isBeginning {
-                        QuietGoldButton(
-                            title: String(localized: "Skip", comment: "Intention sheet: begin without an intention")
-                        ) {
-                            onDone(nil)
-                        }
-                    }
-                }
-                .padding(.top, 6)
-            }
-            .padding(22)
-            .sheetContentMeasure()
-        }
-        // As tall as it holds, not the whole glass over an empty half
-        .fittedScrollingSheet()
-        .sheetGround()
-        .onAppear {
-            text = initial
-            focused = true
         }
     }
 }

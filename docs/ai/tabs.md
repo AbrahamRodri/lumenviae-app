@@ -37,7 +37,7 @@ page opens its own page rather than turning beneath them.
 |-----|-----------|---------|
 | Home | Yes | Search glass → Explore, today's mysteries, mystery grid, Today's Prayer, the reading shelf, quote |
 | Consecration | Yes | The 33-day preparation for Marian consecration |
-| Prayers | Yes | The Prayer Book: six shortcuts, the order for this hour, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
+| Prayers | Yes | The Prayer Book: six shortcuts, My Intentions, the order for this hour, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
 | Journal | No — pushed, via Settings | Reflections, searchable, stored on device |
 | Progress | No — pushed, via Settings | Streaks, milestones ahead, prayer history ("Prayer Record") |
 | Chant | Yes, while the Chapel is archived | The Chant Library (see The Chant Library below) |

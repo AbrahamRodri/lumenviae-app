@@ -17,7 +17,7 @@ struct CloudKeepingRows: View {
         VStack(spacing: 0) {
             ToggleRow(
                 title: String(localized: "Keep in iCloud", comment: "Settings: the switch that keeps the reader's prayer the same on their iPhones through iCloud"),
-                subtitle: String(localized: "Your prayer record, journal, Consecration, reading places, favorites, My Prayers and settings, the same on every iPhone you turn this on.", comment: "Settings, Keep in iCloud: what is kept; name exactly these and no more"),
+                subtitle: String(localized: "Your prayer record, journal, Consecration, reading places, favorites, My Prayers, intentions and settings, the same on every iPhone you turn this on.", comment: "Settings, Keep in iCloud: what is kept; name exactly these and no more"),
                 isOn: Binding(get: { keeper.isOn }, set: { on in Task { await keeper.setOn(on) } })
             )
 

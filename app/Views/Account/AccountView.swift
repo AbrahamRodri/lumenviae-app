@@ -1373,7 +1373,7 @@ struct PrivacyPolicySheet: View {
 
                     InfoBlock(
                         title: String(localized: "Intentions and Shared Rosaries", comment: "Privacy Policy: a heading, or the date the policy was last changed"),
-                        text: String(localized: "You can write whom or what a Rosary is for. It is kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
+                        text: String(localized: "You can write whom and what you pray for, and choose from that list for a Rosary, a novena or a prayer. The list, and what each Rosary was for, are kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website.", comment: "Privacy Policy: a section's text; keep it as plain and exact as the English")
                     )
 
                     InfoBlock(

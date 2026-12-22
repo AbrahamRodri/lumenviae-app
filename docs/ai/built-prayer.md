@@ -171,11 +171,13 @@
   through beneath the button.
 
   **What a Rosary is prayed for** (4.6). Every form's page has a quiet
-  "Pray for" row, to a sheet (`PrayForSheet`) with one field and the last
-  five intentions to choose again (`RecentIntentions`, UserDefaults; noted
-  when PRAY is pressed). Never asked for: with nothing written, nothing
-  shows anywhere. `RosaryIntention` keeps it one plain line of at most 200
-  scalars. It goes by value with the Rosary: `PrayerLaunch` or
+  "Pray for" row, to a sheet (`PrayForSheet`) that chooses one or several
+  from My Intentions (`IntentionStore`, see `built-prayer-book.md`) or
+  writes another onto it. Never asked for: with nothing chosen, nothing
+  shows anywhere. `RosaryIntention` keeps each one plain line of at most
+  200 scalars; several go together a line each (`lines`, `joined`), read on
+  one line where there is room for one (`onOneLine`), and a shared link
+  carries as many whole ones as fit (`forLink`). It goes by value with the Rosary: `PrayerLaunch` or
   `ScripturalRosaryLaunch`, the resume snapshot
   (`InProgressPrayer.intention`), `CompletedPrayer`, then
   `PrayerSession.intention`. Both players show it over the painting as they
