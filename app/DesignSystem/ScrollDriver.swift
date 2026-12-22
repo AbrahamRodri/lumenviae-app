@@ -23,6 +23,21 @@ final class ScrollDriver {
     /// property a view may watch: nothing else here redraws anything.
     private(set) var isYielding = false
 
+    /// True while the page is faded out to be set at a far place: a jump
+    /// of more than the rule's `snapBeyond` windows is not travelled, and
+    /// not made in plain sight either. The page fades out, is set there
+    /// unseen, and fades in (Abraham, 21 December 2026: "Fade out and in
+    /// at the new place when the jump is more than three screens.").
+    /// `scrollDrivenContent()` draws it.
+    private(set) var isFading = false
+
+    /// When the faded page is set at its place and brought back
+    @ObservationIgnored private var fadeEnds: CFTimeInterval?
+
+    /// How long the page takes to go out before it is set at the far
+    /// place: `Motion.pageFadeOut`'s length and a frame
+    nonisolated static let fadeOut: Double = 0.16
+
     // MARK: What the modifiers report
 
     @ObservationIgnored fileprivate let space = "scroll-driver-\(UUID().uuidString)"
@@ -73,6 +88,7 @@ final class ScrollDriver {
         _ how: ScrollFollow, clock: @escaping () -> TimeInterval?,
         place: @escaping (TimeInterval) -> ScrollPlace?
     ) {
+        endFade()
         job = .follow(how, clock: clock, place: place)
         followedUnit = nil
         yield = ScrollYield()
@@ -96,6 +112,7 @@ final class ScrollDriver {
             then?()
             return
         }
+        endFade()
         job = .travel(how, to: place, then: then)
         chase = ScrollChase(offset: observed, velocity: chase.velocity)
         needsWrite.forget()
@@ -138,7 +155,19 @@ final class ScrollDriver {
         link?.isPaused = false
     }
 
+    /// A far place: the page goes out now and is set there once it has
+    private func fadeToChase(at time: CFTimeInterval) {
+        fadeEnds = time + Self.fadeOut
+        if !isFading { isFading = true }
+    }
+
+    private func endFade() {
+        fadeEnds = nil
+        if isFading { isFading = false }
+    }
+
     private func finish() {
+        endFade()
         job = nil
         link?.isPaused = true
         setYielding(false)
@@ -178,6 +207,7 @@ final class ScrollDriver {
     /// The page has left the screen: the link stops, and what was asked
     /// is kept, so a page come back to goes on following
     fileprivate func suspend() {
+        endFade()
         link?.isPaused = true
         trace.flush()
     }
@@ -204,6 +234,15 @@ final class ScrollDriver {
         defer { lastFrame = time }
         guard let job, proxy != nil, viewport > 0, room > 0.5 else { return }
         let dt = Self.interval(from: lastFrame, to: time, idling: isIdling)
+
+        // Faded out for a far place: nothing moves until the page is out,
+        // then it is set there and comes back
+        if let ends = fadeEnds {
+            guard time >= ends else { return }
+            write(chase.offset)
+            endFade()
+            return
+        }
         let now = Date()
 
         switch job {
@@ -247,6 +286,11 @@ final class ScrollDriver {
             // Whatever the step says: a target that creeps (a long paragraph
             // read down from rest) is met inside the rest zone on every frame,
             // and the page must still go with it
+            if step == .snapped {
+                fadeToChase(at: time)
+                pace(false)
+                return
+            }
             if needsWrite.needs(chase.offset) { write(chase.offset) }
             pace(step == .resting)
 
@@ -262,6 +306,12 @@ final class ScrollDriver {
             let step = chase.step(
                 toward: target, dt: dt, response: how.response, maxSpeed: .infinity,
                 snapBeyond: how.snapBeyond, viewport: viewport, room: room)
+            if step == .snapped {
+                // The next frame after the fade finds the page there and
+                // ends the travel
+                fadeToChase(at: time)
+                return
+            }
             write(chase.offset)
             if step != .moved {
                 finish()
@@ -321,7 +371,12 @@ final class ScrollDriver {
         switch job {
         case .follow(let how, _, _):
             yield.note(event, at: Date(), rule: how)
-            if event == .touched { setYielding(true) }
+            if event == .touched {
+                // A finger on a page going out for a far place keeps it
+                // where it is, in sight
+                endFade()
+                setYielding(true)
+            }
         case .travel:
             if event == .touched { finish() }
         case nil:
@@ -486,6 +541,8 @@ private struct ScrollDrivenContent: ViewModifier {
             content
                 .coordinateSpace(.named(driver.contentSpace))
                 .id(driver.contentID)
+                .opacity(driver.isFading ? 0 : 1)
+                .animation(driver.isFading ? Motion.pageFadeOut : Motion.pageFadeIn, value: driver.isFading)
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .named(space))
                 } action: { frame in
