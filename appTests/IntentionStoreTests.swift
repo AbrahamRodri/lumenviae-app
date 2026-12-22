@@ -99,5 +99,8 @@ struct IntentionStoreTests {
         novenas.begin(novena, intention: "For Ana\nDad's surgery")
         novenas.reword("For Ana", to: "For Anna")
         #expect(novenas.progress[novena.id]?.intention == "For Anna\nDad's surgery")
+        // Corrected to one it is already prayed for, it stands once
+        novenas.reword("Dad's surgery", to: "For Anna")
+        #expect(novenas.progress[novena.id]?.intention == "For Anna")
     }
 }

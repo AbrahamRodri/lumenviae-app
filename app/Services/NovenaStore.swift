@@ -157,10 +157,10 @@ final class NovenaStore {
     func reword(_ old: String, to new: String, now: Date = PrayerDay.now) {
         guard let new = RosaryIntention.kept(new) else { return }
         for (id, p) in progress {
-            let lines = p.intention.map(RosaryIntention.lines) ?? []
-            guard lines.contains(old), let novena = LibraryContent.prayerBook.novenas.first(where: { $0.id == id })
+            guard let words = RosaryIntention.reworded(p.intention, old, to: new),
+                  let novena = LibraryContent.prayerBook.novenas.first(where: { $0.id == id })
             else { continue }
-            change(novena, now: now) { $0.intention = RosaryIntention.joined(lines.map { $0 == old ? new : $0 }) }
+            change(novena, now: now) { $0.intention = words }
         }
     }
 

@@ -216,6 +216,7 @@ struct IntentionsView: View {
         guard let editing else { return }
         store.reword(editing.id, to: words)
         NovenaStore.shared.reword(editing.words, to: words)
+        PrayerResumeService.shared.reword(editing.words, to: words)
     }
 
     // MARK: - Head

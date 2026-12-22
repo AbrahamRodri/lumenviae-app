@@ -59,6 +59,16 @@ nonisolated enum RosaryIntention {
         intentions.isEmpty ? nil : intentions.joined(separator: "\n")
     }
 
+    /// The lines with one corrected, never the same words twice; nil when
+    /// it is not among them
+    static func reworded(_ intention: String?, _ old: String, to new: String) -> String? {
+        var words = intention.map(lines) ?? []
+        guard let place = words.firstIndex(of: old) else { return nil }
+        words[place] = new
+        var seen: Set<String> = []
+        return joined(words.filter { seen.insert($0).inserted })
+    }
+
     /// The same on one line, for a row, a reminder or a link
     static func onOneLine(_ intention: String) -> String {
         lines(intention).joined(separator: ", ")

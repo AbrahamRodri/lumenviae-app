@@ -291,6 +291,15 @@ final class PrayerResumeService {
         }
     }
 
+    /// An intention corrected on the list is corrected in the unfinished
+    /// Rosary begun for it; when it was left off does not change
+    func reword(_ old: String, to new: String) {
+        guard let new = RosaryIntention.kept(new), var current = inProgress,
+              let words = RosaryIntention.reworded(current.intention, old, to: new) else { return }
+        current.intention = words
+        write(current)
+    }
+
     /// The unfinished Rosary `act` would take up today, if there is one
     func continuation(for act: PrayerShortcut, now: Date = PrayerDay.now) -> InProgressPrayer? {
         guard let session = inProgress, session.isContinued(by: act, now: now) else { return nil }
