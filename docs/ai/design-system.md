@@ -74,7 +74,8 @@ default to Candlelit**:
   **Only the words grow there.** The player's furniture keeps the app's
   ceiling through `keepsChromeSize()` (`Typography.swift`): the pill and
   the header's buttons, the title, the place and the step over the words,
-  Back, play and Next, and the row of glyphs under them, all as at
+  Back, play and Next, the row of glyphs under them, and the Scriptural
+  Rosary's verse reference and footnote under the words, all as at
   `.xLarge` (Abraham, 21 Dec 2026: "some things even on larger fonts need
   to just stay smaller to not make things weirder"). Any other page that
   is ever let past `appMaximum` puts the same modifier on its titles,
