@@ -739,6 +739,9 @@ final class ScripturalRosaryViewModel {
     /// follows it with the phone locked
     var onMysteryChanged: ((Int) -> Void)?
 
+    /// What to do when another Rosary is begun, in place of pausing
+    @ObservationIgnored var onGivesWay: (() -> Void)?
+
     // MARK: - Session
 
     /// Seconds actually spent praying: earlier segments plus this one.
@@ -817,16 +820,17 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     }
 
     /// Stops the voice and hands the audio session back; call when
-    /// leaving the Rosary
+    /// leaving the Rosary. The session stays (`handingBack` false) when
+    /// something else of the app's is already sounding in it.
     @MainActor
-    func stopSpeaking() {
+    func stopSpeaking(handingBack: Bool = true) {
         onMysteryChanged = nil
         guard let spoken else { return }
         spoken.stop()
         self.spoken = nil
         // The step it reached stays on the snapshot to resume at
         if novena == nil { PrayerResumeService.shared.endSpokenSteps(forgettingStep: false) }
-        AudioService.shared.deactivateSession()
+        if handingBack, !AudioService.shared.isSounding { AudioService.shared.deactivateSession() }
     }
 
     /// The recordings being fetched before the spoken Rosary begins
@@ -1020,6 +1024,16 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     /// A novena day keeps no place in the Rosary left off: its page does
     var spokenRosaryLink: String {
         novena.map { "lumenviae://novena/\($0.novenaID)" } ?? "lumenviae://rosary/continue"
+    }
+
+    /// A Rosary open on the phone waits, paused, on its own page; the car's
+    /// has no page and is put down (`CarRosary`)
+    func spokenRosaryGivesWay() {
+        if let onGivesWay { return onGivesWay() }
+        spoken?.pause()
+        // Said to its end, and only its page has yet to close: nothing is
+        // left of it to continue
+        if novena == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {

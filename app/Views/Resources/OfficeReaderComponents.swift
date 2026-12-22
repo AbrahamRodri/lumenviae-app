@@ -2,10 +2,10 @@
 //  OfficeReaderComponents.swift
 //  Lumen Viae
 //
-//  The Divine Office reader's own pieces, cut from the missal's: the
-//  two sheets the hour's chrome raises — Reading (the Aa settings) and
-//  the hour's index (☰) — and the small facts about a day both the
-//  ledger and the calendar read it by.
+//  The Divine Office reader's own pieces, cut from the missal's: the Aa
+//  sheet, the hours' paintings, the source's credit, and a day's class in
+//  plain words. The list of an hour's parts is the missal's own
+//  (`ReaderIndexSheet`).
 //
 //  Everything here stands on `MissalSheetShell` and `MissalSheetChip`,
 //  so a setting made in the breviary looks exactly like the same
@@ -19,7 +19,7 @@ import SwiftUI
 // MARK: - LitHourMark
 
 /// The disc that marks the hour being prayed *now* — on the home
-/// ledger's Office row and over the Office's hour now.
+/// ledger's Office row.
 ///
 /// Held apart from the eight sky colours deliberately. Those say *which*
 /// hour; this one says *now*, and Compline marking itself in its own
@@ -32,21 +32,6 @@ enum LitHourMark {
     static var disc: Color { AppColors.gold }
 }
 
-// MARK: - The Scribe's Close
-
-extension CanonicalHour {
-
-    /// "End of Lauds" — the close under a finished hour, where a
-    /// scribe wrote "Expliciunt Laudes". Said in English: the Latin
-    /// close stood in the chrome with nothing to say what it meant.
-    var explicit: String {
-        String(
-            localized: "END OF \(plainName)",
-            comment: "Hours of Prayer: the close at the foot of a finished hour, set in capitals, like END OF EVENING PRAYER; the hour's plain name"
-        ).uppercased()
-    }
-}
-
 // MARK: - The Source
 
 /// The one line that names where the Office's texts come from, on the
@@ -55,7 +40,7 @@ extension CanonicalHour {
 /// before 1970 · texts from the Divinum Officium Project".
 enum OfficeCredit {
     static let line = String(
-        localized: "Texts: Divinum Officium",
+        localized: "Texts from Divinum Officium",
         comment: "Hours of Prayer: credit line at the foot naming the source of the texts, the Divinum Officium Project (a name, not translated)"
     )
 }
@@ -105,10 +90,7 @@ extension PrayerBookPainting {
 // MARK: - OfficeRank
 
 /// The class of a day, read off the engine's own wording ("I. classis",
-/// "II. classis", "Feria"). The missal's calendar carries a vestment
-/// dot; the office names no colour, so its calendar marks the day's
-/// rank instead — the greater feasts standing out of the run of ferias,
-/// which is what a finger down the ribbon is looking for.
+/// "II. classis", "Feria").
 enum OfficeRank {
     case feria
     case fourth
@@ -128,27 +110,6 @@ enum OfficeRank {
             self = .fourth
         } else {
             self = .feria
-        }
-    }
-
-    /// How brightly the day's mark burns in the month grid. A feria
-    /// carries no mark at all — an unlit dot on every ordinary day is
-    /// just noise across the month.
-    var markOpacity: Double {
-        switch self {
-        case .first: return 0.95
-        case .second: return 0.62
-        case .third: return 0.34
-        case .fourth: return 0.2
-        case .feria: return 0
-        }
-    }
-
-    var markSize: CGFloat {
-        switch self {
-        case .first: return 5.5
-        case .second: return 5
-        default: return 4
         }
     }
 
@@ -263,82 +224,12 @@ struct OfficeReadingSheet: View {
     }
 }
 
-// MARK: - OfficeIndexSheet
-
-/// The ☰ sheet: the hour's named sections as a ruled ledger — the one
-/// being read lit and marked HERE — a tap jumps the page there and
-/// puts the sheet away. Matins runs to nine lessons and nine psalms;
-/// without this the only way back to the Te Deum is a thumb.
-struct OfficeIndexSheet: View {
-
-    @Environment(\.dismiss) private var dismiss
-
-    let hour: CanonicalHour
-    let sections: [OfficeReaderSection]
-    let activeIndex: Int
-    let onJump: (String) -> Void
-
-    var body: some View {
-        MissalSheetShell(kicker: String(localized: "In this prayer", comment: "Hours of Prayer, index sheet: small kicker over the hour's name, above the list of its parts"), title: hour.plainName) {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    let reading = readingIndex
-                    ForEach(sections.named) { section in
-                        row(section, isActive: section.index == reading)
-                    }
-                }
-                .padding(.bottom, 36)
-            }
-        }
-    }
-
-    /// The section being read, by the one rule the rail reads by too —
-    /// resolved once for the sheet rather than re-derived, with its own
-    /// filtered copy of the list, for every row drawn.
-    private var readingIndex: Int? {
-        sections.namedSection(containing: activeIndex)?.index
-    }
-
-    private func row(_ section: OfficeReaderSection, isActive: Bool) -> some View {
-        // No caret on the other rows: the missal's index carries none
-        // either, and the two ledgers are one kind of page. The name in
-        // English alone, as the rail names it: the Latin beneath every
-        // row said each part twice.
-        Button {
-            onJump(section.id)
-            dismiss()
-        } label: {
-            SheetRow(
-                section.railName,
-                accessory: isActive ? .label(String(localized: "Here", comment: "Hours of Prayer, index sheet: small capitals on the part being read now")) : .none,
-                isLit: isActive
-            )
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityAddTraits(isActive ? .isSelected : [])
-    }
-}
-
 // MARK: - Preview
 
 #Preview {
     Color.clear
         .sheet(isPresented: .constant(true)) {
-            OfficeIndexSheet(
-                hour: .lauds,
-                sections: OfficeReaderSection.build(from: [
-                    OfficeSection(
-                        latin: OfficeCell(title: "Incipit", note: nil, lines: ["℣. Deus in adiutórium"]),
-                        vernacular: OfficeCell(title: "Start", note: nil, lines: ["℣. O God, come to my assistance"])
-                    ),
-                    OfficeSection(
-                        latin: OfficeCell(title: "Psalmi", note: nil, lines: ["Psalmus 92"]),
-                        vernacular: OfficeCell(title: "Psalms", note: nil, lines: ["Psalm 92"])
-                    )
-                ]),
-                activeIndex: 1,
-                onJump: { _ in }
-            )
+            OfficeReadingSheet(preferredBilingual: .constant(.both))
             .presentationDetents([.fraction(0.8)])
             .presentationBackground(AppColors.background)
         }
