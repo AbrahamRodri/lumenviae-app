@@ -211,6 +211,25 @@ struct MissalSpeakerMarkTests {
 
 // MARK: - The Section Under the Header
 
+/// Missale Meum's misprint at the foot of the altar is mended as a
+/// section is read, whether it comes from the network or the kept copy.
+@MainActor
+struct MissalErrataTests {
+
+    @Test func theMisprintInPsalm42IsMendedAsASectionIsDecoded() throws {
+        let json = #"{"id":"","label":"Prayers at the foot of the altar","body":[["P. Why go I sorrowful whilst the enemy afflictech me?","P. Quare tristis incedo, dum affligit me inimicus?"]]}"#
+        let section = try JSONDecoder().decode(MissalSection.self, from: Data(json.utf8))
+        #expect(section.body[0][0] == "P. Why go I sorrowful whilst the enemy afflicteth me?")
+        #expect(section.body[0][1] == "P. Quare tristis incedo, dum affligit me inimicus?", "the Latin is untouched")
+    }
+
+    @Test func aTextAlreadyRightPassesThroughUntouched() {
+        let right = "whilst the enemy afflicteth me"
+        #expect(MissalErrata.mended(right) == right)
+        #expect(MissalErrata.mended("He afflicteth no one") == "He afflicteth no one")
+    }
+}
+
 /// Which section a reader lights on its rail, from the sections' tops
 /// and the line under the header (`ReaderSectionSpy`).
 @MainActor

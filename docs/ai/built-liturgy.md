@@ -17,7 +17,11 @@
   under a single collapsing header. Served live by the third-party Missale Meum API
   (`https://www.missalemeum.com/en/api/v5`, MIT, free to use) through
   `MissalAPIService` — deliberately a separate client from `APIService` so a
-  third-party outage never looks like a Lumen Viae failure. The header is
+  third-party outage never looks like a Lumen Viae failure. A slip in
+  Missale Meum's own text is mended as each section is decoded, from the
+  network or the kept copy (`MissalErrata`: "afflictech" for "afflicteth"
+  in Psalm 42 at the foot of the altar); the website mends the same one,
+  so keep the two lists alike. The header is
   the screen's own chrome — circular back / ☰ / Aa buttons with a date pill
   absolutely centred — so, like the Office's hour reader, it hides the
   system bar and carries its own Back in every branch. The date pill reads "MON · 14 SEP" and its slot is inset clear of
