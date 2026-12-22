@@ -1,5 +1,5 @@
 {
-  "_about": "The full recordings the plain chants were cut from (Tools/Chants/plain.py), and the score parts they had. The server never removes a stored file, so each URL stays good.",
+  "_about": "The full recordings the plain chants were cut from (Tools/Chants/plain.py), and the score parts they had. The server never removes a stored file, so each URL stays good. It also names the scores engraved here (engrave.py), so plain.py can find them.",
   "recordings": {
     "adoremus": {
       "bytes": 409492,
@@ -454,6 +454,14 @@
       "file": "chant-magnificat-cum-alleluia",
       "sha256": "7b935c87c1532a48dd0a8e10cd5523dfdd6ad72b09ec9d74380d894f0f8a7a93",
       "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-cum-alleluia-7b935c87c153.lvscore"
+    },
+    "chant-magnificat-tone-ii": {
+      "aspect_ratio": 0.6384,
+      "bytes": 179684,
+      "caption": "Magnificat",
+      "file": "chant-magnificat-tone-ii",
+      "sha256": "2535f2fd62b9b92278ab25e6c051a5480c9c6ef21f63aa0fd47fcead7adf31d5",
+      "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-tone-ii-2535f2fd62b9.lvscore"
     },
     "chant-o-adonai-magnificat-1": {
       "aspect_ratio": 2.2729,
