@@ -64,6 +64,8 @@ struct RecordingContractTests {
             // api #246 and #247 (14 Nov 2026), the novenas' twins
             "holy_spirit_novena", "st_joseph_novena", "our_mother_of_perpetual_help_novena",
             "our_lady_of_guadalupe_novena", "st_jude_novena", "st_therese_novena",
+            // Reworded from Blessed Be God, 22 Dec 2026: the recording said the old words
+            "examination_of_conscience",
         ]
         for id in PrayerBook.prayers.keys
         where !exported.contains(id) && !rosarys.contains(id) && !awaitingRecording.contains(id) {

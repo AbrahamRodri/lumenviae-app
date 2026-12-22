@@ -166,6 +166,27 @@
         }
       }
     },
+    "Kept only until you close this page." : {
+      "comment" : "Examination of conscience, under the questions gathered to confess: they are never saved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda solo hasta que cierres esta página."
+          }
+        }
+      }
+    },
+    "Next, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente, %@"
+          }
+        }
+      }
+    },
     "One day of %@ is saved" : {
       "comment" : "The Mass's and the Hours of Prayer's calendar sheets: one day of the month (its name) is on this device for offline",
       "localizations" : {
@@ -349,6 +370,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La Misa tradicional en latín, del Misal de 1962"
+          }
+        }
+      }
+    },
+    "To Confess" : {
+      "comment" : "Examination of conscience, the last page's title: the questions the reader touched, gathered to say in confession",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para confesar"
           }
         }
       }
@@ -613,6 +645,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "propia de hoy"
+          }
+        }
+      }
+    },
+    "Touch a question to keep it for confession." : {
+      "comment" : "Examination of conscience, first page, under the title: how to mark a question that applies",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una pregunta para guardarla para la confesión."
           }
         }
       }

@@ -22,6 +22,10 @@
 //  last prayer closes on Amen, and an order prayed to its Amen is
 //  offered for the day — which the rule of prayer and the Chapel read.
 //
+//  In silence the examination of conscience is prayed a Commandment at a
+//  time: NEXT and a swipe go through its steps, and the questions touched
+//  are gathered on a last page (`ExaminationSteps`, `ExaminationStepView`).
+//
 //  The Angelus rings the church bell as it begins and as it ends — when
 //  it is prayed aloud. In silence the book makes no sound at all, and
 //  it is silent until the reader taps Audio on the head's switch: it
@@ -107,6 +111,12 @@ struct PrayAlongView: View {
     /// A novena's twin read a day at a time: the page chosen, nil until
     /// a button is tapped (then the reader's day, or Day 1)
     @State private var twinPage: NovenaTwinPage?
+
+    /// The examination of conscience's step, and the questions touched in
+    /// it. In memory alone: they go with the page, and are never saved,
+    /// synced or sent
+    @State private var step = 0
+    @State private var examinationMarks: Set<ExaminationSteps.Question> = []
 
     /// Whether the page is on screen. Recordings still being fetched when
     /// it closes, or a prayer still turning in, must not go on to speak
@@ -253,7 +263,11 @@ struct PrayAlongView: View {
                 // VoiceOver should find only the Amen
                 VStack(spacing: 0) {
                     header
-                    pageScroll(prayer)
+                    if let steps {
+                        examinationScroll(steps, of: prayer)
+                    } else {
+                        pageScroll(prayer)
+                    }
                 }
                 .overlay(alignment: .top) { savedNoteCapsule }
                 // The stillness as the page opens (`Stillness`)
@@ -790,20 +804,7 @@ struct PrayAlongView: View {
             // row between them; the title rests clear of it, 22 points under
             // the band's 14 of inset.
             .topChromeFade(height: 38, inset: 14)
-            // A swipe across turns the page, as a book's does; the scroll
-            // keeps the vertical drag
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 24)
-                    .onEnded { value in
-                        let dx = value.translation.width
-                        guard abs(dx) > 70, abs(dx) > abs(value.translation.height) * 1.6 else { return }
-                        if dx < 0, !isLast {
-                            goTo(index + 1)
-                        } else if dx > 0, index > 0 {
-                            goTo(index - 1)
-                        }
-                    }
-            )
+            .simultaneousGesture(pageSwipe)
             // The page goes with the voice on the shared driver: one
             // steady motion from stanza to stanza, a finger takes it at
             // once and the voice has it back after the preset's wait. It
@@ -849,6 +850,74 @@ struct PrayAlongView: View {
                 proxy.scrollTo("top", anchor: .top)
                 driver.jump(to: .top)
             }
+        }
+    }
+
+    /// A swipe across turns the page, as a book's does; the scroll keeps
+    /// the vertical drag
+    private var pageSwipe: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > 70, abs(dx) > abs(value.translation.height) * 1.6 else { return }
+                if dx < 0 {
+                    if let nextStep { turnStep(to: nextStep) } else if !isLast { goTo(index + 1) }
+                } else {
+                    if steps != nil, step > 0 { turnStep(to: step - 1) } else if index > 0 { goTo(index - 1) }
+                }
+            }
+    }
+
+    // MARK: - The examination of conscience
+
+    /// The examination's steps while it is the prayer on the page, in
+    /// silence: a voice reads it whole. A playlist may name it twice; the
+    /// steps are the first one's
+    private var steps: ExaminationSteps? {
+        guard !aloud, let prayer, prayer.id == ExaminationSteps.prayerID,
+            prayers.firstIndex(where: { $0.id == prayer.id }) == index
+        else { return nil }
+        return ExaminationSteps(text: prayer.content(for: displayLanguage))
+    }
+
+    /// The step after this one, while the examination has one
+    private var nextStep: Int? {
+        guard let steps, step + 1 < steps.pageCount(examinationMarks) else { return nil }
+        return step + 1
+    }
+
+    private func examinationScroll(_ steps: ExaminationSteps, of prayer: BookPrayer) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 0).id("top")
+                    ExaminationStepView(
+                        steps: steps, page: step, marks: $examinationMarks, size: textSize,
+                        source: prayer.creditAtFoot)
+                    // Clear of the foot, as every prayer's page is
+                    Color.clear.frame(height: 220)
+                }
+                .opacity(pageOpacity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .topChromeFade(height: 38, inset: 14)
+            .simultaneousGesture(pageSwipe)
+            .onChange(of: step) { _, _ in
+                proxy.scrollTo("top", anchor: .top)
+            }
+        }
+    }
+
+    /// Turns to another step with the page's own fade. Its place is kept,
+    /// so the examination's bead comes back to the step left
+    private func turnStep(to target: Int) {
+        withAnimation(Motion.pageFadeOut) { pageOpacity = 0 }
+        turnTask?.cancel()
+        turnTask = Task { @MainActor in
+            try? await Task.sleep(for: Motion.pageFadeGap)
+            guard !Task.isCancelled else { return }
+            step = target
+            withAnimation(Motion.pageFadeIn) { pageOpacity = 1 }
         }
     }
 
@@ -929,7 +998,11 @@ struct PrayAlongView: View {
                         .transition(.opacity)
                 }
 
-                if isLast {
+                if let steps, let nextStep {
+                    nextButton(steps.name(ofPage: nextStep), label: Text("Next, \(steps.name(ofPage: nextStep))")) {
+                        turnStep(to: nextStep)
+                    }
+                } else if isLast {
                     GoldCTAButton(
                         title: String(localized: "Amen", comment: "Pray-along screen: the gold act on the last prayer, finishing the prayers"),
                         trailingIcon: "ph-check",
@@ -938,7 +1011,7 @@ struct PrayAlongView: View {
                         finish()
                     }
                 } else if let next = prayers[safe: index + 1] {
-                    nextButton(next)
+                    nextButton(next.title, label: Text("Next prayer, \(next.title)")) { goTo(index + 1) }
                 }
             }
             .animation(Motion.crossfade, value: showsPlayDisc)
@@ -1019,15 +1092,15 @@ struct PrayAlongView: View {
 
     /// The next prayer named and a tap away: an outlined pill, since the
     /// page's one gold act is the Amen
-    private func nextButton(_ next: BookPrayer) -> some View {
-        Button { goTo(index + 1) } label: {
+    private func nextButton(_ name: String, label: Text, go: @escaping () -> Void) -> some View {
+        Button(action: go) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("NEXT")
                         .font(AppFonts.labelFont(8.5))
                         .tracking(2)
                         .foregroundColor(AppColors.gold.opacity(0.8))
-                    Text(next.title)
+                    Text(name)
                         .font(AppFonts.readingFont(17))
                         .foregroundColor(AppColors.cream)
                         .lineLimit(1)
@@ -1048,8 +1121,8 @@ struct PrayAlongView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(SacredCardButtonStyle())
-        .animation(Motion.crossfade, value: index)
-        .accessibilityLabel("Next prayer, \(next.title)")
+        .animation(Motion.crossfade, value: name)
+        .accessibilityLabel(label)
     }
 
     // MARK: - Closing
@@ -1125,6 +1198,7 @@ struct PrayAlongView: View {
                             leadingIcon: "ph-arrow-counter-clockwise"
                         ) {
                             finished = false
+                            step = 0
                             goTo(0)
                         }
                     }
