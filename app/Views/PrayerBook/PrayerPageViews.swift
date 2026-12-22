@@ -321,6 +321,8 @@ struct PrayerIntentionPause: View {
                     .font(AppFonts.italicFont(max(15, size - 2)))
                     .foregroundColor(AppColors.goldLight)
                     .fixedSize(horizontal: false, vertical: true)
+                    // One intention a line: VoiceOver says the break as a pause
+                    .accessibilityLabel(Text(verbatim: intention.split(separator: "\n").joined(separator: ", ")))
             } else {
                 Text(
                     String(
