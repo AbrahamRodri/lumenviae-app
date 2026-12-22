@@ -218,7 +218,14 @@ final class ScrollDriver {
                 return
             }
             setYielding(false)
-            guard let voice = clock(), let at = place(voice + how.lead) else { return }
+            guard let voice = clock(), let at = place(voice + how.lead) else {
+                // Nothing to follow yet (no recording, or the voice is not
+                // on this page's words): the chase stays with the page, so
+                // a place the page was put at meanwhile is where it begins
+                chase = ScrollChase(offset: observed, velocity: 0)
+                needsWrite.forget()
+                return
+            }
             if case .unit(let id, _) = at, id != followedUnit {
                 followedUnit = id
                 yield.note(.newUnit, at: now, rule: how)
