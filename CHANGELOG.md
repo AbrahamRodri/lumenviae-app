@@ -25,6 +25,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
   pray it with others; without the app it opens a page on the website
 - Hold a paragraph of a meditation, a prayer or a reading to copy it
   (#308)
+- Open today's chant from the head of the Chant tab, under its painting:
+  the feast's chant on a feast the library sings for, else the weekday's
+  devotion (#297)
 - Follow a Rosary said aloud on the Lock Screen and in the Dynamic Island,
   bead by bead
 - Keep the prayer record, the journal and the rest the same on every
