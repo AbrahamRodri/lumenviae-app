@@ -118,6 +118,10 @@ final class SpokenRosaryPlayer {
     /// the car (`CarRosary`). One is said at a time.
     private(set) static weak var underWay: SpokenRosaryPlayer?
 
+    /// No other Rosary is under way: what they share, the speaker and the
+    /// Lock Screen's Rosary, is this one's to change
+    private var isAlone: Bool { Self.underWay == nil || Self.underWay === self }
+
     // MARK: - State
 
     private(set) var phase: Phase = .idle
@@ -259,7 +263,7 @@ final class SpokenRosaryPlayer {
     @MainActor
     func setMuted(_ muted: Bool) {
         isMuted = muted
-        audio.isMuted = muted
+        if isAlone { audio.isMuted = muted }
     }
 
     /// Goes to a part of the Rosary from the pill at the top: the opening
@@ -706,7 +710,7 @@ final class SpokenRosaryPlayer {
             heldInPause = false
             isStill = false
             clearHold()
-            if audio.isPlaying { audio.pause() }
+            if holdsPlayer, audio.isPlaying { audio.pause() }
             index = target
             finish()
             return
@@ -741,9 +745,7 @@ final class SpokenRosaryPlayer {
     /// the session if it is leaving the flow.
     @MainActor
     func stop(keepingMusic: Bool = false) {
-        // The Lock Screen's Rosary and the speaker are left alone while
-        // another Rosary is under way
-        let isAlone = Self.underWay == nil || Self.underWay === self
+        let isAlone = self.isAlone
         if Self.underWay === self { Self.underWay = nil }
         generation &+= 1
         advanceTask?.cancel()
@@ -950,7 +952,7 @@ final class SpokenRosaryPlayer {
     /// Moves the Lock Screen's Live Activity to where the Rosary stands
     @MainActor
     private func followOnLockScreen() {
-        guard let segment = currentSegment, let host else { return }
+        guard isAlone, let segment = currentSegment, let host else { return }
         let hailMarys = isChaplet ? 7 : 10
         RosaryLiveActivity.shared.follow(
             .make(
@@ -1021,7 +1023,7 @@ final class SpokenRosaryPlayer {
         inPause = false
         isFetching = false
         phase = .finished
-        RosaryLiveActivity.shared.finish()
+        if isAlone { RosaryLiveActivity.shared.finish() }
         letAppSleep()
         if let last = script.last {
             host?.spokenRosaryMoved(mystery: last.mystery, bead: last.bead)

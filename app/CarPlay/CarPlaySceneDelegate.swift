@@ -109,8 +109,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// The Rosary under way, on the phone or here, goes on; else the one
     /// left off today is taken up
     private func continueRosary() async {
-        if let voice = SpokenRosaryPlayer.underWay, voice.phase == .running {
-            if !voice.isPlaying { voice.resume() }
+        if let voice = SpokenRosaryPlayer.underWay, CarMenu.isUnderWay {
+            if !voice.isPlayingOrAboutTo { voice.resume() }
             showNowPlaying()
             return
         }

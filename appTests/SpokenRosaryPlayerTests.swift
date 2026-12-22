@@ -923,6 +923,10 @@ struct SpokenRosaryPlayerTests {
         #expect(await until { car.isPlaying && !car.isFetching && rig.audio.isPlaying })
         #expect(!rig.audio.isMuted, "The speaker is each Rosary's own")
 
+        rig.player.setMuted(false)
+        rig.player.setMuted(true)
+        #expect(!rig.audio.isMuted, "A tap on the paused one's speaker is its own")
+
         // The hand moved on the paused one, and then its page closed
         rig.player.move(toMystery: 1, bead: 2)
         #expect(car.isPlaying && rig.audio.isPlaying)

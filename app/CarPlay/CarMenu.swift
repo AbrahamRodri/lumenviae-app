@@ -60,10 +60,15 @@ enum CarMenu {
     /// last Amen is said: its page on the phone has yet to count it, and
     /// taken up here it would be counted twice.
     static var canContinue: Bool {
+        if SpokenRosaryPlayer.underWay?.isFinished == true { return false }
+        return isUnderWay || QuickActions.leftOff != nil
+    }
+
+    /// A Rosary is being said, is paused, or is on its way
+    static var isUnderWay: Bool {
         switch SpokenRosaryPlayer.underWay?.phase {
         case .running, .preparing: return true
-        case .finished: return false
-        case .idle, .failed, nil: return QuickActions.leftOff != nil
+        case .idle, .finished, .failed, nil: return false
         }
     }
 
