@@ -85,7 +85,7 @@ struct PrayerBookView: View {
             AppColors.appGradient.ignoresSafeArea()
             ChantTodayPainting(
                 name: PrayerBookPainting.intentions.resolvedAsset, focal: PrayerBookPainting.intentions.focal,
-                drop: 70, scroll: paintingScroll)
+                drop: 130, scroll: paintingScroll)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {

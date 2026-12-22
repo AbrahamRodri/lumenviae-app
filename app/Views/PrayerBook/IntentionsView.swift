@@ -96,8 +96,14 @@ struct IntentionsView: View {
 
     // MARK: - The lists
 
-    @ViewBuilder
+    /// One view, so the page's paddings and entrance fall on the whole list
+    /// and not on each row
     private var lists: some View {
+        VStack(alignment: .leading, spacing: 0) { listRows }
+    }
+
+    @ViewBuilder
+    private var listRows: some View {
         let open = store.open
         let answered = store.answered
 
