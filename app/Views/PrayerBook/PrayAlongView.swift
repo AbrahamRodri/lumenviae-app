@@ -821,9 +821,12 @@ struct PrayAlongView: View {
     // MARK: - The examination of conscience
 
     /// The examination's steps while it is the prayer on the page, in
-    /// silence: a voice reads it whole
+    /// silence: a voice reads it whole. A playlist may name it twice; the
+    /// steps are the first one's
     private var steps: ExaminationSteps? {
-        guard !aloud, let prayer, prayer.id == ExaminationSteps.prayerID else { return nil }
+        guard !aloud, let prayer, prayer.id == ExaminationSteps.prayerID,
+            prayers.firstIndex(where: { $0.id == prayer.id }) == index
+        else { return nil }
         return ExaminationSteps(text: prayer.content(for: displayLanguage))
     }
 

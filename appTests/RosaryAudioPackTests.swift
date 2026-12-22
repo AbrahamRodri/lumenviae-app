@@ -146,6 +146,24 @@ struct RosaryAudioPackTests {
         )
     }
 
+    /// A manifest kept from before the examination's 1925 words still
+    /// names its old recording, which must not be read over the new ones;
+    /// a recording made since has a new name and plays
+    @Test func aRecordingOfReplacedWordsIsNotOffered() throws {
+        func manifest(_ file: String) throws -> RosaryAudioManifest {
+            let json = """
+            {"voice":"female","version":"v1","expires_at":"\(liveExpiry)",
+             "book":{"examination_of_conscience":{"file":"\(file)","audio_url":"https://example.com/1.mp3"}}}
+            """
+            return try JSONDecoder().decode(RosaryAudioManifest.self, from: Data(json.utf8))
+        }
+        let id: RosaryAudioPack.ClipID = .book("examination_of_conscience")
+        for file in RosaryAudioPack.replacedFiles {
+            #expect(RosaryAudioPack.clip(id, in: try manifest(file)) == nil)
+        }
+        #expect(RosaryAudioPack.clip(id, in: try manifest("examination_of_conscience-0123456789.mp3")) != nil)
+    }
+
     /// Fetching the readings keeps the prayers saved before them
     @Test func fetchingTheReadingsKeepsThePrayers() async {
         let (pack, root) = pack()

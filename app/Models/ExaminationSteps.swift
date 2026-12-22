@@ -6,8 +6,8 @@
 //  page shows one Commandment at a time (Abraham, 22 Dec 2026: "A: A
 //  Commandment at a time"). A part is a heading in brackets ("[First
 //  Commandment. Thou shalt not have strange gods before me.]", "[Capital
-//  Sins]") and a question on each line under it; what stands before the
-//  first heading is not a step.
+//  Sins]") and a question on each line under it; the paragraph before the
+//  first heading opens the first step.
 //
 //  A text in another shape (one kept from before December 2026) is not
 //  cut, and is read whole as before.
@@ -33,6 +33,9 @@ nonisolated struct ExaminationSteps: Equatable {
         let index: Int
     }
 
+    /// The book's own paragraph before the first heading, at the head of
+    /// the first step
+    let opening: String?
     let parts: [Part]
 
     /// The steps of the examination's text, or nil when it is not in this
@@ -49,6 +52,7 @@ nonisolated struct ExaminationSteps: Equatable {
             parts.append(part)
         }
         guard parts.count > 1 else { return nil }
+        self.opening = first == 0 ? nil : stanzas[..<first].map { $0.joined(separator: "\n") }.joined(separator: "\n\n")
         self.parts = parts
     }
 
