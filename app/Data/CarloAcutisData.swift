@@ -42,7 +42,7 @@ enum CarloAcutisData {
                 title: "An Ordinary Boy",
                 detail: "London, 1991 · Milan",
                 paragraphs: [
-                    "Carlo Acutis was born in London on 3 May 1991, where his Italian parents were living for his father's work, and was baptised there a fortnight later. Within a few months the family went home to Milan. His parents, Andrea and Antonia, were not people who went to Mass; his mother said afterward that she had been to church three times in her life before her son took her.",
+                    "Carlo Acutis was born in London on 3 May 1991, where his Italian parents were living for his father's work, and was baptized there a fortnight later. Within a few months the family went home to Milan. His parents, Andrea and Antonia, were not people who went to Mass; his mother said afterward that she had been to church three times in her life before her son took her.",
                     "It was a Polish nanny, Beata, who taught the small boy to pray, and he took to it as though it had been waiting for him. He asked to be taken into every church he passed, to greet Jesus in the tabernacle, and he asked for his First Communion early. He received it on 16 June 1998, at seven, in the quiet of a convent of enclosed nuns outside Milan, and from that day he went to Mass every day of his life.",
                     "He was, for all that, an ordinary boy of his place and time. He loved football and his dogs and cats, made funny films with his friends, played video games — though he rationed himself to an hour a week — and was good at a computer long before most adults. His mother, reading the Scriptures to answer his questions, came back to the faith herself."
                 ],
@@ -57,7 +57,7 @@ enum CarloAcutisData {
                 detail: "The Eucharistic miracles exhibition",
                 paragraphs: [
                     "Carlo taught himself to program from university textbooks, and built websites for his parish, his school, and a volunteer project of the Jesuits. His classmates called him the one to ask when a computer would not do what it was told.",
-                    "At eleven he set out on the work he is remembered for: a catalogue of the Eucharistic miracles the Church has recognised through the centuries — the flesh and blood of Lanciano, the Host of Siena kept incorrupt since 1730, the bleeding Host of Buenos Aires examined in the 1990s. He persuaded his parents to take him to many of the places himself, photographed them, wrote up each one, and built the panels and the website to show them. It took him two and a half years.",
+                    "At eleven he set out on the work he is remembered for: a catalog of the Eucharistic miracles the Church has recognized through the centuries — the flesh and blood of Lanciano, the Host of Siena kept incorrupt since 1730, the bleeding Host of Buenos Aires examined in the 1990s. He persuaded his parents to take him to many of the places himself, photographed them, wrote up each one, and built the panels and the website to show them. It took him two and a half years.",
                     "The exhibition has since been shown in thousands of parishes on five continents, and at shrines from Fatima to Lourdes. He wanted the internet to carry people toward the tabernacle, not away from it: the same screen that could waste a life, he thought, could just as well be used for heaven."
                 ],
                 quote: ReadingQuote(
@@ -74,8 +74,8 @@ enum CarloAcutisData {
                 detail: "School, the streets of Milan, the porter",
                 paragraphs: [
                     "At school Carlo stood beside the classmates no one else stood beside. He defended a boy with disabilities from the others' jokes, took in the new ones, and went to the homes of friends whose parents were divorcing so that they would not be alone with it.",
-                    "With his pocket money he bought sleeping bags for the men who slept rough in Milan, and he carried meals to them himself, sometimes in the family's leftover containers, stopping to talk. When he died, the family was astonished by the number of strangers — the poor of the neighbourhood, immigrants, the homeless — who came to his funeral and told them what he had done.",
-                    "The family's household help, Rajesh Mohur, was a Hindu from Mauritius. Carlo spoke to him about Jesus and the sacraments so simply and so often that Rajesh asked to be baptised, and said afterward that it was the boy's example that had brought him."
+                    "With his pocket money he bought sleeping bags for the men who slept rough in Milan, and he carried meals to them himself, sometimes in the family's leftover containers, stopping to talk. When he died, the family was astonished by the number of strangers — the poor of the neighborhood, immigrants, the homeless — who came to his funeral and told them what he had done.",
+                    "The family's household help, Rajesh Mohur, was a Hindu from Mauritius. Carlo spoke to him about Jesus and the sacraments so simply and so often that Rajesh asked to be baptized, and said afterward that it was the boy's example that had brought him."
                 ],
                 quote: ReadingQuote(
                     text: "Sadness is looking at ourselves; happiness is looking towards God.",
@@ -100,11 +100,11 @@ enum CarloAcutisData {
             LibraryReading(
                 id: "carlo_saint",
                 title: "The First Millennial Saint",
-                detail: "Beatified 2020 · canonised 2025",
+                detail: "Beatified 2020 · canonized 2025",
                 paragraphs: [
-                    "In 2013 a small boy in Campo Grande, Brazil, born with a malformed pancreas that made him vomit whatever he ate, touched a relic of Carlo — a piece of one of his shirts — and asked to stop throwing up. He was healed, and the Church, after years of examination, recognised it as a miracle. Carlo was beatified in Assisi on 10 October 2020.",
+                    "In 2013 a small boy in Campo Grande, Brazil, born with a malformed pancreas that made him vomit whatever he ate, touched a relic of Carlo — a piece of one of his shirts — and asked to stop throwing up. He was healed, and the Church, after years of examination, recognized it as a miracle. Carlo was beatified in Assisi on 10 October 2020.",
                     "A second miracle followed: in 2022 a young Costa Rican woman studying in Florence, Valeria Valverde, was given little chance of surviving a head injury from a bicycle accident. Her mother prayed at Carlo's tomb in Assisi, and Valeria recovered completely.",
-                    "His canonisation was set for April 2025 and postponed when Pope Francis died in the days before it. Pope Leo XIV canonised him in St. Peter's Square on 7 September 2025, together with Pier Giorgio Frassati — the first saint to have grown up with the internet. His feast is kept on 12 October, the day he died."
+                    "His canonization was set for April 2025 and postponed when Pope Francis died in the days before it. Pope Leo XIV canonized him in St. Peter's Square on 7 September 2025, together with Pier Giorgio Frassati — the first saint to have grown up with the internet. His feast is kept on 12 October, the day he died."
                 ],
                 quote: ReadingQuote(
                     text: "All people are born as originals, but many die as photocopies.",
@@ -129,7 +129,7 @@ enum CarloAcutisData {
                 title: "Daily Mass and Adoration",
                 detail: "\u{201C}My highway to heaven\u{201D}",
                 paragraphs: [
-                    "From his First Communion at seven until he died, Carlo went to Mass every day. When the family travelled, the first thing he looked up was where Mass was said. He stayed afterward, or came before, to pray before the tabernacle, and he did not understand why the crowds queued for concerts and football matches while Jesus waited in empty churches.",
+                    "From his First Communion at seven until he died, Carlo went to Mass every day. When the family traveled, the first thing he looked up was where Mass was said. He stayed afterward, or came before, to pray before the tabernacle, and he did not understand why the crowds queued for concerts and football matches while Jesus waited in empty churches.",
                     "He called the Eucharist his highway to heaven. It was the whole of his faith in one place: Christ really present, body, blood, soul and divinity, and given to be received. He made his exhibition of Eucharistic miracles so that others would believe it as simply as he did."
                 ],
                 quote: ReadingQuote(
@@ -200,7 +200,7 @@ enum CarloAcutisData {
         Moment(year: "1991", title: "Born in London", line: "3 May, to Italian parents; home to Milan within months", readingID: "carlo_boy"),
         Moment(year: "1998", title: "First Communion", line: "At seven — and daily Mass from that day on", readingID: "carlo_boy"),
         Moment(year: "2002", title: "God's programmer", line: "Begins his exhibition of the Eucharistic miracles", readingID: "carlo_programmer"),
-        Moment(year: "2005", title: "A friend to the forgotten", line: "High school in Milan: the bullied, the homeless, the porter who asked to be baptised", readingID: "carlo_friend"),
+        Moment(year: "2005", title: "A friend to the forgotten", line: "High school in Milan: the bullied, the homeless, the porter who asked to be baptized", readingID: "carlo_friend"),
         Moment(year: "2006", title: "The offering", line: "Leukaemia at fifteen, offered for the Pope and the Church", readingID: "carlo_offering"),
         Moment(year: "2020", title: "Declared Blessed in Assisi", line: "10 October, after a boy in Brazil was healed", readingID: "carlo_saint"),
         Moment(year: "2025", title: "Declared a Saint", line: "7 September, by Pope Leo XIV", readingID: "carlo_saint")

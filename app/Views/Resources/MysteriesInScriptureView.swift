@@ -153,7 +153,7 @@ struct MysteriesInScriptureView: View {
 
                         Button {
                             choose(candidate)
-                            withAnimation { proxy.scrollTo(candidate, anchor: .center) }
+                            proxy.keepLit(candidate)
                         } label: {
                             VStack(spacing: 8) {
                                 HStack(spacing: 5) {
@@ -413,7 +413,7 @@ struct MysteriesInScriptureView: View {
                 .tracking(2.8)
                 .foregroundColor(AppColors.gold.opacity(0.9))
 
-            Text("By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honour her daily by meditating on her sorrows.")
+            Text("By tradition handed down through St. Bridget of Sweden, Our Lady promises seven graces to those who honor her daily by meditating on her sorrows.")
                 .font(AppFonts.readingItalicFont(15))
                 .foregroundColor(AppColors.textSecondary)
                 .lineSpacing(3)

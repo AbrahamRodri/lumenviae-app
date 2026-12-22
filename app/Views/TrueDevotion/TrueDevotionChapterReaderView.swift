@@ -530,7 +530,7 @@ struct TrueDevotionChapterReaderView: View {
 
     private func returnToMark(chapterID target: String, paragraph: Int) {
         if target == currentChapterID {
-            withAnimation(.easeInOut(duration: 0.5)) { topParagraphID = paragraph }
+            withAnimation(ScrollGoTo.section.animation) { topParagraphID = paragraph }
             return
         }
         go(to: target)

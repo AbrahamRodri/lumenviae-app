@@ -165,7 +165,7 @@ struct PrayerTrackTray: View {
             // Handed off like the reflection editor: the form is another
             // sheet, and presenting into this one's dismissal drops it.
             TrayRow(icon: "ph-chat-teardrop-text", title: String(
-                localized: "Give feedback",
+                localized: "Send Feedback",
                 comment: "Prayer screen, More menu: row that opens the feedback form"
             ), showsDivider: showsDivider) {
                 handoff(actions.onGiveFeedback)

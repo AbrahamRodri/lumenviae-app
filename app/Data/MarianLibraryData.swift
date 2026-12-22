@@ -153,7 +153,7 @@ enum MarianLibraryData {
                 title: "The Immaculate Conception",
                 detail: "Bl. Pius IX · Ineffabilis Deus, 1854",
                 paragraphs: [
-                    "From the first instant of her conception, Mary was preserved free from every stain of original sin. This is not to say she did not need a Saviour. She was redeemed more wonderfully than we are: we are lifted out of the pit, and she was kept from falling into it, by the merits of the same Christ, applied in advance.",
+                    "From the first instant of her conception, Mary was preserved free from every stain of original sin. This is not to say she did not need a Savior. She was redeemed more wonderfully than we are: we are lifted out of the pit, and she was kept from falling into it, by the merits of the same Christ, applied in advance.",
                     "The Church had long kept a feast of her conception, and the question of how it could be holy was argued for centuries. Bl. John Duns Scotus opened the way in the thirteenth century, reasoning that the most perfect Redeemer would redeem one person in the most perfect way, by preserving her. On 8 December 1854 Bl. Pius IX, having consulted the bishops of the world, defined it as revealed by God.",
                     "Four years later, on the feast of the Annunciation, a poor girl in the Pyrenees asked the Lady in the grotto her name. The Lady raised her eyes to heaven, joined her hands, and answered in the local dialect: \u{201C}I am the Immaculate Conception.\u{201D} St. Bernadette did not know what the words meant, and repeated them all the way to the parish priest so as not to forget them."
                 ],
@@ -238,7 +238,7 @@ enum MarianLibraryData {
                 title: "The Queen Mother",
                 detail: "3 Kings 2:19\u{2013}20 & Apocalypse 12:1",
                 paragraphs: [
-                    "In the kingdom of David the queen was not the king's wife — Solomon had hundreds — but his mother, the Gebirah, the Great Lady. When Bethsabee came to Solomon to ask a favour, the king rose to meet her, bowed to her, and had a throne set for her at his right hand. She was the one person in the kingdom who could bring the people's petitions to the king and be sure of a hearing.",
+                    "In the kingdom of David the queen was not the king's wife — Solomon had hundreds — but his mother, the Gebirah, the Great Lady. When Bethsabee came to Solomon to ask a favor, the king rose to meet her, bowed to her, and had a throne set for her at his right hand. She was the one person in the kingdom who could bring the people's petitions to the king and be sure of a hearing.",
                     "Christ is the Son of David, and the Gospel of St. Luke opens by saying so: \u{201C}the Lord God shall give unto him the throne of David his father.\u{201D} The mother of the Son of David is therefore the Queen Mother of His kingdom. She does not rule beside Him as an equal; she intercedes, as Bethsabee did, and her Son does not turn away her face.",
                     "St. John sees her crowned: a woman clothed with the sun, the moon under her feet, and on her head a crown of twelve stars. Ven. Pius XII taught the doctrine in Ad Caeli Reginam in 1954, and the Church keeps the Queenship of Mary on 31 May, the last day of her month."
                 ],
@@ -300,9 +300,9 @@ enum MarianLibraryData {
                 title: "Our Lady of Guadalupe",
                 detail: "Mexico, 1531 · St. Juan Diego",
                 paragraphs: [
-                    "Ten years after the fall of the Aztec capital, a baptised Indian named Juan Diego Cuauhtlatoatzin was crossing the hill of Tepeyac on his way to Mass when he heard singing, and saw a Lady dressed like a princess of his own people. She asked him to go to the bishop, Fray Juan de Zumárraga, and ask that a church be built on that spot.",
-                    "The bishop asked for a sign. On 12 December the Lady sent Juan Diego to the top of the barren hill, where he found Castilian roses blooming out of season; she arranged them in his tilma, his cactus-fibre cloak, and told him to open it before no one but the bishop. When he let the roses fall, her image was on the cloth — the same image that hangs today in the basilica at the foot of Tepeyac, on a coarse cloth of agave fibre that has outlasted five centuries.",
-                    "In the decade that followed, millions of the native peoples of Mexico were baptised. She is Patroness of the Americas and of the unborn — the image shows her with child — and St. John Paul II canonised Juan Diego in 2002."
+                    "Ten years after the fall of the Aztec capital, a baptized Indian named Juan Diego Cuauhtlatoatzin was crossing the hill of Tepeyac on his way to Mass when he heard singing, and saw a Lady dressed like a princess of his own people. She asked him to go to the bishop, Fray Juan de Zumárraga, and ask that a church be built on that spot.",
+                    "The bishop asked for a sign. On 12 December the Lady sent Juan Diego to the top of the barren hill, where he found Castilian roses blooming out of season; she arranged them in his tilma, his cactus-fiber cloak, and told him to open it before no one but the bishop. When he let the roses fall, her image was on the cloth — the same image that hangs today in the basilica at the foot of Tepeyac, on a coarse cloth of agave fiber that has outlasted five centuries.",
+                    "In the decade that followed, millions of the native peoples of Mexico were baptized. She is Patroness of the Americas and of the unborn — the image shows her with child — and St. John Paul II canonized Juan Diego in 2002."
                 ],
                 quote: ReadingQuote(
                     text: "Am I not here, I who am your Mother? Are you not under my shadow and protection? Is there anything else that you need?",
@@ -398,7 +398,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "On 13 May 1917, while Europe was at war, three shepherd children — Lúcia dos Santos, ten, and her cousins Francisco and Jacinta Marto, eight and seven — were grazing sheep at the Cova da Iria when a Lady \u{201C}brighter than the sun\u{201D} appeared over a small holm-oak. She asked them to come back on the thirteenth of each month for six months, and to pray the Rosary every day for peace in the world. An angel had prepared them the year before, teaching them to pray and to make sacrifices for sinners.",
                     "In July she showed them hell, and asked for devotion to her Immaculate Heart, for the consecration of Russia to it, and for the Communion of reparation on the first Saturdays. She promised a miracle so that all would believe, and on 13 October some seventy thousand people, believers and scoffers together, standing in rain-soaked fields, watched the sun tremble, spin, and plunge toward the earth, and found their clothes dry afterward.",
-                    "Francisco and Jacinta died in the influenza epidemic within three years, as she had told them they would, and were canonised in 2017 — the youngest saints who were not martyrs. Lúcia became a Carmelite and lived until 2005. Ven. Pius XII consecrated the world to the Immaculate Heart in 1942 and extended its feast to the whole Church, kept on 22 August."
+                    "Francisco and Jacinta died in the influenza epidemic within three years, as she had told them they would, and were canonized in 2017 — the youngest saints who were not martyrs. Lúcia became a Carmelite and lived until 2005. Ven. Pius XII consecrated the world to the Immaculate Heart in 1942 and extended its feast to the whole Church, kept on 22 August."
                 ],
                 quote: ReadingQuote(
                     text: "In the end, my Immaculate Heart will triumph.",
@@ -441,7 +441,7 @@ enum MarianLibraryData {
                 title: "St. Bernard of Clairvaux",
                 detail: "1090\u{2013}1153 · Doctor of the Church",
                 paragraphs: [
-                    "St. Bernard entered the struggling abbey of Cîteaux with thirty companions he had talked into coming with him, and two years later was sent to found Clairvaux. He preached a crusade, counselled popes and kings, and healed a schism, and the Church calls him the Mellifluous Doctor — the doctor sweet as honey — for the way he wrote of Christ and of His mother.",
+                    "St. Bernard entered the struggling abbey of Cîteaux with thirty companions he had talked into coming with him, and two years later was sent to found Clairvaux. He preached a crusade, counseled popes and kings, and healed a schism, and the Church calls him the Mellifluous Doctor — the doctor sweet as honey — for the way he wrote of Christ and of His mother.",
                     "His four homilies on the words \u{201C}The angel Gabriel was sent\u{201D} are among the most loved pages ever written on Our Lady. In one he stands with all creation at the Annunciation waiting for her answer: \u{201C}Answer, O Virgin, answer quickly.\u{201D} In another he tells the Christian tossed on the sea of this world to look to the star — Maria, the star of the sea — and call on her.",
                     "In a sermon for the Nativity of Our Lady he called her the aqueduct: the grace of God flows down to us from its source through her. St. Louis de Montfort would build on that image five centuries later. The Church keeps his feast on 20 August."
                 ],
@@ -457,9 +457,9 @@ enum MarianLibraryData {
                 title: "St. Dominic",
                 detail: "1170\u{2013}1221 · Founder of the Order of Preachers",
                 paragraphs: [
-                    "St. Dominic de Guzmán was a Castilian canon who, travelling through the south of France, found whole regions lost to the Albigensians, who taught that the flesh was evil and the material world the work of an evil god. He saw that the Church's legates, arriving in state, could not answer men who lived in poverty, and he went on foot, begging, to preach.",
+                    "St. Dominic de Guzmán was a Castilian canon who, traveling through the south of France, found whole regions lost to the Albigensians, who taught that the flesh was evil and the material world the work of an evil god. He saw that the Church's legates, arriving in state, could not answer men who lived in poverty, and he went on foot, begging, to preach.",
                     "Tradition, handed down through the Dominican Bl. Alan de la Roche in the fifteenth century, holds that Our Lady gave St. Dominic the Rosary as the weapon for that fight, around 1214: a psalter of Hail Marys joined to the preaching of the mysteries of her Son's life, which by teaching the Incarnation answered the heresy at its root. Where preaching alone had failed, the Rosary converted.",
-                    "Historians still argue how much of the Rosary's shape was Dominic's own. What is certain is that his Order made it theirs, preached it across the world, and has kept it ever since, and that Leo XIII and many popes before him honoured Dominic as its father. His feast is 4 August."
+                    "Historians still argue how much of the Rosary's shape was Dominic's own. What is certain is that his Order made it theirs, preached it across the world, and has kept it ever since, and that Leo XIII and many popes before him honored Dominic as its father. His feast is 4 August."
                 ],
                 quote: ReadingQuote(
                     text: "Arm yourself with prayer rather than a sword; wear humility rather than fine clothes.",
@@ -475,9 +475,9 @@ enum MarianLibraryData {
                 title: "St. Louis de Montfort",
                 detail: "1673\u{2013}1716 · Apostle of Total Consecration",
                 paragraphs: [
-                    "St. Louis-Marie Grignion was born at Montfort in Brittany and took the name of the town where he was baptised. He was a priest who could not stay put: he walked the roads of western France preaching missions to the poor, rebuilding ruined chapels, and carving great calvaries with the villagers, and he was driven out of diocese after diocese for his zeal. He died at forty-three, worn out.",
+                    "St. Louis-Marie Grignion was born at Montfort in Brittany and took the name of the town where he was baptized. He was a priest who could not stay put: he walked the roads of western France preaching missions to the poor, rebuilding ruined chapels, and carving great calvaries with the villagers, and he was driven out of diocese after diocese for his zeal. He died at forty-three, worn out.",
                     "Around 1712 he wrote a treatise on true devotion to the Blessed Virgin, and prophesied that it would be hidden \u{201C}in the darkness and silence of a chest.\u{201D} It was: the manuscript was found in 1842, in a chest of old books at his community's house in Saint-Laurent-sur-Sèvre. It teaches the total consecration of oneself to Jesus through Mary — body and soul, goods and merits — so that she may form us in Christ as she formed Him.",
-                    "The book shaped a pope: St. John Paul II took his motto, Totus Tuus, from Montfort's formula of consecration. Ven. Pius XII canonised him in 1947. The thirty-three day preparation in this app is his, and his book is on the shelf in full."
+                    "The book shaped a pope: St. John Paul II took his motto, Totus Tuus, from Montfort's formula of consecration. Ven. Pius XII canonized him in 1947. The thirty-three day preparation in this app is his, and his book is on the shelf in full."
                 ],
                 quote: ReadingQuote(
                     text: "The more one is consecrated to Mary, the more one is consecrated to Jesus Christ.",
@@ -497,7 +497,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "St. Alphonsus was a Neapolitan lawyer who had never lost a case until he lost one through an oversight, and left the courts for the priesthood. He founded the Redemptorists to preach to the abandoned poor of the countryside, became a bishop against his will, and wrote moral theology so balanced that the Church made him the patron of confessors.",
                     "In 1750 he published The Glories of Mary, a commentary on the Salve Regina — the Hail, Holy Queen — phrase by phrase, gathered from the Fathers and the saints and full of stories of her mercy. It has been reprinted more than eight hundred times, and it is still one of the most widely read books ever written about Our Lady.",
-                    "He also wrote the Stations of the Cross most parishes still pray, and hymns sung in Italy to this day, among them the Christmas carol \u{201C}Tu scendi dalle stelle\u{201D}. He lived to ninety, and was canonised in 1839. His feast is 2 August."
+                    "He also wrote the Stations of the Cross most parishes still pray, and hymns sung in Italy to this day, among them the Christmas carol \u{201C}Tu scendi dalle stelle\u{201D}. He lived to ninety, and was canonized in 1839. His feast is 2 August."
                 ],
                 quote: ReadingQuote(
                     text: "Mary being in heaven nearer to God and more united to Him, knows our miseries better, compassionates them more, and can more efficaciously help us.",
@@ -512,7 +512,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "As a boy in Poland, Raymond Kolbe asked Our Lady what would become of him. She came to him holding two crowns, one white for purity and one red for martyrdom, and asked which he would choose. He said he would take both.",
                     "He became a Franciscan, and in 1917, in Rome, founded the Militia Immaculatae, the Knights of the Immaculata, to win souls to Christ through her. Back in Poland he built Niepokalanów, the City of the Immaculata, a friary of some seven hundred friars running printing presses and a radio station, and he founded another in Nagasaki.",
-                    "Arrested by the Gestapo in 1941, he was sent to Auschwitz. When a prisoner escaped, ten men were chosen to die of starvation in reprisal, and one of them cried out for his wife and children. Father Kolbe stepped forward and asked to take his place. He led the condemned men in prayer and hymns in the bunker for two weeks, and was killed by injection on 14 August, the eve of the Assumption. St. John Paul II canonised him in 1982, with the man he saved in the crowd."
+                    "Arrested by the Gestapo in 1941, he was sent to Auschwitz. When a prisoner escaped, ten men were chosen to die of starvation in reprisal, and one of them cried out for his wife and children. Father Kolbe stepped forward and asked to take his place. He led the condemned men in prayer and hymns in the bunker for two weeks, and was killed by injection on 14 August, the eve of the Assumption. St. John Paul II canonized him in 1982, with the man he saved in the crowd."
                 ],
                 quote: ReadingQuote(
                     text: "Never be afraid of loving the Blessed Virgin too much. You can never love her more than Jesus did.",
@@ -543,7 +543,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "Padre Pio was a Capuchin friar who, in 1918, while praying before a crucifix in the choir of his friary at San Giovanni Rotondo, received the wounds of Christ in his hands, feet and side. He bore them for fifty years. He heard confessions for up to sixteen hours a day, and his Mass, which could last hours, drew pilgrims from all over the world.",
                     "He prayed the Rosary almost without ceasing — dozens of times a day, by the friars' count — and called it his weapon. When a friar asked him to leave the brothers something before he died, he answered: \u{201C}Love Our Lady and make her loved. Always recite the Rosary.\u{201D}",
-                    "He died on 23 September 1968 with his beads in his hands and the names of Jesus and Mary on his lips. St. John Paul II, who as a young priest had gone to him for confession, canonised him in 2002. The Church keeps his feast on 23 September."
+                    "He died on 23 September 1968 with his beads in his hands and the names of Jesus and Mary on his lips. St. John Paul II, who as a young priest had gone to him for confession, canonized him in 2002. The Church keeps his feast on 23 September."
                 ],
                 quote: ReadingQuote(
                     text: "The Rosary is the weapon for these times.",
@@ -625,7 +625,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "Pope Leo XIII wrote eleven encyclicals on the Rosary between 1883 and 1898 — one almost every September, to prepare the Church for October — and earned the name the Rosary Pope. He dedicated the month of October to it, added \u{201C}Queen of the most holy Rosary\u{201D} to the Litany of Loreto, and called it the most excellent form of prayer and the most efficacious means of attaining eternal life.",
                     "At Fatima in 1917 Our Lady asked for the daily Rosary in every one of her six apparitions, and on 13 October named herself: \u{201C}I am the Lady of the Rosary.\u{201D} Ven. Pius XII, St. John XXIII and St. Paul VI each wrote on it in turn, Paul VI in Marialis Cultus teaching that without contemplation it is \u{201C}a body without a soul.\u{201D}",
-                    "St. John Paul II crowned the tradition in Rosarium Virginis Mariae in 2002, the twenty-fifth year of his pontificate, calling the Rosary his favourite prayer and proposing the Luminous Mysteries to the Church — so that the beads would pass through the whole Gospel, from the Annunciation to the Coronation, by way of the Jordan, Cana, and the Upper Room."
+                    "St. John Paul II crowned the tradition in Rosarium Virginis Mariae in 2002, the twenty-fifth year of his pontificate, calling the Rosary his favorite prayer and proposing the Luminous Mysteries to the Church — so that the beads would pass through the whole Gospel, from the Annunciation to the Coronation, by way of the Jordan, Cana, and the Upper Room."
                 ],
                 quote: ReadingQuote(
                     text: "The Rosary is my favourite prayer. A marvellous prayer! Marvellous in its simplicity and in its depth.",
@@ -700,7 +700,7 @@ enum MarianLibraryData {
                 paragraphs: [
                     "The title is old, but it entered the Litany of Loreto, as tradition holds, in thanksgiving for the victory at Lepanto in 1571, when Christendom had prayed the Rosary and been delivered.",
                     "Pope Pius VII, held prisoner for five years by Napoleon, came home to Rome on 24 May 1814. The next year, in gratitude to Our Lady, he instituted a feast of Mary, Help of Christians, to be kept on that day.",
-                    "St. John Bosco made it his title for her. He built his great basilica in Turin in her honour, and told his boys that everything he had done, she had done: \u{201C}Have devotion to Mary Help of Christians, and you will see what miracles are.\u{201D}"
+                    "St. John Bosco made it his title for her. He built his great basilica in Turin in her honor, and told his boys that everything he had done, she had done: \u{201C}Have devotion to Mary Help of Christians, and you will see what miracles are.\u{201D}"
                 ],
                 quote: ReadingQuote(
                     text: "Have devotion to Mary Help of Christians, and you will see what miracles are.",

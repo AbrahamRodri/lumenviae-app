@@ -359,7 +359,7 @@ struct ChantWeekday: Identifiable, Hashable {
     let weekday: Int
     /// "the Blessed Sacrament"
     let devotion: String
-    /// "Thursdays honour the Blessed Sacrament"
+    /// "Thursdays honor the Blessed Sacrament"
     let headline: String
     /// What "Play all" names them: "chants of the Blessed Sacrament"
     let collective: String
@@ -434,7 +434,7 @@ struct ChantOfTheDay: Hashable {
     let reason: Reason
 
     /// The one line under the chant's name: the feast's name, or the
-    /// weekday's headline ("Wednesdays honour St Joseph"). On the seven
+    /// weekday's headline ("Wednesdays honor St Joseph"). On the seven
     /// O days the feast's name only says the Latin title again in
     /// English, so the chant's own line stands there instead
     /// ("Advent's “O” prayer for December 21").

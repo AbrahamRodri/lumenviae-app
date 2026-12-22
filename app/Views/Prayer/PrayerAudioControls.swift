@@ -134,16 +134,12 @@ struct PlaybackSettingsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    /// The sheet's height, for its detent: the header, the voices, the
-    /// prayers' speed with its note, and the music, under their labels
-    static let height: CGFloat = 420
-
-    /// The detents the player gives it: its own height, or at the
-    /// accessibility text sizes the whole glass, where the rows once
-    /// stood crushed into 530 points, one switch's name over another's
-    static func detents(for size: DynamicTypeSize) -> Set<PresentationDetent> {
-        size.isAccessibilitySize ? [.large] : [.height(height)]
-    }
+    /// The height it opens at for the one frame before it is measured.
+    /// The sheet then stands as tall as what it holds: a counted height
+    /// of 420 stood here, and a fourth choice of music left its second
+    /// row cut off at the foot. Taller than the glass (the accessibility
+    /// text sizes), it opens full and scrolls.
+    static let fallbackHeight: CGFloat = 480
 
     var body: some View {
         // Scrolls only when the words outgrow the sheet
@@ -191,8 +187,10 @@ struct PlaybackSettingsSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .padding(.bottom, 20)
+            .sheetContentMeasure()
         }
         .scrollBounceBehavior(.basedOnSize)
+        .fittedScrollingSheet(fallback: [.height(Self.fallbackHeight)])
         .sheetGround()
     }
 }
@@ -374,7 +372,6 @@ struct BackgroundMusicChoice: View {
 #Preview("Settings") {
     Color.black.sheet(isPresented: .constant(true)) {
         PlaybackSettingsSheet()
-            .presentationDetents([.height(PlaybackSettingsSheet.height)])
             .presentationBackground(AppColors.background)
             .environment(UserSettings.shared)
     }

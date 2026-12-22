@@ -158,7 +158,7 @@ struct OfficeReadingSheet: View {
     var body: some View {
         @Bindable var settings = settings
 
-        return MissalSheetShell(kicker: String(localized: "Hours of Prayer", comment: "Small kicker over a sheet opened from the Hours of Prayer (the Divine Office)"), title: String(localized: "Text options", comment: "Hours of Prayer, text options sheet (the Aa button): title")) {
+        return MissalSheetShell(kicker: String(localized: "Hours of Prayer", comment: "Small kicker over a sheet opened from the Hours of Prayer (the Divine Office)"), title: String(localized: "Text Options", comment: "Hours of Prayer, text options sheet (the Aa button): title")) {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     MissalSheetChipGroup(String(localized: "Language", comment: "Hours of Prayer, text options sheet (the Aa button): heading over the language choice")) {

@@ -34,11 +34,12 @@ import SwiftUI
 struct DivineOfficeView: View {
 
     @Environment(\.dismiss) private var dismiss
+    /// Optional, for the page drawn alone in a preview or a test
+    @Environment(AppRouter.self) private var router: AppRouter?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var viewModel = OfficeViewModel()
-    @State private var openHour: CanonicalHour?
     @State private var showCalendar = false
 
     /// Whether the page is scrolled far enough that its words travel
@@ -75,9 +76,6 @@ struct DivineOfficeView: View {
             .presentationBackground(AppColors.background)
             .dynamicTypeSize(...DynamicTypeSize.appMaximum)
             .presentationCornerRadius(22)
-        }
-        .navigationDestination(item: $openHour) { hour in
-            OfficeHourView(viewModel: viewModel, hour: hour)
         }
         .task {
             await viewModel.load()
@@ -264,9 +262,14 @@ struct DivineOfficeView: View {
         .shadow(color: AppColors.background.opacity(0.9), radius: 6)
     }
 
+    /// A route like any page, so an hour can push a chant's page in turn
+    private func open(_ hour: CanonicalHour) {
+        router?.push(.officeHour(OfficeHourDoor(hour: hour, viewModel: viewModel)))
+    }
+
     private func prayButton(_ hour: CanonicalHour) -> some View {
         GoldCTAButton(title: String(localized: "Pray", comment: "Hours of Prayer landing: the gold act that opens the hour of prayer it is now"), prominence: .inline, glyph: .play, fullWidth: false) {
-            openHour = hour
+            open(hour)
         }
         .accessibilityLabel("Pray \(hour.plainName)")
     }
@@ -345,7 +348,7 @@ struct DivineOfficeView: View {
         let isPresent = viewModel.presentHour == hour
 
         return Button {
-            openHour = hour
+            open(hour)
         } label: {
             HStack(spacing: 16) {
                 bead(for: hour, lit: isPresent)

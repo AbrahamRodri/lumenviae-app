@@ -55,6 +55,9 @@ struct MissalReaderSection: Identifiable {
     let posture: MissalPosture?
     let section: MissalSection
 
+    /// The chant of the library that sings it (`ChantDoors`)
+    var chantID: String?
+
     /// The name the page, the rail and the list of parts call it by
     var name: String { englishName.isEmpty ? latinName : englishName }
 
@@ -362,12 +365,23 @@ enum MissalOrderData {
         return !["v", "b", "p"].contains(first)
     }
 
-    /// The Credo belongs to Sundays and the greater feasts.
+    /// The Credo belongs to Sundays and the greater feasts: every feast of
+    /// the first class, and those of the second that are of Our Lord, Our
+    /// Lady, an Apostle or an Evangelist, or fall in Christmas's octave.
+    /// The second class's other three saints have none, nor do the dead,
+    /// a vigil, a weekday or Holy Thursday.
     static func saysCredo(_ info: MissalInfo?, date: Date) -> Bool {
+        if info?.colors?.first == "b" { return false }
         if Calendar.current.component(.weekday, from: date) == 1 { return true }
-        if let rank = info?.rank, rank <= 2 { return true }
-        return false
+        guard let info, let rank = info.rank, rank <= 2 else { return false }
+        if DayRank.isInPentecostOctave(info.title, rank: rank) { return true }
+        let title = info.title.lowercased()
+        return !DayRank.isWeekday(title) && !withoutCredo.contains { title.hasPrefix($0) }
     }
+
+    private static let withoutCredo = [
+        "vigil", "holy thursday", "holy saturday", "st. anne", "st. joachim", "st. lawrence",
+    ]
 
     /// The Asperges opens the principal sung Mass of a Sunday.
     static func saysAsperges(date: Date, highMass: Bool) -> Bool {

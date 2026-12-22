@@ -326,7 +326,7 @@ The Coronation — Jesus crowning thee
                 detail: "Mary's seven griefs, seven Hail Marys each",
                 paragraphs: [
                     "A chaplet is a prayer counted on beads that is not the Rosary. The chaplet of the Seven Sorrows walks through seven griefs of Mary's life: Simeon's prophecy, the flight into Egypt, the three days Jesus was lost, meeting Him on the way to Calvary, His death, His body taken down, and His burial.",
-                    "For each sorrow you say an Our Father and seven Hail Marys, so the chaplet has its own beads, seven groups of seven, and takes about as long as a Rosary. It comes from the Servite Order, founded in the thirteenth century to honour Our Lady of Sorrows, whose feast is September 15.",
+                    "For each sorrow you say an Our Father and seven Hail Marys, so the chaplet has its own beads, seven groups of seven, and takes about as long as a Rosary. It comes from the Servite Order, founded in the thirteenth century to honor Our Lady of Sorrows, whose feast is September 15.",
                     "In this app it stands beside the four sets of mysteries. Many people pray it on Fridays, or when they have a grief of their own to bring to her.",
                 ],
                 quote: nil,
