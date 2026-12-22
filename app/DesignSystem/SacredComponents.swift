@@ -551,10 +551,10 @@ struct DropCapText: View {
         }
     }
 
-    private func plain(_ string: String) -> some View {
+    private func plain(_ string: String, color: Color? = nil) -> some View {
         Text(string)
             .font(AppFonts.readingFont(bodySize))
-            .foregroundColor(textColor)
+            .foregroundColor(color ?? textColor)
             .lineSpacing(ReadingTypography.lineSpacing(for: bodySize))
     }
 
@@ -598,13 +598,12 @@ struct DropCapText: View {
         .spokenRubrics(text)
     }
 
-    /// The paragraph as written, unseen over the one drawn, for a hold to
-    /// copy
+    /// The paragraph as written, over the one drawn, for a hold to copy.
+    /// Clear, not faded out: a view faded out takes no touches.
     @ViewBuilder
     private var wholeText: some View {
         if copiesWhole {
-            plain(text)
-                .opacity(0.001)
+            plain(text, color: .clear)
                 .textSelection(.enabled)
         }
     }

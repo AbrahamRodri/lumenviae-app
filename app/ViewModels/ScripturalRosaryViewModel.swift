@@ -830,7 +830,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         self.spoken = nil
         // The step it reached stays on the snapshot to resume at
         if novena == nil { PrayerResumeService.shared.endSpokenSteps(forgettingStep: false) }
-        if handingBack { AudioService.shared.deactivateSession() }
+        if handingBack, !AudioService.shared.isHeld { AudioService.shared.deactivateSession() }
     }
 
     /// The recordings being fetched before the spoken Rosary begins

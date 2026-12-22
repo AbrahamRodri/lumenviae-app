@@ -16,6 +16,7 @@
 import Foundation
 import Observation
 import SwiftData
+import UIKit
 
 // MARK: - CarPrayer
 
@@ -116,6 +117,8 @@ final class CarRosary {
     /// The voice has had the player, so losing it means another took it
     private var hadPlayer = false
     private var finishing: Task<Void, Never>?
+    /// Keeps the app running through that breath: nothing is sounding in it
+    private var breath: UIBackgroundTaskIdentifier = .invalid
 
     private let record: (MysteryCategory, String, Int, String?) -> Void
 
@@ -150,16 +153,22 @@ final class CarRosary {
         return nil
     }
 
-    /// Stops it where it stands, its place kept
+    /// Stops it where it stands, its place kept. One whose last Amen has
+    /// been said is counted, though the breath after it was cut short.
     func putDown(handingBack: Bool = true) {
-        finishing?.cancel()
-        finishing = nil
+        endBreath()
         hadPlayer = false
         lastPlace = nil
         guard let prayer else { return }
         self.prayer = nil
         prayer.onGivesWay = nil
+        let isSaid = prayer.isSpokenFinished
+        if isSaid {
+            prayer.report()
+            record(prayer.mysterySet, prayer.recordName, prayer.sessionDuration, intention)
+        }
         prayer.putDown(handingBack: handingBack)
+        if isSaid { PrayerResumeService.shared.clear() }
     }
 
     // MARK: - Following it
@@ -202,8 +211,7 @@ final class CarRosary {
         if prayer.isSpokenFinished {
             finishSoon(prayer)
         } else {
-            finishing?.cancel()
-            finishing = nil
+            endBreath()
         }
     }
 
@@ -211,18 +219,23 @@ final class CarRosary {
     /// back in it is still a step back
     private func finishSoon(_ prayer: any CarPrayer) {
         guard finishing == nil else { return }
+        breath = UIApplication.shared.beginBackgroundTask(withName: "Rosary finished") { [weak self] in
+            // No time left to wait: counted now
+            self?.putDown()
+        }
         finishing = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled, let self, self.prayer === prayer else { return }
-            self.finish(prayer)
+            self.putDown()
+            self.onFinished?()
         }
     }
 
-    private func finish(_ prayer: any CarPrayer) {
-        prayer.report()
-        record(prayer.mysterySet, prayer.recordName, prayer.sessionDuration, intention)
-        putDown()
-        PrayerResumeService.shared.clear()
-        onFinished?()
+    private func endBreath() {
+        finishing?.cancel()
+        finishing = nil
+        guard breath != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(breath)
+        breath = .invalid
     }
 }

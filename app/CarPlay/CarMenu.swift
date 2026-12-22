@@ -56,6 +56,14 @@ enum CarMenu {
         MysteryCategory.allCategories.filter { $0 != today }
     }
 
+    /// Whether a Rosary is under way or was left off today. Not one whose
+    /// last Amen is said: its page on the phone has yet to count it, and
+    /// taken up here it would be counted twice.
+    static var canContinue: Bool {
+        if let voice = SpokenRosaryPlayer.underWay { return !voice.isFinished }
+        return QuickActions.leftOff != nil
+    }
+
     /// Where the Rosary left off today stands, "Third Joyful Mystery"
     static var continueDetail: String? { QuickActions.leftOff?.placeLabel }
 

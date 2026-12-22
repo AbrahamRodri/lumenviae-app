@@ -66,12 +66,13 @@ then the Simulator's I/O, External Displays, CarPlay.
   weakly and no page does. It keeps the place at every bead, and counts the
   Rosary a breath after the last Amen, as the phone's pages do (Abraham, 17
   Nov 2026: "it should just finish"): the prayer record, the widgets, the
-  same anonymous note.
+  same anonymous note. Put down inside that breath, it is counted then.
 
 **One Rosary at a time.** `SpokenRosaryPlayer.underWay` is the one being
 said, wherever it was begun. Another begun tells it to give way
 (`spokenRosaryGivesWay`): one open on the phone pauses on its page, the
-car's is put down with its place kept. A chant or a book taking the player
+car's is put down with its place kept. One paused on the phone and taken up
+again asks the same of the car's. A chant or a book taking the player
 puts the car's down too, and leaves the audio session to it. When the car
 goes, the Rosary is put down and Home offers it.
 

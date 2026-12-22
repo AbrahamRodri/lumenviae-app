@@ -49,7 +49,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
         CarRosary.shared.onFinished = { [weak self] in self?.rosaryFinished() }
         interfaceController.setRootTemplate(
-            CPTabBarTemplate(templates: [rosary, chant]), animated: false, completion: nil)
+            CPTabBarTemplate(templates: [rosary, chant]), animated: false, completion: Self.ignored)
     }
 
     func templateApplicationScene(
@@ -70,7 +70,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let today = ScheduleService.categoryForToday()
         var sections: [CPListSection] = []
 
-        if SpokenRosaryPlayer.underWay != nil || CarMenu.continueDetail != nil {
+        if CarMenu.canContinue {
             sections.append(CPListSection(items: [
                 row(String(localized: "Continue the Rosary"), CarMenu.continueDetail) { [weak self] in
                     await self?.continueRosary()
@@ -114,7 +114,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             showNowPlaying()
             return
         }
-        guard let session = QuickActions.leftOff else {
+        guard CarMenu.canContinue, let session = QuickActions.leftOff else {
             refresh()
             return
         }
@@ -139,7 +139,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func rosaryFinished() {
         refresh()
-        interface?.popToRootTemplate(animated: true, completion: nil)
+        interface?.popToRootTemplate(animated: true, completion: Self.ignored)
     }
 
     // MARK: - Chant
@@ -186,6 +186,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     // MARK: - Drawing
 
+    /// A page the car refuses is not shown, and no more: with no completion
+    /// given, the framework stops the app instead
+    private static let ignored: (Bool, Error?) -> Void = { _, _ in }
+
     /// A row whose tap runs `act`; the car shows it is busy until that ends
     private func row(
         _ title: String, _ detail: String?, image: UIImage? = nil, act: @escaping () async -> Void
@@ -221,7 +225,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func push(_ template: CPTemplate) {
-        interface?.pushTemplate(template, animated: true, completion: nil)
+        interface?.pushTemplate(template, animated: true, completion: Self.ignored)
     }
 
     private func showNowPlaying() {
@@ -235,10 +239,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func say(_ message: String) {
         guard let interface else { return }
         let done = CPAlertAction(title: String(localized: "OK"), style: .cancel) { [weak interface] _ in
-            interface?.dismissTemplate(animated: true, completion: nil)
+            interface?.dismissTemplate(animated: true, completion: Self.ignored)
         }
         interface.presentTemplate(
-            CPAlertTemplate(titleVariants: [message], actions: [done]), animated: true, completion: nil)
+            CPAlertTemplate(titleVariants: [message], actions: [done]), animated: true, completion: Self.ignored)
     }
 
     private func refresh() {

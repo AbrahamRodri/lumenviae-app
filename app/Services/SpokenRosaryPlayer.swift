@@ -271,6 +271,7 @@ final class SpokenRosaryPlayer {
     func jump(to stop: RosaryStop) {
         if phase == .finished { phase = .running }
         guard phase == .running, let target = stop.scriptIndex(in: script) else { return }
+        takeOver()
         generation &+= 1
         advanceTask?.cancel()
         inPause = false
@@ -458,6 +459,15 @@ final class SpokenRosaryPlayer {
 
     // MARK: - Starting
 
+    /// This Rosary is the one being said, and any other stands aside:
+    /// asked wherever a voice may begin, a paused one taken up again
+    /// included
+    @MainActor
+    private func takeOver() {
+        if let other = Self.underWay, other !== self { other.host?.spokenRosaryGivesWay() }
+        Self.underWay = self
+    }
+
     /// Fetches what the script needs in the chosen voice, then begins
     /// saying it from the hand's place: the opening prayers from the very
     /// first bead, the decade's announcement from any other Our Father.
@@ -479,8 +489,7 @@ final class SpokenRosaryPlayer {
         resumingAt step: SpokenStep? = nil,
         stillSince: Date? = nil
     ) async {
-        if let other = Self.underWay, other !== self { other.host?.spokenRosaryGivesWay() }
-        Self.underWay = self
+        takeOver()
         generation &+= 1
         let started = generation
         advanceTask?.cancel()
@@ -535,7 +544,8 @@ final class SpokenRosaryPlayer {
         }
 
         phase = .running
-        if autoplay {
+        // Not `autoplay`: a pause while the recordings were coming holds it
+        if playsWhenReady {
             let quiet = stillSince.map { Stillness.remaining(since: $0) } ?? 0
             if quiet > 0 {
                 keepStill(for: quiet)
@@ -553,6 +563,10 @@ final class SpokenRosaryPlayer {
     /// next prayer while it is still being found
     @MainActor
     func pause() {
+        if case .preparing = phase {
+            playsWhenReady = false
+            syncMusicNow()
+        }
         guard phase == .running else { return }
         if isStill {
             // Paused in the stillness: play says the first prayer
@@ -590,7 +604,12 @@ final class SpokenRosaryPlayer {
     /// Resumes where it paused: mid-prayer, or on to the next one
     @MainActor
     func resume() {
+        if case .preparing = phase {
+            takeOver()
+            playsWhenReady = true
+        }
         guard phase == .running, !isFetching else { return }
+        takeOver()
         defer { pausedAt = nil }
         if let left = holdPausedRemaining {
             hold(for: left)

@@ -37,7 +37,10 @@ struct SpokenRosaryPlayerTests {
         var moved: [[Int]] = []
         var reached: [SpokenStep] = []
         var meditation: String?
+        /// A page's answer when another Rosary begins
+        var givesWay: () -> Void = {}
 
+        func spokenRosaryGivesWay() { givesWay() }
         func spokenRosaryMoved(mystery: Int, bead: Int) { moved.append([mystery, bead]) }
         func spokenMeditationURL(decade: Int) async -> String? { meditation }
         var spokenRosaryTitle: String { "The Audio Rosary" }
@@ -882,6 +885,41 @@ struct SpokenRosaryPlayerTests {
         // A breath still waiting says nothing afterwards
         await wait(0.3)
         #expect(!rig.audio.isPlaying)
+    }
+
+    @Test func oneRosaryIsSaidAtATime() async {
+        let rig = await makeRig(), other = await makeRig()
+        defer { other.end(); rig.end() }
+        rig.host.givesWay = { rig.player.pause() }
+        other.host.givesWay = { other.player.pause() }
+
+        await rig.player.start(mystery: 0, bead: 1)
+        #expect(await until { rig.speaking })
+        await other.player.start(mystery: 0, bead: 1)
+        #expect(await until { other.speaking })
+        #expect(!rig.player.isPlaying)
+        #expect(SpokenRosaryPlayer.underWay === other.player)
+
+        // Taken up again, the first has it back
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(!other.player.isPlaying)
+        #expect(SpokenRosaryPlayer.underWay === rig.player)
+        rig.player.stop()
+        #expect(SpokenRosaryPlayer.underWay == nil)
+    }
+
+    @Test func aPauseWhileTheRecordingsComeHoldsTheFirstPrayer() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        let starting = Task { await rig.player.start(mystery: 0, bead: 1) }
+        #expect(await until { rig.player.phase != .idle })
+        rig.player.pause()
+        await starting.value
+        #expect(rig.player.phase == .running)
+        #expect(!rig.player.isPlaying && !rig.audio.isPlaying)
+        rig.player.resume()
+        #expect(await until { rig.speaking })
     }
 
     @Test func aRosaryPutDownInItsBreathSaysNothingMore() async {

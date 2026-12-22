@@ -104,7 +104,7 @@ final class MeditationCacheService {
         // content answers instantly (and off the main actor) — check it
         // BEFORE a second network attempt, which can burn 30s+ against a
         // cold or unreachable server.
-        if let stored = await OfflineContentService.shared.storedRandomSet(category: category) {
+        if let stored = await OfflineContentService.shared.storedRandomSet(category: category, heard: heard) {
             return stored
         }
 
@@ -113,6 +113,11 @@ final class MeditationCacheService {
 
         if let set = cachedSet(for: category, heard: heard) {
             return set
+        }
+
+        // Asked for one that is heard and there is none: any that is saved
+        if heard, let stored = await OfflineContentService.shared.storedRandomSet(category: category) {
+            return stored
         }
 
         return MockDataService.meditationSet(for: category)

@@ -1152,7 +1152,7 @@ final class PrayerSessionViewModel {
             // left standing, its entry stayed with a play that did nothing
             narrationClaim?.release()
             narrationClaim = nil
-            if handingBack { audioService.deactivateSession() }
+            if handingBack, !audioService.isHeld { audioService.deactivateSession() }
             return
         }
 

@@ -90,6 +90,18 @@ struct CarPlayTests {
         #expect(record.car.prayer == nil)
     }
 
+    @Test func isCountedOnceWhenPutDownInTheBreath() async {
+        let record = Record(), prayer = Prayer()
+        _ = await record.car.begin(prayer)
+        prayer.isSpokenFinished = true
+        await settle()
+        record.car.putDown()
+        #expect(record.names == ["A Set"])
+        #expect(prayer.reports == 1)
+        await settle(1.8)
+        #expect(record.names.count == 1)
+    }
+
     @Test func aStepBackAfterTheLastAmenIsNotCounted() async {
         let record = Record(), prayer = Prayer()
         _ = await record.car.begin(prayer)

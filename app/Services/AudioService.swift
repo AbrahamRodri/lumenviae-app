@@ -453,6 +453,10 @@ final class AudioService {
         trackNavigationOwner == owner
     }
 
+    /// Whether any flow has the player: one leaving late must not let go a
+    /// session another is sounding in
+    var isHeld: Bool { trackNavigationOwner != nil }
+
     /// Removes track navigation, but only if `owner` still holds it — a
     /// late teardown from an abandoned flow must not disarm the live one.
     func clearTrackNavigation(owner: AnyHashable) {

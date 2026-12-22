@@ -1542,16 +1542,18 @@ private struct PrayAlongVerseLine: View {
             //
             // Text that can be selected is drawn by the system and not by
             // the renderer, which would lose the indent: the line drawn is
-            // not selectable, and the same words lie over it unseen for a
-            // hold to copy
+            // not selectable, and the same words lie over it in clear for a
+            // hold to copy (a view faded out takes no touches)
             line
                 .textRenderer(HangingIndentRenderer(indent: indent))
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.disabled)
                 .overlay(alignment: .topLeading) {
-                    line
+                    Text(text)
+                        .font(AppFonts.bodyFont(size))
+                        .foregroundColor(.clear)
+                        .lineSpacing(ReadingTypography.quoteLineSpacing(for: size))
                         .fixedSize(horizontal: false, vertical: true)
-                        .opacity(0.001)
                         .textSelection(.enabled)
                         .accessibilityHidden(true)
                 }
