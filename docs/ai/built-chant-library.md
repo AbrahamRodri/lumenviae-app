@@ -119,7 +119,8 @@
   opens on, an occasion or the reader's own, from the tiles, the Sets of
   Chants cards, the index and Your Chants; the index of the sung sets
   (`.chantSets`, `ChantSetsPage`); every chant under its topic, a topic,
-  the Mass of the Angels or Songs to Mary (`.chantBrowse(ChantBrowseScope)`,
+  the Mass of the Angels, Songs to Mary or one day's sung Mass, from the
+  Missal's list of parts (`ChantDoors`) (`.chantBrowse(ChantBrowseScope)`,
   `ChantBrowsePage`), which is how every chant stays reachable without a
   search; and the reader's own chants, Your Chants
   (`.chantSaved(ChantSavedShelf)`, `ChantSavedPage`, below).

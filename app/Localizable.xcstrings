@@ -144,6 +144,17 @@
         }
       }
     },
+    "Hear %@ sung" : {
+      "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar el canto: %@"
+          }
+        }
+      }
+    },
     "Invitatory" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the psalm that opens Matins",
       "localizations" : {
@@ -250,6 +261,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura breve"
+          }
+        }
+      }
+    },
+    "Sing this Mass" : {
+      "comment" : "The Mass's list of parts, its first row: opens the chants this day's Mass is sung to (the Kyrie, the Gloria, the Creed…) in the Chant Library",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantar esta Misa"
           }
         }
       }

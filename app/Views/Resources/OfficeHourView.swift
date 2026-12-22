@@ -35,6 +35,9 @@ struct OfficeHourView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(UserSettings.self) private var settings
+
+    /// Optional, for the page drawn alone in a preview or a test
+    @Environment(AppRouter.self) private var router: AppRouter?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let viewModel: OfficeViewModel
@@ -177,9 +180,10 @@ struct OfficeHourView: View {
                 ReaderIndexSheet(
                     title: hour.plainName,
                     items: readerSections.named.map {
-                        ReaderIndexItem(id: $0.id, name: $0.railName, latin: $0.secondaryLatin)
+                        ReaderIndexItem(id: $0.id, name: $0.railName, latin: $0.secondaryLatin, chantID: $0.chantID)
                     },
-                    activeID: readerSections.namedSection(containing: scroll.activeIndex)?.id
+                    activeID: readerSections.namedSection(containing: scroll.activeIndex)?.id,
+                    onChant: { router?.push(.chant(id: $0)) }
                 ) { target in
                     pendingJump = target
                 }

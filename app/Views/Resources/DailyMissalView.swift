@@ -23,6 +23,9 @@ struct DailyMissalView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(UserSettings.self) private var settings
+
+    /// Optional, for the page drawn alone in a preview or a test
+    @Environment(AppRouter.self) private var router: AppRouter?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: - State
@@ -74,6 +77,9 @@ struct DailyMissalView: View {
 
     /// The day's Mass as the reader shows it — see `rebuildSections()`
     @State private var readerSections: [MissalReaderSection] = []
+
+    /// The day's Mass in the Chant Library, on a day it has one for
+    @State private var sungMass: ChantBrowseScope?
 
     /// Where the header's inset area begins, in global points — the
     /// datum the scroll markers are read against, so the offset math
@@ -140,9 +146,12 @@ struct DailyMissalView: View {
     private func rebuildSections() {
         guard let proper = viewModel.selectedProper else {
             readerSections = []
+            sungMass = nil
             resetSectionTracking()
             return
         }
+        let setting = MassSetting.of(proper.info, date: viewModel.date)
+        sungMass = ChantDoors.sungMass(of: proper, date: viewModel.date)
         readerSections = MissalOrderData.readerSections(
             propers: proper.sections,
             ordo: viewModel.ordo,
@@ -150,7 +159,11 @@ struct DailyMissalView: View {
             info: proper.info,
             date: viewModel.date,
             highMass: settings.missalHighMass
-        )
+        ).map { section in
+            var section = section
+            section.chantID = ChantDoors.chant(for: section, setting: setting, date: viewModel.date)
+            return section
+        }
         resetSectionTracking()
     }
 
@@ -217,14 +230,17 @@ struct DailyMissalView: View {
                             latin: section.indexLatin,
                             spokenDetail: section.isProper
                                 ? String(localized: "today's own", comment: "The Mass's list of parts, VoiceOver: said after a part that belongs to this day alone, not to every Mass")
-                                : nil
+                                : nil,
+                            chantID: section.chantID
                         )
                     },
-                    activeID: readerSections.indices.contains(scroll.activeIndex) ? readerSections[scroll.activeIndex].id : nil
+                    activeID: readerSections.indices.contains(scroll.activeIndex) ? readerSections[scroll.activeIndex].id : nil,
+                    onSingMass: sungMass.map { mass in { router?.push(.chantBrowse(mass)) } },
+                    onChant: { router?.push(.chant(id: $0)) }
                 ) { target in
                     pendingJump = target
                 }
-                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count))])
+                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count + (sungMass == nil ? 0 : 1)))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)

@@ -55,6 +55,9 @@ struct MissalReaderSection: Identifiable {
     let posture: MissalPosture?
     let section: MissalSection
 
+    /// The chant of the library that sings it (`ChantDoors`)
+    var chantID: String?
+
     /// The name the page, the rail and the list of parts call it by
     var name: String { englishName.isEmpty ? latinName : englishName }
 
