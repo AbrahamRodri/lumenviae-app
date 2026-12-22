@@ -18711,17 +18711,6 @@
         }
       }
     },
-    "Prayer to Saint Michael" : {
-      "comment" : "Prayer screen: caption while the Prayer to Saint Michael is said after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración a san Miguel"
-          }
-        }
-      }
-    },
     "Prayer to the Holy Trinity" : {
       "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -20529,6 +20518,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con la voz que elijas · diez Ave Marías por misterio, siete por dolor"
+          }
+        }
+      }
+    },
+    "Saint Michael Prayer" : {
+      "comment" : "Prayer screen: caption while the Saint Michael Prayer is said after the Rosary\nSettings, After the Rosary: name of a prayer said after the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oración a san Miguel"
           }
         }
       }
@@ -24359,17 +24359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El devocionario"
-          }
-        }
-      }
-    },
-    "The Prayer to Saint Michael after the Rosary." : {
-      "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La oración a san Miguel después del Rosario."
           }
         }
       }
@@ -32081,6 +32070,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "The Saint Michael Prayer after the Rosary." : {
+      "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La oración a san Miguel después del Rosario."
           }
         }
       }
