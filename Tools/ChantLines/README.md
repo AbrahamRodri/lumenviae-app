@@ -150,4 +150,6 @@ bring the row being sung into view:
 on a line, `system_ends` on a score part) and stops when a chant's
 places no longer match its lines: place that chant again. A chant cut by
 `Tools/Chants/plain.py` takes its places from the full recording's, kept
-in `places/full/`; place the full recording again there, then cut.
+in `places/full/`; place the full recording again there, then cut. A
+score engraved by `Tools/Chants/engrave.py` (the Magnificat's) takes its
+rows from `rows` in the chant's `plain` instead.
