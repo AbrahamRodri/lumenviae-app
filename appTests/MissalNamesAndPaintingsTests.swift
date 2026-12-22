@@ -94,4 +94,13 @@ struct MissalSaidOnceTests {
         #expect(missalSharedReference("*Ps 138:17*", "*Ps 138:17*", primaryIsLatin: true) == "Ps 138:17")
         #expect(missalSharedReference("*Deinde Sacerdos absolute dicit:*", "*Prayer over the people*", primaryIsLatin: true) == nil)
     }
+
+    @Test func aPrefacesNameIsACaptionInBothLanguages() {
+        #expect(missalPairedReference("*de Apostolis*", "*of Apostles*", primaryIsLatin: true) == "de Apostolis\nof Apostles")
+        #expect(missalPairedReference("*Eph 2:19-20*", "*Eph 2:19-20*", primaryIsLatin: true) == "Eph 2:19-20")
+        #expect(missalPairedReference("*de Apostolis*", "It is truly meet", primaryIsLatin: true) == nil)
+        #expect(missalSharedReference(
+            "*Commemoratio S. Marci Evangelistæ*", "*Commemoration St. Mark*", primaryIsLatin: true
+        ) == "Commemoration St. Mark")
+    }
 }

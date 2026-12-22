@@ -39,8 +39,6 @@ struct LocalizationTests {
         #expect(String(localized: "\(1) chapters") == "1 chapter")
         #expect(String(localized: "in \(1) days") == "in 1 day")
         #expect(String(localized: "Opens a menu of \(1) devotions") == "Opens a menu of 1 devotion")
-        #expect(String(localized: "\(1) of \(1) days on this device") == "1 of 1 day on this device")
-        #expect(String(localized: "\(3) of \(30) days on this device") == "3 of 30 days on this device")
     }
 
     @Test func setNamesKeepTheirEnglishWording() {

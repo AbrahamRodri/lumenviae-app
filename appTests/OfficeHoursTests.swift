@@ -181,6 +181,17 @@ struct OfficeReaderSectionTests {
         #expect(built.last?.verses == [nil, nil, "16"])
     }
 
+    @Test func aBareNumberIsAVerseOnlyWhereBothSidesOpenOnIt() {
+        let built = OfficeReaderSection.build(from: [
+            section("Lectiones", "Readings", [
+                ("Lectio 7", "Reading 7"), ("16 In illo témpore.", "16 At that time."),
+                ("Homilia 39 in Evangelia", "39 on the Gospels."),
+            ])
+        ])
+        #expect(built.first?.verses == ["16", nil])
+        #expect(built.first?.vernacular == ["At that time.", "39 on the Gospels."])
+    }
+
     @Test func theGospelCanticleKeepsTheNameItIsKnownBy() throws {
         let built = OfficeReaderSection.build(from: [
             section("Canticum: Magnificat", "Canticle: Magnificat", [

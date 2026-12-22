@@ -525,8 +525,8 @@ private struct MissalLinePair {
     let primary: String
     let secondary: String
 
-    /// Both sides carry the citation — set it once, as the English has
-    /// it. A citation on one side only falls through as an ordinary pair
+    /// Both sides are a citation or a rubric — a citation is set once,
+    /// as the English has it. One on one side only falls through as an ordinary pair
     /// rather than silently dropping the other side's text.
     let reference: String?
 }
@@ -535,9 +535,18 @@ private func missalLinePairs(_ primary: [String], _ secondary: [String], primary
     zip(primary, secondary).map { first, second in
         MissalLinePair(
             primary: first, secondary: second,
-            reference: missalSharedReference(first, second, primaryIsLatin: primaryIsLatin)
+            reference: missalPairedReference(first, second, primaryIsLatin: primaryIsLatin)
         )
     }
+}
+
+/// What two lines are captioned with when neither is prayed: the one
+/// citation they share, or both, one under the other, where they are two
+/// rubrics or a preface's name in each language ("of Apostles").
+func missalPairedReference(_ primary: String, _ secondary: String, primaryIsLatin: Bool) -> String? {
+    if let shared = missalSharedReference(primary, secondary, primaryIsLatin: primaryIsLatin) { return shared }
+    guard let first = missalReference(in: primary), let second = missalReference(in: secondary) else { return nil }
+    return first + "\n" + second
 }
 
 /// The one citation two lines both are, as the English has it. The source

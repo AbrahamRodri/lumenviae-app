@@ -250,25 +250,40 @@ enum OfficeText {
     /// Takes "92:1", or a lesson's "16", from the head of every line that has one, on both
     /// sides, and gives the verse alone, a line for a line. A citation on
     /// a line of its own ("Eph 2:19-20") is wrapped as the Missal's are,
-    /// so the two books set them alike.
+    /// so the two books set them alike. A bare number is a verse only
+    /// where the other side opens a line on it too: "39 on the Gospels" is
+    /// the homily's own.
     static func takeVerses(_ latin: inout Side, _ vernacular: inout Side) -> [String?] {
-        let latinVerses = strip(&latin.lines)
-        let vernacularVerses = strip(&vernacular.lines)
+        let latinOpenings = openings(latin.lines)
+        let vernacularOpenings = openings(vernacular.lines)
+        let latinVerses = strip(&latin.lines, beside: vernacularOpenings)
+        let vernacularVerses = strip(&vernacular.lines, beside: latinOpenings)
         let verses = latin.lines.isEmpty ? vernacularVerses : latinVerses
         return verses.contains { $0 != nil } ? verses : []
     }
 
-    private static func strip(_ lines: inout [String]) -> [String?] {
+    /// The chapter, where the line gives one, and the verse a line opens on
+    private static func opening(of line: String) -> (chaptered: Bool, number: String, text: String)? {
+        guard let match = line.firstMatch(of: #/^(\d+:)?(\d+)[a-z]?\s+(?=\P{N})/#) else { return nil }
+        return (match.1 != nil, String(match.2), String(line[match.range.upperBound...]))
+    }
+
+    /// The numbers a side's lines open on; nil for a side not sent
+    private static func openings(_ lines: [String]) -> Set<String>? {
+        lines.isEmpty ? nil : Set(lines.compactMap { opening(of: $0)?.number })
+    }
+
+    private static func strip(_ lines: inout [String], beside other: Set<String>?) -> [String?] {
         var verses: [String?] = []
         for index in lines.indices {
             let line = lines[index]
             if line.wholeMatch(of: #/(?:[1-4] )?\p{L}+\.? \d+:\d+(?:[-,;: ]+\d+)*\.?/#) != nil {
                 verses.append(nil)
                 lines[index] = "*\(line)*"
-            } else if let match = line.firstMatch(of: #/^(?:\d+:)?(\d+)[a-z]?\s+(?=\P{N})/#) {
+            } else if let verse = opening(of: line), verse.chaptered || other?.contains(verse.number) != false {
                 // A psalm's "109:1", a lesson's bare "16"
-                verses.append(String(match.1))
-                lines[index] = String(line[match.range.upperBound...])
+                verses.append(verse.number)
+                lines[index] = verse.text
             } else {
                 verses.append(nil)
             }
