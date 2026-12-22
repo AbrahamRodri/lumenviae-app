@@ -39,7 +39,7 @@ struct ChantPracticeTests {
     @Test func thePathBeginsContinuesOrPractisesAgain() {
         #expect(ChantPracticeView.pathAction(begun: false, learned: false) == "Begin")
         #expect(ChantPracticeView.pathAction(begun: true, learned: false) == "Continue")
-        #expect(ChantPracticeView.pathAction(begun: true, learned: true) == "Practise again")
+        #expect(ChantPracticeView.pathAction(begun: true, learned: true) == "Practice again")
     }
 
     @Test func eachStepIsSaidOnceAndDifferently() {
