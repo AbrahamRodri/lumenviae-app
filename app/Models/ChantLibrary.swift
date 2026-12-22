@@ -415,6 +415,71 @@ struct ChantMonth: Hashable {
     }
 }
 
+// MARK: - ChantOfTheDay
+
+/// The chant the Chant tab offers for today, on its Today card. On a
+/// feast the library sings for, the feast's chant, by the calendar day
+/// (what the Church's calendar decides stays on the calendar day); on
+/// any other day the first chant of the weekday's devotion, by the
+/// prayer day, which turns at four. Nil only when the chant it names is
+/// not in the catalog: the card is left out rather than stood in for.
+struct ChantOfTheDay: Hashable {
+
+    enum Reason: Hashable {
+        case feast(ChantFeast)
+        case weekday(ChantWeekday)
+    }
+
+    let chant: Chant
+    let reason: Reason
+
+    /// The one line under the chant's name: the feast's name, or the
+    /// weekday's headline ("Wednesdays honour St Joseph"). On the seven
+    /// O days the feast's name only says the Latin title again in
+    /// English, so the chant's own line stands there instead
+    /// ("Advent's “O” prayer for December 21").
+    var line: String {
+        switch reason {
+        case .feast(let feast):
+            return Self.oDays.contains(feast.id) ? chant.detail : feast.name
+        case .weekday(let weekday):
+            return weekday.headline
+        }
+    }
+
+    /// The painting behind the card, by subject: the feast's or the
+    /// weekday's own, else the chant's
+    var painting: String {
+        let chantPainting = ChantCatalog.painting(for: chant)
+        switch reason {
+        case .feast(let feast):
+            return feast.painting.map { ChantCatalog.painting(subject: $0, else: chantPainting) } ?? chantPainting
+        case .weekday(let weekday):
+            return ChantCatalog.painting(subject: weekday.painting, else: chantPainting)
+        }
+    }
+
+    /// The O Antiphons' feasts, 17 to 23 December
+    static let oDays: Set<String> = [
+        "o_sapientia", "o_adonai", "o_radix", "o_clavis", "o_oriens", "o_rex", "o_emmanuel"
+    ]
+
+    static func on(_ now: Date, calendar: Calendar = .current) -> ChantOfTheDay? {
+        let year = calendar.component(.year, from: now)
+        let feasts = ChantLibraryData.feasts.filter { feast in
+            feast.date(in: year, calendar: calendar).map { calendar.isDate($0, inSameDayAs: now) } ?? false
+        }
+        // Two feasts on one day: the one counted from Easter, since Holy
+        // Week moves a fixed feast (the Annunciation on Holy Thursday)
+        let movable = feasts.first { if case .easter = $0.rule { return true } else { return false } }
+        if let feast = movable ?? feasts.first {
+            return feast.chant.map { ChantOfTheDay(chant: $0, reason: .feast(feast)) }
+        }
+        let weekday = ChantWeekday.of(PrayerDay.day(of: now, calendar: calendar), calendar: calendar)
+        return weekday.chants.first.map { ChantOfTheDay(chant: $0, reason: .weekday(weekday)) }
+    }
+}
+
 // MARK: - ChantHour
 
 /// The four times of the day the library sings for, as the Today board's

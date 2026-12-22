@@ -887,3 +887,80 @@ struct ChantLibraryHomeTests {
         #expect(store.object(forKey: ChantLibraryView.legacySectionKey) == nil)
     }
 }
+
+// MARK: - Today's chant
+
+@MainActor
+struct ChantOfTheDayTests {
+
+    private let calendar = Calendar.current
+
+    private func day(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+    }
+
+    @Test func aFeastSingsItsOwnChant() {
+        let joseph = ChantOfTheDay.on(day(2027, 3, 19))
+        #expect(joseph?.chant.id == "te_joseph")
+        #expect(joseph?.line == "St Joseph")
+        let christmas = ChantOfTheDay.on(day(2026, 12, 25))
+        #expect(christmas?.chant.id == "adeste_fideles")
+        #expect(christmas?.line == "Christmas Day")
+        // Pentecost 2027 is May 16: a feast counted from Easter
+        #expect(ChantOfTheDay.on(day(2027, 5, 16))?.chant.id == "veni_sancte_spiritus")
+    }
+
+    @Test func theODaysSayTheChantsOwnLine() {
+        let oriens = ChantOfTheDay.on(day(2026, 12, 21))
+        #expect(oriens?.chant.id == "o_oriens_magnificat")
+        #expect(oriens?.line == oriens?.chant.detail)
+        if case .feast(let feast)? = oriens?.reason {
+            #expect(oriens?.line != feast.name)
+        } else {
+            Issue.record("21 December should be the O Oriens feast")
+        }
+    }
+
+    @Test func holyWeekOutranksAFixedFeast() {
+        // Holy Thursday 2027 falls on 25 March, the Annunciation
+        if case .feast(let feast)? = ChantOfTheDay.on(day(2027, 3, 25))?.reason {
+            #expect(feast.id == "holy_thursday")
+        } else {
+            Issue.record("25 March 2027 should be a feast")
+        }
+        if case .feast(let feast)? = ChantOfTheDay.on(day(2026, 3, 25))?.reason {
+            #expect(feast.id == "annunciation")
+        } else {
+            Issue.record("25 March 2026 should be a feast")
+        }
+    }
+
+    @Test func anOrdinaryDaySingsItsWeekdaysDevotion() {
+        // Wednesday 13 January 2027 has no feast the library sings for
+        let wednesday = ChantOfTheDay.on(day(2027, 1, 13))
+        #expect(wednesday?.chant.id == "te_joseph")
+        #expect(wednesday?.line == "Wednesdays honour St Joseph")
+        let friday = ChantOfTheDay.on(day(2027, 1, 15))
+        #expect(friday?.chant.id == "vexilla_regis")
+    }
+
+    @Test func theWeekdayTurnsAtFourButAFeastAtMidnight() {
+        // 2 AM on Thursday 14 January 2027 is still Wednesday's prayer day
+        #expect(ChantOfTheDay.on(day(2027, 1, 14, hour: 2))?.chant.id == "te_joseph")
+        #expect(ChantOfTheDay.on(day(2027, 1, 14, hour: 5))?.chant.id == "adoro_te")
+        // 1 AM on 19 March is already St Joseph's feast
+        if case .feast(let feast)? = ChantOfTheDay.on(day(2027, 3, 19, hour: 1))?.reason {
+            #expect(feast.id == "st_joseph")
+        } else {
+            Issue.record("19 March at 1 AM should be the feast")
+        }
+    }
+
+    @Test func everyDayOfTheYearHasAChant() {
+        var date = day(2027, 1, 1)
+        for _ in 0..<365 {
+            #expect(ChantOfTheDay.on(date) != nil, "\(date) has no chant")
+            date = calendar.date(byAdding: .day, value: 1, to: date)!
+        }
+    }
+}
