@@ -259,4 +259,22 @@ struct ReaderSectionSpyTests {
     @Test func nothingMeasuredLightsTheFirst() {
         #expect(ReaderSectionSpy.active(tops: [:], line: 500, current: 3) == 0)
     }
+
+    @Test func aChosenSectionStaysLitUntilThePageIsMoved() {
+        // A short last section never rises to the line: the jump's own
+        // choice stands while the page rests where the jump left it
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var landing = ReaderLanding(index: 8, pastTop: 7500, at: start)
+        // The travel's tail: the page is still easing into place
+        let easing = landing.holds(pastTop: 7590, at: start.addingTimeInterval(0.2))
+        let arriving = landing.holds(pastTop: 7600, at: start.addingTimeInterval(0.5))
+        #expect(easing && arriving)
+        let later = start.addingTimeInterval(ReaderLanding.settle + 1)
+        let resting = landing.holds(pastTop: 7600, at: later)
+        #expect(resting)
+        let banded = landing.holds(pastTop: 7600 - ReaderSectionSpy.slack, at: later)
+        #expect(banded, "a rubber band")
+        let moved = landing.holds(pastTop: 7500, at: later)
+        #expect(!moved, "the reader moved the page")
+    }
 }
