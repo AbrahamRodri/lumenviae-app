@@ -57,6 +57,8 @@ struct PrayerPageSectionView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // A line held can be copied
+        .textSelection(.enabled)
     }
 
     private func stanzaView(_ stanza: PrayerPage.Stanza) -> some View {
@@ -259,6 +261,7 @@ struct PrayerSaidMarks: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietGlyphButtonStyle())
+                .textSelection(.disabled)
                 .accessibilityLabel(prayer.name)
                 .accessibilityHint(
                     String(

@@ -104,12 +104,6 @@ struct OfficeHoursTests {
         #expect(OfficeRank.feria.plainLabel(title: "Hebdomadæ I Adventus") == "Advent Weekday")
     }
 
-    @Test func greaterFeastsBurnBrighterAndAFeriaNotAtAll() {
-        let ranks: [OfficeRank] = [.first, .second, .third, .fourth, .feria]
-        let opacities = ranks.map(\.markOpacity)
-        #expect(opacities == opacities.sorted(by: >))
-        #expect(OfficeRank.feria.markOpacity == 0)
-    }
     // MARK: - The Hours' Paintings
 
     @Test func noTwoHoursSideBySideShareAPainting() {
@@ -135,10 +129,110 @@ struct OfficeHoursTests {
             )
         ])
         let section = try #require(sections.first)
-        #expect(section.displayName(.both) == "Psalms")
-        #expect(section.displayName(.latinUnderEnglish) == "Psalms")
-        #expect(section.displayName(.english) == "Psalms")
-        #expect(section.displayName(.latin) == "Psalmi")
+        #expect(section.displayName(.both) == "Psalm 92")
+        #expect(section.displayName(.latinUnderEnglish) == "Psalm 92")
+        #expect(section.displayName(.english) == "Psalm 92")
+        #expect(section.displayName(.latin) == "Psalmus 92")
+    }
+}
+
+/// The parts of an hour as the reader names them (`OfficeReaderSection.build`),
+/// from lines as Divinum Officium sends them
+@MainActor
+struct OfficeReaderSectionTests {
+
+    private func section(_ latin: String?, _ english: String?, _ pairs: [(String, String)]) -> OfficeSection {
+        OfficeSection(
+            latin: OfficeCell(title: latin, note: nil, lines: pairs.map(\.0)),
+            vernacular: OfficeCell(title: english, note: nil, lines: pairs.map(\.1))
+        )
+    }
+
+    @Test func aPsalmIsNamedAndItsVersesStandInTheMargin() throws {
+        let built = OfficeReaderSection.build(from: [
+            section("Psalmi", "Psalms", [
+                ("Ant. Hoc est præcéptum meum.", "Ant. This is my commandment."),
+                ("Psalmus 109 [1]", "Psalm 109 [1]"),
+                ("109:1 Dixit Dóminus Dómino meo.", "109:1 The Lord said to my Lord."),
+                ("109:1b Donec ponam.", "109:1b Until I make."),
+            ]),
+            section(nil, nil, [("Psalmus 18(2-7b) [2]", "Psalm 18(2-7b) [2]"), ("18:2 Cæli.", "18:2 The heavens.")]),
+        ])
+        let first = try #require(built.first)
+        #expect(built.map(\.railName) == ["Psalm 109", "Psalm 18(2-7b)"])
+        #expect(first.latin == ["Ant. Hoc est præcéptum meum.", "Dixit Dóminus Dómino meo.", "Donec ponam."])
+        #expect(first.vernacular[1] == "The Lord said to my Lord.")
+        #expect(first.verses == [nil, "1", "1"])
+        #expect(first.secondaryLatin == nil)
+    }
+
+    @Test func aNocturnStandsUnderItsFirstPsalmsName() throws {
+        let built = OfficeReaderSection.build(from: [
+            section("Psalmi cum lectionibus", "Psalms with lections", [
+                ("Nocturnus I", "Nocturn I"), ("Ant. In omnem terram.", "Ant. Their sound."),
+                ("Psalmus 18 [1]", "Psalm 18 [1]"), ("18:2 Cæli.", "18:2 The heavens."),
+            ]),
+            section(nil, nil, [("℣. Iube, Dómine.", "℣. Grant, Lord."), ("Lectio 1", "Reading 1"), ("1 Cor 4:1-5", "1 Cor 4:1-5"), ("16 In princípio.", "16 In the beginning.")]),
+        ])
+        #expect(built.first?.nocturn == "Nocturn I")
+        #expect(built.first?.latinNocturn == "Nocturnus I")
+        #expect(built.map(\.railName) == ["Psalm 18", "Reading 1"])
+        #expect(built.last?.latin == ["℣. Iube, Dómine.", "*1 Cor 4:1-5*", "In princípio."])
+        #expect(built.last?.verses == [nil, nil, "16"])
+    }
+
+    @Test func aBareNumberIsAVerseOnlyWhereBothSidesOpenOnIt() {
+        let built = OfficeReaderSection.build(from: [
+            section("Lectiones", "Readings", [
+                ("Lectio 7", "Reading 7"), ("16 In illo témpore.", "16 At that time."),
+                ("Homilia 39 in Evangelia", "39 on the Gospels."),
+            ])
+        ])
+        #expect(built.first?.verses == ["16", nil])
+        #expect(built.first?.vernacular == ["At that time.", "39 on the Gospels."])
+    }
+
+    @Test func theGospelCanticleKeepsTheNameItIsKnownBy() throws {
+        let built = OfficeReaderSection.build(from: [
+            section("Canticum: Magnificat", "Canticle: Magnificat", [
+                ("Ant. Quia vidísti me.", "Ant. Because thou hast seen."),
+                ("Canticum B. Mariæ Virginis", "Canticle of the Blessed Virgin"),
+                ("Luc. 1:46-55", "Luke 1:46-55"),
+                ("1:46 Magníficat.", "1:46 My soul."),
+            ])
+        ])
+        let canticle = try #require(built.first)
+        #expect(canticle.railName == "Magnificat")
+        #expect(canticle.secondaryLatin == "Canticum")
+        #expect(canticle.latin == ["Ant. Quia vidísti me.", "*Luc. 1:46-55*", "Magníficat."])
+        #expect(canticle.verses == [nil, nil, "46"])
+    }
+
+    @Test func whatTheDayLeavesOutIsNotDrawn() {
+        let built = OfficeReaderSection.build(from: [
+            section("Incipit", "Start", [("℣. Deus in adiutórium.", "℣. O God.")]),
+            section(nil, nil, [("Preces Feriales{omittitur}", "Weekday Intercessions{omit}")]),
+            section("Conclusio", "Conclusion", [("℣. Dómine, exáudi.", "℣. O Lord, hear.")]),
+        ])
+        #expect(built.map(\.railName) == ["Opening", "Closing"])
+        #expect(built.map(\.index) == [0, 1])
+        #expect(built.first?.verses.isEmpty == true)
+    }
+
+    @Test func theDaySaysWhatKindOfFeastItIs() {
+        let line = { (title: String, rank: String) in
+            OfficeViewModel.feastLine(name: LiturgicalNames.plain(title), title: title, rank: rank)
+        }
+        #expect(line("St. Thomas the Apostle", "II. classis") == "St. Thomas the Apostle, a feast")
+        #expect(line("Nativity of the Lord", "I. classis") == "Nativity of the Lord, a great feast")
+        #expect(line("Feria II after IV Sunday of Advent", "II. classis") == "Monday of the fourth week of Advent")
+        #expect(line("Vigil of the Nativity of the Lord", "I. classis") == "Vigil of the Nativity of the Lord")
+    }
+
+    @Test func eachHourSaysWhenItBegins() {
+        #expect(CanonicalHour.matins.beginsLabel == "Midnight")
+        #expect(CanonicalHour.sext.beginsLabel == "Noon")
+        #expect(CanonicalHour.vespers.beginsLabel.contains("4") || CanonicalHour.vespers.beginsLabel.contains("16"))
     }
 }
 

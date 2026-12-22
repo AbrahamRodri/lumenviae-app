@@ -1608,9 +1608,24 @@ private struct PrayAlongVerseLine: View {
         if #available(iOS 18.0, *) {
             // Measured an indent short, then every line after the first
             // drawn an indent in, so the overflow still fits the measure
+            //
+            // Text that can be selected is drawn by the system and not by
+            // the renderer, which would lose the indent: the line drawn is
+            // not selectable, and the same words lie over it in clear for a
+            // hold to copy (a view faded out takes no touches)
             line
                 .textRenderer(HangingIndentRenderer(indent: indent))
                 .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.disabled)
+                .overlay(alignment: .topLeading) {
+                    Text(text)
+                        .font(AppFonts.bodyFont(size))
+                        .foregroundColor(.clear)
+                        .lineSpacing(ReadingTypography.quoteLineSpacing(for: size))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .accessibilityHidden(true)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, indent)
         } else {

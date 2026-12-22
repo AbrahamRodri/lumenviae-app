@@ -314,7 +314,7 @@ struct MeditationSet: nonisolated Codable, Identifiable, Hashable {
     }
 
     /// Whether any meditation in this set has audio available
-    var hasAudio: Bool {
+    nonisolated var hasAudio: Bool {
         meditations?.contains { $0.hasAudio } ?? false
     }
 

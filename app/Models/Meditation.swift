@@ -102,7 +102,7 @@ struct Meditation: nonisolated Codable, Identifiable, Hashable {
     }
 
     /// Whether this meditation has any narration at all
-    var hasAudio: Bool {
+    nonisolated var hasAudio: Bool {
         guard let url = audioUrl else { return false }
         return !url.isEmpty
     }

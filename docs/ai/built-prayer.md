@@ -232,6 +232,14 @@
   on a pause). The recordings are fetched during it. Only the first start
   of a page has it: a voice changed or a retry speaks at once.
 
+  One Rosary is said at a time: a player that begins, or is taken up
+  again, becomes `SpokenRosaryPlayer.underWay` and tells the one before
+  to give way (`spokenRosaryGivesWay`), which pauses on its page, or, begun
+  from the car, is put down (`docs/ai/carplay.md`). A pause while the
+  recordings are being fetched holds the first prayer. A page closed
+  late leaves the audio session to whatever has the player
+  (`AudioService.isSounding`).
+
   The music beneath (Abraham, 16 Dec 2026: "piano and strings 20db and
   soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,
   `softPad`, `sleepyHead`, kept as `UserSettings.backgroundMusic`, off by default) is

@@ -52,6 +52,10 @@ nonisolated struct MissalInfo: Codable, Hashable {
     /// notes "Commemoration of Sts. Euphemia, Lucy and Geminianus"
     let commemorations: [MissalCommemoration]?
 
+    /// The day's name as the app shows it: a weekday or a Sunday in plain
+    /// English (`LiturgicalNames`), a feast as it is
+    var plainTitle: String { LiturgicalNames.plain(title) }
+
     /// The day's rank in plain words — "Great Feast", "Feast", "Lesser
     /// Feast", "Weekday" — never the 1962 "I class"; see `DayRank`
     var rankLabel: String? {
@@ -63,6 +67,8 @@ nonisolated struct MissalInfo: Codable, Hashable {
 
 nonisolated struct MissalCommemoration: Codable, Hashable {
     let title: String
+
+    var plainTitle: String { LiturgicalNames.plain(title) }
 }
 
 // MARK: - MissalCalendarDay
@@ -75,6 +81,8 @@ nonisolated struct MissalCalendarDay: Codable, Hashable, Identifiable {
     let rank: Int?
     let colors: [String]?
     let commemorations: [MissalCommemoration]?
+
+    var plainTitle: String { LiturgicalNames.plain(title) }
 
     var rankLabel: String? {
         DayRank.plainLabel(rank: rank, title: title)

@@ -3,12 +3,11 @@
 //  Lumen Viae
 //
 //  The date's sheet: one month of the breviary's calendar as a grid,
-//  the missal's own — drawn by `LiturgicalMonthGrid`, which both books
-//  share. The office names no vestment colour, so each day carries its
-//  class instead: a gold mark that burns brighter for the greater
-//  feasts, so a month reads at a glance the way a finger down a printed
-//  ribbon does. Beneath the grid, the truth about offline: how much of
-//  the month is already on this device, and a way to save the rest.
+//  the missal's own, drawn by `LiturgicalMonthGrid`, which both books
+//  share. The breviary names a day in Latin alone and gives it no
+//  colour, so both are read from the missal's calendar of the same year;
+//  its own Latin stands where that cannot be reached. Beneath the grid,
+//  the truth about offline.
 //
 //  Months are fetched whole and kept on disk beside the cached hours.
 //
@@ -26,12 +25,9 @@ struct OfficeCalendarSheet: View {
     /// The breviary's calendar, keyed "yyyy-MM-dd"
     @State private var days: [String: OfficeDay] = [:]
 
-    /// The Missal's English name of each day, by its date, so the sheet
-    /// names a day as the Office's own page does ("Ember Friday of
-    /// Advent"), not in the breviary's Latin. Absent when the Missal's
-    /// calendar cannot be had; the breviary's name stands then.
-    @State private var missalTitles: [String: String] = [:]
-    @State private var loadedMissalYears: Set<Int> = []
+    /// The missal's calendar, for the days' English names and vestments
+    @State private var missalDays: [String: MissalCalendarDay] = [:]
+    @State private var missalYears: Set<Int> = []
 
     /// Years whose Missal names have been asked for and answered, with
     /// names or without. Until then a day's name waits ("…") rather than
@@ -59,11 +55,15 @@ struct OfficeCalendarSheet: View {
 
     private let calendar = Calendar.current
 
-    init(onSelect: @escaping (Date) -> Void) {
+    /// The day the Hours lie open at
+    private let openDay: Date
+
+    init(openDay: Date, onSelect: @escaping (Date) -> Void) {
+        self.openDay = openDay
         self.onSelect = onSelect
         _month = State(
             initialValue: LiturgicalCalendarFormat.firstOfMonth(
-                containing: .now, calendar: Calendar.current
+                containing: openDay, calendar: Calendar.current
             )
         )
     }
@@ -74,17 +74,18 @@ struct OfficeCalendarSheet: View {
         MissalSheetShell(title: "") {
             LiturgicalMonthGrid(
                 month: $month,
+                openDay: openDay,
                 title: { title(on: $0) },
                 spokenTitle: { spokenTitle($0) },
                 onSelect: onSelect,
-                dayMark: { date, _ in dayMark(date) },
+                vestment: { missalEntry(for: $0)?.vestment },
                 offline: { offlineRow }
             )
             // The shell draws no margin; the grid keeps the sheets' gutter
             .padding(.horizontal, SheetMetrics.gutter)
         }
         .task { await loadMonth() }
-        .task(id: calendar.component(.year, from: month)) { await loadMissalTitles() }
+        .task(id: month) { await loadMissalYear() }
         .onChange(of: month) {
             // Stepping the month puts down whatever the last one was
             // saving: the reader has moved on, and the row they are
@@ -97,17 +98,10 @@ struct OfficeCalendarSheet: View {
         .onDisappear { cancelDownload() }
     }
 
-    // MARK: - The day's mark
+    // MARK: - Naming a day
 
-    /// The office names no colour, so a day is marked by its class —
-    /// and a feria carries no mark at all, an unlit dot on every
-    /// ordinary day being just noise across the month.
-    private func dayMark(_ date: Date) -> some View {
-        let rank = OfficeRank(entry(for: date)?.celebration?.rank)
-        return Circle()
-            .fill(AppColors.gold.opacity(rank.markOpacity))
-            .frame(width: rank.markSize, height: rank.markSize)
-            .frame(height: 5.5)
+    private func missalEntry(for date: Date) -> MissalCalendarDay? {
+        missalDays[OfficeAPIService.dayString(for: date)]
     }
 
     private func entry(for date: Date) -> OfficeDay? {
@@ -117,20 +111,19 @@ struct OfficeCalendarSheet: View {
     /// A day the calendar titles, or the season line it falls under — a
     /// feria is a real answer, not a blank. A month that could not be
     /// reached says so rather than calling every day an em dash.
-    private func title(of entry: OfficeDay?, missal: String? = nil) -> String {
+    private func title(of date: Date) -> String {
+        let entry = entry(for: date)
+        if let name = OfficeViewModel.feastTitle(
+            missal: missalEntry(for: date)?.title, breviary: entry?.celebration?.title,
+            rank: entry?.celebration?.rank, spanish: SpanishContent.isActive
+        ), !name.isEmpty {
+            return name
+        }
         guard let entry else {
             if isLoading { return "…" }
             return loadFailed
                 ? String(localized: "The calendar could not be reached", comment: "Hours of Prayer, calendar sheet: in place of a day's name when the month could not be loaded")
                 : "—"
-        }
-        // Named as the Office's page names it: the Missal's English where
-        // it has come, else the breviary's own
-        if let name = OfficeViewModel.feastTitle(
-            missal: missal, breviary: entry.celebration?.title,
-            rank: entry.celebration?.rank, spanish: SpanishContent.isActive
-        ), !name.isEmpty {
-            return name
         }
         if let text = entry.detail?.text, !text.isEmpty {
             return text
@@ -141,12 +134,12 @@ struct OfficeCalendarSheet: View {
     /// A date's name under the grid: held while its year's Missal names
     /// are still on their way, so the name is never seen to change
     private func title(on date: Date) -> String {
-        let missal = missalTitles[OfficeAPIService.dayString(for: date)]
+        let missal = missalEntry(for: date)?.title
         if Self.holdsName(missal: missal, settled: settledMissalYears.contains(calendar.component(.year, from: date))),
            entry(for: date) != nil {
             return "…"
         }
-        return title(of: entry(for: date), missal: missal)
+        return title(of: date)
     }
 
     /// Whether a day's name waits: no Missal name yet, and its year's
@@ -159,7 +152,7 @@ struct OfficeCalendarSheet: View {
     /// keeps — a mark of light tells VoiceOver nothing at all.
     private func spokenTitle(_ date: Date) -> String {
         let day = LiturgicalCalendarFormat.spokenDate.string(from: date)
-        guard entry(for: date) != nil else { return day }
+        guard entry(for: date) != nil || missalEntry(for: date) != nil else { return day }
         // A name still held says nothing: the date alone
         let name = title(on: date)
         return name == "…" ? day : "\(day). \(name)"
@@ -167,103 +160,22 @@ struct OfficeCalendarSheet: View {
 
     // MARK: - Offline
 
-    /// The month's offline standing, told honestly: what is saved, and a
-    /// way to save the rest. An office, once assembled for a date, never
-    /// changes — a saved month is a settled matter.
+    /// An office, once assembled for a date, never changes: a saved month
+    /// is a settled matter.
     private var offlineRow: some View {
-        HStack(spacing: 10) {
-            if monthFullySaved {
-                AppIcon("ph-check-circle-fill", size: 18)
-                    .foregroundColor(AppColors.gold.opacity(0.75))
-            }
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(offlineTitle)
-                    .font(AppFonts.bodyFont(14))
-                    .foregroundColor(AppColors.cream)
-
-                Text(offlineDetail)
-                    .font(AppFonts.bodyFont(12))
-                    .foregroundColor(AppColors.textSecondary)
-            }
-
-            Spacer(minLength: 8)
-
-            if isDownloading {
-                ProgressView()
-                    .tint(AppColors.gold)
-            } else if loadFailed {
-                // Nothing here to save, and a retry is the only useful
-                // act on a month that never arrived.
-                QuietGoldButton(
-                    title: String(localized: "Try again", comment: "Hours of Prayer, calendar sheet: quiet act that retries loading the month"),
-                    leadingIcon: "ph-arrow-counter-clockwise",
-                    leadingIconSize: 11,
-                    size: 10,
-                    color: AppColors.gold
-                ) {
-                    Task { await loadMonth(retrying: true) }
-                }
-            } else if !monthFullySaved {
-                Button {
-                    downloadMonth()
-                } label: {
-                    Text("SAVE")
-                        .font(AppFonts.labelFont(9))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(
-                    "Save \(LiturgicalCalendarFormat.monthName.string(from: month)) for offline"
-                )
-            }
-        }
-        .frame(minHeight: 44)
+        LiturgicalOfflineRow(
+            month: month,
+            savedCount: savedCount,
+            dayCount: monthDates.count,
+            isSaving: isDownloading,
+            loadFailed: loadFailed,
+            onSave: downloadMonth,
+            onRetry: { Task { await loadMonth(retrying: true) } }
+        )
     }
 
     private var monthDates: [Date] {
         LiturgicalCalendarFormat.monthDates(of: month, calendar: calendar)
-    }
-
-    private var monthDayCount: Int { monthDates.count }
-
-    private var monthFullySaved: Bool {
-        monthDayCount > 0 && savedCount >= monthDayCount
-    }
-
-    private var offlineTitle: String {
-        let name = LiturgicalCalendarFormat.monthName.string(from: month)
-        if loadFailed {
-            return String(localized: "\(name) could not be reached", comment: "Hours of Prayer, calendar sheet, offline row:  the month (its name) could not be loaded")
-        }
-        if monthFullySaved {
-            return String(localized: "\(name) is saved for offline", comment: "Hours of Prayer, calendar sheet, offline row:  every day of the month (the month's name) is saved on the device")
-        }
-        if isDownloading {
-            return String(localized: "Saving \(name) for offline", comment: "Hours of Prayer, calendar sheet, offline row:  the month (its name) is being saved now")
-        }
-        if savedCount > 0 {
-            return String(localized: "Part of \(name) is saved for offline", comment: "Hours of Prayer, calendar sheet, offline row:  some days of the month (the month's name) are saved on the device")
-        }
-        return String(localized: "\(name) is not yet saved for offline", comment: "Hours of Prayer, calendar sheet, offline row:  no day of the month (the month's name) is saved yet")
-    }
-
-    private var offlineDetail: String {
-        if loadFailed {
-            return String(localized: "Check your connection", comment: "Hours of Prayer, calendar sheet, offline row:  line under the title when the month could not be loaded")
-        }
-        return monthFullySaved
-            ? String(
-                localized: "\(monthDayCount) days · all eight prayers",
-                comment: "Hours of Prayer, calendar sheet, offline row:  line once the whole month is saved: how many days, each with all eight hours of prayer"
-            )
-            : String(
-                localized: "\(savedCount) of \(monthDayCount) days on this device · all eight prayers each",
-                comment: "Hours of Prayer, calendar sheet, offline row:  line: how many of the month's days are saved, a day counting only with all eight hours of prayer"
-            )
     }
 
     /// A day counts as saved only when every one of its hours is here.
@@ -385,22 +297,18 @@ struct OfficeCalendarSheet: View {
         }
     }
 
-    /// The Missal's names for the year on screen: the kept copy, else the
-    /// server's, kept for next time as the Missal's own calendar keeps it
-    private func loadMissalTitles() async {
+    /// The missal's year, quietly: without it the days keep the
+    /// breviary's own names and no dots.
+    private func loadMissalYear() async {
         let year = calendar.component(.year, from: month)
-        guard !loadedMissalYears.contains(year) else { return }
+        guard !missalYears.contains(year) else { return }
         // Answered either way from here on: a year that cannot be had
         // lets the breviary's own names stand
         defer { settledMissalYears.insert(year) }
-        var entries = MissalCacheService.shared.loadCalendar(for: year) ?? []
-        if entries.isEmpty, let fetched = try? await MissalAPIService.shared.fetchCalendar(year: year) {
-            MissalCacheService.shared.saveCalendar(fetched, for: year)
-            entries = fetched
-        }
+        let entries = await MissalCalendarYear.entries(year)
         guard !entries.isEmpty else { return }
-        loadedMissalYears.insert(year)
-        for day in entries { missalTitles[day.id] = day.title }
+        missalYears.insert(year)
+        for day in entries { missalDays[day.id] = day }
     }
 
     private func monthEntries(year: Int, month: Int) async -> [OfficeDay] {
@@ -420,8 +328,8 @@ struct OfficeCalendarSheet: View {
 #Preview {
     Color.clear
         .sheet(isPresented: .constant(true)) {
-            OfficeCalendarSheet { _ in }
-                .presentationDetents([.height(560)])
+            OfficeCalendarSheet(openDay: .now) { _ in }
+                .presentationDetents([.height(LiturgicalCalendarFormat.sheetHeight)])
                 .presentationBackground(AppColors.background)
         }
 }

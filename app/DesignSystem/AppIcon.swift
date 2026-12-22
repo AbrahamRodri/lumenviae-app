@@ -42,6 +42,12 @@ struct AppIcon: View {
             .scaledToFit()
             .frame(width: size, height: size)
     }
+
+    /// The glyph for a page the system draws itself and takes only a
+    /// `UIImage` for: a tab on the car's screen
+    static func uiImage(_ name: String) -> UIImage? {
+        UIImage(named: name)?.withRenderingMode(.alwaysTemplate)
+    }
 }
 
 #Preview {
