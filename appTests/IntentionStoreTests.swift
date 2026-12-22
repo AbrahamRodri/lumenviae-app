@@ -69,11 +69,28 @@ struct IntentionStoreTests {
         #expect(store().chosen(for: "st_jude") == nil)
     }
 
+    @Test func theSameFromTwoPhonesIsOne() throws {
+        let list = store()
+        let here = Intention(words: "For Anna", addedAt: noon)
+        let there = Intention(words: "For Anna", addedAt: noon.addingTimeInterval(60))
+        list.choose(nil, for: "st_jude")
+        list.replace(with: [here])
+        list.choose("For Anna", for: "st_jude")
+        list.replace(with: [here, there])
+        #expect(list.open == [there])
+        #expect(list.chosen(for: "st_jude") == "For Anna")
+        list.markAnswered(there.id, now: noon)
+        #expect(list.open.isEmpty)
+        #expect(list.answered.count == 1)
+        list.remove(here.id)
+        #expect(list.list.isEmpty)
+    }
+
     @Test func theFirstListBeginsWithTheNovenasUnderWay() {
-        let list = IntentionStore(defaults: defaults, novenas: { ["My brother's new job"] })
+        let list = IntentionStore(defaults: defaults, first: { _ in ["My brother's new job"] })
         #expect(list.openWords == ["My brother's new job"])
         list.remove(list.list[0].id)
-        #expect(IntentionStore(defaults: defaults, novenas: { ["My brother's new job"] }).list.isEmpty)
+        #expect(IntentionStore(defaults: defaults, first: { _ in ["My brother's new job"] }).list.isEmpty)
     }
 
     @Test func anIntentionCorrectedIsCorrectedInItsNovena() throws {

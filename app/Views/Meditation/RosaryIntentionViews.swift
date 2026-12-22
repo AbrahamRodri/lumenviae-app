@@ -61,7 +61,9 @@ struct PrayForSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var chosen: Set<String>
     /// Chosen when the sheet opened, and not on the list
-    private let others: [String]
+    @State private var others: [String]
+    /// What was chosen when the sheet opened, for Cancel
+    @State private var before: String?
     @State private var writing: Bool
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -73,7 +75,8 @@ struct PrayForSheet: View {
         self.store = store
         let now = intention.wrappedValue.map(RosaryIntention.lines) ?? []
         let known = store.openWords
-        others = now.filter { !known.contains($0) }
+        _others = State(initialValue: now.filter { !known.contains($0) })
+        _before = State(initialValue: intention.wrappedValue)
         _chosen = State(initialValue: Set(now))
         _writing = State(initialValue: now.isEmpty && known.isEmpty)
     }
@@ -93,6 +96,7 @@ struct PrayForSheet: View {
                         comment: "Pray for sheet: the line under the title")
                 ) {
                     SheetHeaderAction(title: String(localized: "Cancel", comment: "A sheet's way to leave without saving")) {
+                        intention = before
                         dismiss()
                     }
                 }
@@ -132,6 +136,7 @@ struct PrayForSheet: View {
         let isChosen = chosen.contains(words)
         return Button {
             if isChosen { chosen.remove(words) } else { chosen.insert(words) }
+            keep()
         } label: {
             SheetRow(words, accessory: isChosen ? .check : .none, isLit: isChosen)
         }
@@ -191,11 +196,17 @@ struct PrayForSheet: View {
         chosen.insert(added.words)
         text = ""
         writing = false
+        keep()
+    }
+
+    /// Each tap is kept as it is made, so a sheet swiped away loses none
+    private func keep() {
+        intention = RosaryIntention.joined(rows.filter(chosen.contains))
     }
 
     private func finish() {
         write()
-        intention = RosaryIntention.joined(rows.filter(chosen.contains))
+        keep()
         dismiss()
     }
 }
@@ -252,7 +263,7 @@ struct OpeningIntention: View {
 
     var body: some View {
         if let intention, !gone {
-            IntentionWords(intention: intention, lineLimit: 4)
+            IntentionWords(intention: intention, lineLimit: 6)
                 .shadow(color: .black.opacity(0.7), radius: 6, y: 1)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)

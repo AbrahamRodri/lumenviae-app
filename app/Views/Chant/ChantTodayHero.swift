@@ -119,6 +119,8 @@ struct TabHero: View {
     let label: Text
     let name: String
     let reason: String
+    /// How many lines the reason may take, below the accessibility sizes
+    var reasonLines = 1
     let open: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -173,7 +175,8 @@ struct TabHero: View {
         Text(reason)
             .font(AppFonts.readingItalicFont(15))
             .foregroundColor(AppColors.cream.opacity(0.72))
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : reasonLines)
+            .multilineTextAlignment(.leading)
             .shadow(color: .black.opacity(0.75), radius: 14, y: 1)
             .contentTransition(.opacity)
     }

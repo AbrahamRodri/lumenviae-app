@@ -32,11 +32,13 @@ nonisolated struct Intention: Codable, Identifiable, Equatable, Sendable {
 @Observable
 final class IntentionStore {
 
-    static let shared = IntentionStore(novenas: { NovenaStore.shared.progress.values.compactMap(\.intention) })
+    static let shared = IntentionStore(first: firstIntentions)
 
     private enum Key {
         static let list = "intentions.list"
         static let forPrayers = "intentions.forPrayers"
+        /// The last five, as the Pray for sheet kept them before the list
+        static let recent = "rosary.recentIntentions"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -47,9 +49,17 @@ final class IntentionStore {
     /// phone alone.
     private var forPrayers: [String: [UUID]]
 
-    /// `novenas` is asked once, when there has never been a list: what the
-    /// novenas under way are prayed for begins it
-    init(defaults: UserDefaults = .standard, novenas: () -> [String] = { [] }) {
+    /// What the novenas under way are prayed for, and the intentions the
+    /// Pray for sheet offered again before there was a list
+    private static func firstIntentions(_ defaults: UserDefaults) -> [String] {
+        let recent = defaults.stringArray(forKey: Key.recent) ?? []
+        defaults.removeObject(forKey: Key.recent)
+        return NovenaStore.shared.progress.values.compactMap(\.intention) + recent.reversed()
+    }
+
+    /// `first` is asked once, when there has never been a list, for what
+    /// begins it
+    init(defaults: UserDefaults = .standard, first: (UserDefaults) -> [String] = { _ in [] }) {
         self.defaults = defaults
         let decoder = JSONDecoder()
         forPrayers =
@@ -59,25 +69,29 @@ final class IntentionStore {
             list = (try? decoder.decode([Intention].self, from: data)) ?? []
         } else {
             list = []
-            for words in novenas() { RosaryIntention.lines(words).forEach { add($0) } }
+            for words in first(defaults) { RosaryIntention.lines(words).forEach { add($0) } }
         }
     }
 
-    /// Prayed for now, the newest first
+    /// Prayed for now, the newest first. Two iPhones may each have written
+    /// the same words: they stand as one, and are changed as one.
     var open: [Intention] {
-        list.filter { $0.answeredAt == nil }.sorted { $0.addedAt > $1.addedAt }
+        var seen: Set<String> = []
+        return list.filter { $0.answeredAt == nil }
+            .sorted { $0.addedAt > $1.addedAt }
+            .filter { seen.insert($0.words).inserted }
     }
 
-    /// The words of those, to choose from, each once: two iPhones may each
-    /// have written the same
-    var openWords: [String] {
-        var seen: Set<String> = []
-        return open.map(\.words).filter { seen.insert($0).inserted }
-    }
+    /// The words of those, to choose from
+    var openWords: [String] { open.map(\.words) }
 
     /// Answered, the latest first
     var answered: [Intention] {
-        list.filter { $0.answeredAt != nil }
+        list.enumerated()
+            .filter { index, one in
+                one.answeredAt != nil && !list[..<index].contains { Self.isTwin($0, one) }
+            }
+            .map(\.element)
             .sorted { ($0.answeredAt ?? $0.addedAt) > ($1.answeredAt ?? $1.addedAt) }
     }
 
@@ -110,7 +124,8 @@ final class IntentionStore {
     }
 
     func remove(_ id: UUID) {
-        list.removeAll { $0.id == id }
+        guard let one = list.first(where: { $0.id == id }) else { return }
+        list.removeAll { Self.isTwin($0, one) }
         save()
     }
 
@@ -127,7 +142,8 @@ final class IntentionStore {
     /// is chosen, or all of it is answered or gone
     func chosen(for prayerID: String) -> String? {
         let ids = forPrayers[prayerID] ?? []
-        return RosaryIntention.joined(open.filter { ids.contains($0.id) }.map(\.words))
+        let words = Set(list.filter { ids.contains($0.id) && $0.answeredAt == nil }.map(\.words))
+        return RosaryIntention.joined(openWords.filter(words.contains))
     }
 
     func choose(_ intention: String?, for prayerID: String) {
@@ -140,13 +156,18 @@ final class IntentionStore {
     // MARK: Keeping
 
     private func change(_ id: UUID, _ body: (inout Intention) -> Void) {
-        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
-        body(&list[index])
+        guard let one = list.first(where: { $0.id == id }) else { return }
+        for index in list.indices where Self.isTwin(list[index], one) { body(&list[index]) }
         save()
     }
 
     private func save() {
         defaults.set(try? JSONEncoder().encode(list), forKey: Key.list)
+    }
+
+    /// The one itself, or the same written on another iPhone
+    private static func isTwin(_ one: Intention, _ other: Intention) -> Bool {
+        one.words == other.words && one.answeredAt == other.answeredAt
     }
 
     private static func isSame(_ one: String, _ other: String) -> Bool {

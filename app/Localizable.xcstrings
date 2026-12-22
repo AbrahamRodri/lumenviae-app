@@ -3903,9 +3903,21 @@
       "comment" : "Prayers tab, My Prayers shelf: the note under My Intentions, how many people and needs are on the list",
       "localizations" : {
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld por las que rezas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld por la que rezas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld por las que rezas"
+                }
+              }
+            }
           }
         }
       }

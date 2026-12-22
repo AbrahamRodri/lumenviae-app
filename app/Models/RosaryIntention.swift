@@ -48,9 +48,11 @@ nonisolated enum RosaryIntention {
 
     // MARK: Several together
 
-    /// A Rosary prayed for more than one thing carries them a line each
+    /// A Rosary prayed for more than one thing carries them a line each,
+    /// each as the list keeps it: a novena begun before the list was may
+    /// hold them as they were typed
     static func lines(_ intention: String) -> [String] {
-        intention.split(whereSeparator: \.isNewline).map(String.init)
+        intention.split(whereSeparator: \.isNewline).compactMap { kept(String($0)) }
     }
 
     static func joined(_ intentions: [String]) -> String? {

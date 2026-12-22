@@ -123,7 +123,7 @@ struct PrayersHourHero: View {
             label: offered
                 ? Text("PRAYED")
                 : Text("NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals"),
-            name: title, reason: PrayerBook.daySummary(of: order, on: now), open: open
+            name: title, reason: PrayerBook.daySummary(of: order, on: now), reasonLines: 2, open: open
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

@@ -26,6 +26,7 @@ struct IntentionsView: View {
     @State private var isEditing = false
     /// Left as it is when the alert closes: Save reads it
     @State private var editing: Intention?
+    @State private var removing: Intention?
 
     /// The painting stands this share of the glass
     private static let heroShare: CGFloat = 0.36
@@ -92,6 +93,16 @@ struct IntentionsView: View {
             isPresented: $isEditing,
             words: editing?.words ?? "",
             save: reword)
+        .confirmationDialog(
+            String(localized: "Remove this intention?", comment: "Prayer Record: asked before an intention is taken away"),
+            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+            titleVisibility: .visible,
+            presenting: removing
+        ) { intention in
+            Button(String(localized: "Remove", comment: "Prayer Record: takes an intention away"), role: .destructive) {
+                store.remove(intention.id)
+            }
+        }
     }
 
     // MARK: - The lists
@@ -164,7 +175,7 @@ struct IntentionsView: View {
                 Label("Edit", image: "ph-pencil-simple")
             }
             Button(role: .destructive) {
-                store.remove(intention.id)
+                removing = intention
             } label: {
                 Label("Remove", image: "ph-trash")
             }
