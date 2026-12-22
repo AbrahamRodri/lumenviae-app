@@ -444,7 +444,7 @@
   line file; `chants.json`'s `plain` says where, `Tools/Chants/full.json`
   and `Tools/ChantLines/full/` keep what the full recordings were. The
   Magnificat is the plain one sung inside "O Sapientia"; its source writes
-  out two verses only, so its score, all twelve verses a row to each line,
+  out two verses only, so its score, all twelve verses running on,
   is our own (`Tools/Chants/engrave.py`, `Tools/Chants/engraved/`; Abraham,
   21 Dec 2026: "the magnificat score should just be the prayer like the
   chant"). Stabat Mater,

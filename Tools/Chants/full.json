@@ -456,12 +456,12 @@
       "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-cum-alleluia-7b935c87c153.lvscore"
     },
     "chant-magnificat-tone-ii": {
-      "aspect_ratio": 0.3033,
-      "bytes": 190835,
+      "aspect_ratio": 0.6384,
+      "bytes": 179684,
       "caption": "Magnificat",
       "file": "chant-magnificat-tone-ii",
-      "sha256": "18108edf33f6f23818f838bfabd645448c160bb6616d8dd7cf4486db7ff1fb19",
-      "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-tone-ii-18108edf33f6.lvscore"
+      "sha256": "2535f2fd62b9b92278ab25e6c051a5480c9c6ef21f63aa0fd47fcead7adf31d5",
+      "url": "https://media.lumenviae.org/chants/scores/chant-magnificat-tone-ii-2535f2fd62b9.lvscore"
     },
     "chant-o-adonai-magnificat-1": {
       "aspect_ratio": 2.2729,

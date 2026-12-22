@@ -5,7 +5,7 @@ Verbum Gloriae's page of the plain Magnificat has the notes of the first
 two verses alone, the rest being sung to the same tone. The whole
 canticle is written here instead, engraved/<file>.gabc, and drawn with
 Gregorio in the look of the other scores (same staff, same EB Garamond,
-same ink and red), one row for each of the chant's timed lines.
+same ink and red), its verses running on from row to row as theirs do.
 
 Where the notes come from: psalm tone II for the Magnificat, the
 intonation in every verse, pointed with the Psalm Tone Tool of jgabc
@@ -20,8 +20,9 @@ Usage:
 writes out/Scores/<file>.lvscore (the copy on the server is kept beside
 its source, since another Gregorio draws other bytes) and its rows in
 Tools/ChantLines/places/systems.json, and prints the part as full.json's
-"scores" names it. Each source row must end with a bar and `Z`: a row is
-drawn to its bar and no further, with no guide note after it.
+"scores" names it, with the row each half verse begins on ("rows" in
+chants.json's `plain`): a verse begins at its red number, its second half
+after its red star. The last row is drawn to its closing bar.
 
 Requires lualatex with gregoriotex 6 and pdftocairo
 (apt: texlive-music texlive-luatex texlive-latex-extra poppler-utils).
@@ -163,8 +164,7 @@ def engrave(name: str) -> dict:
             elif tag == "use":
                 data = glyphs[child.get(HREF)[1:]]
                 x, y = float(child.get("x")), float(child.get("y"))
-                # The guide note at the page's edge is for a row that runs on
-                if data.strip() and scale * x < WIDTH - 16:
+                if data.strip():
                     shapes.append((mine, *outline(data, placed([1, 0, 0, 1, x, y], down)), False))
             elif tag == "path" and child.get("fill") == "none":
                 y = staff_y(child) - down
@@ -176,10 +176,10 @@ def engrave(name: str) -> dict:
 
     walk(root, "I")
     boxes = [(ink, box) for ink, _, box, staff in shapes if not staff]
-    # Each staff runs to its last bar, the rightmost ink standing on it
-    bars = [max(b[2] for ink, b in boxes if ink == "I" and top - 3 < b[1] < top + 30 and b[3] < top + 42)
-            for top in tops]
-    if max(b[2] for _, b in boxes) > WIDTH:
+    # The last staff ends at its bar, the rightmost ink standing on it
+    bars = [WIDTH] * (len(tops) - 1) + [max(b[2] for ink, b in boxes if ink == "I" and b[1] > tops[-1] - 3
+                                            and b[3] < tops[-1] + 42)]
+    if max(b[2] for _, b in boxes) > WIDTH + 1:
         sys.exit(f"{name}: a row runs past the page")
 
     ops = []
@@ -203,13 +203,34 @@ def engrave(name: str) -> dict:
         ends.append(round((low + high) / 2 / height, 4))
     ends.append(1.0)
 
+    # The words' marks in reading order, the red ones gathered into a
+    # verse's number and its star by turns
+    marks = sorted((row, box[0], box[2], ink) for ink, box in boxes
+                   for row in [max(i for i, top in enumerate(tops) if top - 16 <= box[1])]
+                   if box[1] > tops[row] + 40)
+    halves, last, wanted = [], None, False
+    for row, left, right, ink in marks:
+        if ink == "R":
+            if last is None or last[0] != row or left - last[1] > 8:
+                star = bool(last) and not last[2]
+                if star:
+                    wanted = True
+                else:
+                    halves.append(row)
+                last = (row, right, star)
+            else:
+                last = (row, right, last[2])
+        elif wanted:
+            halves.append(row)
+            wanted = False
+
     g.write_score(name, f"LVSCORE 1\n0 0 {WIDTH} {height:g}\n"
                   + "\n".join(f"{ink} " + "|".join(paths) for ink, paths in ops) + "\n")
     path = g.PLACES_DIR / "systems.json"
     systems = json.loads(path.read_text("utf-8"))
     systems[name] = ends
     path.write_text(json.dumps(systems, indent=0, sort_keys=True) + "\n", "utf-8")
-    print(f"{name}: {len(tops)} rows")
+    print(f"{name}: {len(tops)} rows; the half verses begin on {halves}")
     return {"file": name, "aspect_ratio": round(WIDTH / height, 4),
             **g.asset_of(g.SCORES_OUT / f"{name}.lvscore")}
 

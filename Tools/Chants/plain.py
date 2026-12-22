@@ -24,8 +24,8 @@ are copied, so what is kept sounds exactly as it did.
   score   the score parts kept, by file name, in order
   parts   where the full recording's lines name their score part, the
           numbers of the parts kept, in the same order as "score"
-  rows    "lines" for a score engraved a row to each line kept (the
-          Magnificat's, engrave.py), so line n stands on row n
+  rows    the row each line kept stands on, for a score engraved here
+          (the Magnificat's; engrave.py prints them)
   crops   for a chant engraved on one sheet with what is cut away (the
           refrain and its psalm): a new score part cut from the sheet,
           { "<new file>": { "of": "<the sheet's file>", "height": 80 } },
@@ -212,9 +212,10 @@ def cut(entry: dict, index: dict, given) -> dict:
     note = f"cut from the full recording{'' if source == chant else ' of ' + source}, lines {first} to {last}"
     out = {"id": chant, "part": None, "method": f"{method}; {note}" if method else note, "lines": written}
     (g.LINES_DIR / f"{chant}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", "utf-8")
-    if spec.get("rows") == "lines":
-        rows = [[0, row] for row in range(len(written))]
-        write_rows(chant, written, rows)
+    if "rows" in spec:
+        if len(spec["rows"]) != len(written):
+            sys.exit(f"{chant}: {len(spec['rows'])} rows for {len(written)} lines")
+        write_rows(chant, written, [[0, row] for row in spec["rows"]])
     else:
         write_places(chant, source, lines, first, last, written, source_parts)
     print(f"{chant:26} {duration:6.1f}s of {index[source]['duration']:6.1f}s  lines {first}-{last} of {len(lines)}")
