@@ -129,7 +129,7 @@ struct CarPlayTests {
         _ = await record.car.begin(prayer)
         prayer.onGivesWay?()
         #expect(record.car.prayer == nil)
-        #expect(prayer.putDowns == [true])
+        #expect(prayer.putDowns == [false], "The session is the other Rosary's now")
     }
 
     @Test func saysWhyItCouldNotBegin() async {
@@ -143,7 +143,7 @@ struct CarPlayTests {
         let record = Record(), first = Prayer(), second = Prayer()
         _ = await record.car.begin(first)
         _ = await record.car.begin(second)
-        #expect(first.putDowns == [true])
+        #expect(first.putDowns == [false])
         #expect(record.car.prayer === second)
         record.car.putDown()
     }

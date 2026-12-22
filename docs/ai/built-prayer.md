@@ -225,7 +225,7 @@
   from the car, is put down (`docs/ai/carplay.md`). A pause while the
   recordings are being fetched holds the first prayer. A page closed
   late leaves the audio session to whatever has the player
-  (`AudioService.isHeld`).
+  (`AudioService.isSounding`).
 
   The music beneath (Abraham, 16 Dec 2026: "piano and strings 20db and
   soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,

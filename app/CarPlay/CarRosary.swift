@@ -135,13 +135,14 @@ final class CarRosary {
     func begin(
         _ prayer: any CarPrayer, startedAt: Date = Date(), intention: String? = nil
     ) async -> SpokenRosaryPlayer.Failure? {
-        putDown()
+        putDown(handingBack: false)
         self.prayer = prayer
         self.startedAt = startedAt
         self.intention = intention
         prayer.onGivesWay = { [weak self, weak prayer] in
             guard let self, let prayer, self.prayer === prayer else { return }
-            self.putDown()
+            // The session is the other Rosary's now
+            self.putDown(handingBack: false)
         }
         await prayer.beginAloud()
         guard self.prayer === prayer else { return nil }

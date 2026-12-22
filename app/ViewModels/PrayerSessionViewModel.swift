@@ -1152,7 +1152,7 @@ final class PrayerSessionViewModel {
             // left standing, its entry stayed with a play that did nothing
             narrationClaim?.release()
             narrationClaim = nil
-            if handingBack, !audioService.isHeld { audioService.deactivateSession() }
+            if handingBack, !audioService.isSounding { audioService.deactivateSession() }
             return
         }
 
@@ -1451,7 +1451,11 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     /// A Rosary open on the phone waits, paused, on its own page; the car's
     /// has no page and is put down (`CarRosary`)
     func spokenRosaryGivesWay() {
-        if let onGivesWay { onGivesWay() } else { spoken?.pause() }
+        if let onGivesWay { return onGivesWay() }
+        spoken?.pause()
+        // Said to its end, and only its page has yet to close: nothing is
+        // left of it to continue
+        if decadeLimit == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {

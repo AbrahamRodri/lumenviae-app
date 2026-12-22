@@ -453,9 +453,14 @@ final class AudioService {
         trackNavigationOwner == owner
     }
 
-    /// Whether any flow has the player: one leaving late must not let go a
-    /// session another is sounding in
+    /// Whether any flow has the player
     var isHeld: Bool { trackNavigationOwner != nil }
+
+    /// Whether a flow is sounding, or in the breath between two prayers: a
+    /// page closed late must not let go the session it is sounding in
+    var isSounding: Bool {
+        isHeld && (isInUse || SpokenRosaryPlayer.underWay?.isPlayingOrAboutTo == true)
+    }
 
     /// Removes track navigation, but only if `owner` still holds it — a
     /// late teardown from an abandoned flow must not disarm the live one.

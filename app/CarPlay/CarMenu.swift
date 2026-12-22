@@ -60,8 +60,11 @@ enum CarMenu {
     /// last Amen is said: its page on the phone has yet to count it, and
     /// taken up here it would be counted twice.
     static var canContinue: Bool {
-        if let voice = SpokenRosaryPlayer.underWay { return !voice.isFinished }
-        return QuickActions.leftOff != nil
+        switch SpokenRosaryPlayer.underWay?.phase {
+        case .running, .preparing: return true
+        case .finished: return false
+        case .idle, .failed, nil: return QuickActions.leftOff != nil
+        }
     }
 
     /// Where the Rosary left off today stands, "Third Joyful Mystery"

@@ -466,6 +466,16 @@ final class SpokenRosaryPlayer {
     private func takeOver() {
         if let other = Self.underWay, other !== self { other.host?.spokenRosaryGivesWay() }
         Self.underWay = self
+        // The speaker is each Rosary's own, and the player is shared
+        audio.isMuted = isMuted
+    }
+
+    /// Lets go of what the player holds when the hand moves in a paused
+    /// Rosary, unless another has the player since
+    @MainActor
+    private func unloadWhilePaused() {
+        guard holdsPlayer || !audio.isHeld else { return }
+        audio.reset(preservingNowPlaying: true)
     }
 
     /// Fetches what the script needs in the chosen voice, then begins
@@ -489,7 +499,8 @@ final class SpokenRosaryPlayer {
         resumingAt step: SpokenStep? = nil,
         stillSince: Date? = nil
     ) async {
-        takeOver()
+        // One that will wait, paused, leaves another sounding
+        if autoplay { takeOver() }
         generation &+= 1
         let started = generation
         advanceTask?.cancel()
@@ -667,7 +678,7 @@ final class SpokenRosaryPlayer {
         if wasPlaying {
             sayCurrentSoon()
         } else {
-            audio.reset(preservingNowPlaying: true)
+            unloadWhilePaused()
             restartOnResume = true
         }
     }
@@ -721,7 +732,7 @@ final class SpokenRosaryPlayer {
         if wasPlaying {
             sayCurrentSoon()
         } else {
-            audio.reset(preservingNowPlaying: true)
+            unloadWhilePaused()
             restartOnResume = true
         }
     }
@@ -730,6 +741,9 @@ final class SpokenRosaryPlayer {
     /// the session if it is leaving the flow.
     @MainActor
     func stop(keepingMusic: Bool = false) {
+        // The Lock Screen's Rosary and the speaker are left alone while
+        // another Rosary is under way
+        let isAlone = Self.underWay == nil || Self.underWay === self
         if Self.underWay === self { Self.underWay = nil }
         generation &+= 1
         advanceTask?.cancel()
@@ -740,7 +754,7 @@ final class SpokenRosaryPlayer {
         isFetching = false
         clearHold()
         letAppSleep()
-        RosaryLiveActivity.shared.stop()
+        if isAlone { RosaryLiveActivity.shared.stop() }
         // The Rosary closing ends the music, even mid-fade after the Amen:
         // the caller lets the audio session go next, and music still
         // playing would keep it. A Rosary begun again in another voice
@@ -758,7 +772,7 @@ final class SpokenRosaryPlayer {
         if phase != .finished { phase = .idle }
         if isMuted {
             isMuted = false
-            audio.isMuted = false
+            if isAlone { audio.isMuted = false }
         }
         audio.restoreRememberedRate(from: rateLoan)
         guard audio.isTrackNavigationOwner(owner) else { return }
@@ -1102,6 +1116,7 @@ final class SpokenRosaryPlayer {
             target = atStart ? max(segment.mystery - 1, 0) : segment.mystery
         }
 
+        takeOver()
         generation &+= 1
         advanceTask?.cancel()
         inPause = false

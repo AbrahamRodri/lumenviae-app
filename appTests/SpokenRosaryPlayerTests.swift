@@ -909,11 +909,39 @@ struct SpokenRosaryPlayerTests {
         #expect(SpokenRosaryPlayer.underWay == nil)
     }
 
+    @Test func aPausedRosaryLeavesTheOneBeingSaidAlone() async {
+        let rig = await makeRig()
+        defer { rig.end() }
+        rig.host.givesWay = { rig.player.pause() }
+        await rig.player.start(mystery: 0, bead: 1)
+        #expect(await until { rig.speaking })
+        rig.player.setMuted(true)
+
+        // Another over the same player, as the car's is
+        let car = rig.again()
+        await car.start(mystery: 0, bead: 1)
+        #expect(await until { car.isPlaying && !car.isFetching && rig.audio.isPlaying })
+        #expect(!rig.audio.isMuted, "The speaker is each Rosary's own")
+
+        // The hand moved on the paused one, and then its page closed
+        rig.player.move(toMystery: 1, bead: 2)
+        #expect(car.isPlaying && rig.audio.isPlaying)
+        rig.player.stop()
+        #expect(car.isPlaying && rig.audio.isPlaying && rig.audio.isSounding)
+        #expect(SpokenRosaryPlayer.underWay === car)
+        car.stop()
+        #expect(!rig.audio.isSounding)
+    }
+
     @Test func aPauseWhileTheRecordingsComeHoldsTheFirstPrayer() async {
         let rig = await makeRig()
         defer { rig.end() }
         let starting = Task { await rig.player.start(mystery: 0, bead: 1) }
-        #expect(await until { rig.player.phase != .idle })
+        while rig.player.phase == .idle { await Task.yield() }
+        guard case .preparing = rig.player.phase else {
+            Issue.record("The recordings were in hand before the pause")
+            return
+        }
         rig.player.pause()
         await starting.value
         #expect(rig.player.phase == .running)

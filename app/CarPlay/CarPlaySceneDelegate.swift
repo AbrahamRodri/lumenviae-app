@@ -171,6 +171,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // phone waits on its page
         CarRosary.shared.putDown()
         SpokenRosaryPlayer.underWay?.pause()
+        // Muted there, it stays so when taken up again; the chant is heard
+        AudioService.shared.isMuted = false
         let player = ChantPlayer.shared
         player.play(queue, from: queue.index)
         while player.isLoading, tap == tapped {

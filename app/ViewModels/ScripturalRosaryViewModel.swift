@@ -830,7 +830,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         self.spoken = nil
         // The step it reached stays on the snapshot to resume at
         if novena == nil { PrayerResumeService.shared.endSpokenSteps(forgettingStep: false) }
-        if handingBack, !AudioService.shared.isHeld { AudioService.shared.deactivateSession() }
+        if handingBack, !AudioService.shared.isSounding { AudioService.shared.deactivateSession() }
     }
 
     /// The recordings being fetched before the spoken Rosary begins
@@ -1029,7 +1029,11 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     /// A Rosary open on the phone waits, paused, on its own page; the car's
     /// has no page and is put down (`CarRosary`)
     func spokenRosaryGivesWay() {
-        if let onGivesWay { onGivesWay() } else { spoken?.pause() }
+        if let onGivesWay { return onGivesWay() }
+        spoken?.pause()
+        // Said to its end, and only its page has yet to close: nothing is
+        // left of it to continue
+        if novena == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {

@@ -115,7 +115,10 @@ final class MeditationCacheService {
             return set
         }
 
-        // Asked for one that is heard and there is none: any that is saved
+        // Asked for one that is heard and there is none: any there is
+        if heard, let set = cachedSet(for: category, heard: false) {
+            return set
+        }
         if heard, let stored = await OfflineContentService.shared.storedRandomSet(category: category) {
             return stored
         }
@@ -124,7 +127,6 @@ final class MeditationCacheService {
     }
 
     private func cachedSet(for category: MysteryCategory, heard: Bool) -> MeditationSet? {
-        guard let sets = cachedSets[category] else { return nil }
-        return (heard ? sets.filter(\.hasAudio).randomElement() : nil) ?? sets.randomElement()
+        cachedSets[category]?.filter { !heard || $0.hasAudio }.randomElement()
     }
 }
