@@ -42,6 +42,8 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 
 ### Fixed
 
+- Show the whole Magnificat in its score, all twelve verses under notes,
+  where it stopped after the first two
 - Open from the Angelus bell or a novena's reminder without closing the app
 - Keep every day's reminder in place while the week is laid again
 - Let a reading's sleep timer stop only the reading, never the Rosary
