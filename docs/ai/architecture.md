@@ -47,6 +47,8 @@ app/
 │   ├── SearchText            # The one fold (case, accents, æ and œ, coeli as caeli) every search reads by:
 │   │                         # the Prayer Book's, ChantCatalog's, ChantSearch's, AppSearch's and the Chapel's incipits
 │   └── StreakMilestone, MarianFeastDay, BilingualConsecrationPrayer
+├── CarPlay/                  # The car's screen, waiting on Apple's entitlement (carplay.md):
+│                             # the scene and its lists, CarMenu, CarRosary
 ├── Intents/                  # What Siri and Shortcuts can ask: PrayerIntents (+ AppLink, the
 │                             # app's links by name), LumenShortcuts (the phrases)
 ├── ViewModels/               # @Observable

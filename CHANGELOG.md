@@ -40,6 +40,7 @@ Prayers, and the chants on one screen.
 - Write whom or what a Rosary is for, and keep it in the Prayer Record
 - Send a link to a Rosary, with the intention and an hour if wished, to
   pray it with others; without the app it opens a page on the website
+- Hold a paragraph of a meditation, a prayer or a reading to copy it
 - Follow a Rosary said aloud on the Lock Screen and in the Dynamic Island,
   bead by bead
 - Keep the prayer record, the journal and the rest the same on every
