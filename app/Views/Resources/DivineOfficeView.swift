@@ -6,19 +6,18 @@
 //  1960 rubrics, served by the Lumen Viae API from the Divinum Officium
 //  engine.
 //
-//  The screen has one purpose — get the reader into the hour that is
-//  current, in one tap — so the page opens on that hour: its own
-//  painting run up under the bar and dissolving into the page, as an
-//  order of prayer's page opens, NOW · UNTIL NOON over its name, and one
-//  inline gold PRAY. The day's feast follows, then the eight hours,
-//  grouped the way a breviary groups them and strung on one strand of
-//  light, each bead in the colour of its own time of day.
+//  The screen has one purpose: get the reader into the hour that is
+//  current, in one tap. So the page opens on that hour, its own painting
+//  run up under the bar and dissolving into the page, its name, when it
+//  gives way, and one gold PRAY beside it. The day's feast follows in one
+//  line, then all eight hours on one strand, each bead in the colour of
+//  its own time of day with the time it begins, on one screen.
 //
-//  It once opened on a sentence saying what the Office is, set the hour
-//  now in a 212-point lit lancet arch with a full-width gold act, gave
-//  every hour a second line of when it is said beside its Church name,
-//  and closed on a paragraph of provenance (the "hours page polish",
-//  Oct 2026).
+//  The day is chosen from the pill in the middle of the bar, as in the
+//  Mass. The page once named itself over the painting, grouped the hours
+//  under three small headings and pushed the last of them off the screen
+//  (the Mass and Hours polish, Dec 2026). Before that it opened on a
+//  sentence saying what the Office is and a 212-point arch.
 //
 //  English in the chrome. The engine answers in Latin ("III. classis",
 //  "S. Josephi Calasanctii Confessoris") and Latin belongs in the prayer
@@ -34,6 +33,7 @@ import SwiftUI
 
 struct DivineOfficeView: View {
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -49,23 +49,11 @@ struct DivineOfficeView: View {
     private var clock = CanonicalClock.shared
 
     /// How tall the hour's painting stands at the head of the page, the
-    /// status bar's height included — the order pages' height
-    private static let heroHeight: CGFloat = 280
+    /// status bar's height included
+    private static let heroHeight: CGFloat = 300
 
-    // MARK: - Groups
-
-    /// The hours as a breviary groups them
-    private struct HourGroup: Identifiable {
-        let heading: String
-        let hours: [CanonicalHour]
-        var id: String { heading }
-    }
-
-    private static let groups: [HourGroup] = [
-        HourGroup(heading: String(localized: "THE NIGHT AND THE DAWN", comment: "Hours of Prayer landing: small capitals heading over a group of the eight hours: the night vigil and dawn prayer"), hours: [.matins, .lauds]),
-        HourGroup(heading: String(localized: "THROUGH THE DAY", comment: "Hours of Prayer landing: small capitals heading over a group of the eight hours: the four little hours of the day"), hours: [.prime, .terce, .sext, .nones]),
-        HourGroup(heading: String(localized: "EVENING AND NIGHT", comment: "Hours of Prayer landing: small capitals heading over a group of the eight hours: evening prayer and bedtime prayer"), hours: [.vespers, .compline])
-    ]
+    /// How far the hour's name stands up over the painting's foot
+    private static let heroOverlap: CGFloat = 94
 
     // MARK: - Body
 
@@ -76,25 +64,13 @@ struct DivineOfficeView: View {
 
             content
         }
-        .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) { GoldBackButton() }
-
-            if #available(iOS 26.0, *) {
-                ToolbarItem(placement: .principal) { bookName }
-                    .sharedBackgroundVisibility(.hidden)
-            } else {
-                ToolbarItem(placement: .principal) { bookName }
-            }
-
-            ToolbarItem(placement: .navigationBarTrailing) { calendarButton }
-        }
+        .overlay(alignment: .top) { bar }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showCalendar) {
-            OfficeCalendarSheet { chosen in
+            OfficeCalendarSheet(openDay: viewModel.date) { chosen in
                 Task { await viewModel.jump(to: chosen) }
             }
-            .presentationDetents([.height(560)])
+            .presentationDetents([.height(LiturgicalCalendarFormat.sheetHeight)])
             .presentationDragIndicator(.visible)
             .presentationBackground(AppColors.background)
             .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -115,33 +91,21 @@ struct DivineOfficeView: View {
 
     // MARK: - Bar
 
-    /// The book's name in the bar's dead centre, lifted off the painting
-    /// beneath it
-    private var bookName: some View {
-        Text("HOURS OF PRAYER")
-            .font(AppFonts.labelFont(10.5))
-            .tracking(2.5)
-            .foregroundColor(AppColors.gold)
-            .shadow(color: AppColors.background.opacity(0.9), radius: 6)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// The only day-switching control on the screen. An earlier draft
-    /// also carried a `‹ Thursday, 27 August ›` stepper with a TODAY
-    /// caption; it was cut, because this button already does that job
-    /// and the stepper cost most of the first screenful. The landing
-    /// shows today; the sheet is how you go elsewhere.
-    private var calendarButton: some View {
-        Button {
-            showCalendar = true
-        } label: {
-            AppIcon("ph-calendar-dots", size: 17)
-                .foregroundColor(AppColors.gold)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+    /// Back, and the day in the middle of the bar, where the Mass keeps
+    /// it: the one control that changes the day.
+    private var bar: some View {
+        HStack {
+            PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(localized: "Back", comment: "VoiceOver: the round Back button in the header of a reader page")) {
+                dismiss()
+            }
+            Spacer()
         }
-        .buttonStyle(QuietGlyphButtonStyle())
-        .accessibilityLabel("Choose a day")
+        .padding(.horizontal, 12)
+        .frame(height: 44)
+        .overlay {
+            ReaderDatePill(date: viewModel.date) { showCalendar = true }
+                .padding(.horizontal, 64)
+        }
     }
 
     // MARK: - Content
@@ -158,23 +122,24 @@ struct DivineOfficeView: View {
 
                 theHourNow
                     .padding(.horizontal, 20)
-                    .padding(.top, -48)
+                    .padding(.top, -Self.heroOverlap)
                     .devotionalEntrance()
 
-                feastPlate
+                dayLine
                     .padding(.horizontal, 20)
-                    .padding(.top, 28)
+                    .padding(.top, 20)
+                    .padding(.bottom, 12)
                     .devotionalEntrance(delay: 0.06)
 
-                hourGroups
+                strand
                     .padding(.horizontal, 20)
-                    .padding(.top, 8)
+                    .devotionalEntrance(delay: 0.12)
 
                 colophon
                     .padding(.horizontal, 24)
-                    .padding(.top, 30)
+                    .padding(.top, 18)
             }
-            .padding(.bottom, 44)
+            .padding(.bottom, 24)
         }
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .top) { barVeil }
@@ -189,6 +154,9 @@ struct DivineOfficeView: View {
         let painting = PrayerBookPainting.office(clock.hour)
         return ZStack {
             CachedAssetImage(painting.resolvedAsset, focal: painting.focal)
+                // The scan's own sliver of frame, off the glass (see
+                // `ReaderHeaderPainting`)
+                .scaleEffect(1.03)
                 .id(painting.asset)
                 .transition(.opacity)
         }
@@ -242,161 +210,127 @@ struct DivineOfficeView: View {
     // MARK: - The Hour Now
 
     /// The page's purpose: the hour it is now, laid over its painting's
-    /// foot, with the page's one gold act at the inline size
+    /// foot, with the page's one gold act beside it. On another day no
+    /// hour is "now"; the line under the name is the way back to today.
     private var theHourNow: some View {
         let hour = clock.hour
 
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                LitHourDot(size: 7, box: 12, glow: 4)
-                Text("NOW  ·  \(hour.lapses.uppercased())")
-                    .font(AppFonts.labelFont(9.5))
-                    .tracking(2.4)
-                    .foregroundColor(AppColors.gold)
-                    .contentTransition(.opacity)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: 16) {
+                hourName(hour)
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                prayButton(hour)
             }
-            // Lifted off the painting's dissolve, where a light passage
-            // of the painting can stand behind it
-            .shadow(color: AppColors.background.opacity(0.9), radius: 6)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Now, \(hour.lapses)")
 
-            Text(hour.plainName)
-                .font(AppFonts.titleFont(29))
-                .foregroundColor(AppColors.cream)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .contentTransition(.opacity)
-                .accessibilityAddTraits(.isHeader)
-
-            GoldCTAButton(title: String(localized: "Pray", comment: "Hours of Prayer landing: the gold act that opens the hour of prayer it is now"), prominence: .inline, glyph: .play, fullWidth: false) {
-                openHour = hour
+            VStack(alignment: .leading, spacing: 14) {
+                hourName(hour)
+                prayButton(hour)
             }
-            .accessibilityLabel("Pray \(hour.plainName)")
-            .padding(.top, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .animation(reduceMotion ? nil : Motion.crossfade, value: hour)
     }
 
-    // MARK: - Feast Plate
+    private func hourName(_ hour: CanonicalHour) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(hour.plainName)
+                .font(AppFonts.titleFont(32))
+                .foregroundColor(AppColors.cream)
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .accessibilityAddTraits(.isHeader)
 
-    /// The day, named in English. Loading and failure live in the same
-    /// place, so the hours below never move while the day travels.
-    @ViewBuilder
-    private var feastPlate: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let feast = viewModel.feastTitle {
-                // The feast and its rank heard as one; the offline branch
-                // below keeps Try again as a stop of its own
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(feast)
-                        .font(AppFonts.headlineFont(17))
-                        .lineSpacing(17 * 0.2)
-                        .foregroundColor(AppColors.cream.opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
+            if viewModel.isToday {
+                Text("Now, \(hour.lapses)", comment: "Hours of Prayer landing: under the name of the hour of prayer it is now, when it gives way to the next, like Now, until seven")
+                    .font(AppFonts.bodyFont(15))
+                    .foregroundColor(AppColors.cream.opacity(0.9))
+                    .contentTransition(.opacity)
+            } else {
+                Button {
+                    Task { await viewModel.goToToday() }
+                } label: {
+                    Text("Return to today")
+                        .font(AppFonts.bodyFont(15))
+                        .foregroundColor(AppColors.gold)
+                        .frame(minHeight: 44, alignment: .top)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SacredCardButtonStyle())
+            }
+        }
+        // Lifted off the painting's dissolve, where a light passage of the
+        // painting can stand behind it
+        .shadow(color: AppColors.background.opacity(0.9), radius: 6)
+    }
 
-                    if let line = dayClassLine(viewModel.day?.celebration?.rank) {
-                        HStack(spacing: 9) {
-                            if let vestment = viewModel.vestment {
-                                Circle()
-                                    .fill(vestment.swatch)
-                                    .frame(width: 6, height: 6)
-                                    .shadow(color: vestment.swatch.opacity(0.45), radius: 1.5)
-                            }
+    private func prayButton(_ hour: CanonicalHour) -> some View {
+        GoldCTAButton(title: String(localized: "Pray", comment: "Hours of Prayer landing: the gold act that opens the hour of prayer it is now"), prominence: .inline, glyph: .play, fullWidth: false) {
+            openHour = hour
+        }
+        .accessibilityLabel("Pray \(hour.plainName)")
+    }
 
-                            Text(line)
-                                .font(AppFonts.labelFont(9.5))
-                                .tracking(2.2)
-                                .foregroundColor(AppColors.textSecondary)
-                        }
+    // MARK: - The Day
+
+    /// The day in one line: its vestments as a dot, its name, and what
+    /// kind of feast it is. Loading and failure live in the same place,
+    /// so the hours below never move while the day travels.
+    private var dayLine: some View {
+        ZStack(alignment: .leading) {
+            if let line = viewModel.feastLine {
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    if let vestment = viewModel.vestment {
+                        Circle()
+                            .fill(vestment.dot)
+                            .frame(width: 7, height: 7)
+                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
+                            .accessibilityLabel(vestment.plainName)
                     }
+
+                    Text(line)
+                        .font(AppFonts.italicFont(16))
+                        .foregroundColor(AppColors.accentSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
             } else if viewModel.isLoadingDay {
-                // The feast and its rank, waiting in their places
-                LoadingLines(lines: LoadingLines.feast, spacing: 9)
-                    .padding(.vertical, 6)
+                LoadingLines(lines: [.init(width: 0.6, height: 14)])
             } else if viewModel.dayUnavailable {
-                VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
                     Text("The day's feast could not be reached.")
                         .font(AppFonts.italicFont(14))
                         .foregroundColor(AppColors.textSecondary)
 
-                    QuietGoldButton(
-                        title: String(localized: "Try again", comment: "Hours of Prayer landing: quiet act that retries loading the day's feast"),
-                        leadingIcon: "ph-arrow-counter-clockwise",
-                        leadingIconSize: 10,
-                        size: 10,
-                        horizontalPadding: 0
-                    ) {
+                    Button {
                         Task { await viewModel.retryDay() }
+                    } label: {
+                        Text(String(localized: "Try again", comment: "Hours of Prayer landing: quiet act that retries loading the day's feast"))
+                            .font(AppFonts.bodyFont(15))
+                            .foregroundColor(AppColors.gold)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(SacredCardButtonStyle())
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: viewModel.feastTitle)
+        .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+        .animation(reduceMotion ? nil : Motion.ease(0.35), value: viewModel.feastLine)
     }
 
-    /// "LESSER FEAST  ·  WHITE VESTMENTS" — whichever parts the day
-    /// carries, in the Missal's own words. The office names no colour of
-    /// its own; the missal's propers for the same date supply it when
-    /// they can be reached.
-    private func dayClassLine(_ rank: String?) -> String? {
-        let parts = [
-            OfficeRank(rank).plainLabel(title: viewModel.rankTitle),
-            viewModel.vestment?.plainName
-        ].compactMap { $0 }
+    // MARK: - The Eight Hours
 
-        return parts.isEmpty ? nil : parts.joined(separator: "  ·  ").uppercased()
-    }
-
-// MARK: - The Eight Hours
-
-    private var hourGroups: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(Self.groups.enumerated()), id: \.element.id) { index, group in
-                groupHeading(group.heading)
-
-                strand(group.hours)
-                    .devotionalEntrance(delay: 0.2 + Double(index) * 0.08)
-            }
-        }
-    }
-
-    private func groupHeading(_ title: String) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-                .font(AppFonts.labelFont(9))
-                .tracking(2.6)
-                .foregroundColor(AppColors.textSecondary.opacity(0.8))
-                .fixedSize()
-
-            LinearGradient(
-                colors: [AppColors.gold.opacity(0.2), AppColors.gold.opacity(0)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(height: 1)
-        }
-        .padding(.top, 22)
-        .padding(.bottom, 4)
-    }
-
-    /// One group's hours, threaded on a single line of light. The line
+    /// The eight hours, threaded on a single line of light. The line
     /// stops short of the first and last beads so the strand reads as
     /// hanging between them rather than running off the page.
-    private func strand(_ hours: [CanonicalHour]) -> some View {
+    private var strand: some View {
         VStack(spacing: 0) {
-            ForEach(hours) { hour in
+            ForEach(CanonicalHour.allCases) { hour in
                 hourRow(hour)
             }
         }
         .background {
-            // Threaded behind the beads, stopping short of the first and
-            // last so the strand hangs between them rather than running
-            // off the page.
             Rectangle()
                 .fill(AppColors.gold.opacity(0.14))
                 .frame(width: 1)
@@ -418,29 +352,23 @@ struct DivineOfficeView: View {
 
                 // The hour by its Church name alone
                 Text(hour.plainName)
-                    .font(AppFonts.headlineFont(16.5))
-                    .foregroundColor(AppColors.cream.opacity(0.9))
+                    .font(AppFonts.headlineFont(17))
+                    .foregroundColor(isPresent ? AppColors.gold : AppColors.cream.opacity(0.94))
 
                 Spacer(minLength: 8)
 
-                if isPresent {
-                    Text("NOW")
-                        .font(AppFonts.labelFont(8.5))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold.opacity(0.85))
-                }
-
-                AppIcon("ph-caret-right", size: 11)
-                    .foregroundColor(AppColors.gold.opacity(0.45))
+                Text(hour.beginsLabel)
+                    .font(AppFonts.bodyFont(15))
+                    .foregroundColor(AppColors.textSecondary)
             }
-            .padding(.vertical, 12)
-            .frame(minHeight: 52)
+            .frame(minHeight: 51)
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel(isPresent
             ? Text("\(hour.plainName), the prayer for now")
             : Text(hour.plainName))
+        .accessibilityValue(hour.beginsLabel)
     }
 
     /// The hour's place in the day, said as a colour, punching a hole in
@@ -473,8 +401,8 @@ struct DivineOfficeView: View {
     /// The texts' source, said once and short
     private var colophon: some View {
         Text(OfficeCredit.line)
-            .font(AppFonts.bodyFont(11))
-            .foregroundColor(AppColors.textSecondary.opacity(0.8))
+            .font(AppFonts.bodyFont(12))
+            .foregroundColor(AppColors.textSecondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
     }

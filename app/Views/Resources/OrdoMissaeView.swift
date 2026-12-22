@@ -4,7 +4,9 @@
 //
 //  The Ordo Missae — the fixed parts of the Traditional Latin Mass,
 //  Asperges through the Last Gospel — served by Missale Meum and read
-//  under the same prayer language preference as the daily propers.
+//  under the same prayer language preference as the daily propers. It is
+//  the Mass's own page in every way it can be: the same round buttons over
+//  the same ground, the same headings, the same credit at the foot.
 //
 
 import SwiftUI
@@ -29,34 +31,9 @@ struct OrdoMissaeView: View {
                 .ignoresSafeArea()
 
             content
+                .safeAreaInset(edge: .top, spacing: 0) { chromeRow }
         }
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button {
-                    dismiss()
-                } label: {
-                    HStack(spacing: 6) {
-                        AppIcon("ph-caret-left", size: 14)
-                        Text("Back")
-                            .font(AppFonts.bodyFont(16))
-                    }
-                    .foregroundColor(AppColors.gold)
-                }
-            }
-
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showTextOptions = true
-                } label: {
-                    AppIcon("ph-text-aa", size: 18)
-                        .foregroundColor(AppColors.gold)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Text options")
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showTextOptions) {
             MissalTextSizeSheet()
                 .presentationDetents([.height(330)])
@@ -66,11 +43,33 @@ struct OrdoMissaeView: View {
         .task { await load() }
     }
 
+    // MARK: - Chrome
+
+    private var chromeRow: some View {
+        HStack {
+            PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(localized: "Back", comment: "VoiceOver: the round Back button in the header of a reader page")) {
+                dismiss()
+            }
+
+            Spacer()
+
+            PrayerHeaderButton(icon: "ph-text-aa", size: 18, label: String(localized: "Text options", comment: "VoiceOver: the Mass's header button (Aa) that opens its text options")) {
+                showTextOptions = true
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 44)
+        .padding(.bottom, 6)
+        .background { ReaderHeaderGround() }
+    }
+
+    // MARK: - Content
+
     private var content: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 0) {
                 header
-                    .padding(.bottom, 22)
+                    .padding(.bottom, 34)
 
                 if isLoading {
                     loadingState
@@ -87,50 +86,33 @@ struct OrdoMissaeView: View {
                     footer
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 40)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 60)
         }
     }
 
     // MARK: - Header
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Text("EVERY MASS")
-                .font(AppFonts.labelFont(10))
-                .tracking(2.5)
-                .foregroundColor(AppColors.gold.opacity(0.7))
-
+        VStack(spacing: 8) {
             Text("The Order of Mass")
-                .font(AppFonts.headlineFont(23))
+                .font(AppFonts.titleFont(26))
                 .foregroundColor(AppColors.cream)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
 
-            Text("The prayers said at every traditional Latin Mass (Ordo Missæ)")
-                .font(AppFonts.bodyFont(13))
+            Text("The prayers said at every traditional Latin Mass", comment: "The Order of Mass page: one line under the title")
+                .font(AppFonts.italicFont(15))
                 .foregroundColor(AppColors.textSecondary)
                 .multilineTextAlignment(.center)
-
-            OrnamentDivider()
-                .padding(.horizontal, 30)
-                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 16)
+        .padding(.top, 14)
     }
 
     private var footer: some View {
-        VStack(spacing: 16) {
-            OrnamentDivider()
-                .padding(.horizontal, 30)
-                .padding(.top, 28)
-
-            Text("The traditional Latin Mass (1962 Missal) · texts from Missale Meum")
-                .font(AppFonts.bodyFont(11))
-                .foregroundColor(AppColors.textSecondary.opacity(0.8))
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, 12)
+        MissalCredit()
+            .padding(.top, 40)
     }
 
     // MARK: - States
