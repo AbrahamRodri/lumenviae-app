@@ -31666,26 +31666,6 @@
         }
       }
     },
-    "A Man's Voice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de hombre"
-          }
-        }
-      }
-    },
-    "A Woman's Voice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de mujer"
-          }
-        }
-      }
-    },
     "Choose a Voice" : {
       "localizations" : {
         "es" : {
