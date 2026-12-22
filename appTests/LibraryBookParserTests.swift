@@ -390,6 +390,16 @@ struct LibrarySectionedChapterTests {
         #expect(glories.cutFingerprint != glories.editionFingerprint)
     }
 
+    @Test func theCutAnEarlierBuildKeptIsStillFoundWithNoConnection() throws {
+        let glories = try #require(LibraryCatalog.book(id: "glories-of-mary"))
+        let older = try #require(LibraryService.olderCutName(for: glories))
+        #expect(older.hasPrefix("book_glories-of-mary_"))
+        #expect(older.hasSuffix("_a5649f4e.json"), "the name the shipped build wrote")
+        // A book cut by the old rules alone has no older cut to fall back to
+        let plain = try #require(LibraryCatalog.books.first { $0.parsing.groupPattern == nil })
+        #expect(LibraryService.olderCutName(for: plain) == nil)
+    }
+
     @Test func proseUnderAChapterHeadingIsNotTakenForItsName() throws {
         let long = String(repeating: "This is a paragraph of prose and not a name. ", count: 3)
         let text = """

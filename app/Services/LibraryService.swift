@@ -144,6 +144,17 @@ final class LibraryService {
         return "\(prefix)_\(info.id)_\(cacheVersion)_\(key).json"
     }
 
+    /// The file an earlier build kept this book's cut in, where a rule
+    /// has since changed the cut's key without moving a unit
+    /// (`cutFingerprint`); nil where the two keys are one. Read only when
+    /// today's cut is not on the phone and cannot be fetched, so a reader
+    /// with no connection after updating still has the book, without
+    /// what the new rule adds.
+    nonisolated static func olderCutName(for info: LibraryBookInfo) -> String? {
+        guard info.cutFingerprint != info.editionFingerprint else { return nil }
+        return "book_\(info.id)_\(cacheVersion)_\(info.editionFingerprint).json"
+    }
+
     // MARK: - Books
 
     /// The parsed book: memory, then disk, then the network.
@@ -153,9 +164,19 @@ final class LibraryService {
 
         let url = cacheURL(prefix: "book", info: info)
         let session = session
+        let older = Self.olderCutName(for: info).map { directory.appendingPathComponent($0) }
+        let stale = StaleCut()
         let task = Task<LibraryBook, Error> {
             if let cached: LibraryBook = await Self.readJSON(at: url) { return cached }
-            return try await Self.fetchAndParse(info: info, session: session, cacheURL: url)
+            do {
+                return try await Self.fetchAndParse(info: info, session: session, cacheURL: url)
+            } catch {
+                // No connection after an update that changed the cut's
+                // key: the cut the last build kept has the same units
+                guard let older, let kept: LibraryBook = await Self.readJSON(at: older) else { throw error }
+                stale.wasRead = true
+                return kept
+            }
         }
         let token = UUID()
         inFlightBooks[info.id] = (token, task)
@@ -163,9 +184,15 @@ final class LibraryService {
 
         let loaded = try await task.value
         // One book resident at a time; the disk cache makes reopening
-        // the previous one cheap.
-        books = [info.id: loaded]
+        // the previous one cheap. An older cut is not kept in memory, so
+        // the next opening asks for today's again.
+        if !stale.wasRead { books = [info.id: loaded] }
         return loaded
+    }
+
+    /// Whether a load fell back to the cut an earlier build kept
+    private final class StaleCut: @unchecked Sendable {
+        var wasRead = false
     }
 
     // MARK: - Recordings

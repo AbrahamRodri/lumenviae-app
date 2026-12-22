@@ -316,7 +316,9 @@
   the reader's contents sheet alike ("Chapter II · Our life, our
   sweetness": `LibraryChapter.group`; the rule changes the kept cut's key,
   `cutFingerprint`, and never `editionFingerprint`, which a reader's
-  place and ribbons are tied to; cut by `groupPattern` and
+  place and ribbons are tied to; with no connection after the update
+  the cut the earlier build kept is read instead,
+  `LibraryService.olderCutName`; cut by `groupPattern` and
   `groupMemberPattern`, drawn by `LibraryGroupBreakView`), so the
   sections' numerals no longer start over with nothing to say why. The
   list opens at the
