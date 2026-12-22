@@ -8,11 +8,12 @@
 //
 //    HEADER          PRAYERS over how many the book holds, and the glass
 //                    that opens the app's one search, prayers first
-//    MY INTENTIONS   its painting behind the head and its name over the
-//                    painting's foot, as today's chant is on the Chant page
+//    NOW             the order for the hour it is: its painting behind the
+//                    head and its name over the painting's foot, as today's
+//                    chant is on the Chant page
 //    SHORTCUTS       six ways in, two by three: the day's three orders,
 //                    Saved, Before Mass and Before Confession
-//    NOW             the order for the hour it is, as one wide card
+//    MY PRAYERS      My Intentions, then what the reader made or wrote
 //    EVERYDAY        the first prayers, a row each, SEE ALL to the chapter
 //    MARY            her best-known prayers on a shelf, the season's song
 //                    to Mary first
@@ -84,8 +85,9 @@ struct PrayerBookView: View {
         ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
             ChantTodayPainting(
-                name: PrayerBookPainting.intentions.resolvedAsset, focal: PrayerBookPainting.intentions.focal,
-                drop: 130, scroll: paintingScroll)
+                name: hourPainting.resolvedAsset, focal: hourPainting.focal, scroll: paintingScroll
+            )
+            .animation(Motion.crossfade, value: hourPainting.resolvedAsset)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -95,7 +97,7 @@ struct PrayerBookView: View {
                         .devotionalEntrance()
 
                     // Over the painting's foot, set as today's chant is
-                    IntentionsHero { router.push(.intentions) }
+                    hourHero
                         .padding(.top, 150)
                         .padding(.leading, 24)
                         .padding(.trailing, 20)
@@ -103,7 +105,7 @@ struct PrayerBookView: View {
 
                     home
                         .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .padding(.top, 24)
+                        .padding(.top, 16)
                     .devotionalEntrance(delay: 0.06)
                 }
                 // Clear of the tab bar and its fade at the root
@@ -130,6 +132,10 @@ struct PrayerBookView: View {
         }
     }
 
+    private var hourPainting: PrayerBookPainting {
+        .hour(PrayerBook.dayOrder(at: now), on: now)
+    }
+
     // MARK: - Head
 
     /// PRAYERS over the book's count, centred, with the glass at the
@@ -148,10 +154,11 @@ struct PrayerBookView: View {
 
     // MARK: - Home
 
-    /// The shelf holds the reader's playlists and own prayers alike, so
-    /// either one lifts it above the book's hour.
+    /// The shelf holds the reader's playlists, own prayers and intentions
+    /// alike, so any of them lifts it above the book's hour.
     private var hasOwnPlaylists: Bool {
         !MyPrayersStore.shared.playlists.isEmpty || !MyPrayersStore.shared.prayers.isEmpty
+            || !IntentionStore.shared.list.isEmpty
     }
 
     private var home: some View {
@@ -160,21 +167,13 @@ struct PrayerBookView: View {
                 .padding(.horizontal, 18)
 
             // The reader's own playlists and prayers, the family's morning prayer
-            // among them, before the book's hour. With none made yet the
+            // among them, under the shortcuts. With none made yet the
             // shelf is only an invitation, and stands after the prayers
             // people come for (below).
             if hasOwnPlaylists {
                 MyPrayersShelf()
                     .padding(.horizontal, 18)
             }
-
-            VStack(alignment: .leading, spacing: 12) {
-                PrayersShelfHeading(
-                    title: String(localized: "Now", comment: "Prayers tab: the heading over the card for the order of prayer for this hour")
-                )
-                nowCard
-            }
-            .padding(.horizontal, 18)
 
             PrayersNovenaShelf(now: now)
                 .padding(.horizontal, 18)
@@ -260,48 +259,18 @@ struct PrayerBookView: View {
         )
     }
 
-    private var nowCard: some View {
+    /// The order for the hour, over its painting's foot
+    private var hourHero: some View {
         let order = PrayerBook.dayOrder(at: now)
-        return PrayersNowCard(
-            order: order,
-            now: now,
-            offered: isOfferedNow(order),
-            open: { router.push(.prayerOrder(id: order.id)) },
-            pray: { router.push(.prayAlong(.order(order, on: now))) }
-        )
+        return PrayersHourHero(order: order, now: now, offered: isOfferedNow(order)) {
+            router.push(.prayerOrder(id: order.id))
+        }
     }
 
     /// "11 prayers"
     static func prayerCount(_ count: Int) -> String {
         // "1 prayer" comes from the catalog's plural variations
         String(localized: "\(count) prayers", comment: "A count of prayers: in a topic, a playlist, the Saved page, or the whole Prayers book")
-    }
-}
-
-// MARK: - My Intentions
-
-/// My Intentions over the painting's foot: one door to the list. Never the
-/// intentions, nor how many: the page is open where others may see it
-/// (Abraham, 21 Dec 2026: "I want D but not the intentions there")
-private struct IntentionsHero: View {
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: 14) {
-                Text(IntentionsView.title)
-                    .font(AppFonts.titleFont(28))
-                    .foregroundColor(AppColors.cream)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .shadow(color: .black.opacity(0.75), radius: 14, y: 1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HeroArrow()
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SacredCardButtonStyle(scales: false))
-        .accessibilityLabel(IntentionsView.title)
     }
 }
 
