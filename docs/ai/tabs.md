@@ -232,8 +232,9 @@ pages (`PrayerBookChapterView`, its Back over the painting), the one
 search opened from a page's glass (`.search(from:)`, whose CANCEL is
 its Back), and the prayer and completion screens. A page may hide the bar only if it draws its own Back in every
 branch. Not every push is an `AppRoute`: True Devotion's chapters are
-closure `NavigationLink`s, the Office's hours a
-`navigationDestination(item:)`, and the Missal's Ordo page a `navigationDestination(isPresented:)`.
+closure `NavigationLink`s, and the Missal's Ordo page a
+`navigationDestination(isPresented:)`. An hour of the Office is one
+(`.officeHour`, holding the landing's view model), so it can push a chant's page.
 
 A page that hides the system bar hides the back-swipe with it, so it
 owes a way out from **every** branch it can draw, not just the loaded

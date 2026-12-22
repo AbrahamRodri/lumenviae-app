@@ -75,6 +75,20 @@ struct ChantDoorsTests {
 
     // MARK: - The Mass
 
+    @Test(arguments: [
+        ("Holy Thursday", 1, "w", false),
+        ("Vigil of the Ascension", 2, "w", false),
+        ("St. Anne, Mother of the Blessed Virgin", 2, "w", false),
+        ("Commemoration of All Souls", 1, "b", false),
+        ("Ember Wednesday of September", 2, "v", false),
+        ("Feria in the Octave of Christmas", 2, "w", true),
+        ("Tuesday after Pentecost", 1, "r", true),
+        ("St. Matthew", 2, "r", true),
+    ])
+    func theCreedIsSaidOnlyOnItsDays(title: String, rank: Int, color: String, says: Bool) throws {
+        #expect(try MissalOrderData.saysCredo(info(title, rank, [color]), date: day(2027, 9, 22)) == says)
+    }
+
     @Test func aSequenceIsKnownByItsWords() {
         #expect(mass(id: "Sequentia", label: "Sequence", "Víctimæ pascháli laudes ímmolent Christiáni.\nAgnus rédemit oves") == "victimae_paschali")
         #expect(mass(id: "Sequentia", label: "Sequence", "Dies iræ, dies illa\nSolvet sæclum in favílla:") == "dies_irae")
@@ -82,9 +96,21 @@ struct ChantDoorsTests {
         #expect(mass(id: "Graduale", label: "Gradual", "Allelúja. Veni, Sancte Spíritus, reple tuórum corda fidélium") == nil)
     }
 
-    @Test func adventsAveMariaIsNotTheImmaculateConceptions() {
-        #expect(mass(id: "Offertorium", label: "Offertory", "*Luc 1:28*\nAve, María, gratia plena; Dóminus tecum: benedícta tu in muliéribus, et benedíctus fructus ventris tui.") == "ave_maria_antiphon")
-        #expect(mass(id: "Offertorium", label: "Offertory", "*Luc 1:28*\nAve, María, grátia plena; Dóminus tecum: benedícta tu in muliéribus, allelúja.") == nil)
+    @Test func theOffertoryAveMariaIsNotTheAntiphon() {
+        #expect(mass(id: "Offertorium", label: "Offertory", "*Luc 1:28*\nAve, María, gratia plena; Dóminus tecum: benedícta tu in muliéribus, et benedíctus fructus ventris tui.") == nil)
+    }
+
+    /// Through the page's own builder, so a renamed part cannot lose its door
+    @Test func aSundaysPageHasADoorToEachUnchangingPart() throws {
+        let ordo = ["Asperges", "Kyrie", "Gloria", "Credo", "Agnus Dei"].map {
+            MissalSection(id: nil, label: $0, body: [["English", "Latin"]])
+        } + [MissalSection(id: nil, label: "Preface", body: [["a", "a"], ["b", "b"], ["c", "c"]])]
+        let sunday = try day(2027, 1, 17)
+        let info = info("II Sunday after Epiphany", 2, ["g"])
+        let doors = MissalOrderData.readerSections(
+            propers: [], ordo: ordo, scope: .full, info: info, date: sunday, highMass: true
+        ).compactMap { ChantDoors.chant(for: $0, setting: MassSetting.of(info, date: sunday), date: sunday) }
+        #expect(doors == ["asperges_me", "kyrie_orbis_factor", "gloria_orbis_factor", "credo_iii", "sanctus_orbis_factor", "agnus_orbis_factor"])
     }
 
     @Test func theUnchangingPartsTakeTheDaysSetting() throws {
@@ -116,6 +142,10 @@ struct ChantDoorsTests {
         #expect(try ChantDoors.sungMass(of: easter, date: day(2027, 3, 28)) == .sungMass(.angels, chantIDs: [
             "kyrie_de_angelis", "gloria_de_angelis", "victimae_paschali", "credo_iii", "sanctus_de_angelis", "agnus_de_angelis",
         ]))
+
+        // Pentecost's octave is named as weekdays, and is sung as a feast
+        let monday = MissalProper(info: info("Monday after Pentecost", 1, ["r"]), sections: [])
+        #expect(try ChantDoors.sungMass(of: monday, date: day(2027, 5, 17))?.chants?.count == 5)
 
         // A third-class feast says no Creed
         let lesser = MissalProper(info: info("Seven Holy Brothers", 3, ["r"]), sections: [])

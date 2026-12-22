@@ -143,6 +143,13 @@ nonisolated enum DayRank {
                        options: .regularExpression) != nil
     }
 
+    /// A day of Pentecost's octave, which the Missal names as a weekday
+    /// ("Monday after Pentecost", "Ember Friday of Pentecost") and only its
+    /// first class tells from the weekdays of the weeks after
+    static func isInPentecostOctave(_ title: String?, rank: Int?) -> Bool {
+        rank == 1 && isWeekday(title) && (title ?? "").lowercased().contains("pentecost")
+    }
+
     /// A Sunday by its title, in the Missal's English or the breviary's
     /// Latin ("Dominica V Post Epiphaniam")
     static func isSunday(_ title: String?) -> Bool {

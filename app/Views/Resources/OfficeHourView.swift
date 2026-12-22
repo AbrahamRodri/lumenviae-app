@@ -59,6 +59,9 @@ struct OfficeHourView: View {
 
     /// The hours opened on this visit, each counted once
     @State private var opened = CountedOnce<String>()
+
+    /// The day and hour on the page, once read
+    @State private var shownKey: String?
     @State private var isLoading = false
     @State private var loadFailed = false
 
@@ -569,6 +572,10 @@ struct OfficeHourView: View {
     // MARK: - Loading
 
     private func load() async {
+        // Back from a chant's page runs the task again: the hour is on the
+        // page as it was left, and keeps its place and its measured tops
+        guard shownKey != reloadKey else { return }
+        shownKey = nil
         office = nil
         readerSections = []
         resetSectionTracking()
@@ -580,6 +587,7 @@ struct OfficeHourView: View {
         do {
             let fetched = try await viewModel.loadHour(hour)
             office = fetched
+            shownKey = asked
             if asked == reloadKey, opened.isFirst(asked) { PrayerReporter.shared.count(.officeHourOpened) }
             readerSections = OfficeReaderSection.build(from: fetched.sections, language: fetched.language)
         } catch {

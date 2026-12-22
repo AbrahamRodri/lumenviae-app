@@ -37,7 +37,8 @@ enum MassSetting: String, Hashable {
         guard let info else { return nil }
         let colors = info.colors ?? []
         guard !colors.contains(where: { ["v", "b", "p"].contains($0) }),
-              !DayRank.isWeekday(info.title) else { return nil }
+              !DayRank.isWeekday(info.title) || DayRank.isInPentecostOctave(info.title, rank: info.rank)
+        else { return nil }
 
         if Calendar.current.component(.weekday, from: date) == 1 {
             return colors.first == "g" ? .orbisFactor : .angels
@@ -87,11 +88,13 @@ enum ChantDoors {
 
     // MARK: - The Mass
 
-    /// The chants a day's own texts can hold: the sequences, Holy
-    /// Thursday's two, and the offertory Ave Maria of Advent
+    /// The chants a day's own texts can hold: the sequences and Holy
+    /// Thursday's two. Not the library's Ave Maria: it is the antiphon,
+    /// with its "Sancta María", and the Offertory of those words in Advent
+    /// and on 8 December is another chant.
     static let propers = [
         "victimae_paschali", "veni_sancte_spiritus", "lauda_sion", "stabat_mater", "dies_irae",
-        "ubi_caritas", "pange_lingua", "ave_maria_antiphon",
+        "ubi_caritas", "pange_lingua",
     ]
 
     /// The chant of one part of the day's Mass
@@ -144,12 +147,8 @@ enum ChantDoors {
         return nil
     }
 
-    /// How many letters of a chant must stand in the text. The Ave Maria
-    /// of 8 December has another melody and stops at "mulieribus", so
-    /// Advent's is known by the words after it.
-    private static func openingLength(of id: String) -> Int {
-        id == "ave_maria_antiphon" ? 64 : 28
-    }
+    /// How many letters of a chant must stand in the text
+    private static let openingLength = 28
 
     /// Each chant's opening words, folded once
     private static let openings: [String: String] = {
@@ -157,7 +156,7 @@ enum ChantDoors {
         for id in hymns + songsToMary + greatAntiphons + propers {
             guard let chant = ChantCatalog.chant(id) else { continue }
             let words = chant.lines.map { letters($0.latin) }.joined()
-            if !words.isEmpty { openings[id] = String(words.prefix(openingLength(of: id))) }
+            if !words.isEmpty { openings[id] = String(words.prefix(openingLength)) }
         }
         return openings
     }()

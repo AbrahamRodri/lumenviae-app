@@ -123,7 +123,7 @@
   by the calendar; the unchanging parts follow `MassSetting`: Mass VIII for
   feasts and white or red Sundays, XI for green Sundays, none on violet,
   rose and black days and weekdays, because the library has no Mass for
-  them. An hour's list has the hymn, the Magnificat (from 17 to 23
+  them (Pentecost's octave, named as weekdays, is sung as feasts are). An hour's list has the hymn, the Magnificat (from 17 to 23
   December the day's O antiphon) and the closing song to Mary; the Te Deum
   of Matins has no name in the list, so no door. The foot is "The Order of Mass", to the full `OrdoMissaeView`
   (the same buttons, ground and headings), and the credit in two short

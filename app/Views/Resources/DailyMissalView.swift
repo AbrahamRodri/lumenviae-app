@@ -78,6 +78,9 @@ struct DailyMissalView: View {
     /// The day's Mass as the reader shows it — see `rebuildSections()`
     @State private var readerSections: [MissalReaderSection] = []
 
+    /// What `readerSections` was last built from
+    @State private var builtKey: String?
+
     /// The day's Mass in the Chant Library, on a day it has one for
     @State private var sungMass: ChantBrowseScope?
 
@@ -144,6 +147,11 @@ struct DailyMissalView: View {
     }
 
     private func rebuildSections() {
+        // Back from a page pushed over this one runs the page's task again.
+        // The same Mass keeps its measured tops: nothing would report them
+        // a second time, and the rail would stay on the first part.
+        guard builtKey != sectionsKey else { return }
+        builtKey = sectionsKey
         guard let proper = viewModel.selectedProper else {
             readerSections = []
             sungMass = nil
