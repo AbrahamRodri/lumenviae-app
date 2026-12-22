@@ -78,7 +78,7 @@ struct IntentionStoreTests {
 
     @Test func anIntentionCorrectedIsCorrectedInItsNovena() throws {
         let novenas = NovenaStore(defaults: defaults, schedulesNotifications: false)
-        let novena = try #require(LibraryContent.prayerBook.novenas.first { $0.praysTheRosary })
+        let novena = try #require(LibraryContent.prayerBook.novenas.first)
         novenas.begin(novena, intention: "For Ana\nDad's surgery")
         novenas.reword("For Ana", to: "For Anna")
         #expect(novenas.progress[novena.id]?.intention == "For Anna\nDad's surgery")

@@ -54,13 +54,6 @@ struct WhatsNewRelease: Identifiable {
                 ),
                 route: .intentions
             ),
-                detail: String(
-                    localized: "Write whom or what your Rosary is for; it stands at the opening and in your Prayer Record",
-                    comment: "What's New sheet: one plain line under Pray for Someone, saying what it is"
-                ),
-                // A Rosary's own page, where the Pray for row stands
-                route: .scripturalRosary(ScheduleService.categoryForToday())
-            ),
             WhatsNewItem(
                 icon: "ph-export",
                 title: String(
