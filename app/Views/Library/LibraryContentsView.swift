@@ -52,6 +52,62 @@ struct LibraryPartRun: Identifiable {
     }
 }
 
+// MARK: - A chapter's name over its sections
+
+/// Where a list of units changes chapter, for a book whose chapters are
+/// cut into sections (`LibraryChapter.group`). Pure, so it can be tested.
+enum LibraryGroupBreak: Equatable {
+    /// The first shown section of a chapter: its name stands above it
+    case opens(String)
+    /// The first unit after a chapter's sections that belongs to none:
+    /// a little air, so it does not read as one more section
+    case closes
+
+    /// The break before each unit of a shown list, by the unit's id.
+    /// A list that begins part-way through a chapter still names it.
+    static func breaks(in chapters: [LibraryChapter]) -> [Int: LibraryGroupBreak] {
+        var found: [Int: LibraryGroupBreak] = [:]
+        var before: String?
+        for chapter in chapters {
+            if let group = chapter.group {
+                if group != before { found[chapter.id] = .opens(group) }
+            } else if before != nil {
+                found[chapter.id] = .closes
+            }
+            before = chapter.group
+        }
+        return found
+    }
+}
+
+/// What stands before a unit's row where the chapter changes: the new
+/// chapter's name, or the air after the last one's sections.
+struct LibraryGroupBreakView: View {
+
+    let mark: LibraryGroupBreak?
+    var style: LibraryContentsStyle = .page
+
+    var body: some View {
+        switch mark {
+        case .opens(let name):
+            Text(name)
+                .font(AppFonts.italicFont(15))
+                .foregroundColor(AppColors.gold.opacity(0.9))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, style == .sheet ? SheetMetrics.gutter : 0)
+                .padding(.top, 16)
+                .padding(.bottom, 4)
+                .accessibilityAddTraits(.isHeader)
+        case .closes:
+            Color.clear.frame(height: 12)
+        case nil:
+            EmptyView()
+        }
+    }
+}
+
 // MARK: - Contents ledger
 
 // MARK: - Place
@@ -275,7 +331,10 @@ struct LibraryContentsLedger: View {
 
     @ViewBuilder
     private func chapterRows(_ chapters: [LibraryChapter]) -> some View {
+        let breaks = LibraryGroupBreak.breaks(in: chapters)
         ForEach(chapters) { chapter in
+            LibraryGroupBreakView(mark: breaks[chapter.id], style: .sheet)
+
             LibraryChapterRow(
                 chapter: chapter,
                 style: .sheet,

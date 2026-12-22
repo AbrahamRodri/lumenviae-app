@@ -310,7 +310,14 @@
   (`LibraryBookPlace.titledParts`): the front matter some editions print
   before their first part (the Glories of Mary's Introduction, the
   Practice's Preface) is never numbered, pinned or indexed, or Part First
-  would read II. The list opens at the
+  would read II. Where a book's chapters are cut into sections (the
+  Glories of Mary's first eight, on the Salve Regina), each chapter's
+  printed name stands once above its sections, in the page's list and
+  the reader's contents sheet alike ("Chapter II · Our life, our
+  sweetness": `LibraryChapter.group`, cut by `groupPattern` and
+  `groupMemberPattern`, drawn by `LibraryGroupBreakView`), so the
+  sections' numerals no longer start over with nothing to say why. The
+  list opens at the
   reader's place, two chapters before it showing, the rest folded into
   "39 earlier chapters" (`LibraryBookPlace.firstShown`). It once opened
   on a large cover over a blurb, a gold card three lines tall, a goal

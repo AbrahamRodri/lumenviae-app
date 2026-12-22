@@ -52,9 +52,19 @@ nonisolated enum LibraryBookParser {
         let stopRegex = rules.stopPattern.flatMap { try? NSRegularExpression(pattern: $0) }
         let dropRegex = rules.dropPattern.flatMap { try? NSRegularExpression(pattern: $0) }
 
-        var raw: [(heading: String, part: String?, lines: [String])] = []
-        var current: (heading: String, part: String?, lines: [String])?
+        let groupRegex = rules.groupPattern.flatMap { try? NSRegularExpression(pattern: $0) }
+        let memberRegex = rules.groupMemberPattern.flatMap { try? NSRegularExpression(pattern: $0) }
+
+        var raw: [(heading: String, part: String?, group: String?, lines: [String])] = []
+        var current: (heading: String, part: String?, group: String?, lines: [String])?
         var part: String?
+
+        // A chapter that holds only sections: its heading, the lines
+        // printed under it while they are being gathered, and its name
+        // once the first section has begun.
+        var groupHeading: String?
+        var groupLines: [String] = []
+        var group: String?
 
         // Whether the parse has reached the body proper: some heading has
         // gathered more text under it than a contents entry ever could.
@@ -83,6 +93,8 @@ nonisolated enum LibraryBookParser {
             if let partRegex, matches(partRegex, line) {
                 if let finished = current { raw.append(finished) }
                 part = partName(line)
+                groupHeading = nil
+                group = nil
                 // The part opens a unit of its own rather than closing
                 // the book's ear: everything printed between a part
                 // heading and its first chapter used to fall through the
@@ -91,14 +103,35 @@ nonisolated enum LibraryBookParser {
                 // `minimumChapterLength` discards again below — but Book
                 // IV opens with à Kempis's own exhortation to Holy
                 // Communion, in every printed edition and in none of ours.
-                current = (heading: line, part: part, lines: [])
+                current = (heading: line, part: part, group: nil, lines: [])
                 openLength = 0
+                continue
+            }
+            // A chapter of sections closes the unit before it, so its
+            // heading and its name are not read as that unit's last lines
+            if let groupRegex, matches(groupRegex, line) {
+                if let finished = current { raw.append(finished) }
+                current = nil
+                groupHeading = line
+                groupLines = []
+                group = nil
                 continue
             }
             if let chapterRegex, matches(chapterRegex, line) {
                 if let finished = current { raw.append(finished) }
-                current = (heading: line, part: part, lines: [])
+                if let heading = groupHeading {
+                    group = groupName(heading: heading, lines: groupLines)
+                    groupHeading = nil
+                }
+                // The first heading that is not one of its sections ends
+                // the chapter
+                if let memberRegex, !matches(memberRegex, line) { group = nil }
+                current = (heading: line, part: part, group: group, lines: [])
                 openLength = 0
+                continue
+            }
+            if groupHeading != nil {
+                groupLines.append(line)
                 continue
             }
             if current != nil {
@@ -190,6 +223,7 @@ nonisolated enum LibraryBookParser {
             chapters.append(LibraryChapter(
                 id: chapters.count,
                 part: candidate.part,
+                group: candidate.group,
                 heading: heading,
                 title: title,
                 paragraphs: prose,
@@ -268,6 +302,28 @@ nonisolated enum LibraryBookParser {
             name.removeLast()
         }
         return titleCased(name)
+    }
+
+    /// "CHAPTER II." over "VITA, DULCEDO." and "Our life, our sweetness."
+    /// → "Chapter II · Our life, our sweetness". The name is the last
+    /// block printed under the heading: where the edition gives the
+    /// Latin and then its English, the English, which is what the
+    /// sections' own titles are written in.
+    private static func groupName(heading: String, lines: [String]) -> String {
+        let number = partName(heading)
+        var blocks: [[String]] = [[]]
+        for line in lines {
+            if line.isEmpty {
+                if blocks[blocks.count - 1].isEmpty == false { blocks.append([]) }
+            } else {
+                blocks[blocks.count - 1].append(line)
+            }
+        }
+        guard let last = blocks.last(where: { !$0.isEmpty }) else { return number }
+        var name = last.joined(separator: " ").replacingOccurrences(of: "_", with: "")
+        while let end = name.last, end == "." || end == ":" { name.removeLast() }
+        if name == name.uppercased() { name = titleCased(name) }
+        return name.isEmpty ? number : "\(number) · \(name)"
     }
 
     private static func substring(_ line: String, _ range: NSRange) -> String? {
