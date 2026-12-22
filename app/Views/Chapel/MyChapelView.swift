@@ -1495,7 +1495,7 @@ struct MyChapelView: View {
 extension TodayInChurch {
     /// The feast alone — nil until the day is known, so the strip can
     /// hold to the weekday rather than a placeholder.
-    var feastTitle: String? { proper?.info.title }
+    var feastTitle: String? { proper?.info.plainTitle }
 }
 
 // MARK: - Preview

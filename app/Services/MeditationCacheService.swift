@@ -89,11 +89,14 @@ final class MeditationCacheService {
     /// Waits for an in-flight prefetch first, retries the network if the
     /// prefetch failed, and falls back to the built-in traditional set so
     /// the Pray button always works offline.
-    func randomSet(for category: MysteryCategory) async -> MeditationSet {
+    ///
+    /// With `heard`, one with a recording when there is one: in the car
+    /// nothing can be read.
+    func randomSet(for category: MysteryCategory, heard: Bool = false) async -> MeditationSet {
         // If a prefetch is running, its result is moments away — wait for it.
         await prefetchTask?.value
 
-        if let sets = cachedSets[category], let set = sets.randomElement() {
+        if let set = cachedSet(for: category, heard: heard) {
             return set
         }
 
@@ -101,17 +104,29 @@ final class MeditationCacheService {
         // content answers instantly (and off the main actor) — check it
         // BEFORE a second network attempt, which can burn 30s+ against a
         // cold or unreachable server.
-        if let stored = await OfflineContentService.shared.storedRandomSet(category: category) {
+        if let stored = await OfflineContentService.shared.storedRandomSet(category: category, heard: heard) {
             return stored
         }
 
         // Nothing on disk — retry the network now.
         await prefetch(category: category)
 
-        if let sets = cachedSets[category], let set = sets.randomElement() {
+        if let set = cachedSet(for: category, heard: heard) {
             return set
         }
 
+        // Asked for one that is heard and there is none: any there is
+        if heard, let set = cachedSet(for: category, heard: false) {
+            return set
+        }
+        if heard, let stored = await OfflineContentService.shared.storedRandomSet(category: category) {
+            return stored
+        }
+
         return MockDataService.meditationSet(for: category)
+    }
+
+    private func cachedSet(for category: MysteryCategory, heard: Bool) -> MeditationSet? {
+        cachedSets[category]?.filter { !heard || $0.hasAudio }.randomElement()
     }
 }
