@@ -8,9 +8,10 @@
 //
 //    HEADER          PRAYERS over how many the book holds, and the glass
 //                    that opens the app's one search, prayers first
+//    MY INTENTIONS   its painting behind the head and its name over the
+//                    painting's foot, as today's chant is on the Chant page
 //    SHORTCUTS       six ways in, two by three: the day's three orders,
-//                    Saved, Before Mass and Before Confession; and one row
-//                    under them to My Intentions
+//                    Saved, Before Mass and Before Confession
 //    NOW             the order for the hour it is, as one wide card
 //    EVERYDAY        the first prayers, a row each, SEE ALL to the chapter
 //    MARY            her best-known prayers on a shelf, the season's song
@@ -49,6 +50,9 @@ struct PrayerBookView: View {
 
     @State private var now = Date()
 
+    /// How far the page has scrolled, for the painting to rise with it
+    @State private var paintingScroll = ChantSavedScroll()
+
     init(isTabRoot: Bool = false) {
         self.isTabRoot = isTabRoot
     }
@@ -77,8 +81,11 @@ struct PrayerBookView: View {
     }
 
     private var page: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
+            ChantTodayPainting(
+                name: PrayerBookPainting.intentions.resolvedAsset, focal: PrayerBookPainting.intentions.focal,
+                drop: 70, scroll: paintingScroll)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -87,9 +94,16 @@ struct PrayerBookView: View {
                         .padding(.top, 4)
                         .devotionalEntrance()
 
+                    // Over the painting's foot, set as today's chant is
+                    IntentionsHero { router.push(.intentions) }
+                        .padding(.top, 150)
+                        .padding(.leading, 24)
+                        .padding(.trailing, 20)
+                        .devotionalEntrance(delay: 0.03)
+
                     home
                         .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .padding(.top, 22)
+                        .padding(.top, 24)
                     .devotionalEntrance(delay: 0.06)
                 }
                 // Clear of the tab bar and its fade at the root
@@ -98,6 +112,7 @@ struct PrayerBookView: View {
             // At the root the page dissolves under the status bar, as the
             // Chapel's does; pushed, under the Back, and held clear of it
             .topChromeFade(height: isTabRoot ? 32 : 48)
+            .modifier(ChantSavedScrollReading(scroll: paintingScroll))
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { now = Date() }
@@ -195,46 +210,28 @@ struct PrayerBookView: View {
         let occasions = Self.shortcutOccasionIDs.compactMap { PrayerBook.order($0) }
         let kept = store.keptPrayers.count
 
-        return VStack(spacing: 10) {
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                spacing: 10
-            ) {
-                ForEach(day) { order in
-                    orderTile(order)
-                }
-                PrayersShortcutTile(
-                    title: String(localized: "Saved", comment: "Prayers tab: the shortcut tile to the prayers the reader saved"),
-                    painting: .saved,
-                    spoken: kept == 0
-                        ? String(localized: "Saved prayers", comment: "VoiceOver, Prayers tab: the Saved shortcut when nothing is saved")
-                        : String(
-                            localized: "Saved prayers, \(kept)",
-                            comment: "VoiceOver, Prayers tab: the Saved shortcut with how many prayers are saved"
-                        )
-                ) {
-                    router.push(.prayerBookSaved)
-                }
-                ForEach(occasions) { order in
-                    orderTile(order)
-                }
-            }
-            intentionsRow
-        }
-    }
-
-    /// How many, and never which: the page is open where others may see it
-    private var intentionsRow: some View {
-        let count = IntentionStore.shared.open.count
-        return PrayersShortcutTile(
-            title: IntentionsView.title,
-            painting: .intentions,
-            count: count,
-            spoken: count == 0
-                ? nil
-                : String(localized: "My Intentions, \(count)", comment: "VoiceOver, Prayers tab: the row to the reader's intentions, with how many there are")
+        return LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+            spacing: 10
         ) {
-            router.push(.intentions)
+            ForEach(day) { order in
+                orderTile(order)
+            }
+            PrayersShortcutTile(
+                title: String(localized: "Saved", comment: "Prayers tab: the shortcut tile to the prayers the reader saved"),
+                painting: .saved,
+                spoken: kept == 0
+                    ? String(localized: "Saved prayers", comment: "VoiceOver, Prayers tab: the Saved shortcut when nothing is saved")
+                    : String(
+                        localized: "Saved prayers, \(kept)",
+                        comment: "VoiceOver, Prayers tab: the Saved shortcut with how many prayers are saved"
+                    )
+            ) {
+                router.push(.prayerBookSaved)
+            }
+            ForEach(occasions) { order in
+                orderTile(order)
+            }
         }
     }
 
@@ -278,6 +275,33 @@ struct PrayerBookView: View {
     static func prayerCount(_ count: Int) -> String {
         // "1 prayer" comes from the catalog's plural variations
         String(localized: "\(count) prayers", comment: "A count of prayers: in a topic, a playlist, the Saved page, or the whole Prayers book")
+    }
+}
+
+// MARK: - My Intentions
+
+/// My Intentions over the painting's foot: one door to the list. Never the
+/// intentions, nor how many: the page is open where others may see it
+/// (Abraham, 21 Dec 2026: "I want D but not the intentions there")
+private struct IntentionsHero: View {
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 14) {
+                Text(IntentionsView.title)
+                    .font(AppFonts.titleFont(28))
+                    .foregroundColor(AppColors.cream)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: .black.opacity(0.75), radius: 14, y: 1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HeroArrow()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle(scales: false))
+        .accessibilityLabel(IntentionsView.title)
     }
 }
 

@@ -423,9 +423,12 @@
   there: `KeptKind.intention`), which a Rosary, a novena and a prayer that
   asks for a request all choose from in one sheet (`PrayForSheet`, in
   `RosaryIntentionViews`). Its page (`IntentionsView`,
-  `AppRoute.intentions`) opens from one quiet row under the six shortcuts,
-  with how many are prayed for and never their words, since others may
-  glance at the tab. Under Murillo's Christ healing the sick man: the ones
+  `AppRoute.intentions`) opens from the head of the Prayers tab
+  (`IntentionsHero`): its painting stands behind the head and its name with
+  an outlined arrow over the painting's foot, above the six shortcuts, as
+  today's chant is on the Chant tab (`ChantTodayPainting`, `HeroArrow`).
+  Never the intentions there, nor how many, since others may glance at the
+  tab (Abraham's pick, Dec 2026). Under Murillo's Christ healing the sick man: the ones
   prayed for now, newest first with the day each was written, then
   Answered. A tap on one offers Mark as Answered (or Pray for It Again),
   Edit and Remove. A Rosary and a novena carry the words, never a link to
