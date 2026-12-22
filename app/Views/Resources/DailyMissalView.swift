@@ -315,7 +315,7 @@ struct DailyMissalView: View {
                 let index = readerSections.firstIndex { $0.id == target } ?? 0
                 jumpHold = index
                 scroll.activeIndex = index
-                proxy.go(to: target) {
+                proxy.go(to: target, .chosenSection) {
                     jumpHold = nil
                     refreshActiveSection()
                 }

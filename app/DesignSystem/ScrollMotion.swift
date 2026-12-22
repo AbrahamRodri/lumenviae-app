@@ -70,9 +70,19 @@ nonisolated struct ScrollGoTo: Equatable {
     /// How long the travel takes where the system moves the page (a lazy
     /// list, reached by id: `ScrollViewProxy.go(to:)`)
     var duration: Double = 0.45
+    /// Whether the page moves the moment it is asked, on the design
+    /// system's ease-out, rather than easing in: a travel a tap asked for
+    /// has to answer the finger, or the page seems to wait
+    var leavesAtOnce = false
 
     /// A section of a long page: a part of the Mass, an hour, a shelf
     static let section = ScrollGoTo(rest: .top, response: 0.5, snapBeyond: 3)
+
+    /// A section the reader tapped on a rail of the page's parts. The
+    /// travel once eased in, so the page stood still a moment after the
+    /// tap (Abraham, 22 Dec 2026: "flickers and for a bit then starts
+    /// the scroll")
+    static let chosenSection = ScrollGoTo(rest: .top, response: 0.5, snapBeyond: 3, leavesAtOnce: true)
 
     /// One thing in a list: a bookmark, a lesson's card
     static let item = ScrollGoTo(rest: .center, response: 0.45, snapBeyond: 3)
@@ -84,7 +94,8 @@ nonisolated struct ScrollGoTo: Equatable {
     /// (`scrollPosition(id:)`), not a proxy: leaves as gently as it
     /// arrives, and nil with Reduce Motion, when the page is set there
     @MainActor var animation: Animation? {
-        UIAccessibility.isReduceMotionEnabled ? nil : Motion.travel(duration)
+        if UIAccessibility.isReduceMotionEnabled { return nil }
+        return leavesAtOnce ? Motion.ease(duration) : Motion.travel(duration)
     }
 }
 

@@ -59,7 +59,10 @@
   new section once laid the whole Mass out again mid-scroll and the rail
   stuttered. The rail follows on `Motion.follow`, a
   spring with no bounce that keeps its speed when the section changes
-  again mid-flight; a section is held until its top is 12pt back under
+  again mid-flight; a name tapped on the rail lights where it stands and the
+  rail stays still (it is in view already; a glide from there once set out
+  from where the rail last stood by itself and sprang back first), and the
+  page leaves for it at once (`ScrollGoTo.chosenSection`, ease-out); a section is held until its top is 12pt back under
   the line (`ReaderSectionSpy`), so a page resting on a boundary does not
   flicker. The header's ground (`ReaderHeaderGround`) is whole down to the
   rail's foot with a 16pt dissolve beneath it; it was once a share of
