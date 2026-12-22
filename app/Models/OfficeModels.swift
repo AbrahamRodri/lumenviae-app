@@ -142,6 +142,30 @@ nonisolated enum CanonicalHour: String, CaseIterable, Codable, Identifiable {
         }
     }
 
+    /// "Midnight", "5 AM", "Noon": when this hour begins, on the reader's
+    /// own kind of clock
+    var beginsLabel: String {
+        switch beginsAtClockHour {
+        case 0: return String(localized: "Midnight", comment: "Hours of Prayer landing: when an hour of prayer begins, beside its name")
+        case 12: return String(localized: "Noon", comment: "Hours of Prayer landing: when an hour of prayer begins, beside its name")
+        case let clockHour:
+            let moment = Calendar.current.date(bySettingHour: clockHour, minute: 0, second: 0, of: .now) ?? .now
+            return Self.beginsFormatter.string(from: moment)
+        }
+    }
+
+    /// "5 AM" on a twelve-hour clock; "5:00" on a twenty-four, where a
+    /// bare "5" would not read as a time
+    private static let beginsFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = .current
+        formatter.setLocalizedDateFormatFromTemplate("j")
+        if !formatter.dateFormat.contains("a") {
+            formatter.setLocalizedDateFormatFromTemplate("jmm")
+        }
+        return formatter
+    }()
+
     var previous: CanonicalHour? {
         let all = Self.allCases
         guard let index = all.firstIndex(of: self), index > 0 else { return nil }

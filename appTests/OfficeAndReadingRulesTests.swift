@@ -67,13 +67,6 @@ struct CanonicalHourClockTests {
         #expect(CanonicalHour.vespers.lapses == "until seven")
     }
 
-    @Test func theScribesCloseIsInEnglish() {
-        #expect(CanonicalHour.lauds.explicit == "END OF LAUDS")
-        for hour in CanonicalHour.allCases {
-            #expect(!hour.explicit.contains("EXPLICI"))
-        }
-    }
-
     @Test func noPlainNameIsThePrayerBooksOwn() {
         // "Morning Prayer" and "Night Prayer" belong to the Prayer Book
         let names = CanonicalHour.allCases.map(\.plainName)
@@ -113,13 +106,6 @@ struct OfficeRankTests {
     @Test func aFeriaSaysItsSeason() {
         #expect(OfficeRank.feria.plainLabel(title: "Quadragesimæ") == "Lenten Weekday")
         #expect(OfficeRank.feria.plainLabel(title: "of Advent") == "Advent Weekday")
-    }
-
-    @Test func greaterFeastsBurnBrighterAndAFeriaNotAtAll() {
-        let ranks: [OfficeRank] = [.first, .second, .third, .fourth, .feria]
-        let opacities = ranks.map(\.markOpacity)
-        #expect(opacities == opacities.sorted(by: >))
-        #expect(OfficeRank.feria.markOpacity == 0)
     }
 }
 

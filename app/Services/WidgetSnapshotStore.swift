@@ -106,7 +106,7 @@ final class WidgetSnapshotStore {
         guard let info = MissalCacheService.shared.loadProper(for: day)?.first?.info else { return nil }
         let vestment = info.colors?.first.flatMap(MissalVestment.init(rawValue:))
         return WidgetSnapshot.LiturgicalDay(
-            title: info.title,
+            title: info.plainTitle,
             rank: info.rankLabel,
             colourName: vestment?.name,
             colourHex: vestment?.swatchHex,

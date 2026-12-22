@@ -24,17 +24,14 @@
 //  Newman's Meditations and Devotions (Longmans, 1893); Longfellow's
 //  Dante (1867) and his rendering of St. Teresa's bookmark (1877). The
 //  copyrighted lines that stood here until October 2026 — Escrivá,
-//  Sr. Lucia, Fr. Peyton — were taken out. Sheen's line stays though
-//  his book is in copyright (The World's First Love, 1952, to 2047): it
-//  is one short quotation, used briefly and credited in About > Sources
-//  & Credits alone, not under the line (`creditedInSourcesOnly`).
+//  Sr. Lucia, Fr. Peyton — were taken out, and Sheen's (The World's
+//  First Love, 1952, in copyright to 2047) in December 2026, as nobody
+//  had given permission for it.
 //  Tools/ContentSourcing/MANIFEST.md records the sources.
 //
 //  The Spanish is the api's (priv/rosary_content/es/quotes.json, api
-//  main 25396eb), matched to these lines by their English. Seventeen of
-//  the api's twenty-one have it; the other four are lines this file took
-//  out for their copyright and are not brought back. A Spanish app
-//  draws its daily line from the seventeen alone, so no English line
+//  main 25396eb), matched to these lines by their English. Sixteen
+//  have it. A Spanish app draws its daily line from the sixteen alone, so no English line
 //  stands in a Spanish page.
 //
 
@@ -55,8 +52,7 @@ struct RosaryQuote: Hashable {
     var aiTranslated = false
 
     /// The line is credited in About > Sources & Credits alone, with no
-    /// author or work beneath it on the page. Abraham, of Sheen's line:
-    /// "keep it credit in the credit menu only"
+    /// author or work beneath it on the page. None is today.
     var creditedInSourcesOnly = false
 
     /// Whether the page sets the author and the work under the line
@@ -211,18 +207,6 @@ enum RosaryQuotes {
                 text: "El Rosario es el arma para estos tiempos.",
                 author: "San Pío de Pietrelcina"
             )
-        ),
-        RosaryQuote(
-            text: "The Rosary is the book of the blind, where souls see and there enact the greatest drama of love the world has ever known.",
-            author: "Bl. Fulton J. Sheen",
-            source: "The World's First Love",
-            spanish: SpanishQuote(
-                text: "El Rosario es el libro de los ciegos, en el que las almas ven y viven el mayor drama de amor que el mundo haya conocido jamás.",
-                author: "Beato Fulton J. Sheen",
-                source: "El primer amor del mundo",
-                aiTranslated: true
-            ),
-            creditedInSourcesOnly: true
         ),
         RosaryQuote(
             text: "The greatest method of praying is to pray the Rosary.",
