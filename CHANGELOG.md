@@ -23,6 +23,7 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Keep one private list of intentions, choose from it for a Rosary, a
   novena or a prayer that asks for a request, and mark one answered;
   what each Rosary was for is kept in the Prayer Record
+- The Prayers tab opens on the prayers for the hour, over their painting
 - Send a link to a Rosary, with the intention and an hour if wished, to
   pray it with others; without the app it opens a page on the website
 - Hold a paragraph of a meditation, a prayer or a reading to copy it

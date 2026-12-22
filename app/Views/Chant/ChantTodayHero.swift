@@ -25,9 +25,6 @@ struct ChantTodayPainting: View {
     let name: String
     /// Where its subject stands; nil is the Chant Library's own for it
     var focal: UnitPoint?
-    /// How far below the top of the glass it begins, for a painting whose
-    /// faces would stand behind the page's head
-    var drop: CGFloat = 0
     let scroll: ChantSavedScroll
 
     /// The painting's height below the status bar
@@ -63,7 +60,7 @@ struct ChantTodayPainting: View {
                 .mask(
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(drop > 0 ? 0 : 0.35), location: 0),
+                            .init(color: .black.opacity(0.35), location: 0),
                             .init(color: .black, location: 0.28),
                             .init(color: .black.opacity(0.6), location: 0.62),
                             .init(color: .clear, location: 1)
@@ -72,7 +69,6 @@ struct ChantTodayPainting: View {
                         endPoint: .bottom
                     )
                 )
-                .padding(.top, drop)
                 .id(name)
                 .transition(.opacity)
 
@@ -100,12 +96,37 @@ struct ChantTodayHero: View {
     let today: ChantOfTheDay
     let open: () -> Void
 
+    var body: some View {
+        TabHero(
+            label: Text("TODAY", comment: "Chant page: small label over today's chant, at the head of the page"),
+            name: today.chant.latinTitle, reason: today.line, open: open
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Today's chant, \(today.chant.spokenName). \(today.line)", comment: "VoiceOver: the Chant page's Today's chant, its name and why it is sung today"))
+        .accessibilityHint(Text("Opens the chant", comment: "VoiceOver hint: today's chant on the Chant page opens its page"))
+        .accessibilityAddTraits(.isButton)
+        .animation(Motion.crossfade, value: today.chant.id)
+    }
+}
+
+// MARK: - TabHero
+
+/// The one door over a painting's foot at the head of a tab: a small gold
+/// label, a name with an outlined arrow beside it, and one line. Today's
+/// chant, and on the Prayers tab the prayers for this hour
+/// (`PrayersHourHero`), so the two pages open alike.
+struct TabHero: View {
+    let label: Text
+    let name: String
+    let reason: String
+    let open: () -> Void
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("TODAY", comment: "Chant page: small label over today's chant, at the head of the page")
+                label
                     .font(AppFonts.labelFont(10))
                     .tracking(2.5)
                     .foregroundColor(AppColors.gold)
@@ -136,15 +157,10 @@ struct ChantTodayHero: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle(scales: false))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Today's chant, \(today.chant.spokenName). \(today.line)", comment: "VoiceOver: the Chant page's Today's chant, its name and why it is sung today"))
-        .accessibilityHint(Text("Opens the chant", comment: "VoiceOver hint: today's chant on the Chant page opens its page"))
-        .accessibilityAddTraits(.isButton)
-        .animation(Motion.crossfade, value: today.chant.id)
     }
 
     private var title: some View {
-        Text(today.chant.latinTitle)
+        Text(name)
             .font(AppFonts.titleFont(28))
             .foregroundColor(AppColors.cream)
             .lineSpacing(1)
@@ -154,7 +170,7 @@ struct ChantTodayHero: View {
     }
 
     private var line: some View {
-        Text(today.line)
+        Text(reason)
             .font(AppFonts.readingItalicFont(15))
             .foregroundColor(AppColors.cream.opacity(0.72))
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
@@ -162,15 +178,8 @@ struct ChantTodayHero: View {
             .contentTransition(.opacity)
     }
 
-    private var arrow: some View { HeroArrow() }
-}
-
-// MARK: - HeroArrow
-
-/// The arrow of a painting's one door at the head of a tab. An outlined
-/// circle, never filled gold: the page has no filled act
-struct HeroArrow: View {
-    var body: some View {
+    /// An outlined circle, never filled gold: the page has no filled act
+    private var arrow: some View {
         AppIcon("ph-arrow-right", size: 15)
             .foregroundColor(AppColors.gold)
             .frame(width: 44, height: 44)

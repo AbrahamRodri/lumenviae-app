@@ -122,12 +122,15 @@
   prayer, else its topic's), a hold offering Remove from Saved; empty,
   the Saved shortcut's own painting, one sentence on how a prayer comes
   there, and the First Prayers as a painted door; the how-to line stands
-  only while the page is empty), Before Mass and Before Confession. Then
-  **Now**, the order for the hour (`PrayerBook.dayOrder(at:)`) as one
-  wide card (`PrayersNowCard`): its painting, NOW · NIGHT (or NIGHT ·
-  PRAYED), the order's name, its line (`PrayerBook.daySummary(of:on:)`)
-  and PRAY on an outlined disc (PRAY AGAIN once offered); the card opens
-  the order's page, the disc prays it. The page has no filled gold act.
+  only while the page is empty), Before Mass and Before Confession. Over
+  the shortcuts, at the head of the page, **Now** (`PrayersHourHero`, Dec
+  2026, Abraham: "prayers top needs to be like the chant one"): the order
+  for the hour (`PrayerBook.dayOrder(at:)`), its painting behind the head
+  and NOW (PRAYED once offered), its name with an outlined arrow and its
+  line (`PrayerBook.daySummary(of:on:)`) over the painting's foot, drawn by
+  the Chant tab's own `ChantTodayPainting` and `TabHero` so the two tabs
+  open alike. The whole of it opens the order's page; it took the place of
+  a card lower down. The page has no filled gold act.
   The Angelus is offered for its bell, not its day
   (`PrayerBook.isOfferedNow`, read from `PrayerBookStore.lastOffered`),
   so one said at noon leaves the evening's still to pray, while
@@ -423,12 +426,10 @@
   there: `KeptKind.intention`), which a Rosary, a novena and a prayer that
   asks for a request all choose from in one sheet (`PrayForSheet`, in
   `RosaryIntentionViews`). Its page (`IntentionsView`,
-  `AppRoute.intentions`) opens from the head of the Prayers tab
-  (`IntentionsHero`): its painting stands behind the head and its name with
-  an outlined arrow over the painting's foot, above the six shortcuts, as
-  today's chant is on the Chant tab (`ChantTodayPainting`, `HeroArrow`).
-  Never the intentions there, nor how many, since others may glance at the
-  tab (Abraham's pick, Dec 2026). Under Murillo's Christ healing the sick man: the ones
+  `AppRoute.intentions`) opens from the first cover on the Prayers tab's
+  My Prayers shelf, with how many are prayed for and never their words,
+  since others may glance at the tab (Abraham, Dec 2026: "I want D but not
+  the intentions there"). Under Murillo's Christ healing the sick man: the ones
   prayed for now, newest first with the day each was written, then
   Answered. A tap on one offers Mark as Answered (or Pray for It Again),
   Edit and Remove. A Rosary and a novena carry the words, never a link to
@@ -454,10 +455,11 @@
   a photo from `PhotosPicker` scaled to 1600 px (`UserPhotoStore`); every
   by-name painting loader reads both (`PaintingSource`), and photos
   nothing hangs are swept at launch. The Prayers tab's My Prayers shelf
-  (`MyPrayersShelf`; under the shortcuts once it holds anything, after
-  Prayers to Mary while it is only an invitation) sets the playlists, then the prayers the reader
-  wrote, as square covers (`MyPrayersCover`) in a row that scrolls, opening
-  on a + (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
+  (`MyPrayersShelf`; under the shortcuts once it holds anything, an
+  intention included, after Prayers to Mary until then) sets My Intentions,
+  the playlists, then the prayers the reader wrote, as square covers
+  (`MyPrayersCover`) in a row that scrolls, with a + second
+  (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
   or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
   offers Pray and a prayer's Edit. SEE ALL goes to `AppRoute.myPrayers`.
   A playlist is made in one alert that asks its name and keeps it at once

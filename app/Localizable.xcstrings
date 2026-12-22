@@ -3866,6 +3866,17 @@
         }
       }
     },
+    "%lld to pray for" : {
+      "comment" : "Prayers tab, My Prayers shelf: the note under My Intentions, how many people and needs are on the list",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld por las que rezas"
+          }
+        }
+      }
+    },
     "%lld prayers" : {
       "comment" : "A count of prayers: in a topic, a playlist, the Saved page, or the whole Prayers book\nConsecration day overview: count of the day's prayers beside the heading",
       "localizations" : {
@@ -15081,6 +15092,17 @@
         }
       }
     },
+    "NOW" : {
+      "comment" : "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AHORA"
+          }
+        }
+      }
+    },
     "NOW · %@" : {
       "comment" : "Home, Today's Prayer: small capitals, the hour of the Office now, then when it ends (a phrase like until noon), like NOW · UNTIL NOON",
       "localizations" : {
@@ -17364,17 +17386,6 @@
         }
       }
     },
-    "PRAY AGAIN" : {
-      "comment" : "Prayers tab, the Now card: the act on the hour's order once it has been prayed; in capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "REZAR DE NUEVO"
-          }
-        }
-      }
-    },
     "PRAY DAY 1 TODAY" : {
       "comment" : "Novena page, its sheets and the Prayers tab's novena card (NovenaPageView.swift)",
       "extractionState" : "manual",
@@ -18142,17 +18153,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rezar: %@"
-          }
-        }
-      }
-    },
-    "Pray %@ again" : {
-      "comment" : "VoiceOver, Prayers tab's Now card: the act once prayed; the name is an order of prayer, like Night Prayers",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezar %@ de nuevo"
           }
         }
       }
@@ -27589,6 +27589,17 @@
         }
       }
     },
+    "Whom you pray for" : {
+      "comment" : "Prayers tab, My Prayers shelf: the note under My Intentions while the list is empty",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por quién rezas"
+          }
+        }
+      }
+    },
     "Whom or what do you pray for?" : {
       "comment" : "The alert that writes an intention: the line over its field",
       "localizations" : {
@@ -31253,17 +31264,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar"
-          }
-        }
-      }
-    },
-    "Gather the prayers you say together, or write one of your own." : {
-      "comment" : "Prayers tab, My Prayers shelf: the invitation shown while the reader has nothing of their own",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reúne las oraciones que rezas seguidas, o escribe una tuya."
           }
         }
       }
