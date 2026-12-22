@@ -330,6 +330,22 @@
   small-print trim — "The day is given back. Rest in His peace." — and
   must not come back), DONE,
   Save this prayer (one prayer, not yet saved) and Pray again.
+  **The examination of conscience is prayed a Commandment at a time in
+  silence** (Abraham, 22 Dec 2026: "A: A Commandment at a time"):
+  `ExaminationSteps` cuts its text at the bracketed headings ("[First
+  Commandment. Thou shalt not ...]", then a question a line), and
+  `ExaminationStepView` draws a part, its words in gold italic and its
+  questions, each with a small ring that fills when touched. NEXT names
+  the next part and a swipe goes through them, still one bead; after the
+  last, To Confess gathers what was touched, and is left out when nothing
+  was. The marks are `@State` on the page, kept by place, never by their
+  words: never saved, synced, logged or sent, and gone when the page
+  closes. Aloud the prayer is read whole, and so is a text not in that
+  shape (a phone may keep the one from before). The words are Blessed Be
+  God's (1925, pp. 21 to 24), word for word ("Blessed Be God, 1925, word
+  for word"); the paragraph the book opens it with stands on the whole
+  page only. It has no recording since: the two made said the old words
+  (`NOT_RECORDED` in `Tools/PrayerBook/export.py`).
   **The book is silent until Audio is tapped**: these are prayers for
   the pew, the tabernacle and the bedside, and it once began reading the
   examination of conscience aloud the moment PRAY was touched. A reader

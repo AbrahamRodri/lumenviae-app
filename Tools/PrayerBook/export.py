@@ -51,11 +51,13 @@ NOT_RECORDED = {
     "st_andrew_novena", "o_antiphons",
     "holy_spirit_novena", "st_joseph_novena", "our_mother_of_perpetual_help_novena",
     "our_lady_of_guadalupe_novena", "st_jude_novena", "st_therese_novena",
+    # Its words are Blessed Be God's since 22 Dec 2026; the recording said the old ones
+    "examination_of_conscience",
 }
 
 # Texts whose directions are the prayer: said aloud as guidance
 GUIDED = {
-    "examen", "examination_of_conscience", "the_confession",
+    "examen", "the_confession",
     "after_confession", "three_hail_marys",
 }
 
