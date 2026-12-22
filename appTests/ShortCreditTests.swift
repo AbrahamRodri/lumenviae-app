@@ -39,13 +39,14 @@ struct ShortCreditTests {
 
     /// Only a real author is credited under the title (api #290): the four
     /// novenas whose author is named (the Undoer of Knots, a fifth, was
-    /// taken off for copyright on 23 Nov 2026)
-    @Test func fourPrayersCarryAShortCredit() {
+    /// taken off for copyright on 23 Nov 2026), and the examination of
+    /// conscience, Blessed Be God's since 22 Dec 2026
+    @Test func fivePrayersCarryAShortCredit() {
         let carrying = LibraryContent.prayerBook.prayers.filter { $0.shortCredit != nil }
         #expect(
             Set(carrying.map(\.id)) == [
                 "efficacious_novena", "st_therese_novena", "holy_spirit_novena",
-                "st_joseph_novena",
+                "st_joseph_novena", "examination_of_conscience",
             ])
         #expect(carrying.allSatisfy { ($0.origin ?? "").count > ($0.shortCredit ?? "").count })
     }
