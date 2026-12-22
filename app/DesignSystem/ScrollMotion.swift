@@ -13,7 +13,7 @@ import UIKit
 
 /// Where the thing followed comes to rest in the page's window
 nonisolated enum ScrollRest: Equatable {
-    /// A page of prose: the paragraph being read, three tenths down
+    /// A page of prose: the paragraph being read, a third of the way down
     case reading
     case top, center, bottom
 
@@ -21,7 +21,7 @@ nonisolated enum ScrollRest: Equatable {
     /// window's height
     var share: Double {
         switch self {
-        case .reading: return 0.3
+        case .reading: return 1.0 / 3
         case .top: return 0
         case .center: return 0.5
         case .bottom: return 1
@@ -51,9 +51,14 @@ nonisolated struct ScrollFollow: Equatable {
     /// Whether a new line or paragraph ends that wait early
     var resumesOnNewUnit: Bool
 
-    /// A page of prose read aloud: a meditation, a book
+    /// A page of prose read aloud: a meditation, a book. Abraham's
+    /// choices (21 December 2026): the paragraph rests about a third of
+    /// the way down; the page moves about a fifth of a second early, so a
+    /// line is in place as it begins; after a touch it goes back to the
+    /// voice by a timer, 4 seconds on a reading page, never because a new
+    /// paragraph began; and it travels to anything within three windows.
     static let reading = ScrollFollow(
-        rest: .reading, response: 0.9, lead: 0.25, maxSpeed: 2, snapBeyond: 1.5,
+        rest: .reading, response: 0.9, lead: 0.2, maxSpeed: 2, snapBeyond: 3,
         resumeAfter: 4, resumesOnNewUnit: false)
 }
 
