@@ -7258,12 +7258,12 @@
         }
       }
     },
-    "CONTINUE YOUR ROSARY" : {
+    "CONTINUE PRAYING" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CONTINÚA TU ROSARIO"
+            "value" : "CONTINÚA REZANDO"
           }
         }
       }
@@ -8426,12 +8426,12 @@
         }
       }
     },
-    "Continue your Rosary at the %@" : {
+    "Continue praying at the %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continúa tu Rosario en el %@"
+            "value" : "Continúa rezando en el %@"
           }
         }
       }

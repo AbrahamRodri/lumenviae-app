@@ -340,7 +340,9 @@ struct ResumePrayerCard: View {
                         .foregroundColor(AppColors.gold)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("CONTINUE YOUR ROSARY")
+                        // Abraham, 21 Dec 2026: "Say "Continue praying" for both": the
+                        // card stands for a Rosary and for the Seven Sorrows chaplet
+                        Text("CONTINUE PRAYING")
                             .font(AppFonts.labelFont(12))
                             .tracking(1.5)
                             .foregroundColor(AppColors.gold.opacity(0.8))
@@ -387,7 +389,7 @@ struct ResumePrayerCard: View {
                 .contentShape(RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(SacredCardButtonStyle())
-            .accessibilityLabel("Continue your Rosary at the \(mysteryLabel)")
+            .accessibilityLabel("Continue praying at the \(mysteryLabel)")
     }
 }
 
