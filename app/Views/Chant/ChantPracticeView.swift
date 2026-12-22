@@ -1193,7 +1193,7 @@ private struct PracticeOptionsSheet: View {
             VStack(spacing: 0) {
                 SheetHeader(
                     kicker: step.title,
-                    title: String(localized: "How to practise", comment: "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)")
+                    title: String(localized: "How to Practise", comment: "Chant practice, title of the sheet of practice settings (repeat, speed, hidden words)")
                 ) {
                     SheetHeaderAction(title: String(localized: "Done", comment: "Chant practice settings: closes the sheet")) { dismiss() }
                 }
