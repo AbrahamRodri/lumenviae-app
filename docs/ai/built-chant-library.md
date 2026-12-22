@@ -74,7 +74,7 @@
   name, on the seven O days the chant's own `detail` (the feast's name
   only says the Latin title again); on any other day the first chant of
   the weekday's devotion (`ChantWeekday`, by the prayer day, which turns
-  at four) and its headline ("Wednesdays honour St Joseph"). The month
+  at four) and its headline ("Wednesdays honor St Joseph"). The month
   dedications are not drawn. Then six tiles, two by three — the chant
   sounding or sung last (never today's chant unless it is sounding, so
   the first screen names no chant twice; until anything has been,
