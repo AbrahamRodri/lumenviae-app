@@ -4422,12 +4422,7 @@
       "title": "The Holy Spirit"
     },
     {
-      "art": {
-        "bytes": 493195,
-        "credit": "Our Mother of Perpetual Help, after the icon in Sant'Alfonso all'Esquilino, Rome; reproduction from a Redemptorist print (Baclaran), scan by LimosaCorel, via Wikimedia Commons. Public domain.",
-        "sha256": "6cecee020429ae72e95f380bc226ffe080c1108180fba9e4275e3d2a7c596184",
-        "url": "https://s3.us-east-2.amazonaws.com/lumenviae-images/novenas/art/novena_our_mother_of_perpetual_help-6cecee020429.jpg"
-      },
+      "art": null,
       "chant_ids": [
         "sub_tuum",
         "salve_regina_simple",
@@ -9654,7 +9649,7 @@
       "id": "advent_wreath_collects",
       "latin": "[Singulis Dominicis Adventus.]\n\n[Dominica I Adventus.]\n\nExcita, quaesumus, Domine, potentiam tuam, et veni: ut ab imminentibus peccatorum nostrorum periculis, te mereamur protegente eripi, te liberante salvari.\n\n℟. Amen.\n\n[Dominica II Adventus.]\n\nExcita, Domine, corda nostra ad praeparandas Unigeniti tui vias: ut per ejus adventum purificatis tibi mentibus servire mereamur.\n\n℟. Amen.\n\n[Dominica III Adventus.]\n\nAurem tuam, quaesumus, Domine, precibus nostris accommoda: et mentis nostrae tenebras gratia tuae visitationis illustra.\n\n℟. Amen.\n\n[Dominica IV Adventus.]\n\nExcita, quaesumus, Domine, potentiam tuam, et veni: et magna nobis virtute succurre: ut per auxilium gratiae tuae, quod nostra peccata praepediunt, indulgentia tuae propitiationis acceleret.\n\n℟. Amen.",
       "latin_title": "Orationes Dominicarum Adventus",
-      "list_title": null,
+      "list_title": "The Advent Wreath",
       "note": "The collect of each Sunday of Advent, from the Mass of that Sunday, said at the Advent wreath as one candle more is lit each week.",
       "origin": "The Roman Missal for the use of the laity · 1861; the Latin, Missale Romanum · 1882",
       "origin_credit": true,
@@ -10575,6 +10570,6 @@
       "title": "The Novena to Our Lady of Guadalupe"
     }
   ],
-  "updated_at": "2026-12-01T22:20:00Z",
-  "version": "098e2af00e517154"
+  "updated_at": "2026-12-22T00:18:54Z",
+  "version": "5cc2b0a98217ecb7"
 }
