@@ -102,7 +102,7 @@ struct SpanishQuotesTests {
 
     @Test func aSpanishAppDrawsOnlySpanishLines() {
         let spanish = RosaryQuotes.catalog(spanish: true)
-        #expect(spanish.count == 17)
+        #expect(spanish.count == 16)
         let english = Set(RosaryQuotes.all.map(\.text))
         #expect(spanish.allSatisfy { !english.contains($0.text) })
         #expect(spanish.allSatisfy { $0.spanish == nil })
@@ -114,11 +114,11 @@ struct SpanishQuotesTests {
         #expect(pius?.aiTranslated == true)
     }
 
-    /// Sixteen of the seventeen are the team's translation; the one
+    /// Fifteen of the sixteen are the team's translation; the one
     /// with a published Spanish (St. Padre Pio's) carries no line
     @Test func theAILineFollowsTheApi() {
         let lines = RosaryQuotes.catalog(spanish: true)
-        #expect(lines.filter(\.aiTranslated).count == 16)
+        #expect(lines.filter(\.aiTranslated).count == 15)
     }
 
     @Test func englishIsUnchanged() {
