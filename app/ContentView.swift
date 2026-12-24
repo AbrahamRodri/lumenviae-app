@@ -130,7 +130,10 @@ struct ContentView: View {
             // push rendered the white "missing destination" placeholder
             // until the app was relaunched. It must live as a sibling.
             if router.selectedTab == .consecration {
-                ConsecrationTabView(onNavigationChange: { isNavigating in
+                // The same room at the foot as every other tab's page,
+                // kept inside its own stack (an inset outside one does not
+                // reach its root): without it the pill covered the last row
+                ConsecrationTabView(footRoom: chantPlayerRoom, onNavigationChange: { isNavigating in
                     isConsecrationNavigating = isNavigating
                 })
                 .spanishBetaStrip(

@@ -65,6 +65,10 @@ struct ConsecrationTabView: View {
 
     /// Callback to notify parent when the tab bar should hide: a page
     /// pushed
+    /// Room at the root page's foot for what stands over it: the pill
+    /// above the tab bar, or the chant player
+    var footRoom: CGFloat = 0
+
     var onNavigationChange: ((Bool) -> Void)?
 
     private var hidesTabBar: Bool {
@@ -76,6 +80,11 @@ struct ConsecrationTabView: View {
     var body: some View {
         NavigationStack(path: $path) {
             rootView
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear
+                        .frame(height: footRoom)
+                        .allowsHitTesting(false)
+                }
                 .navigationDestination(for: ConsecrationRoute.self) { route in
                     destinationView(for: route)
                         .environment(viewModel)
