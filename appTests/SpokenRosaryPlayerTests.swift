@@ -203,6 +203,189 @@ struct SpokenRosaryPlayerTests {
         return url.absoluteString
     }
 
+    // MARK: - Prayed Together
+
+    /// A place of the host's, as it is at this moment
+    private func hostPlace(_ rig: Rig, _ index: Int, at: Double = 0, playing: Bool = true, finished: Bool = false) -> [String: Any] {
+        let step = rig.step(at: index)
+        return TogetherMessage.encode(TogetherPlace(
+            step: index, mystery: step.mystery, bead: step.bead, kind: step.kind ?? "", at: at,
+            playing: playing, finished: finished, asOf: TogetherClock.phone))!
+    }
+
+    @Test func aGuestPraysWhereTheHostIsAndNowhereElse() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.guest)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        rig.player.voice = session.rosary?.voice
+        rig.player.pray(with: session)
+        await rig.player.start(mystery: 0, bead: 0)
+
+        // Nothing until the host begins
+        #expect(rig.player.phase == .running && !rig.player.isPlaying)
+        session.pretend(.message("place", hostPlace(rig, 0, playing: false)))
+        #expect(!rig.player.isPlaying)
+
+        session.pretend(.message("place", hostPlace(rig, 2, at: 2)))
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 2)
+        // Come in where the host is in it, not at its start
+        #expect(rig.audio.currentTime >= 1.9)
+
+        // This phone's own hands move nothing
+        rig.player.stepPrayer(forward: true)
+        rig.player.move(toMystery: 2, bead: 3)
+        #expect(rig.player.index == 2)
+
+        session.pretend(.message("place", hostPlace(rig, 2, at: 3, playing: false)))
+        #expect(!rig.player.isPlaying && !rig.audio.isPlaying)
+
+        // Moved while paused, then played
+        session.pretend(.message("place", hostPlace(rig, 7, playing: false)))
+        #expect(rig.player.index == 7 && !rig.player.isPlaying)
+        session.pretend(.message("place", hostPlace(rig, 7)))
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 7)
+    }
+
+    @Test func aGuestPausedHereComesBackInWithTheHost() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.guest)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        rig.player.pray(with: session)
+        session.pretend(.message("place", hostPlace(rig, 1)))
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(await until { rig.speaking })
+
+        rig.player.pause()
+        #expect(rig.player.isHeldHere)
+        session.pretend(.message("place", hostPlace(rig, 4)))
+        #expect(rig.player.index == 1 && !rig.player.isPlaying)
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(rig.player.index == 4 && !rig.player.isHeldHere)
+    }
+
+    @Test func aGuestWhoseHostHasLeftHasTheirOwnHandsBack() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.guest)
+        defer { rig.end() }
+        rig.player.pray(with: session)
+        session.pretend(.message("place", hostPlace(rig, 1)))
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(await until { rig.speaking })
+
+        session.pretend(.message("ended", [:]))
+        #expect(rig.player.isPlaying)
+        session.leave()
+        rig.player.pray(with: nil)
+        rig.player.stepPrayer(forward: true)
+        #expect(rig.player.index == 2)
+    }
+
+    @Test func aGuestPausedByAHostOutOfReachCanGoOn() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.guest)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        rig.player.pray(with: session)
+        session.pretend(.message("place", hostPlace(rig, 1)))
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(await until { rig.speaking })
+        // Nothing seeks a guest's Rosary from the Lock Screen
+        let offered = rig.audio.remoteCommandAvailability
+        #expect(!offered.skipForward && !offered.skipBackward && !offered.scrubs)
+
+        session.pretend(.message("place", hostPlace(rig, 1, at: 1, playing: false)))
+        #expect(!rig.player.isPlaying && !rig.player.waitsForPlay)
+        // The phone is kept awake for the host's play
+        #expect(rig.player.keepsVigil)
+        session.pretend(.message("host", ["here": false]))
+        #expect(rig.player.waitsForPlay)
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(!rig.player.waitsForPlay)
+
+        rig.player.pause()
+        #expect(rig.player.waitsForPlay && !rig.player.keepsVigil)
+    }
+
+    @Test func aHostsPrayerStillToBeLoadedIsToldAsItBegins() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.host)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        session.begin()
+        rig.player.pray(with: session)
+        await rig.player.start(mystery: 0, bead: 0)
+        // The voice being said is told, not the one chosen on this phone
+        rig.player.voice = "the-hosts-before"
+        rig.player.pause()
+        #expect(session.rosary?.voice == "the-hosts-before")
+        rig.player.stepPrayer(forward: true)
+        rig.player.resume()
+        #expect(session.place?.playing == false)
+        #expect(await until { rig.speaking })
+        #expect(session.place?.playing == true)
+
+        // Begun again in another voice: the guests wait for it
+        rig.player.stop(keepingMusic: true)
+        #expect(session.place?.playing == false)
+    }
+
+    @Test func aHostWhoseVoiceCannotBeHadStopsLeading() async {
+        let rig = await makeRig(recorded: false)
+        let session = TogetherSession.still(.host)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        session.begin()
+        rig.player.pray(with: session)
+        #expect(session.isLeading)
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(rig.player.phase == .failed(.notRecorded))
+        #expect(!session.isLeading, "the guests are let go on alone")
+    }
+
+    @Test func theHostsEveryMoveIsTold() async {
+        let rig = await makeRig()
+        let session = TogetherSession.still(.host)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        session.begin()
+        rig.player.pray(with: session)
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(session.place?.step == 0 && session.place?.playing == true)
+
+        rig.player.pause()
+        #expect(session.place?.playing == false)
+        rig.player.stepPrayer(forward: true)
+        #expect(session.place?.step == 1 && session.place?.playing == false)
+        rig.player.resume()
+        #expect(await until { rig.speaking })
+        #expect(session.place?.step == 1 && session.place?.playing == true)
+        #expect(session.place?.kind == rig.step(at: 1).kind)
+
+        let last = rig.script.count - 1
+        rig.player.jump(to: .closing)
+        while rig.player.index < last { rig.player.stepPrayer(forward: true) }
+        rig.player.stepPrayer(forward: true)
+        #expect(session.place?.finished == true && session.place?.step == last)
+    }
+
     // MARK: - Starting
 
     @Test func prayBeginsOnTheSignOfTheCrossAndNamesItOnTheLockScreen() async {

@@ -299,6 +299,7 @@ final class PrayerSessionViewModel {
     ///   finished only by the AMEN tap, never by the move that reaches
     ///   it, so the caller does nothing with a `false` from a swipe.
     func prayForward() -> Bool {
+        guard !isFollowing else { return true }
         if let step = currentPendantStep { return stepPendantForward(from: step) }
         guard !voiceHoldsHand else { return true }
         if isDecadePrayed {
@@ -317,6 +318,7 @@ final class PrayerSessionViewModel {
     /// Father the previous mystery's Glory Be. No-op on the first bead
     /// of the Rosary, and while the voice holds the hand.
     func prayBack() {
+        guard !isFollowing else { return }
         if let step = currentPendantStep {
             stepPendantBack(from: step)
             return
@@ -347,6 +349,7 @@ final class PrayerSessionViewModel {
     /// - Returns: whether the hand moved
     @discardableResult
     func goToBead(at index: Int) -> Bool {
+        guard !isFollowing else { return false }
         guard currentPendantStep == nil, !voiceHoldsHand, strand.canTap(index, from: strandIndex, onGloryBe: isDecadePrayed) else { return false }
         let start = beadPosition
         var moves = 0
@@ -432,6 +435,7 @@ final class PrayerSessionViewModel {
     var currentTime: Double {
         get { spoken == nil ? (narrationClaim?.currentTime ?? 0) : audioService.currentTime }
         set {
+            guard !isFollowing else { return }
             if spoken == nil { narrationClaim?.seek(to: newValue) } else { audioService.seek(to: newValue) }
         }
     }
@@ -549,6 +553,7 @@ final class PrayerSessionViewModel {
     ///
     /// When returning `false`, the caller should navigate to the completion screen.
     func nextMystery() -> Bool {
+        guard !isFollowing else { return true }
         if isLastMystery {
             return false
         }
@@ -570,6 +575,7 @@ final class PrayerSessionViewModel {
 
     /// Returns to the previous mystery (no-op if on first mystery)
     func previousMystery() {
+        guard !isFollowing else { return }
         if spoken != nil {
             guard currentMysteryIndex > 0 else { return }
             currentMysteryIndex -= 1
@@ -734,7 +740,7 @@ final class PrayerSessionViewModel {
     /// The voice the person hears, read at each load so a change made in
     /// the playback sheet takes effect on the next mystery - or at once,
     /// through `narrationVoiceChanged()`.
-    private var chosenVoice: String { NarrationVoiceCatalog.shared.chosenSlug }
+    private var chosenVoice: String { hostVoice ?? NarrationVoiceCatalog.shared.chosenSlug }
 
     /// The narration of one meditation in the chosen voice, or in the
     /// voice the meditation has when it lacks the chosen one.
@@ -868,10 +874,19 @@ final class PrayerSessionViewModel {
     /// hand is loaded again in it, and carries on playing if it was.
     @MainActor
     func narrationVoiceChanged() async {
+        // A guest hears the host's voice, whatever is chosen here
+        guard !isFollowing else { return }
+        hostVoice = nil
+        spoken?.voice = nil
+        await beginAgainInNewVoice()
+    }
+
+    @MainActor
+    private func beginAgainInNewVoice() async {
         // Said aloud, or waiting to be for want of this voice's
         // recordings: begun again in the new one, playing only if it was
         if let spoken {
-            let keepGoing = spoken.isPlayingOrAboutTo
+            let keepGoing = isFollowing ? !spoken.isHeldHere : spoken.isPlayingOrAboutTo
             // Taken up at the prayer being said, not at its bead: every
             // opening prayer rests on the first bead and every closing one
             // on the last, so a new voice chosen during the Hail, Holy
@@ -998,6 +1013,64 @@ final class PrayerSessionViewModel {
     /// Sounding, or a mystery on its way to begin by itself
     private var isGoingOn: Bool { (narrationClaim?.isPlaying ?? false) || pendingRemoteAutoplay }
 
+    // MARK: - Prayed Together
+
+    /// The Rosary prayed together this one is part of (`TogetherSession`),
+    /// leading or following
+    private(set) var together: TogetherSession?
+
+    /// The voice of the host a guest follows, kept after the host has gone
+    /// so the Rosary goes on in one voice, until another is chosen here
+    private var hostVoice: String?
+
+    /// The host moves this Rosary: nothing on this phone's screen does
+    var isFollowing: Bool { together?.isFollowing == true && spokenFailure == nil }
+    var isLeading: Bool { together?.isLeading == true }
+
+    /// Another's Rosary, until this phone chooses to go on alone: it leaves
+    /// this phone's own unfinished one as it was
+    var isAnothers: Bool { together?.role == .guest }
+
+    /// A guest paused here, by the headphones or the Lock Screen
+    var isHeldHere: Bool { spoken?.isHeldHere == true }
+
+    /// A guest with only this phone's play to go on (`SpokenRosaryPlayer`)
+    var waitsForPlay: Bool { spoken?.waitsForPlay == true }
+
+    /// The Rosary takes its place in one prayed together, before it begins
+    func join(_ session: TogetherSession?) { together = session }
+
+    /// Opens this Rosary, wherever it stands, for others to join
+    @MainActor
+    func leadOthers() {
+        guard !isLeading, let form = togetherForm else { return }
+        let session = TogetherSession.lead(category: meditationSet.mysteryCategory ?? .joyful, form: form)
+        together = session
+        spoken?.pray(with: session)
+    }
+
+    /// The host has left, and this phone prays on by itself
+    @MainActor
+    func goAlone() {
+        together?.leave()
+        together = nil
+        spoken?.pray(with: nil)
+        if let spoken, !spoken.isPlayingOrAboutTo, !spoken.isFinished { spoken.resume() }
+    }
+
+    /// A guest paused here comes back in where the host is
+    @MainActor
+    func resumeWithHost() { spoken?.resume() }
+
+    func leaveTogether() { together?.leave() }
+
+    /// How a link names this Rosary: nil for one with nothing to hear
+    /// together, and for a learner's single decade
+    var togetherForm: RosaryInvitation.Form? {
+        guard meditationSet.hasAudio, meditationSet.id > 0, decadeLimit == nil, spokenFailure == nil else { return nil }
+        return .set(meditationSet.id)
+    }
+
     // MARK: - Hands-Off Navigation
 
     /// Set when a remote track command changes the mystery, so the next
@@ -1085,6 +1158,7 @@ final class PrayerSessionViewModel {
     /// and the VoiceOver rotor both go through it rather than each
     /// spelling out their own `min`/`max`.
     func skipForward(_ seconds: Double = 10) {
+        guard !isFollowing else { return }
         guard spoken == nil else { return audioService.skipForward(seconds) }
         guard let claim = narrationClaim else { return }
         claim.seek(to: min(claim.currentTime + seconds, claim.duration))
@@ -1097,6 +1171,7 @@ final class PrayerSessionViewModel {
 
     /// Moves the narration back by `seconds`, stopping at the beginning.
     func skipBackward(_ seconds: Double = 10) {
+        guard !isFollowing else { return }
         guard spoken == nil else { return audioService.skipBackward(seconds) }
         guard let claim = narrationClaim else { return }
         claim.seek(to: max(claim.currentTime - seconds, 0))
@@ -1320,12 +1395,19 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             meditation.mystery.map { "\($0.category.lowercased())_\($0.order)" }
                 ?? "\(category.rawValue)_\(index + 1)"
         }
+        // A failure left from the last try says nothing of this one, and
+        // while it stands no guest is following
+        spokenFailure = nil
+        // A guest prays the host's Rosary: its voice, and its prayers after
+        let hosts = isFollowing ? together?.rosary : nil
+        if let hosts { hostVoice = hosts.voice }
+        let extras = hosts?.closingExtras ?? UserSettings.shared.closingExtras
         let script = SpokenRosaryScript.build(
             category: category,
             mysteryKeys: keys,
             hailMarys: hailMarys,
             style: .meditation,
-            extras: UserSettings.shared.closingExtras
+            extras: extras
         )
 
         // The meditation's own narration and its Lock Screen arrows give
@@ -1342,8 +1424,10 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             claim.onTransport = nil
         }
 
-        spokenFailure = nil
         let player = SpokenRosaryPlayer(script: script, host: self, audio: audioService)
+        player.voice = hostVoice
+        player.extras = extras
+        player.pray(with: together)
         spoken = player
         isPrayedAloud = true
         // In Silence, chosen in the introduction: the voice begins muted
@@ -1455,13 +1539,19 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
         spoken?.pause()
         // Said to its end, and only its page has yet to close: nothing is
         // left of it to continue
-        if decadeLimit == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
+        if decadeLimit == nil, !isAnothers, isSpokenFinished { PrayerResumeService.shared.clear() }
+    }
+
+    func spokenRosaryNeedsNewScript() {
+        timedNarrations = [:]
+        hostVoice = together?.rosary?.voice
+        Task { await beginAgainInNewVoice() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {
         // A single decade keeps no place, and leaves an unfinished
         // Rosary's place as it was
-        guard decadeLimit == nil else { return }
+        guard decadeLimit == nil, !isAnothers else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: .meditationSet,
@@ -1496,6 +1586,7 @@ extension PrayerSessionViewModel {
     /// Goes to a part of the Rosary: said aloud, the voice goes there;
     /// read, the hand does
     func jump(to stop: RosaryStop) {
+        guard !isFollowing else { return }
         if let spoken {
             spoken.jump(to: stop)
             return
@@ -1565,7 +1656,7 @@ extension PrayerSessionViewModel {
     func fetchTimedNarrations() async {
         let ids = (meditationSet.meditations ?? []).map(\.id).filter { $0 > 0 }
         guard !ids.isEmpty, timedNarrations.isEmpty else { return }
-        let voice = NarrationVoiceCatalog.shared.chosenSlug
+        let voice = chosenVoice
         guard let answer = try? await APIService.shared.fetchTimedNarrations(meditationIds: ids, voice: voice) else { return }
         timedNarrations = Dictionary(answer.map { ($0.meditationId, $0) }, uniquingKeysWith: { first, _ in first })
         spoken?.refreshMeditationTimings()

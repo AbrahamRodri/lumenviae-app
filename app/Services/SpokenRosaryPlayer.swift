@@ -21,6 +21,7 @@
 //  reaches.
 //
 
+import AVFoundation
 import Foundation
 import UIKit
 
@@ -61,6 +62,10 @@ protocol SpokenRosaryHost: AnyObject {
 
     /// Another Rosary is about to be said: this one stands aside
     func spokenRosaryGivesWay()
+
+    /// The host of a Rosary prayed together chose another voice, or other
+    /// prayers after it: a guest's is built again, at its place
+    func spokenRosaryNeedsNewScript()
 }
 
 extension SpokenRosaryHost {
@@ -75,6 +80,8 @@ extension SpokenRosaryHost {
     var spokenRosaryLink: String { "lumenviae://rosary/continue" }
 
     func spokenRosaryGivesWay() {}
+
+    func spokenRosaryNeedsNewScript() {}
 }
 
 @Observable
@@ -294,6 +301,7 @@ final class SpokenRosaryPlayer {
     /// paused under the choice, and the part chosen then never began).
     @MainActor
     func jump(to stop: RosaryStop) {
+        guard !follows else { return }
         if phase == .finished { phase = .running }
         guard phase == .running, let target = stop.scriptIndex(in: script) else { return }
         takeOver()
@@ -429,6 +437,220 @@ final class SpokenRosaryPlayer {
         BackgroundMusicPlayer.shared.follow(cue, for: musicOwner)
     }
 
+    // MARK: - Prayed Together
+
+    /// The Rosary prayed together this one is part of (`TogetherSession`):
+    /// leading, it tells the session where it stands; following, it is
+    /// moved by the host alone
+    private(set) var together: TogetherSession?
+
+    /// The voice to be said in, when it is not the reader's own choice: a
+    /// guest hears the host's
+    var voice: String?
+
+    /// The prayers this script ends on, told to the guests
+    var extras: [RosaryClosingExtra] = []
+
+    private var follows: Bool { together?.isFollowing == true }
+
+    /// A guest paused here, from the Lock Screen or the headphones: the
+    /// host moves this Rosary again once play is pressed
+    private(set) var isHeldHere = false
+
+    /// A guest in silence with only this phone to end it: paused here, or
+    /// paused by a host who cannot be reached now to play again
+    var waitsForPlay: Bool {
+        if isHeldHere { return true }
+        guard let together, follows, phase == .running, !isPlaying else { return false }
+        return !(together.isConnected && together.hostIsHere)
+    }
+
+    /// Compares the two phones every couple of seconds while together
+    private var comparing: Task<Void, Never>?
+
+    // A silence playing on beneath a guest's Rosary. The phone is most often
+    // locked, and iOS suspends an app that sounds nothing: a host's pause, or
+    // a new voice being fetched, would leave it deaf to the host's play.
+
+    @ObservationIgnored private var vigil: AVAudioPlayer?
+
+    var keepsVigil: Bool {
+        guard follows, !isHeldHere else { return false }
+        switch phase {
+        case .preparing, .running: return true
+        default: return false
+        }
+    }
+
+    @MainActor
+    private func keepVigil() {
+        guard keepsVigil, audio.integratesWithSystem else {
+            vigil?.stop()
+            vigil = nil
+            return
+        }
+        if vigil == nil, let silence = Bundle.main.url(forResource: "chant_silence", withExtension: "m4a") {
+            vigil = try? AVAudioPlayer(contentsOf: silence)
+            vigil?.numberOfLoops = -1
+            // Begun over whatever was playing, as the prayers are
+            vigil?.play()
+            return
+        }
+        // Stopped since by a call, or by something else the reader has put
+        // on: left to it
+        if vigil?.isPlaying == false, !AVAudioSession.sharedInstance().isOtherAudioPlaying { vigil?.play() }
+    }
+
+    @MainActor
+    func pray(with session: TogetherSession?) {
+        together = session
+        isHeldHere = false
+        comparing?.cancel()
+        comparing = nil
+        defer { keepVigil() }
+        guard let session else { return }
+        session.onPlace = { [weak self] in self?.followHost() }
+        session.onSpeed = { [weak self] in
+            guard let self, self.ownsPlayer, let segment = self.currentSegment else { return }
+            self.setPace(for: segment.kind)
+        }
+        session.onNewScript = { [weak self] in self?.host?.spokenRosaryNeedsNewScript() }
+        comparing = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self else { return }
+                self.compare()
+            }
+        }
+        tellGuests()
+    }
+
+    /// The host's voice may have started late or stalled, and a guest's
+    /// may drift: between two of the host's words, each looks to itself
+    @MainActor
+    private func compare() {
+        keepVigil()
+        guard let together, phase == .running else { return }
+        if together.isLeading {
+            // Stopped by a call or another app: the guests wait too
+            if !isPlaying, together.place?.playing == true { return tellGuests() }
+            guard ownsPlayer, audio.isPlaying, !saidToEnd, !isFetching, !inPause else { return }
+            if together.drift(at: audio.liveTime) > 0.2 || together.sinceTold > 10 { tellGuests() }
+        } else if follows, let place = together.place, let mine {
+            take(TogetherRules.drift(to: place, now: together.serverNow, rate: together.rosary?.rate ?? 1, mine: mine))
+        }
+    }
+
+    /// With no voice here there is nothing to be in step with: the guests
+    /// are asked to go on alone, where they would wait on a host who cannot
+    /// play
+    @MainActor
+    private func endLeading() {
+        guard together?.isLeading == true else { return }
+        together?.leave()
+        together = nil
+    }
+
+    /// Tells the guests where this Rosary stands, as `playing` when the
+    /// voice has only just been asked to begin
+    @MainActor
+    private func tellGuests(at time: Double? = nil, playing: Bool? = nil) {
+        guard let together, together.isLeading, phase == .running || phase == .finished else { return }
+        let finished = phase == .finished
+        let last = script.indices.last ?? 0
+        guard script.indices.contains(min(index, last)) else { return }
+        let segment = script[min(index, last)]
+        let sounding = ownsPlayer && !isFetching && !restartOnResume && !isStill
+        together.tell(
+            SpokenStep(
+                index: min(index, last), mystery: segment.mystery, bead: segment.bead,
+                caption: segment.caption, kind: segment.kind.key),
+            at: time ?? (sounding ? audio.liveTime : 0),
+            playing: playing ?? (!finished && isPlaying && !isStill),
+            finished: finished,
+            extras: extras,
+            voice: voice)
+    }
+
+    /// Where a guest's Rosary stands, for `TogetherRules`
+    private var mine: TogetherRules.Mine? {
+        guard let place = together?.place else { return nil }
+        let sounding = ownsPlayer && !isFetching && !inPause && !saidToEnd
+        return TogetherRules.Mine(
+            step: index,
+            at: sounding || (ownsPlayer && !isPlaying) ? audio.liveTime : 0,
+            playing: isPlaying,
+            between: isPlaying && !sounding,
+            finished: phase == .finished,
+            length: lengths[place.step],
+            left: saidToEnd ? 0 : sounding ? lengths[index].map { max(0, $0 - audio.liveTime) } : nil)
+    }
+
+    /// How long each recording heard so far is, by its step
+    private var lengths: [Int: Double] = [:]
+
+    /// The host has said where the Rosary stands
+    @MainActor
+    private func followHost() {
+        guard follows, !isHeldHere, phase == .running || phase == .finished,
+              let together, let place = together.place, let mine
+        else { return }
+        // A script without that prayer there (another version of the app)
+        // goes on by itself
+        guard place.finished || SpokenRosaryScript.resumeIndex(in: script, step: place.spokenStep) != nil else {
+            if place.playing, !mine.playing, !mine.finished { take(.go(index)) }
+            return
+        }
+        take(TogetherRules.move(
+            to: place, now: together.serverNow, rate: together.rosary?.rate ?? 1, mine: mine,
+            lastStep: script.count - 1))
+    }
+
+    @MainActor
+    private func take(_ move: TogetherRules.Move) {
+        switch move {
+        case .stay:
+            return
+        case .seek(let time):
+            audio.seek(to: time, precisely: true)
+        case .go(let step):
+            go(to: step)
+            sayCurrentSoon()
+        case .hold(let step, let time):
+            if isPlayingOrAboutTo { letDown() }
+            if step != index || phase == .finished {
+                go(to: step)
+                unloadWhilePaused()
+                restartOnResume = true
+                reportStep()
+            } else if ownsPlayer, !restartOnResume {
+                audio.seek(to: time, precisely: true)
+            }
+        case .finish:
+            endHere()
+        }
+    }
+
+    /// The place moved to a step of the script, nothing said yet
+    @MainActor
+    private func go(to step: Int) {
+        if phase == .finished { phase = .running }
+        takeOver()
+        generation &+= 1
+        advanceTask?.cancel()
+        inPause = false
+        heldInPause = false
+        restartOnResume = false
+        isStill = false
+        saidToEnd = false
+        clearHold()
+        index = step
+        currentTimings = nil
+        if let segment = currentSegment {
+            host?.spokenRosaryMoved(mystery: segment.mystery, bead: segment.bead)
+        }
+    }
+
     // MARK: - Dependencies
 
     private weak var host: SpokenRosaryHost?
@@ -537,6 +759,7 @@ final class SpokenRosaryPlayer {
         index = SpokenRosaryScript.resumeIndex(in: script, step: step)
             ?? SpokenRosaryScript.startIndex(in: script, mystery: mystery, bead: bead, includingOpening: true)
         phase = .preparing(done: 0, total: 0)
+        keepVigil()
         // Watched from here, so its first cue is already the Rosary on its
         // way (music a Rosary in the old voice left playing goes on)
         watchMusic()
@@ -560,7 +783,7 @@ final class SpokenRosaryPlayer {
         let offline: Bool
         do {
             let prepared = try await pack.prepare(
-                voice: NarrationVoiceCatalog.shared.chosenSlug,
+                voice: voice ?? NarrationVoiceCatalog.shared.chosenSlug,
                 clips: needed
             ) { [weak self] done, total in
                 guard let self, self.generation == started else { return }
@@ -573,6 +796,7 @@ final class SpokenRosaryPlayer {
         } catch {
             guard generation == started else { return }
             phase = .failed(.offline)
+            endLeading()
             audio.clearTrackNavigation(owner: owner)
             // Could not begin: the music goes now, not after the wait kept
             // for a recording handing over to the next
@@ -584,12 +808,21 @@ final class SpokenRosaryPlayer {
         // or the server has not recorded this voice yet
         guard files[.prayer("hail_mary")] != nil else {
             phase = .failed(offline ? .offline : .notRecorded)
+            endLeading()
             audio.clearTrackNavigation(owner: owner)
             syncMusicNow()
             return
         }
 
         phase = .running
+        if follows {
+            // Wherever the host has got to while the recordings were
+            // fetched; paused until the host is heard to pray
+            restartOnResume = true
+            if isHeldHere || !playsWhenReady { isHeldHere = true } else { followHost() }
+            keepVigil()
+            return
+        }
         // Still wanted playing, not `autoplay`: a pause taken while the
         // recordings were fetched leaves the Rosary ready, at its place,
         // for play
@@ -597,20 +830,31 @@ final class SpokenRosaryPlayer {
             let quiet = stillSince.map { Stillness.remaining(since: $0) } ?? 0
             if quiet > 0 {
                 keepStill(for: quiet)
+                tellGuests(at: 0, playing: false)
             } else {
                 await sayCurrent()
             }
         } else {
             restartOnResume = true
+            tellGuests(playing: false)
         }
     }
 
     // MARK: - Transport
 
     /// Pauses mid-prayer, holds in the breath between two, or holds the
-    /// next prayer while it is still being found
+    /// next prayer while it is still being found. A guest pauses this
+    /// phone alone.
     @MainActor
     func pause() {
+        if follows { isHeldHere = true }
+        letDown()
+        keepVigil()
+        tellGuests(playing: false)
+    }
+
+    @MainActor
+    private func letDown() {
         if case .preparing = phase {
             // Nothing to stop yet: once its recordings are in hand the
             // Rosary waits for play
@@ -657,16 +901,31 @@ final class SpokenRosaryPlayer {
     func resume() {
         if case .preparing = phase {
             takeOver()
+            isHeldHere = false
+            keepVigil()
             playsWhenReady = true
             installTransport()
             syncMusicNow()
             return
         }
         guard phase == .running, !isFetching else { return }
+        if follows {
+            // Back to wherever the host is by now; paused still, while the
+            // host is. With the host out of reach it goes on by itself
+            isHeldHere = false
+            keepVigil()
+            if let together, together.isConnected, together.hostIsHere {
+                followHost()
+                return
+            }
+        }
         takeOver()
         defer { pausedAt = nil }
+        // The guests are told here only of what sounds at once; a prayer
+        // still to be loaded is told as it begins (`sayCurrent`)
         if let left = holdPausedRemaining {
             hold(for: left)
+            tellGuests()
         } else if restartOnResume {
             restartOnResume = false
             sayCurrentSoon()
@@ -676,12 +935,15 @@ final class SpokenRosaryPlayer {
         } else if ownsPlayer {
             // A meditation left for a minute or more is taken up at the
             // start of its sentence
+            var from: Double?
             if let pausedAt, currentSegment?.kind == .meditation,
                let time = currentTimings?.resumeTime(
                    pausedAt: audio.currentTime, for: Date().timeIntervalSince(pausedAt)) {
                 audio.seek(to: time)
+                from = time
             }
             audio.play()
+            tellGuests(at: from, playing: true)
         } else {
             // The recording was taken from under the Rosary while it
             // was paused; the prayer is said again from its start
@@ -704,6 +966,7 @@ final class SpokenRosaryPlayer {
     /// again there, paused, so the play button means something again.
     @MainActor
     func move(toMystery mystery: Int, bead: Int) {
+        guard !follows else { return }
         if phase == .finished {
             phase = .running
         }
@@ -725,6 +988,7 @@ final class SpokenRosaryPlayer {
         } else {
             unloadWhilePaused()
             restartOnResume = true
+            tellGuests(at: 0, playing: false)
         }
     }
 
@@ -736,6 +1000,7 @@ final class SpokenRosaryPlayer {
     /// playing or paused.
     @MainActor
     func stepPrayer(forward: Bool) {
+        guard !follows else { return }
         if phase == .finished, !forward {
             phase = .running
         }
@@ -745,15 +1010,7 @@ final class SpokenRosaryPlayer {
         // as the voice ends it, and AMEN stands. Paused on the closing
         // Sign of the Cross, Next did nothing, and only play could finish.
         if forward, target == script.count {
-            generation &+= 1
-            advanceTask?.cancel()
-            inPause = false
-            heldInPause = false
-            isStill = false
-            clearHold()
-            if holdsPlayer, audio.isPlaying { audio.pause() }
-            index = target
-            finish()
+            endHere()
             return
         }
         guard script.indices.contains(target) else { return }
@@ -779,7 +1036,22 @@ final class SpokenRosaryPlayer {
         } else {
             unloadWhilePaused()
             restartOnResume = true
+            tellGuests(at: 0, playing: false)
         }
+    }
+
+    /// The Rosary said to its end from here, wherever it stood
+    @MainActor
+    private func endHere() {
+        generation &+= 1
+        advanceTask?.cancel()
+        inPause = false
+        heldInPause = false
+        isStill = false
+        clearHold()
+        if holdsPlayer, audio.isPlaying { audio.pause() }
+        index = script.count
+        finish()
     }
 
     /// Stops for good and hands the audio back. The caller deactivates
@@ -787,6 +1059,10 @@ final class SpokenRosaryPlayer {
     @MainActor
     func stop(keepingMusic: Bool = false) {
         let isAlone = self.isAlone
+        // Begun again in another voice: the guests wait, and fetch it too
+        if keepingMusic { tellGuests(playing: false) }
+        comparing?.cancel()
+        comparing = nil
         if Self.underWay === self { Self.underWay = nil }
         generation &+= 1
         advanceTask?.cancel()
@@ -814,6 +1090,8 @@ final class SpokenRosaryPlayer {
         lastMusicCue = nil
         musicStarted = false
         if phase != .finished { phase = .idle }
+        vigil?.stop()
+        vigil = nil
         if isMuted {
             isMuted = false
             if isAlone { audio.isMuted = false }
@@ -934,13 +1212,23 @@ final class SpokenRosaryPlayer {
         // when the hand moves on from one Hail Mary to the next while it
         // is still being said, that recording is mid-way; left there,
         // the voice carried on with the old one under the new one's name
-        if audio.isPlaying || audio.currentTime > 0 {
+        if audio.duration > 0 { lengths[index] = audio.duration }
+        let begins = follows
+            ? TogetherRules.start(
+                of: index, host: together?.place, now: together?.serverNow ?? 0, rate: together?.rosary?.rate ?? 1,
+                length: audio.duration)
+            : 0
+        if begins > 0 {
+            // A guest joining, or put right, comes in where the host is
+            audio.seek(to: begins, precisely: true)
+        } else if audio.isPlaying || audio.currentTime > 0 {
             audio.seek(to: 0)
         }
         // A meditation is heard at the pace it was read, always; the
         // prayers at the speed the reader chose for them
         setPace(for: segment.kind)
         audio.play()
+        tellGuests(at: 0, playing: true)
         letAppSleep()
         // The music, if the system stopped it under the Rosary between
         // two prayers, comes back with this one
@@ -958,6 +1246,8 @@ final class SpokenRosaryPlayer {
     private func setPace(for kind: SpokenSegment.Kind) {
         if Self.playsAtNaturalPace(kind) {
             audio.setPlaybackRate(1.0, remember: false, borrower: rateLoan)
+        } else if follows, let rate = together?.rosary?.rate {
+            audio.setPlaybackRate(rate, remember: false, borrower: rateLoan)
         } else {
             audio.restoreRememberedRate(from: rateLoan)
         }
@@ -1073,12 +1363,14 @@ final class SpokenRosaryPlayer {
         inPause = false
         isFetching = false
         phase = .finished
+        keepVigil()
+        tellGuests(at: 0, playing: false)
         if isAlone { RosaryLiveActivity.shared.finish() }
         letAppSleep()
         if let last = script.last {
             host?.spokenRosaryMoved(mystery: last.mystery, bead: last.bead)
         }
-        audio.updateTrackNavigation(owner: owner, canGoNext: false, canGoPrevious: true)
+        audio.updateTrackNavigation(owner: owner, canGoNext: false, canGoPrevious: !follows)
     }
 
     // MARK: - Between Prayers
@@ -1114,6 +1406,7 @@ final class SpokenRosaryPlayer {
             owner: owner,
             canGoNext: false,
             canGoPrevious: false,
+            allowsSeeking: !follows,
             onNext: {},
             onPrevious: {},
             onTransport: { [weak self] request in self?.answer(request) }
@@ -1138,8 +1431,9 @@ final class SpokenRosaryPlayer {
         let lastDecade = script.last?.mystery ?? 0
         audio.setTrackNavigation(
             owner: owner,
-            canGoNext: decade < lastDecade || currentSegment?.phase == .opening,
-            canGoPrevious: decade > 0 || currentSegment?.phase != .opening,
+            canGoNext: !follows && (decade < lastDecade || currentSegment?.phase == .opening),
+            canGoPrevious: !follows && (decade > 0 || currentSegment?.phase != .opening),
+            allowsSeeking: !follows,
             onNext: { [weak self] in self?.skipDecade(forward: true) },
             onPrevious: { [weak self] in self?.skipDecade(forward: false) },
             // Not while the next prayer is being found: the recording that
@@ -1163,6 +1457,7 @@ final class SpokenRosaryPlayer {
 
     @MainActor
     private func skipDecade(forward: Bool) {
+        guard !follows else { return }
         // After the last Amen the place rests past the script's end, so
         // the Lock Screen's back arrow, still lit there, found nothing to
         // step back from. It steps back from the closing prayers instead:

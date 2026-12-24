@@ -127,6 +127,10 @@ enum AppRoute: Hashable {
     /// its own page, the intention filled in
     case rosaryInvitation(RosaryInvitation)
 
+    /// Where a Rosary prayed together is waited for (`TogetherSession`):
+    /// the host's page, or a guest's by the link's code
+    case rosaryTogether(RosaryInvitation)
+
     /// The Prayer Book: its title page, which opens on the order of
     /// prayer for the hour it is — the Prayers tab's root, to which
     /// `push(.prayerBook)` turns; one of its chapters; and an order of
@@ -194,10 +198,22 @@ extension AppRoute {
     /// closes one, which a link must not take away
     var isPrayerUnderWay: Bool {
         switch self {
-        case .prayerSession, .scripturalRosaryPrayer, .guidedRosary, .prayAlong, .completion:
+        // Waiting to pray with others is a prayer too: left for another
+        // page, the host's wait ends the Rosary for everyone who has come
+        case .prayerSession, .scripturalRosaryPrayer, .guidedRosary, .prayAlong, .completion, .rosaryTogether:
             return true
         default:
             return false
+        }
+    }
+
+    /// Whether a friend's live Rosary may open in this page's place
+    @MainActor
+    var givesWayToLiveRosary: Bool {
+        switch self {
+        case .completion: return true
+        case .rosaryTogether: return TogetherSession.current?.isLeading != true
+        default: return false
         }
     }
 }
@@ -231,6 +247,10 @@ struct ScripturalRosaryLaunch: Hashable {
 
     /// What it is prayed for (`RosaryIntention`)
     var intention: String? = nil
+
+    /// Prayed as part of the Rosary prayed together this phone is in
+    /// (`TogetherSession.current`)
+    var together: Bool = false
 }
 
 // MARK: - SpokenForm
@@ -317,6 +337,10 @@ struct PrayerLaunch {
 
     /// What it is prayed for (`RosaryIntention`)
     var intention: String? = nil
+
+    /// Prayed as part of the Rosary prayed together this phone is in
+    /// (`TogetherSession.current`)
+    var together: Bool = false
 }
 
 // MARK: - AppRouter
@@ -447,6 +471,8 @@ final class AppRouter {
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
+    /// `together:<category>[:begun][:set:<id>]` (leading the Audio Rosary
+    /// live, or that meditation set from its waiting page),
     /// `prayer:<category>[:<mystery>[:<bead>]]` (the category's bundled
     /// meditation set), `prayerOrder:<id>`, `devotionPrayer:<id>` (a prayer on the pray-along screen), `guidedRosary:<category>` and
     /// `rosaryLesson:<n>`, `chantSet:<occasion id>` (a sung set's page, like
@@ -503,6 +529,21 @@ final class AppRouter {
         case ("scripturalRosary", let c?): return (.scripturalRosary(c), nil)
         case ("rosaryAloud", let c?): return (.rosaryAloud(c), nil)
         case ("guidedRosary", let c?): return (.guidedRosary(c), nil)
+        // This phone leading the Audio Rosary live: waiting for others, or
+        // with `:begun` already praying. The link goes to the console
+        case ("together", let c?):
+            // `set:<id>` leads that meditation set; `begun` the Audio
+            // Rosary already praying. A set opens on the waiting page,
+            // which fetches its meditations when BEGIN is pressed
+            let setID = parts.firstIndex(of: "set").flatMap { parts.indices.contains($0 + 1) ? Int(parts[$0 + 1]) : nil }
+            let form: RosaryInvitation.Form = setID.map(RosaryInvitation.Form.init(setID:)) ?? .aloud
+            // The router is made more than once at launch: one room, not two
+            let session = TogetherSession.current.flatMap { $0.isLeading && $0.form == form ? $0 : nil }
+                ?? TogetherSession.lead(category: c, form: form)
+            print("Praying together: \(session.invitation.appURL?.absoluteString ?? "no link")")
+            guard setID == nil, parts.contains("begun") else { return (.rosaryTogether(session.invitation), nil) }
+            session.begin()
+            return (.scripturalRosaryPrayer(ScripturalRosaryLaunch(category: c, form: .plain, together: true)), nil)
         case ("scripturalRosaryPrayer", let c?), ("rosaryAloudPrayer", let c?):
             let form: SpokenForm = name == "rosaryAloudPrayer" ? .plain : .scriptural
             return (.scripturalRosaryPrayer(ScripturalRosaryLaunch(
@@ -739,6 +780,20 @@ final class AppRouter {
         append(AppRoute.prayerSession(meditationSetId: meditationSet.id))
     }
 
+    /// The page a Rosary prayed together was waited for on gives way to
+    /// what follows it, so Back never returns to a wait that is over
+    func replaceTop(with route: AppRoute) {
+        if !path.isEmpty { path.removeLast() }
+        append(route)
+    }
+
+    /// The set a Rosary prayed together meditates on, prayed in its
+    /// waiting page's place
+    func beginTogether(_ meditationSet: MeditationSet, intention: String?) {
+        pendingPrayer = PrayerLaunch(meditationSet: meditationSet, intention: intention, together: true)
+        replaceTop(with: .prayerSession(meditationSetId: meditationSet.id))
+    }
+
     /// Shows the completion screen in place of the prayer session, so a
     /// finished Rosary can't be navigated back into and recorded twice.
     func navigateToCompletion(_ completed: CompletedPrayer) {
@@ -929,10 +984,17 @@ final class AppRouter {
     /// prayer (`isPrayerUnderWay`) it only brings the app forward where it
     /// is, as the Angelus bell's notification does; ContentView holds it
     /// back over a sheet or a consecration day. A link of any other scheme
-    /// is left alone.
+    /// is left alone. A Rosary led live is happening now, so its link opens
+    /// over a prayer that is done, or a wait this phone does not lead.
     func open(_ url: URL) {
+        // The link of the Rosary this phone is already in opens nothing
+        let live = RosaryInvitation(url: url)?.live
+        if let live, live == TogetherSession.current?.code { return }
         guard let destination = Self.destination(of: url),
-              !routes.contains(where: { $0?.isPrayerUnderWay == true }) else { return }
+              !routes.contains(where: { route in
+                  guard let route, route.isPrayerUnderWay else { return false }
+                  return live == nil || !route.givesWayToLiveRosary
+              }) else { return }
         popToRoot()
         selectedTab = .home
         switch destination {

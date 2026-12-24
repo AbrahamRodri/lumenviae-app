@@ -132,6 +132,10 @@ struct NarrationPlayButton: View {
 /// for them mid-Rosary should not have to leave the Rosary to say so.
 struct PlaybackSettingsSheet: View {
 
+    /// A guest of a Rosary prayed together hears the host's voice at the
+    /// host's speed: only the music beneath is this phone's to choose
+    var musicOnly = false
+
     @Environment(\.dismiss) private var dismiss
 
     /// The height it opens at for the one frame before it is measured.
@@ -155,27 +159,29 @@ struct PlaybackSettingsSheet: View {
                     )) { dismiss() }
                 }
 
-                SheetSectionLabel(String(
-                    localized: "Voice",
-                    comment: "Playback settings sheet: section label over the narration voices"
-                ))
+                if !musicOnly {
+                    SheetSectionLabel(String(
+                        localized: "Voice",
+                        comment: "Playback settings sheet: section label over the narration voices"
+                    ))
 
-                // No line under the voices here (Abraham, 17 Nov 2026:
-                // "voice we don't need that subtitle"); Settings keeps it
-                NarrationVoiceChoice()
-                    .padding(.horizontal, SheetMetrics.gutter)
+                    // No line under the voices here (Abraham, 17 Nov 2026:
+                    // "voice we don't need that subtitle"); Settings keeps it
+                    NarrationVoiceChoice()
+                        .padding(.horizontal, SheetMetrics.gutter)
 
-                SheetSectionLabel(String(
-                    localized: "Prayer Speed",
-                    comment: "Playback settings sheet: section label over the steps that set how fast the prayers are said"
-                ))
+                    SheetSectionLabel(String(
+                        localized: "Prayer Speed",
+                        comment: "Playback settings sheet: section label over the steps that set how fast the prayers are said"
+                    ))
 
-                PlaybackSpeedChoice()
-                    .padding(.horizontal, SheetMetrics.gutter)
-                SheetNote(String(
-                    localized: "Meditations are always read at 1×.",
-                    comment: "Playback settings sheet: the note under the prayers' speed: it does not change the meditations"
-                ))
+                    PlaybackSpeedChoice()
+                        .padding(.horizontal, SheetMetrics.gutter)
+                    SheetNote(String(
+                        localized: "Meditations are always read at 1×.",
+                        comment: "Playback settings sheet: the note under the prayers' speed: it does not change the meditations"
+                    ))
+                }
 
                 SheetSectionLabel(String(
                     localized: "Music",
