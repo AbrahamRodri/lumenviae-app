@@ -430,7 +430,7 @@ struct ReminderSettingsPage: View {
 
     /// Whether the phone refuses a reminder or a bell the reader asked for
     private var isRefused: Bool {
-        (userSettings.remindersEnabled && userSettings.notificationAuthorizationDenied)
+        ((userSettings.remindersEnabled || PrayerBookStore.shared.angelusBell) && userSettings.notificationAuthorizationDenied)
             || PrayerBookStore.shared.angelusBellDenied
     }
 }

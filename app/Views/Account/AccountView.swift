@@ -52,7 +52,7 @@ struct AccountView: View {
                     "ph-bell", String(localized: "Reminders", comment: "Settings: the page that sets the daily reminder and the Angelus bell"), .reminders,
                     value: Self.remindersValue(
                         time: userSettings.remindersEnabled && !userSettings.notificationAuthorizationDenied ? userSettings.reminderTimeLabel : nil,
-                        bell: PrayerBookStore.shared.angelusBell))
+                        bell: PrayerBookStore.shared.angelusBell && !userSettings.notificationAuthorizationDenied))
                 SettingsRule()
                 door("ph-globe", String(localized: "Language", comment: "Settings: a section heading, the language the app's words are shown in"), .language, value: AppLanguage.rowName)
             }
