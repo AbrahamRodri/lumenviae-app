@@ -21,6 +21,7 @@ app/
 │   ├── RosaryForm            # + RosaryChoice, RosaryInfoRow — one Rosary in three forms
 │   ├── RosaryIntention       # what a Rosary is prayed for, a line each
 │   ├── RosaryInvitation      # the link that asks others to pray it: written and read
+│   ├── TogetherRosary        # a Rosary prayed together live: its messages, code and rules
 │   ├── SpokenRosary, RosaryAudioManifest, NarrationVoice  # the Rosary said aloud
 │   ├── GuidedRosary          # RosaryPart, RosaryMap, the 75-step first Rosary
 │   ├── LibraryReading        # ReadingShelf, KeptFeast — short readings
@@ -74,7 +75,7 @@ app/
 │   │                         # PrayButtonEditorSheet, PrayShortcutTray
 │   ├── Meditation/           # SelectMeditationView (the mysteries' page), MeditationSetDetailView,
 │   │                         # RosaryConfirmPage (the Rosary's own page:
-│   │                         # YOUR ROSARY TODAY, its rows), BeadSwitch,
+│   │                         # its rows), BeadSwitch,
 │   │                         # BeginnerRosaryView (the beginner's path)
 │   ├── Consecration/         # 33-day preparation (own NavigationStack)
 │   ├── TrueDevotionView      # True Devotion's title page (at the Views/ root)
@@ -144,6 +145,8 @@ app/
 │   ├── PaintingAssetStore    # The server's newer paintings, fetched on Wi-Fi and kept
 │   ├── LibraryContent        # The server's documents (Prayer Book, chants, paintings, mysteries): seed, kept copy, sync
 │   ├── SpokenRosaryPlayer    # The whole Rosary said aloud, above AudioService
+│   ├── TogetherSession       # A Rosary prayed together live, leading or following
+│   ├── TogetherConnection    # Its live connection: a Phoenix channel, the server's clock
 │   ├── RosaryAudioPack       # The spoken Rosary's recordings, fetched and kept
 │   ├── IntentionStore        # My Intentions, and which of them a prayer stands with
 │   ├── PrayerBookStore       # Ribbons, by heart, orders offered, aloud, the Angelus bell

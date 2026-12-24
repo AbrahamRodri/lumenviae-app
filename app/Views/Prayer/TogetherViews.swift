@@ -1,0 +1,366 @@
+//
+//  TogetherViews.swift
+//  Lumen Viae
+//
+//  A Rosary prayed together, as it is seen: the page it is waited for on
+//  (`TogetherWaitingView`), the one line at the player's foot that says
+//  how it stands (`TogetherLine`), and the two questions leaving it asks.
+//  What is prayed and where it stands is `TogetherSession`'s.
+//
+
+import SwiftUI
+import UIKit
+
+// MARK: - The words
+
+enum TogetherWords {
+    static let icon = "ph-users-three"
+
+    static var title: String {
+        String(localized: "Pray with Others", comment: "Invitation sheet: its title")
+    }
+
+    static func joined(_ people: Int) -> String {
+        switch people {
+        case ...0:
+            String(localized: "Waiting for others to join", comment: "Praying together, the host's waiting page and the player: nobody has opened the link yet")
+        case 1:
+            String(localized: "1 person has joined.", comment: "Praying together, the host's waiting page: how many have opened the link")
+        default:
+            String(localized: "\(people) people have joined.", comment: "Praying together, the host's waiting page: how many have opened the link, two or more")
+        }
+    }
+
+    static func praying(_ people: Int) -> String {
+        switch people {
+        case ...0: joined(0)
+        case 1:
+            String(localized: "1 person is praying with you", comment: "Praying together, the host's player: how many follow")
+        default:
+            String(localized: "\(people) people are praying with you", comment: "Praying together, the host's player: how many follow, two or more")
+        }
+    }
+
+    static var noConnection: String {
+        String(localized: "Waiting for a connection", comment: "Praying together, the waiting page: the phone has no connection yet, and keeps trying")
+    }
+
+    static var reconnecting: String {
+        String(localized: "Reconnecting", comment: "Praying together, the player: the connection was lost and is being opened again; the prayers go on")
+    }
+}
+
+// MARK: - TogetherWaitingView
+
+/// Where a Rosary prayed together is waited for. The host sees how many
+/// have come and presses BEGIN; a guest's phone begins with the host's, or
+/// offers JOIN when the host is already praying.
+struct TogetherWaitingView: View {
+
+    let invitation: RosaryInvitation
+
+    @Environment(AppRouter.self) private var router
+    @State private var session: TogetherSession?
+    @State private var sends = false
+    /// The Rosary's own set, fetched while the page waits
+    @State private var meditationSet: MeditationSet?
+    @State private var isOpening = false
+    @State private var showsLoadFailure = false
+    /// The host had not begun when this phone came, so it begins with them
+    @State private var waited = false
+    /// Said only once the first moments of connecting have passed
+    @State private var saysNoConnection = false
+    /// The page gave way to the Rosary, or to praying it alone
+    @State private var hasMovedOn = false
+
+    private var category: MysteryCategory { invitation.category ?? ScheduleService.categoryForToday() }
+    private var isHost: Bool { session?.role == .host }
+
+    /// Over, or full: nothing here to wait for
+    private var closed: TogetherSession.Closed? {
+        session?.closed ?? (session?.role == .guest && session?.place?.finished == true ? .ended : nil)
+    }
+
+    private var hostIsPraying: Bool { !isHost && session?.hasBegun == true && !waited }
+
+    var body: some View {
+        RosaryConfirmPage(
+            kicker: isHost ? TogetherWords.title : String(
+                localized: "You are invited to pray", comment: "Praying together, a guest's waiting page: small capitals over the name of the mysteries"),
+            title: category.devotionTitle,
+            subtitle: status,
+            preparing: isOpening && meditationSet == nil ? String(
+                localized: "Preparing the meditations",
+                comment: "A meditation set's page: shown on the Pray button while the set is still loading after Pray was tapped"
+            ) : nil,
+            onTogether: isHost ? { sends = true } : nil,
+            prayTitle: act,
+            showsPray: act != nil,
+            onBack: { router.pop() },
+            onPray: press
+        ) {
+            CachedAssetImage(category.cardImageName, focal: category.cardFocalPoint)
+        } choices: {
+            EmptyView()
+        } ledger: {
+            EmptyView()
+        }
+        .animation(Motion.crossfade, value: status)
+        .animation(Motion.crossfade, value: act)
+        .sheet(isPresented: $sends) {
+            if let message = session?.invitation.message {
+                SystemShareSheet(text: message)
+                    .presentationDetents([.medium, .large])
+                    .presentationBackground(AppColors.backgroundDeep)
+                    .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+            }
+        }
+        .alert("Couldn't load these meditations", isPresented: $showsLoadFailure) {
+            Button("Try Again") {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    open()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .onAppear(perform: arrive)
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            if !hasMovedOn { session?.leave() }
+        }
+        .task { await fetchSet() }
+        // The recordings are fetched while the page waits, so every phone
+        // begins when the host does
+        .task(id: session?.rosary?.voice) { await fetchRecordings() }
+        .task(id: session?.isConnected) {
+            saysNoConnection = false
+            guard session?.isConnected == false else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { saysNoConnection = true }
+        }
+        .onChange(of: session?.rosary == nil) { noteWaiting() }
+        .onChange(of: session?.place == nil) {
+            if !isHost, waited, closed == nil, session?.hasBegun == true { open() }
+        }
+    }
+
+    // MARK: - What the page says
+
+    private var status: String? {
+        switch closed {
+        case .ended:
+            return String(localized: "This Rosary has ended.", comment: "Praying together, a guest's page: the host has ended it, or it was prayed to its end")
+        case .full:
+            return String(localized: "This Rosary is full.", comment: "Praying together, a guest's page: as many as can are already praying it")
+        case nil: break
+        }
+        if session?.isConnected != true {
+            return saysNoConnection ? TogetherWords.noConnection : (isHost ? TogetherWords.joined(session?.people ?? 0) : nil)
+        }
+        if isHost { return TogetherWords.joined(session?.people ?? 0) }
+        return hostIsPraying
+            ? String(localized: "Your host is already praying.", comment: "Praying together, a guest's page: the Rosary began before this phone came; the button under it joins")
+            : String(localized: "The Rosary will begin when your host does.", comment: "Praying together, a guest's waiting page: it opens by itself")
+    }
+
+    /// The gold button's word; nil while there is nothing to press
+    private var act: String? {
+        if closed != nil {
+            return String(localized: "Pray It on My Own", comment: "Praying together, a guest's page when the Rosary has ended or is full: the gold button that opens the same Rosary alone")
+        }
+        if isHost { return String(localized: "Begin", comment: "Praying together, the host's waiting page: the gold button that begins the Rosary for everyone") }
+        return hostIsPraying
+            ? String(localized: "Join", comment: "Praying together, a guest's page: the gold button that joins the Rosary where the host is") : nil
+    }
+
+    // MARK: - What it does
+
+    private func arrive() {
+        UIApplication.shared.isIdleTimerDisabled = true
+        guard session == nil, let code = invitation.live, let form = invitation.form else { return }
+        if let own = TogetherSession.current, own.code == code {
+            session = own
+            // The link is sent first: nobody can join before it is
+            if own.role == .host, !own.hasBegun { sends = true }
+        } else {
+            session = .follow(category: category, form: form, code: code)
+        }
+    }
+
+    private func noteWaiting() {
+        if !isHost, let session, session.rosary != nil, session.place == nil { waited = true }
+    }
+
+    private func press() {
+        if closed != nil {
+            session?.leave()
+            hasMovedOn = true
+            router.replaceTop(with: .rosaryInvitation(RosaryInvitation(category: category, form: invitation.form)))
+        } else {
+            open()
+        }
+    }
+
+    /// The Rosary itself, in this page's place
+    private func open() {
+        guard !isOpening, !hasMovedOn, let session, closed == nil else { return }
+        // Told before this phone's own Rosary opens, so the guests' do too
+        session.begin()
+        let intention = isHost ? invitation.intention : nil
+        switch session.form {
+        case .scriptural, .aloud:
+            hasMovedOn = true
+            router.replaceTop(with: .scripturalRosaryPrayer(ScripturalRosaryLaunch(
+                category: category, form: session.form == .aloud ? .plain : .scriptural,
+                intention: intention, together: true)))
+        case .set, .bundled:
+            isOpening = true
+            Task {
+                await fetchSet()
+                isOpening = false
+                guard TogetherSession.current === session, !hasMovedOn else { return }
+                guard let meditationSet else {
+                    showsLoadFailure = true
+                    return
+                }
+                hasMovedOn = true
+                router.beginTogether(meditationSet, intention: intention)
+            }
+        }
+    }
+
+    private func fetchSet() async {
+        guard meditationSet == nil, case .set(let id) = invitation.form else { return }
+        meditationSet = try? await MeditationSetResolver.resolve(id: id, categoryHint: category.rawValue)
+    }
+
+    private func fetchRecordings() async {
+        guard let rosary = session?.rosary, let form = invitation.form else { return }
+        let style: SpokenRosaryScript.Style =
+            switch form {
+            case .scriptural: .scriptural
+            case .aloud: .plain
+            case .set, .bundled: .meditation
+            }
+        let script = SpokenRosaryScript.build(
+            category: category,
+            mysteryKeys: MysteryData.mysteries(for: category).map { "\($0.category.lowercased())_\($0.order)" },
+            hailMarys: category == .sevenSorrows ? 7 : 10,
+            style: style,
+            extras: rosary.closingExtras)
+        _ = try? await RosaryAudioPack.shared.prepare(
+            voice: rosary.voice, clips: SpokenRosaryScript.clips(in: script)
+        ) { _, _ in }
+    }
+}
+
+// MARK: - SystemShareSheet
+
+/// The system's own share sheet, for a page that opens it by itself: a
+/// `ShareLink` opens only from a tap on it
+struct SystemShareSheet: UIViewControllerRepresentable {
+    let text: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [text], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+// MARK: - TogetherLine
+
+/// How a Rosary prayed together stands, one quiet line at the player's
+/// foot: to the host how many follow, to a guest what the host is doing
+struct TogetherLine: View {
+    let session: TogetherSession
+
+    private var words: String {
+        if !session.isConnected { return TogetherWords.reconnecting }
+        if session.role == .host { return TogetherWords.praying(session.people) }
+        if !session.hostIsHere, session.place?.finished != true { return TogetherWords.reconnecting }
+        return session.place?.playing == false && session.place?.finished != true
+            ? String(localized: "Your host has paused", comment: "Praying together, a guest's player: the host paused the Rosary for everyone")
+            : String(localized: "Your host is leading", comment: "Praying together, a guest's player: the host moves the Rosary")
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            AppIcon(TogetherWords.icon, size: 16)
+                .foregroundColor(AppColors.gold)
+            Text(words)
+                .font(AppFonts.italicFont(15))
+                .foregroundColor(AppColors.cream.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .animation(Motion.crossfade, value: words)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A guest's foot, in Back, play and Next's place and at their height: the
+/// host has those. Play stands here only when this phone was paused by
+/// itself, to come back in.
+struct TogetherGuestFoot: View {
+    let session: TogetherSession
+    let isHeldHere: Bool
+    let onPlay: () -> Void
+
+    var body: some View {
+        ZStack {
+            if isHeldHere {
+                OneRosaryPlayDisc(glyph: .play, isLoading: false, isEnabled: true, action: onPlay)
+                    .transition(.opacity)
+            } else {
+                TogetherLine(session: session)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: OneRosaryPlayDisc.diameter)
+        .animation(Motion.crossfade, value: isHeldHere)
+    }
+}
+
+// MARK: - Leaving
+
+/// The two questions a Rosary prayed together asks on the player: the
+/// host's, before leaving ends it for everyone, and a guest's, once the
+/// host has gone
+private struct TogetherLeaving: ViewModifier {
+    let session: TogetherSession?
+    @Binding var asksToEnd: Bool
+    let onEnd: () -> Void
+    let onKeepPraying: () -> Void
+
+    @State private var hostHasLeft = false
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: session?.hostHasLeft == true) { _, left in hostHasLeft = left }
+            .alert(
+                Text("End this Rosary for everyone?", comment: "Praying together, the host closes the player while others are praying: the alert's title"),
+                isPresented: $asksToEnd
+            ) {
+                Button(String(localized: "End for Everyone", comment: "Praying together, the host's alert: ends the Rosary on every phone"), role: .destructive, action: onEnd)
+                Button(String(localized: "Keep Praying", comment: "Praying together: an alert's button that goes on with the Rosary"), role: .cancel) {}
+            }
+            .alert(
+                Text("Your host has left.", comment: "Praying together, a guest's alert: the host ended the Rosary"),
+                isPresented: $hostHasLeft
+            ) {
+                Button(String(localized: "Keep Praying", comment: "Praying together: an alert's button that goes on with the Rosary"), action: onKeepPraying)
+                Button(String(localized: "Leave", comment: "Praying together, a guest's alert when the host has left: closes the Rosary"), role: .cancel, action: onEnd)
+            }
+    }
+}
+
+extension View {
+    func asksOnLeavingTogether(
+        _ session: TogetherSession?, asksToEnd: Binding<Bool>, onEnd: @escaping () -> Void,
+        onKeepPraying: @escaping () -> Void
+    ) -> some View {
+        modifier(TogetherLeaving(session: session, asksToEnd: asksToEnd, onEnd: onEnd, onKeepPraying: onKeepPraying))
+    }
+}

@@ -65,6 +65,11 @@ version, and keeps no time, place or address:
 | `office_hour_opened` | an hour's text is on the page, once an hour a visit |
 | `reading_chapter_finished` | a chapter read to its end the first time (Spiritual Reading, True Devotion) |
 
+**Beside the reports, while a Rosary is prayed together live**
+(`TogetherConnection`, the API's `docs/PRAY_TOGETHER.md`): the host's
+mysteries, form, voice, speed and closing prayers, and the prayer it has
+reached. The server passes them on from memory and keeps nothing.
+
 **Never reported:** the reader's own prayers and playlists (My Prayers), the
 journal, the streak, places in books.
 

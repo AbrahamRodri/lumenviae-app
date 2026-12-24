@@ -19,7 +19,7 @@ Sorrows of Mary — then the way to pray them. The Rosary comes in three forms,
 chosen on the mysteries' page: with a meditation from the saints read between
 the decades, as the **Scriptural Rosary** with a Bible verse for every Hail
 Mary, or as **The Audio Rosary**, with nothing read between. Each opens on
-one page, *Your Rosary Today*, which confirms two choices above **PRAY**:
+one page of its own, which confirms two choices above **PRAY**:
 
 - **Audio** — *Meditation Only* (in the Scriptural Rosary, *Read in Silence*)
   or *Whole Rosary*, every prayer said aloud.
@@ -223,7 +223,7 @@ app/
 │                             strand, the spoken script, Chapel tiles, chants
 ├── Views/
 │   ├── Home/                 Home, Explore, all mysteries
-│   ├── Meditation/ Prayer/   The shelf, Your Rosary Today, the player
+│   ├── Meditation/ Prayer/   The shelf, the Rosary's own page, the player
 │   ├── Scriptural/           The Scriptural Rosary (and the Audio Rosary)
 │   ├── Chapel/               The arrangeable page and its tiles
 │   ├── Consecration/         33-day preparation (its own NavigationStack)

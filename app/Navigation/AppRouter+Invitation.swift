@@ -18,6 +18,14 @@ extension AppRouter {
             return
         }
         selectedCategory = category
-        push(.rosaryInvitation(invitation))
+        push(invitation.live == nil ? .rosaryInvitation(invitation) : .rosaryTogether(invitation))
+    }
+
+    /// Opens a Rosary for others to join, and waits for them on its page.
+    /// The intention goes with this phone's Rosary, never with the link.
+    func leadTogether(category: MysteryCategory, form: RosaryInvitation.Form, intention: String?) {
+        var invitation = TogetherSession.lead(category: category, form: form).invitation
+        invitation.intention = intention
+        push(.rosaryTogether(invitation))
     }
 }

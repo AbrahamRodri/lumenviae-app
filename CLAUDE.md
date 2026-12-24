@@ -34,8 +34,9 @@ The Rosary's own page (RosaryConfirmPage — a set's, the Scriptural
 Rosary's and the Audio Rosary's are the same page)
     │
     ├── The painting dissolving into the page, Back over it
-    ├── Kicker, name in Cinzel, one italic line (a set's: "From" its book)
-    ├── YOUR ROSARY TODAY: rows only, no choices — Mysteries (not for a
+    ├── Kicker, name in Cinzel, and for a set one italic line, "From" its book
+    ├── The people glyph at the top right: pray it with others live
+    ├── Rows only, no heading and no choices — Mysteries (not for a
     │   set), Voice & speed (the prayers' speed; meditations stay at 1×);
     │   a set's page is one card of settings instead (Voice and speed,
     │   Show words and beads, Save for offline)

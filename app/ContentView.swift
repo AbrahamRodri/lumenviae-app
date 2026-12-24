@@ -731,6 +731,10 @@ struct ContentView: View {
             RosaryInvitationView(invitation: invitation)
                 .id(invitation)
 
+        case .rosaryTogether(let invitation):
+            TogetherWaitingView(invitation: invitation)
+                .id(invitation)
+
         // A player, like the meditation's: it hides the bar and carries
         // its own way out
         case .scripturalRosaryPrayer(let launch):
@@ -824,7 +828,7 @@ struct ContentView: View {
         guard let top = router.topRoute else { return true }
         switch top {
         case .chant, .prayerSession, .completion, .guidedRosary, .scripturalRosaryPrayer, .prayAlong,
-             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryInvitation, .rosaryLesson:
+             .libraryChapter, .meditationSetDetail, .scripturalRosary, .rosaryAloud, .rosaryInvitation, .rosaryTogether, .rosaryLesson:
             return false
         default:
             return true

@@ -47,6 +47,10 @@ struct PrayerTrackActions {
     /// note about it never has to describe which one it was.
     let feedbackContext: FeedbackContext
 
+    /// Opens this Rosary for others to join, or sends its link again; nil
+    /// where it cannot be prayed together (`TogetherSession`)
+    var onPrayWithOthers: (() -> Void)? = nil
+
     let onAddReflection: () -> Void
     let onGiveFeedback: () -> Void
     let onEndSession: () -> Void
@@ -93,21 +97,22 @@ struct PrayerTrackTray: View {
         for placement: PrayerTrackPlacement,
         actions: PrayerTrackActions
     ) -> [Row] {
+        let others: [Row] = actions.onPrayWithOthers == nil ? [] : [.others]
         let line: [Row] = actions.onShareLine == nil ? [] : [.shareLine]
         switch placement {
         case .player:
             // A meditation with no narration should not offer to
             // download silence
             return actions.audioURL == nil
-                ? [.reflection, .feedback, .share] + line
-                : [.reflection, .download, .feedback, .share] + line
+                ? others + [.reflection, .feedback, .share] + line
+                : others + [.reflection, .download, .feedback, .share] + line
         case .reader:
             return [.share] + line + [.expand, .end]
         }
     }
 
     enum Row {
-        case reflection, download, feedback, share, shareLine, expand, end
+        case others, reflection, download, feedback, share, shareLine, expand, end
     }
 
     private var offline: OfflineContentService { .shared }
@@ -150,6 +155,13 @@ struct PrayerTrackTray: View {
     @ViewBuilder
     private func view(for row: Row, showsDivider: Bool) -> some View {
         switch row {
+        case .others:
+            if let onPrayWithOthers = actions.onPrayWithOthers {
+                TrayRow(icon: TogetherWords.icon, title: TogetherWords.title, showsDivider: showsDivider) {
+                    handoff(onPrayWithOthers)
+                }
+            }
+
         case .reflection:
             TrayRow(icon: "ph-note-pencil", title: String(
                 localized: "Add a reflection",

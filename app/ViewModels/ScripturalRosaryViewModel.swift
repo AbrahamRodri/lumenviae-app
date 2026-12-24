@@ -201,6 +201,7 @@ final class ScripturalRosaryViewModel {
     /// - Returns: `true` if advanced, `false` on the last mystery — when
     ///   the caller should go to the completion screen.
     func nextMystery() -> Bool {
+        guard !isFollowing else { return true }
         guard !isLastMystery else { return false }
         currentMysteryIndex += 1
         spokenFollowHand()
@@ -209,6 +210,7 @@ final class ScripturalRosaryViewModel {
 
     /// Returns to the previous mystery (no-op on the first)
     func previousMystery() {
+        guard !isFollowing else { return }
         guard currentMysteryIndex > 0 else { return }
         currentMysteryIndex -= 1
         spokenFollowHand()
@@ -407,6 +409,7 @@ final class ScripturalRosaryViewModel {
     ///   bead. The Rosary is finished only by the AMEN tap there, never
     ///   by the move that reaches it.
     func prayForward() -> Bool {
+        guard !isFollowing else { return true }
         if let step = currentPendantStep { return stepSilentPendant(from: step, forward: true) }
         if let moved = silentNovenaForward() { return moved }
         if isDecadePrayed {
@@ -425,6 +428,7 @@ final class ScripturalRosaryViewModel {
     /// Father the previous mystery's Glory Be. No-op on the first bead
     /// of the Rosary.
     func prayBack() {
+        guard !isFollowing else { return }
         if let step = currentPendantStep {
             _ = stepSilentPendant(from: step, forward: false)
             return
@@ -455,6 +459,7 @@ final class ScripturalRosaryViewModel {
     /// - Returns: whether the hand moved
     @discardableResult
     func goToBead(at index: Int) -> Bool {
+        guard !isFollowing else { return false }
         guard currentPendantStep == nil, strand.canTap(index, from: strandIndex, onGloryBe: isDecadePrayed) else { return false }
         let start = beadPosition
         var moves = 0
@@ -739,6 +744,14 @@ final class ScripturalRosaryViewModel {
     /// follows it with the phone locked
     var onMysteryChanged: ((Int) -> Void)?
 
+    /// The Rosary prayed together this one is part of (`TogetherSession`),
+    /// leading or following
+    fileprivate(set) var together: TogetherSession?
+
+    /// The voice of the host a guest follows, kept after the host has gone
+    /// so the Rosary goes on in one voice, until another is chosen here
+    fileprivate var hostVoice: String?
+
     /// What to do when another Rosary is begun, in place of pausing
     @ObservationIgnored var onGivesWay: (() -> Void)?
 
@@ -771,6 +784,51 @@ struct BeadReading: Hashable {
     var closingPrayer: String? = nil
 }
 
+// MARK: - Prayed Together
+
+extension ScripturalRosaryViewModel {
+    /// The host moves this Rosary: nothing on this phone's screen does
+    var isFollowing: Bool { together?.isFollowing == true && spokenFailure == nil }
+    var isLeading: Bool { together?.isLeading == true }
+
+    /// A guest paused here, by the headphones or the Lock Screen
+    var isHeldHere: Bool { spoken?.isHeldHere == true }
+
+    /// The Rosary takes its place in one prayed together, before it begins
+    func join(_ session: TogetherSession?) { together = session }
+
+    /// Opens this Rosary, wherever it stands, for others to join
+    @MainActor
+    func leadOthers() {
+        guard !isLeading, let form = togetherForm else { return }
+        let session = TogetherSession.lead(category: category, form: form)
+        together = session
+        spoken?.pray(with: session)
+    }
+
+    /// The host has left, and this phone prays on by itself
+    @MainActor
+    func goAlone() {
+        together?.leave()
+        together = nil
+        spoken?.pray(with: nil)
+        if let spoken, !spoken.isPlayingOrAboutTo, !spoken.isFinished { spoken.resume() }
+    }
+
+    /// A guest paused here comes back in where the host is
+    @MainActor
+    func resumeWithHost() { spoken?.resume() }
+
+    func leaveTogether() { together?.leave() }
+
+    /// How a link names this Rosary: none for a novena day, whose own
+    /// words only this phone knows
+    var togetherForm: RosaryInvitation.Form? {
+        guard novena == nil, spokenFailure == nil else { return nil }
+        return isPlain ? .aloud : .scriptural
+    }
+}
+
 // MARK: - The Rosary Said Aloud
 
 extension ScripturalRosaryViewModel: SpokenRosaryHost {
@@ -782,15 +840,23 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     func setPrayAloud(_ on: Bool, autoplay: Bool = true) async {
         if on, spoken == nil {
             let keys = mysteries.map { "\($0.category.lowercased())_\($0.order)" }
+            // A guest prays the host's Rosary: its voice, and its prayers
+            // after
+            let hosts = isFollowing ? together?.rosary : nil
+            if let hosts { hostVoice = hosts.voice }
+            let extras = hosts?.closingExtras ?? UserSettings.shared.closingExtras
             let script = SpokenRosaryScript.build(
                 category: category,
                 mysteryKeys: keys,
                 hailMarys: hailMarys,
                 style: isPlain ? .plain : .scriptural,
-                extras: UserSettings.shared.closingExtras,
+                extras: extras,
                 novena: novena?.day
             )
             let player = SpokenRosaryPlayer(script: script, host: self)
+            player.voice = hostVoice
+            player.extras = extras
+            player.pray(with: together)
             spoken = player
             // In Silence, chosen in the introduction: the voice begins
             // muted and the speaker brings it back
@@ -873,7 +939,8 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     @MainActor
     func restartSpoken() async {
         guard let spoken else { return }
-        let keepGoing = spoken.isPlayingOrAboutTo || spokenFailure != nil
+        let keepGoing = isFollowing
+            ? !spoken.isHeldHere : spoken.isPlayingOrAboutTo || spokenFailure != nil
         // Taken up at the prayer being said, not at its bead, which the
         // opening and closing prayers share
         resumeStep = spoken.currentStep
@@ -882,6 +949,15 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         spoken.stop(keepingMusic: true)
         self.spoken = nil
         await setPrayAloud(true, autoplay: keepGoing)
+    }
+
+    /// Another voice was chosen on this phone; a guest hears the host's
+    /// whatever is chosen here
+    @MainActor
+    func narrationVoiceChanged() async {
+        guard isPrayingAloud, !isFollowing else { return }
+        hostVoice = nil
+        await restartSpoken()
     }
 
     /// What is being said right now: "Scripture · 3 of 10"
@@ -957,6 +1033,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     @MainActor
     @discardableResult
     func stepSpokenPrayer(forward: Bool) -> Bool {
+        guard !isFollowing else { return false }
         guard let spoken else {
             // In silence, a prayer on the pendant prayed on the screen
             guard let step = currentPendantStep else { return false }
@@ -1034,6 +1111,10 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         // Said to its end, and only its page has yet to close: nothing is
         // left of it to continue
         if novena == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
+    }
+
+    func spokenRosaryNeedsNewScript() {
+        Task { await restartSpoken() }
     }
 
     func spokenRosaryReached(_ step: SpokenStep) {
@@ -1166,6 +1247,7 @@ extension ScripturalRosaryViewModel {
     /// Goes to a part of the Rosary: said aloud, the voice goes there;
     /// prayed in silence, the hand does
     func jump(to stop: RosaryStop) {
+        guard !isFollowing else { return }
         if let spoken, !isSilentNovena {
             spoken.jump(to: stop)
             return

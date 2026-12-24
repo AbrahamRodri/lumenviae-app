@@ -89,6 +89,28 @@
         }
       }
     },
+    "1 person has joined." : {
+      "comment" : "Praying together, the host's waiting page: how many have opened the link",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha unido 1 persona."
+          }
+        }
+      }
+    },
+    "1 person is praying with you" : {
+      "comment" : "Praying together, the host's player: how many follow",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 persona reza contigo"
+          }
+        }
+      }
+    },
     "A person, a need, a thanksgiving. Choose from them when you begin a Rosary or a novena." : {
       "comment" : "My Intentions page, with none written: what the list is for",
       "localizations" : {
@@ -188,6 +210,28 @@
         }
       }
     },
+    "End for Everyone" : {
+      "comment" : "Praying together, the host's alert: ends the Rosary on every phone",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar para todos"
+          }
+        }
+      }
+    },
+    "End this Rosary for everyone?" : {
+      "comment" : "Praying together, the host closes the player while others are praying: the alert's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Terminar este Rosario para todos?"
+          }
+        }
+      }
+    },
     "Hear %@ sung" : {
       "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
       "localizations" : {
@@ -217,6 +261,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invitatorio"
+          }
+        }
+      }
+    },
+    "Join" : {
+      "comment" : "Praying together, a guest's page: the gold button that joins the Rosary where the host is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unirse"
+          }
+        }
+      }
+    },
+    "Keep Praying" : {
+      "comment" : "Praying together: an alert's button that goes on with the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir rezando"
           }
         }
       }
@@ -352,6 +418,17 @@
         }
       }
     },
+    "Pray It on My Own" : {
+      "comment" : "Praying together, a guest's page when the Rosary has ended or is full: the gold button that opens the same Rosary alone",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezarlo por mi cuenta"
+          }
+        }
+      }
+    },
     "Prayer after Communion, also remembered" : {
       "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -392,6 +469,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura y responsorio"
+          }
+        }
+      }
+    },
+    "Reconnecting" : {
+      "comment" : "Praying together, the player: the connection was lost and is being opened again; the prayers go on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volviendo a conectar"
           }
         }
       }
@@ -495,6 +583,17 @@
         }
       }
     },
+    "The Rosary will begin when your host does." : {
+      "comment" : "Praying together, a guest's waiting page: it opens by itself",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario empezará cuando empiece quien lo dirige."
+          }
+        }
+      }
+    },
     "The traditional Latin Mass, from the 1962 Missal" : {
       "comment" : "Credit at the foot of the Mass and the Order of Mass, first line",
       "localizations" : {
@@ -502,6 +601,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La Misa tradicional en latín, del Misal de 1962"
+          }
+        }
+      }
+    },
+    "This Rosary has ended." : {
+      "comment" : "Praying together, a guest's page: the host has ended it, or it was prayed to its end",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Rosario ha terminado."
+          }
+        }
+      }
+    },
+    "This Rosary is full." : {
+      "comment" : "Praying together, a guest's page: as many as can are already praying it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Rosario está completo."
           }
         }
       }
@@ -799,6 +920,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verso"
+          }
+        }
+      }
+    },
+    "Waiting for a connection" : {
+      "comment" : "Praying together, the waiting page: the phone has no connection yet, and keeps trying",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando conexión"
+          }
+        }
+      }
+    },
+    "Waiting for others to join" : {
+      "comment" : "Praying together, the host's waiting page and the player: nobody has opened the link yet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que otros se unan"
           }
         }
       }
@@ -1289,6 +1432,28 @@
     },
     " · %@" : {},
     " ↗" : {},
+    "%lld people are praying with you" : {
+      "comment" : "Praying together, the host's player: how many follow, two or more",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld personas rezan contigo"
+          }
+        }
+      }
+    },
+    "%lld people have joined." : {
+      "comment" : "Praying together, the host's waiting page: how many have opened the link, two or more",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se han unido %lld personas."
+          }
+        }
+      }
+    },
     "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
       "localizations" : {
         "es" : {
@@ -5279,17 +5444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se muestra un versículo para cada Ave María. Lees y rezas en silencio."
-          }
-        }
-      }
-    },
-    "A voice leads every prayer, with no readings between." : {
-      "comment" : "The Audio Rosary's own page: the italic line under its name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz guía cada oración, sin lecturas entre ellas."
           }
         }
       }
@@ -16706,17 +16860,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuentas de lo que se reza, y nunca de quién lo rezó. Cuando terminas un Rosario, la app envía una breve nota: cuáles meditaciones fueron, o bien qué forma del Rosario y qué misterios, si se rezó en voz alta, y la versión de la app. Nuestro servidor la guarda con la hora y una ciudad, región y país aproximados, obtenidos mediante ipapi.co a partir de la dirección desde la que se conecta tu teléfono, y guarda esa dirección solo en forma abreviada.\n\nCuando terminas una oración o una serie de oraciones del devocionario, un día de una novena o de la Consagración, o un capítulo de un libro, cuando escuchas un canto, y cuando abres la Misa de un día o una de las Horas de oración, la app dice que fue uno de ellos, y su versión, pero nunca cuál. Nuestro servidor suma uno a la cuenta de ese día, para la app de iPhone y esa versión, y no guarda nada más.\n\nNo va con nada de esto ningún nombre, cuenta ni identificador del dispositivo, así que dos Rosarios rezados en un mismo teléfono parecen rezados por dos desconocidos. Usamos las cuentas solo para saber qué se reza, y más o menos dónde. Las oraciones que escribes y las listas que haces nunca se envían, y nada más nos llega a menos que nos escribas."
-          }
-        }
-      }
-    },
-    "One verse of Scripture for every Hail Mary." : {
-      "comment" : "The Scriptural Rosary's own page: the italic line under its name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un versículo de la Escritura para cada Ave María."
           }
         }
       }
@@ -28565,6 +28708,17 @@
         }
       }
     },
+    "You are invited to pray" : {
+      "comment" : "Praying together, a guest's waiting page: small capitals over the name of the mysteries",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te invitan a rezar"
+          }
+        }
+      }
+    },
     "You are invited to pray this Rosary" : {
       "comment" : "A Rosary's own page opened from an invitation: the line over its choices",
       "localizations" : {
@@ -28576,13 +28730,13 @@
         }
       }
     },
-    "You can write whom and what you pray for, and choose from that list for a Rosary, a novena or a prayer. The list, and what each Rosary was for, are kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website." : {
+    "You can write whom and what you pray for, and choose from that list for a Rosary, a novena or a prayer. The list, and what each Rosary was for, are kept with your prayer record and never sent to us. If you share a Rosary to pray with others, the link carries which Rosary it is, and your intention and the hour only if you add them. You choose who receives it, and anyone who has the link can read it. The intention and the hour are in a part of the link that a browser never sends to our website.\n\nWhen you pray a Rosary live with others, your phones are connected through our server, which passes on what the person leading chose, which prayer the Rosary has reached, and how many phones are connected. No names, no intention and no sound from your microphone are sent, nothing is saved, and it is gone when the Rosary ends." : {
       "comment" : "Privacy Policy: a section's text; keep it as plain and exact as the English",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes escribir por quién y por qué rezas, y elegir de esa lista para un Rosario, una novena o una oración. La lista, y la intención de cada Rosario, se guardan con tu registro de oración y nunca nos llegan. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web."
+            "value" : "Puedes escribir por quién y por qué rezas, y elegir de esa lista para un Rosario, una novena o una oración. La lista, y la intención de cada Rosario, se guardan con tu registro de oración y nunca nos llegan. Si compartes un Rosario para rezarlo con otros, el enlace dice qué Rosario es, y lleva tu intención y la hora solo si las agregas. Tú eliges quién lo recibe, y cualquiera que tenga el enlace puede leerlo. La intención y la hora van en una parte del enlace que el navegador nunca envía a nuestro sitio web.\n\nCuando rezas un Rosario en vivo con otros, los teléfonos se conectan a través de nuestro servidor, que transmite lo que eligió quien dirige, a qué oración ha llegado el Rosario y cuántos teléfonos están conectados. No se envían nombres, ni la intención, ni sonido de tu micrófono; no se guarda nada, y todo desaparece cuando termina el Rosario."
           }
         }
       }
@@ -28609,6 +28763,50 @@
         }
       }
     },
+    "Your host has left." : {
+      "comment" : "Praying together, a guest's alert: the host ended the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien dirigía se ha ido."
+          }
+        }
+      }
+    },
+    "Your host has paused" : {
+      "comment" : "Praying together, a guest's player: the host paused the Rosary for everyone",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien dirige ha hecho una pausa"
+          }
+        }
+      }
+    },
+    "Your host is already praying." : {
+      "comment" : "Praying together, a guest's page: the Rosary began before this phone came; the button under it joins",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien dirige ya está rezando."
+          }
+        }
+      }
+    },
+    "Your host is leading" : {
+      "comment" : "Praying together, a guest's player: the host moves the Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien te invitó dirige el Rosario"
+          }
+        }
+      }
+    },
     "YOUR PLACE IS KEPT" : {
       "localizations" : {
         "es" : {
@@ -28626,16 +28824,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu registro de oración, tu diario, la Consagración, tu lugar en cada libro, tus favoritos, Mis oraciones, tus intenciones y tus ajustes, iguales en cada iPhone donde actives esto."
-          }
-        }
-      }
-    },
-    "YOUR ROSARY TODAY" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TU ROSARIO DE HOY"
           }
         }
       }
@@ -29019,17 +29207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus novenas"
-          }
-        }
-      }
-    },
-    "Your Rosary today" : {
-      "comment" : "Voice & speed sheet from a Rosary's own page: small capitals over its title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu Rosario de hoy"
           }
         }
       }

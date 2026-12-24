@@ -125,6 +125,10 @@ enum AppRoute: Hashable {
     /// its own page, the intention filled in
     case rosaryInvitation(RosaryInvitation)
 
+    /// Where a Rosary prayed together is waited for (`TogetherSession`):
+    /// the host's page, or a guest's by the link's code
+    case rosaryTogether(RosaryInvitation)
+
     /// The Prayer Book: its title page, which opens on the order of
     /// prayer for the hour it is — the Prayers tab's root, to which
     /// `push(.prayerBook)` turns; one of its chapters; and an order of
@@ -229,6 +233,10 @@ struct ScripturalRosaryLaunch: Hashable {
 
     /// What it is prayed for (`RosaryIntention`)
     var intention: String? = nil
+
+    /// Prayed as part of the Rosary prayed together this phone is in
+    /// (`TogetherSession.current`)
+    var together: Bool = false
 }
 
 // MARK: - SpokenForm
@@ -315,6 +323,10 @@ struct PrayerLaunch {
 
     /// What it is prayed for (`RosaryIntention`)
     var intention: String? = nil
+
+    /// Prayed as part of the Rosary prayed together this phone is in
+    /// (`TogetherSession.current`)
+    var together: Bool = false
 }
 
 // MARK: - AppRouter
@@ -734,6 +746,20 @@ final class AppRouter {
         append(AppRoute.prayerSession(meditationSetId: meditationSet.id))
     }
 
+    /// The page a Rosary prayed together was waited for on gives way to
+    /// what follows it, so Back never returns to a wait that is over
+    func replaceTop(with route: AppRoute) {
+        if !path.isEmpty { path.removeLast() }
+        append(route)
+    }
+
+    /// The set a Rosary prayed together meditates on, prayed in its
+    /// waiting page's place
+    func beginTogether(_ meditationSet: MeditationSet, intention: String?) {
+        pendingPrayer = PrayerLaunch(meditationSet: meditationSet, intention: intention, together: true)
+        replaceTop(with: .prayerSession(meditationSetId: meditationSet.id))
+    }
+
     /// Shows the completion screen in place of the prayer session, so a
     /// finished Rosary can't be navigated back into and recorded twice.
     func navigateToCompletion(_ completed: CompletedPrayer) {
@@ -926,6 +952,8 @@ final class AppRouter {
     /// back over a sheet or a consecration day. A link of any other scheme
     /// is left alone.
     func open(_ url: URL) {
+        // The link of the Rosary this phone is already in opens nothing
+        if let code = RosaryInvitation(url: url)?.live, code == TogetherSession.current?.code { return }
         guard let destination = Self.destination(of: url),
               !routes.contains(where: { $0?.isPrayerUnderWay == true }) else { return }
         popToRoot()

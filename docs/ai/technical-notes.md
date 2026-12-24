@@ -45,7 +45,8 @@
   forward, as the Angelus notification does.
 - **Universal links:** one path of the website opens the app, an invitation
   to pray (`https://www.lumenviae.org/pray-together/<mysteries>/<form>`,
-  `docs/ai/built-prayer.md`, "Praying with others"). It comes through the
+  `docs/ai/built-prayer.md`, "Praying with others"; with `live=` in its
+  fragment, one to join live). It comes through the
   same `onOpenURL` and `AppRouter.open`, and
   `lumenviae://pray-together/...` is the same link: try it with
   `simctl openurl`. It needs both halves: the associated domain in

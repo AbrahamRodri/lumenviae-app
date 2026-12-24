@@ -7,8 +7,7 @@
 //  The Rosary's own page (`RosaryConfirmPage`), shared with the
 //  Scriptural Rosary and the Holy Rosary: the set's painting dissolving
 //  into the page, its mysteries as the kicker, its name in Cinzel and a
-//  line from its description, then YOUR ROSARY TODAY — the voice and its
-//  speed — over PRAY.
+//  line for its book, then its settings over PRAY.
 //
 //  Past the choices, a ruled ledger of short sections named in gold
 //  down the left margin: the rest of what the set is, the meditations it
@@ -108,6 +107,7 @@ struct MeditationSetDetailView: View {
             ) : nil,
             invitation: invitation,
             onInvite: viewModel.category == nil ? nil : { showsInvite = true },
+            onTogether: canPrayTogether ? prayTogether : nil,
             footLink: viewModel.previewText == nil ? nil : RosaryConfirmFootLink(
                 title: String(
                     localized: "Read the first meditation",
@@ -224,6 +224,16 @@ struct MeditationSetDetailView: View {
     }
 
     // MARK: - Pray
+
+    /// Only a set with a recording: the voice is what is heard in step
+    private var canPrayTogether: Bool {
+        viewModel.category != nil && viewModel.summary.id > 0 && viewModel.fullSet?.hasAudio == true
+    }
+
+    private func prayTogether() {
+        guard let category = viewModel.category else { return }
+        router.leadTogether(category: category, form: .set(viewModel.summary.id), intention: intention)
+    }
 
     /// Starts the Rosary with this set. If the full set is still loading,
     /// waits on that same load; a cold server can answer long after the

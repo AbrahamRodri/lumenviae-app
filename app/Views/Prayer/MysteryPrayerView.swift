@@ -47,6 +47,9 @@ struct MysteryPrayerView: View {
     /// the prayer shown stands whole (`OneRosaryColumn.wordsLift`)
     @State private var wordsLift: CGFloat = 0
 
+    /// The host is closing a Rosary others are praying
+    @State private var asksToEnd = false
+
     /// True while a tap on the artwork has cleared the chrome
     @State private var chromeHidden = false
     /// The controls stepped back while the voice prays (`ChromeRest`)
@@ -139,13 +142,15 @@ struct MysteryPrayerView: View {
         self.showsHelps = launch.showsHelps
         self.sessionStartedAt = launch.startedAt
         self.intention = launch.intention
-        self._viewModel = State(initialValue: PrayerSessionViewModel(
+        let model = PrayerSessionViewModel(
             meditationSet: launch.meditationSet,
             startAtIndex: launch.startIndex,
             startAtBead: launch.startBead,
             priorSeconds: launch.priorSeconds,
             decadeLimit: launch.decades
-        ))
+        )
+        if launch.together { model.join(TogetherSession.current) }
+        self._viewModel = State(initialValue: model)
         #if DEBUG
         self._simpleReaderOpen = State(initialValue: AppRouter.launchesReader)
         #endif
@@ -189,7 +194,7 @@ struct MysteryPrayerView: View {
                         // heard, it closes back to the player
                         onClose: {
                             if readerIsTheRosary {
-                                router.popToRoot()
+                                close()
                             } else {
                                 withAnimation(Motion.panel) { simpleReaderOpen = false }
                             }
@@ -306,11 +311,15 @@ struct MysteryPrayerView: View {
             // Leaving the prayer flow (close, completion, or back) must not
             // leave meditation audio playing over other screens.
             viewModel.stopAudio()
+            viewModel.leaveTogether()
         }
         // Exactly one `.sheet` on this view. Two of them stacked here — a
         // journal editor and a playback tray — meant SwiftUI honored one
         // and silently dropped the rest, including the ⋯ tray attached
         // further down the hierarchy.
+        .asksOnLeavingTogether(
+            viewModel.together, asksToEnd: $asksToEnd,
+            onEnd: { router.popToRoot() }, onKeepPraying: { viewModel.goAlone() })
         .sheet(item: $activeSheet, onDismiss: runPendingHandoff) { sheet in
             switch sheet {
             case .journal:
@@ -326,7 +335,7 @@ struct MysteryPrayerView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
             case .playback:
-                PlaybackSettingsSheet()
+                PlaybackSettingsSheet(musicOnly: viewModel.isFollowing)
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -360,6 +369,14 @@ struct MysteryPrayerView: View {
                     LineShareSheet(share: lineShare)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
+                        .presentationBackground(AppColors.backgroundDeep)
+                        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                }
+
+            case .others:
+                if let message = viewModel.together?.invitation.message {
+                    SystemShareSheet(text: message)
+                        .presentationDetents([.medium, .large])
                         .presentationBackground(AppColors.backgroundDeep)
                         .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 }
@@ -496,6 +513,18 @@ struct MysteryPrayerView: View {
         return String(localized: "Tap for the next bead", comment: "Meditation reader, bead row cue on a Hail Mary bead")
     }
 
+    // MARK: - Prayed Together
+
+    /// The way out. A host others are praying with is asked first: leaving
+    /// ends the Rosary for them all.
+    private func close() {
+        if viewModel.isLeading, (viewModel.together?.people ?? 0) > 0 {
+            asksToEnd = true
+        } else {
+            router.popToRoot()
+        }
+    }
+
     // MARK: - The Painting
 
     /// The personal painting for the mystery currently being prayed.
@@ -549,9 +578,13 @@ struct MysteryPrayerView: View {
                 meditationTitle: title,
                 setName: meditationSet.name
             ),
+            onPrayWithOthers: viewModel.togetherForm == nil || viewModel.isFollowing ? nil : {
+                viewModel.leadOthers()
+                activeSheet = .others
+            },
             onAddReflection: { activeSheet = .journal },
             onGiveFeedback: { activeSheet = .feedback },
-            onEndSession: { router.popToRoot() }
+            onEndSession: close
         )
     }
 
@@ -744,6 +777,7 @@ struct MysteryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
+        viewModel.together?.prayed()
         let oneDecade = viewModel.decadeLimit != nil
         // A single decade leaves an unfinished Rosary's place alone
         if !oneDecade { PrayerResumeService.shared.clear() }
@@ -795,7 +829,7 @@ extension MysteryPrayerView {
     /// `RosaryStrand.canTap` allows, and never ahead while the meditation
     /// is still to be heard or while the voice holds the hand
     fileprivate func tappableBeads(_ rail: OneRosaryRail) -> Set<Int> {
-        guard viewModel.pendant == nil, !voiceHoldsStrand else { return [] }
+        guard viewModel.pendant == nil, !voiceHoldsStrand, !viewModel.isFollowing else { return [] }
         let strand = viewModel.strand
         let active = viewModel.strandIndex
         let near = max(active - 4, 0)...min(active + 4, strand.count - 1)
@@ -913,12 +947,15 @@ extension MysteryPrayerView {
             }
             .onChange(of: wordsSize) { _, _ in wordsLift = 0 }
             .overlay(alignment: .top) {
-                OneRosaryHeader(onClose: { router.popToRoot() }) {
+                OneRosaryHeader(onClose: close) {
                     RosaryStopsPill(
                         stops: viewModel.stops,
                         current: viewModel.currentStop,
                         isChaplet: meditationSet.mysteryCategory == .sevenSorrows
-                    ) { activeSheet = .stops }
+                    ) {
+                        if !viewModel.isFollowing { activeSheet = .stops }
+                    }
+                    .allowsHitTesting(!viewModel.isFollowing)
                 } trailing: {
                     if viewModel.isPrayingAloud, viewModel.spokenFailure == nil {
                         SimpleRosaryMuteButton(isMuted: viewModel.isMuted) { viewModel.toggleMuted() }
@@ -1118,20 +1155,36 @@ extension MysteryPrayerView {
 
             // The voice's play and pause stands between Back and Next,
             // in one place on every step
-            OneRosaryFooter(
-                canGoBack: aloud ? viewModel.spokenStatus == nil : !viewModel.isFirstBeadOfRosary,
-                canGoOn: aloud
-                    ? viewModel.spokenStatus == nil && !viewModel.isSpokenFinished
-                    : !beadsLocked && !voiceHoldsStrand,
-                // Said aloud, AMEN once the voice has said the last Amen;
-                // until then Next steps the closing prayers
-                isLast: oneRosaryComplete,
-                amenBeckons: viewModel.isSpokenFinished,
-                play: oneRosaryPlay(meditation: meditation),
-                onBack: { oneRosaryStep(forward: false) },
-                onNext: { oneRosaryStep(forward: true) },
-                onAmen: finishRosary
-            )
+            if viewModel.isLeading, let together = viewModel.together {
+                TogetherLine(session: together)
+                    .keepsChromeSize()
+                    .padding(.horizontal, 22)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+            }
+
+            Group {
+                if viewModel.isFollowing, !viewModel.isSpokenFinished, let together = viewModel.together {
+                    TogetherGuestFoot(session: together, isHeldHere: viewModel.isHeldHere) {
+                        viewModel.resumeWithHost()
+                    }
+                } else {
+                    OneRosaryFooter(
+                        canGoBack: aloud ? viewModel.spokenStatus == nil : !viewModel.isFirstBeadOfRosary,
+                        canGoOn: aloud
+                            ? viewModel.spokenStatus == nil && !viewModel.isSpokenFinished
+                            : !beadsLocked && !voiceHoldsStrand,
+                        // Said aloud, AMEN once the voice has said the last Amen;
+                        // until then Next steps the closing prayers
+                        isLast: oneRosaryComplete,
+                        amenBeckons: viewModel.isSpokenFinished,
+                        play: oneRosaryPlay(meditation: meditation),
+                        onBack: { oneRosaryStep(forward: false) },
+                        onNext: { oneRosaryStep(forward: true) },
+                        onAmen: finishRosary
+                    )
+                }
+            }
             .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 16)
@@ -1232,6 +1285,8 @@ private enum PlayerSheet: String, Identifiable {
     case stops
     /// One line on its painting, to share
     case line
+    /// The link of this Rosary, led for others to join
+    case others
 
     var id: String { rawValue }
 }

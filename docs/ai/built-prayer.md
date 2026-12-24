@@ -152,7 +152,9 @@
 
   **The Rosary's own page has rows, not choices.** Every form is confirmed
   on one page (`RosaryConfirmPage`): the painting dissolving into the
-  page, the name, then YOUR ROSARY TODAY as ruled rows — Mysteries (not
+  page, the name with nothing under it but a set's book, then ruled rows
+  with no heading (Abraham, 24 Dec 2026: "dont need the your rosary today
+  title", "or the every prayer said aloud") — Mysteries (not
   for a set, which belongs to its mysteries; "Joyful · today", to a sheet
   of the five sets and the chaplet, where a tap chooses and closes) and
   Voice & speed ("Male · 1×", to a sheet holding the voice, the prayers'
@@ -218,6 +220,46 @@
   and mysteries not known open today's. The website's page reads a link by
   the same rules (the API's `docs/PUBLIC_SITE.md`, "The invitation"): change
   both together, and keep old links working.
+
+  **A Rosary prayed together live** (4.7). One phone leads, up to twenty
+  follow, and each plays the same recordings itself: no sound, name or
+  account crosses the network. The messages are a contract with the server
+  and with every installed build, the API's `docs/PRAY_TOGETHER.md`.
+  - *The way in:* the people glyph at the top right of a Rosary's page
+    (Abraham: "a button like community looking at the top right"), or Pray
+    with Others in the player's ⋯ for a Rosary already begun. A set with no
+    recording, a novena's day and a single decade have neither.
+    `AppRouter.leadTogether` opens the session and pushes
+    `.rosaryTogether`, `TogetherWaitingView`: the share sheet by itself, the
+    count, BEGIN, and the people glyph to send the link again. The link is
+    the invitation's with `live=<code>` in its fragment; an app without this
+    ignores it and opens the Rosary to pray alone. The host's intention
+    never goes in it.
+  - *A guest* waits on the same page and begins with the host; come late,
+    JOIN. Ended or full, Pray It on My Own opens the ordinary invitation.
+    The page keeps the screen on and fetches the recordings meanwhile, and
+    gives way to the prayer (`AppRouter.replaceTop`).
+  - *`TogetherSession`* (`.current`) holds the role, the host's choices and
+    place, the count and the connection (`TogetherConnection`, a Phoenix
+    channel over `URLSessionWebSocketTask`, with the server's clock). A lost
+    connection never stops a Rosary: it is opened again and a guest prays on
+    meanwhile. After a deploy the host's phone makes the same room again
+    from its key, so a guest that was in waits three minutes for it.
+  - *`SpokenRosaryPlayer.pray(with:)`* is where it meets the voice. Leading,
+    the player tells its place at every play, pause and move, and when the
+    voice is off from what was last told. Following, only the host moves it:
+    `TogetherRules` (pure, `TogetherRosaryTests`) says stay, seek, go, hold
+    or finish, a third of a second off being left alone. A guest hears the
+    host's voice, speed and prayers after the Rosary, never their own
+    settings, and those are not changed.
+  - *On the player* the host sees how many are praying over Back, play and
+    Next; a guest has the line in their place, no Go to and no bead to tap,
+    and Music alone under Voice. A guest who pauses from the headphones gets
+    play, which comes back in where the host is. The host's close asks
+    before ending it for everyone; when the host has left, a guest is asked
+    whether to go on alone.
+  - Try it against a local server with `LUMEN_VIAE_API_BASE_URL`: the
+    socket's address follows it.
 
   Resume keeps `(mysteryIndex, beadIndex)` (`InProgressPrayer.beadIndex`,
   optional for older snapshots) and the spoken script's step, once the

@@ -1781,14 +1781,27 @@ final class AudioService {
         seek(to: target)
     }
 
-    /// Seeks to a specific time in seconds.
-    func seek(to time: Double) {
+    /// The voice's time read from the player itself: `currentTime` is
+    /// published, and up to half a second old
+    var liveTime: Double {
+        guard let time = player?.currentTime().seconds, time.isFinite else { return currentTime }
+        return time
+    }
+
+    /// Seeks to a specific time in seconds. `precisely` lands within a
+    /// twentieth of a second, for two phones praying in step.
+    func seek(to time: Double, precisely: Bool = false) {
         guard let player else { return }
         // A place chosen after an interruption is the place to resume
         rewindOnResume = false
         endedWhileLettingDown = false
         let cmTime = CMTime(seconds: time, preferredTimescale: 600)
-        player.seek(to: cmTime)
+        if precisely {
+            let slack = CMTime(seconds: 0.05, preferredTimescale: 600)
+            player.seek(to: cmTime, toleranceBefore: slack, toleranceAfter: slack)
+        } else {
+            player.seek(to: cmTime)
+        }
         currentTime = time
         updateNowPlayingPlaybackState()
     }

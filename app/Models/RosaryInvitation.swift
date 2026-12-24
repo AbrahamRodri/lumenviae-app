@@ -6,10 +6,10 @@
 //  or meditation set, and, when the sender chooses, the intention and an
 //  hour to pray it together. It is only a link:
 //
-//    https://www.lumenviae.org/pray-together/joyful/scriptural#for=...&at=...
+//    https://www.lumenviae.org/pray-together/joyful/scriptural#for=...&at=...&live=...
 //
-//  The mysteries and the form are its path. The intention and the hour
-//  are its fragment, which no browser sends to a server, so the website
+//  The mysteries and the form are its path. The intention, the hour and
+//  the code of a Rosary prayed together live (`TogetherSession`) are its fragment, which no browser sends to a server, so the website
 //  never receives them; its page reads them in the reader's own browser.
 //  There is no account, nothing is stored and nobody is counted.
 //
@@ -71,6 +71,10 @@ nonisolated struct RosaryInvitation: Hashable {
     var intention: String? = nil
     /// The hour to pray it together
     var time: Date? = nil
+    /// The code of a Rosary led live from another phone (`TogetherCode`):
+    /// the link joins it. An app older than this leaves the part out and
+    /// opens the same Rosary to pray alone
+    var live: String? = nil
 
     // MARK: - The link
 
@@ -92,6 +96,7 @@ nonisolated struct RosaryInvitation: Hashable {
             parts.append("for=\(words)")
         }
         if let time { parts.append("at=\(Int(time.timeIntervalSince1970))") }
+        if let live { parts.append("live=\(live)") }
         let fragment = parts.isEmpty ? "" : "#" + parts.joined(separator: "&")
         return URL(string: "\(start)\(Self.path)/\(category.rawValue)/\(form.word)\(fragment)")
     }
@@ -138,13 +143,15 @@ nonisolated struct RosaryInvitation: Hashable {
         }
         intention = RosaryIntention.received(values["for"]?.removingPercentEncoding)
         time = values["at"].flatMap { Self.hour($0, now: now) }
+        live = values["live"].flatMap { TogetherCode.isCode($0) ? $0 : nil }
     }
 
-    init(category: MysteryCategory?, form: Form?, intention: String? = nil, time: Date? = nil) {
+    init(category: MysteryCategory?, form: Form?, intention: String? = nil, time: Date? = nil, live: String? = nil) {
         self.category = category
         self.form = form
         self.intention = intention
         self.time = time
+        self.live = live
     }
 
     private static func hour(_ text: String, now: Date) -> Date? {
