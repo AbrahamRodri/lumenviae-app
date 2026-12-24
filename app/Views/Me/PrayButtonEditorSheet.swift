@@ -42,8 +42,17 @@ struct PrayButtonEditorSheet: View {
     private var previewSection: some View {
         Section {
             HStack(spacing: 22) {
-                PrayNowButton()
-                    .scaleEffect(0.82)
+                // The Pray button left the bar for the Routine tab; this
+                // editor is kept but not presented, so it draws the
+                // medallion as it was
+                ZStack {
+                    Circle().fill(AppColors.cardBackground)
+                    Circle().strokeBorder(AppColors.gold, lineWidth: 1)
+                    LatinCross()
+                        .fill(AppColors.goldGradient)
+                        .frame(width: 12, height: 17)
+                }
+                    .frame(width: 52, height: 52)
                     .frame(width: 66, height: 66)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

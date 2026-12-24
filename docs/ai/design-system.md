@@ -211,8 +211,8 @@ page, and a trailing check (`trailingIcon: "ph-check"`) for one that
 completes something. Play leads the word at either prominence: the
 guided Rosary's inline Begin and Continue once trailed theirs, the one
 Begin in the course that did. A Latin cross once led
-every page-level act and named nothing; the cross now stands on the tab
-bar's Pray medallion alone. The `OrnamentDivider`'s centre cross is an
+every page-level act and named nothing; it leads none now (the tab bar's
+Pray medallion, which kept it, gave its place to the Routine tab). The `OrnamentDivider`'s centre cross is an
 ornament, not a control, and stays; `lv-lozenge` is its diamond stud,
 for a flourish set beside a word, and means nothing (nothing wears it now).
 
