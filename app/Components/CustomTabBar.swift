@@ -125,8 +125,10 @@ struct CustomTabBar: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
     }
 
-    /// Five equal cells: with a tab in the middle the row is read from
-    /// its centre, and equal cells keep Routine on the bar's axis
+    /// Even gaps between content-sized tabs, not equal cells: equal
+    /// fifths let CONSECRATION spill past the capsule's rim while the
+    /// row still measured as fitting, so the smaller steps never came.
+    /// Measured whole, a row too wide fails and the next step is tried.
     private func tabRow(_ label: TabBarItem.LabelStyle) -> some View {
         HStack(spacing: 0) {
             ForEach(visibleTabs, id: \.self) { tab in
@@ -137,8 +139,12 @@ struct CustomTabBar: View {
                 ) {
                     selectedTab = tab
                 }
-                .frame(minWidth: 44, maxWidth: .infinity)
+                .frame(minWidth: 44)
                 .firstUseTourStop(tourStop(for: tab))
+
+                if tab != visibleTabs.last {
+                    Spacer(minLength: 6)
+                }
             }
         }
     }
@@ -154,7 +160,7 @@ struct CustomTabBar: View {
             tabRow(TabBarItem.LabelStyle.compact)
             tabRow(TabBarItem.LabelStyle.tight)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 18)
         .padding(.top, 10)
         .padding(.bottom, 6)
         .background(
