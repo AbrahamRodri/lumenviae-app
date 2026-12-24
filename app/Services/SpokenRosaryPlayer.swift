@@ -492,9 +492,12 @@ final class SpokenRosaryPlayer {
         if vigil == nil, let silence = Bundle.main.url(forResource: "chant_silence", withExtension: "m4a") {
             vigil = try? AVAudioPlayer(contentsOf: silence)
             vigil?.numberOfLoops = -1
+            // Begun over whatever was playing, as the prayers are
+            vigil?.play()
+            return
         }
-        // Stopped by a call, or by something else the reader has put on: left
-        // to it
+        // Stopped since by a call, or by something else the reader has put
+        // on: left to it
         if vigil?.isPlaying == false, !AVAudioSession.sharedInstance().isOtherAudioPlaying { vigil?.play() }
     }
 

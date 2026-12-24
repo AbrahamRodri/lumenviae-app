@@ -22,6 +22,9 @@
 	     account, device or install identifier goes with either, so
 	     neither type is linked to the person. Prayers and playlists the
 	     reader made are never reported.
+	     A Rosary led live (TogetherSession) passes the host's choices and
+	     place through our server to the guests' phones while it lasts, with
+	     no name, and nothing of it is kept, so it is not collected.
 	     Keep this, the in-app Privacy Policy (PrivacyPolicyPage) and App
 	     Store Connect's App Privacy answers in step. -->
 	<key>NSPrivacyTracking</key>

@@ -262,6 +262,8 @@
     pauses and it would never hear play. The Lock Screen gives a guest play
     and pause alone. A host tells a prayer still to be loaded as it begins,
     and waits for its guests' sake, paused, while a new voice is fetched.
+    A host whose recordings cannot be had stops leading (`endLeading`), and
+    the guests are told their host has left and may go on alone.
   - *On the player* the host sees how many are praying over Back, play and
     Next, and no line while nobody is, unless the connection is lost; a guest
     has the line in their place, no Go to and no bead to tap, and Music alone

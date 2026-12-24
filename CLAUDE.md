@@ -122,7 +122,8 @@ Building needs Xcode 26.
   anonymous note for every finished Rosary (its set, or its form and
   mysteries; whether aloud; the app's version) and that one of eight other
   devotions was done, never which (`PrayerReport`, sent once by
-  `PrayerReporter`). Debug, simulator and TestFlight builds mark theirs as
+  `PrayerReporter`). A Rosary led live passes through our server to the
+  guests and is not kept (`TogetherSession`). Debug, simulator and TestFlight builds mark theirs as
   tests. Change what is sent only with the Privacy Policy, the privacy
   manifest and `docs/ai/content-api.md` ("What the app reports, whole").
 

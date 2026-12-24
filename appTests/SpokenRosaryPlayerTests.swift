@@ -343,6 +343,21 @@ struct SpokenRosaryPlayerTests {
         #expect(session.place?.playing == false)
     }
 
+    @Test func aHostWhoseVoiceCannotBeHadStopsLeading() async {
+        let rig = await makeRig(recorded: false)
+        let session = TogetherSession.still(.host)
+        defer {
+            session.leave()
+            rig.end()
+        }
+        session.begin()
+        rig.player.pray(with: session)
+        #expect(session.isLeading)
+        await rig.player.start(mystery: 0, bead: 0)
+        #expect(rig.player.phase == .failed(.notRecorded))
+        #expect(!session.isLeading, "the guests are let go on alone")
+    }
+
     @Test func theHostsEveryMoveIsTold() async {
         let rig = await makeRig()
         let session = TogetherSession.still(.host)
