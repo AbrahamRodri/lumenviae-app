@@ -205,8 +205,10 @@
   `PrayerSessionMigrationTests` holds that, because `appApp` falls back to
   an empty store in memory and would hide a failure.
 
-  **Praying with others** (4.6). The share glyph on the Rosary's page and on
-  the finish page (not after a novena's day or a single decade) opens
+  **Praying with others** (4.6). The share glyph on the finish page (not
+  after a novena's day or a single decade; the Rosary's page has only the
+  people glyph since 4.7, Abraham, 24 Dec 2026: "dont have that just keep
+  the button up top") opens
   `InviteSheet`: include the intention (off until turned on), a day and hour
   (off), and the system share sheet. What is sent is a link
   (`RosaryInvitation`): the mysteries and the form in its path, the

@@ -63,9 +63,6 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     /// What a friend's link asked, when one opened this page
     var invitation: RosaryInvitation? = nil
 
-    /// Asks others to pray this Rosary: the share glyph across from Back
-    var onInvite: (() -> Void)? = nil
-
     /// Opens this Rosary for others to join live: the people glyph at the
     /// top right (Abraham, 24 Dec 2026: "a button like community looking
     /// at the top right")
@@ -334,15 +331,14 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     // MARK: - Chrome
 
     private var header: some View {
-        HStack(spacing: 10) {
+        HStack {
             PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
                 localized: "Back",
                 comment: "A Rosary's own page: VoiceOver name of the back button"
             ), action: onBack)
             Spacer()
-            if let onInvite {
-                PrayerHeaderButton(icon: InviteButton.icon, size: 16, label: InviteButton.label, action: onInvite)
-            }
+            // The people glyph alone: no share glyph beside it (Abraham,
+            // 24 Dec 2026: "dont have that just keep the button up top")
             if let onTogether {
                 PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
             }

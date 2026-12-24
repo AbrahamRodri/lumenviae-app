@@ -52,7 +52,6 @@ struct MeditationSetDetailView: View {
 
     /// What this Rosary is prayed for, if anything is written
     @State private var intention: String?
-    @State private var showsInvite = false
 
     init(
         summary: MeditationSetSummary, beginner: Bool = false, invitation: RosaryInvitation? = nil,
@@ -106,8 +105,7 @@ struct MeditationSetDetailView: View {
                 onDecline: { onDecline?() }
             ) : nil,
             invitation: invitation,
-            onInvite: viewModel.category == nil ? nil : { showsInvite = true },
-            onTogether: canPrayTogether ? prayTogether : nil,
+            onTogether: togetherAction,
             footLink: viewModel.previewText == nil ? nil : RosaryConfirmFootLink(
                 title: String(
                     localized: "Read the first meditation",
@@ -135,12 +133,6 @@ struct MeditationSetDetailView: View {
                 .presentationDragIndicator(.visible)
                 .sheetGround()
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-        }
-        .sheet(isPresented: $showsInvite) {
-            if let category = viewModel.category {
-                InviteSheet(
-                    category: category, form: RosaryInvitation.Form(setID: viewModel.summary.id), intention: $intention)
-            }
         }
         .task {
             await viewModel.load()
@@ -228,6 +220,12 @@ struct MeditationSetDetailView: View {
     /// Only a set with a recording: the voice is what is heard in step
     private var canPrayTogether: Bool {
         viewModel.category != nil && viewModel.summary.id > 0 && viewModel.fullSet?.hasAudio == true
+    }
+
+    /// The people glyph's action, nil where the set cannot be prayed together
+    private var togetherAction: (() -> Void)? {
+        guard canPrayTogether else { return nil }
+        return { prayTogether() }
     }
 
     private func prayTogether() {

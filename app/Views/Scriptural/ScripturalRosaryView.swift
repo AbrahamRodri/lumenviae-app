@@ -48,7 +48,6 @@ struct ScripturalRosaryView: View {
 
     /// What this Rosary is prayed for, if anything is written
     @State private var intention: String?
-    @State private var showsInvite = false
 
     init(
         category: MysteryCategory = ScheduleService.categoryForToday(), form: SpokenForm = .scriptural,
@@ -73,7 +72,6 @@ struct ScripturalRosaryView: View {
             ),
             title: ScripturalRosaryViewModel.displayName(for: form),
             invitation: invitation,
-            onInvite: { showsInvite = true },
             onTogether: {
                 router.leadTogether(
                     category: category, form: isPlain ? .aloud : .scriptural, intention: intention)
@@ -101,9 +99,6 @@ struct ScripturalRosaryView: View {
                 .animation(Motion.crossfade, value: category)
         }
         .onAppear { isOpening = false }
-        .sheet(isPresented: $showsInvite) {
-            InviteSheet(category: category, form: isPlain ? .aloud : .scriptural, intention: $intention)
-        }
     }
 
     // MARK: - The Ledger
