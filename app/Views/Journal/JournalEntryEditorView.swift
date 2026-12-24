@@ -40,24 +40,33 @@ struct JournalEntryEditorView: View {
     /// Optional existing entry to edit
     let existingEntry: JournalEntry?
 
+    /// The day over a new reflection
+    let today: Date
+
     // MARK: - State
 
-    @State private var text: String = ""
+    @State private var text: String
 
     /// Editable subject — only active when NOT opened from prayer flow
-    @State private var subjectText: String = ""
+    @State private var subjectText: String
+
+    /// Asked before words not yet saved are let go
+    @State private var confirmingDiscard = false
 
     @FocusState private var bodyFocused: Bool
-    @FocusState private var subjectFocused: Bool
 
     // MARK: - Computed
 
     /// True when the subject/category is pre-determined by the calling context
     private var isSubjectLocked: Bool {
-        isMidPrayer || lockedCategory != nil
+        isMidPrayer || lockedCategory != nil || isConsecrationDay
     }
 
+    /// A reflection on a day of the consecration is named by its day
+    private var isConsecrationDay: Bool { existingEntry?.isConsecrationEntry == true }
+
     private var displayedSubject: String {
+        if let entry = existingEntry, isConsecrationDay { return entry.subjectLabel }
         if let title = lockedMysteryTitle { return title }
         if let cat = lockedCategory { return cat.displayName }
         return subjectText.isEmpty
@@ -74,12 +83,6 @@ struct JournalEntryEditorView: View {
             : String(localized: "Record your thoughts…", comment: "Journal editor: placeholder in the empty writing area")
     }
 
-    // Same source of truth as JournalEntry.categoryIcon — categories
-    // always render MysteryCategory.iconName
-    private var categoryIcon: String {
-        lockedCategory?.iconName ?? "ph-book-open"
-    }
-
     // MARK: - Init
 
     init(
@@ -88,7 +91,8 @@ struct JournalEntryEditorView: View {
         mysteryIndex: Int? = nil,
         isMidPrayer: Bool = false,
         existingEntry: JournalEntry? = nil,
-        initialSubject: String? = nil
+        initialSubject: String? = nil,
+        today: Date = Date()
     ) {
         self.lockedCategory = category
         self.lockedMysteryTitle = mysteryTitle
@@ -96,6 +100,12 @@ struct JournalEntryEditorView: View {
         self.isMidPrayer = isMidPrayer
         self.existingEntry = existingEntry
         self.initialSubject = initialSubject
+        self.today = today
+        // A new reflection's title starts empty, under its placeholder:
+        // typed into the field, "General Reflection" was saved as the
+        // title of every reflection not renamed
+        _text = State(initialValue: existingEntry?.text ?? "")
+        _subjectText = State(initialValue: existingEntry.map { $0.mysteryTitle ?? "" } ?? initialSubject ?? "")
     }
 
     // MARK: - Body
@@ -108,12 +118,14 @@ struct JournalEntryEditorView: View {
             VStack(spacing: 0) {
                 editorHeader
 
-                subjectRow
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
+                Rectangle()
+                    .fill(AppColors.gold.opacity(0.18))
+                    .frame(height: AppLine.hairline)
+                    .padding(.horizontal, 24)
 
-                Divider()
-                    .background(AppColors.gold.opacity(0.1))
+                subject
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
 
                 // Text editor
                 ZStack(alignment: .topLeading) {
@@ -124,6 +136,7 @@ struct JournalEntryEditorView: View {
                             .padding(.horizontal, 24)
                             .padding(.top, 14)
                             .allowsHitTesting(false)
+                            .transition(.opacity)
                     }
 
                     TextEditor(text: $text)
@@ -131,7 +144,9 @@ struct JournalEntryEditorView: View {
                         .foregroundColor(AppColors.cream)
                         .scrollContentBackground(.hidden)
                         .background(Color.clear)
-                        .padding(.horizontal, 20)
+                        // The editor sets its words 5 points in; here they
+                        // begin under the title
+                        .padding(.horizontal, 19)
                         // The caret in the theme's gold, as the title's
                         // and every other field's is; it was system blue
                         .tint(AppColors.gold)
@@ -139,32 +154,22 @@ struct JournalEntryEditorView: View {
                         .lineSpacing(6)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                // Said only once something is written: "0 characters"
-                // stood under an empty page, and "1 characters" under one
-                // letter. The row keeps its height either way.
-                HStack {
-                    Spacer()
-                    Text("\(text.count) characters")
-                        .font(AppFonts.bodyFont(12))
-                        .foregroundColor(AppColors.textSecondary.opacity(0.4))
-                        .padding(.trailing, 24)
-                        .padding(.bottom, 8)
-                        .opacity(text.isEmpty ? 0 : 1)
-                        .accessibilityHidden(text.isEmpty)
-                }
+                .animation(Motion.crossfade, value: text.isEmpty)
             }
         }
+        // A page with words not saved is not swiped away: Cancel asks
+        .interactiveDismissDisabled(hasUnsavedWords)
+        .confirmationDialog(
+            existingEntry == nil
+                ? String(localized: "Discard this reflection?", comment: "Journal editor: asked when Cancel is tapped over a new reflection with words in it")
+                : String(localized: "Discard your changes?", comment: "Journal editor: asked when Cancel is tapped after a reflection was changed"),
+            isPresented: $confirmingDiscard,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "Discard", comment: "Journal editor: closes without saving what was written"), role: .destructive) { dismiss() }
+            Button(String(localized: "Keep Writing", comment: "Journal editor: goes back to the words not yet saved"), role: .cancel) {}
+        }
         .onAppear {
-            // A new reflection's title starts empty, under its placeholder:
-            // typed into the field, "General Reflection" was saved as the
-            // title of every reflection not renamed
-            if let entry = existingEntry {
-                text = entry.text
-                subjectText = entry.mysteryTitle ?? ""
-            } else if let initialSubject {
-                subjectText = initialSubject
-            }
             // Always go straight to the body field
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 bodyFocused = true
@@ -185,11 +190,14 @@ struct JournalEntryEditorView: View {
                 : String(localized: "Reflection", comment: "Journal editor: sheet title when editing a reflection already written")
         ) {
             HStack(spacing: 4) {
-                SheetHeaderAction(title: String(localized: "Cancel", comment: "Journal editor: header act closing without saving")) { dismiss() }
+                SheetHeaderAction(title: String(localized: "Cancel", comment: "Journal editor: header act closing without saving")) {
+                    if hasUnsavedWords { confirmingDiscard = true } else { dismiss() }
+                }
 
                 SheetHeaderAction(title: String(localized: "Save", comment: "Journal editor: header act saving the reflection"), action: saveEntry)
                     .disabled(hasNoText)
-                    .opacity(hasNoText ? 0.35 : 1)
+                    .opacity(hasNoText ? 0.5 : 1)
+                    .animation(Motion.crossfade, value: hasNoText)
             }
         }
     }
@@ -200,7 +208,7 @@ struct JournalEntryEditorView: View {
         if existingEntry == nil, isMidPrayer {
             return String(localized: "During prayer", comment: "Journal editor: kicker over the title when a reflection is written in the middle of praying")
         }
-        let date = existingEntry?.createdAt ?? Date()
+        let date = existingEntry?.createdAt ?? today
         // "Thursday, 27 August", in the language's own order outside English
         return Self.kickerDate.string(from: date)
     }
@@ -211,76 +219,49 @@ struct JournalEntryEditorView: View {
         text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    // MARK: - Subject Row
-
-    @ViewBuilder
-    private var subjectRow: some View {
-        HStack(spacing: 10) {
-            AppIcon(categoryIcon, size: 13)
-                .foregroundColor(AppColors.gold.opacity(0.8))
-
-            if isSubjectLocked {
-                // Pre-filled, read-only subject from prayer context
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(displayedSubject)
-                        .font(AppFonts.italicFont(16))
-                        .foregroundColor(AppColors.cream)
-
-                    Text(isMidPrayer ? "During prayer" : "After prayer")
-                        .font(AppFonts.bodyFont(11))
-                        .foregroundColor(AppColors.textSecondary)
-                }
-            } else {
-                // Free-form editable subject. Italic text alone reads as
-                // a label, not a field — so it is written *on* something:
-                // a hairline that brightens under the caret, and a hint
-                // line led by a pencil that says what to do with it.
-                VStack(alignment: .leading, spacing: 5) {
-                    TextField("Title (optional)", text: $subjectText)
-                        .font(AppFonts.italicFont(16))
-                        .foregroundColor(AppColors.cream)
-                        .tint(AppColors.gold)
-                        .focused($subjectFocused)
-                        .submitLabel(.next)
-                        .onSubmit { bodyFocused = true }
-                        .padding(.bottom, 3)
-                        .overlay(alignment: .bottom) {
-                            Rectangle()
-                                .fill(AppColors.gold.opacity(subjectFocused ? 0.75 : 0.3))
-                                .frame(height: subjectFocused ? 1.5 : 1)
-                        }
-
-                    HStack(spacing: 5) {
-                        AppIcon("ph-pencil-simple", size: 10)
-                        Text(subjectFocused ? "Mystery, topic, or leave blank" : "Tap to add a title")
-                            .font(AppFonts.bodyFont(11))
-                    }
-                    .foregroundColor(
-                        subjectFocused
-                            ? AppColors.textSecondary.opacity(0.6)
-                            : AppColors.gold.opacity(0.75)
-                    )
-                }
-            }
-
-            // No date here: the header names the day above the row
-            Spacer()
-        }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(AppColors.cardBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(
-                            isSubjectLocked
-                                ? AppColors.gold.opacity(0.15)
-                                : AppColors.gold.opacity(subjectFocused ? 0.5 : 0.2),
-                            lineWidth: 1
-                        )
-                )
+    /// Whether closing now would lose something the reader wrote
+    private var hasUnsavedWords: Bool {
+        JournalWriting.hasUnsavedWords(
+            text: text,
+            savedText: existingEntry?.text ?? "",
+            title: isSubjectLocked ? nil : subjectText,
+            savedTitle: existingEntry.map { $0.mysteryTitle ?? "" } ?? initialSubject ?? ""
         )
-        .animation(.easeInOut(duration: 0.15), value: subjectFocused)
+    }
+
+    // MARK: - Subject
+
+    /// What the reflection is about, set whole on the page: a starter
+    /// question runs to a second line rather than being cut at the first.
+    /// The mysteries prayed are only read; any other title can be changed.
+    @ViewBuilder
+    private var subject: some View {
+        if isSubjectLocked {
+            Text(displayedSubject)
+                .font(AppFonts.italicFont(20))
+                .foregroundColor(AppColors.cream)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            TextField(
+                "Title (optional)",
+                text: $subjectText,
+                prompt: Text("Title (optional)").foregroundColor(AppColors.textSecondary.opacity(0.8)),
+                axis: .vertical
+            )
+            .font(AppFonts.italicFont(20))
+            .foregroundColor(AppColors.cream)
+            .tint(AppColors.gold)
+            .submitLabel(.next)
+            // A field that wraps takes Return as a new line: here it goes
+            // on to the reflection, and a pasted title stays one paragraph
+            .onChange(of: subjectText) { before, typed in
+                guard typed.contains(where: \.isNewline) else { return }
+                let (title, goesOn) = JournalWriting.title(before: before, typed: typed)
+                subjectText = title
+                if goesOn { bodyFocused = true }
+            }
+        }
     }
 
     // MARK: - Actions

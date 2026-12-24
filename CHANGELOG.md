@@ -54,6 +54,15 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Show the day's painting in the daily reminder, with Pray Now and Remind
   Me in an Hour
 
+### Changed
+
+- Settings on one screen, behind one gear (#327)
+- The Prayer Record without its list of milestones ahead, and its page
+  polished (#329)
+- A calmer Journal: its empty page, writing page, search and motion, and
+  it asks before unsaved words are lost (#331)
+- My Intentions set one line each, under The Angelus (#324)
+
 ### Fixed
 
 - Show the whole Magnificat in its score, all twelve verses under notes,
@@ -62,8 +71,11 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - Keep every day's reminder in place while the week is laid again
 - Let a reading's sleep timer stop only the reading, never the Rosary
   (#265)
+- Keep a reflection's edited title (#331)
+- In the Mass and the Hours of Prayer, a tapped section tab goes straight
+  to its part, with no bounce back (#321)
 
-## 4.6 - Unreleased (build 252)
+## 4.6 - 2026-12-22 (build 252)
 
 A new introduction, a moment of stillness before the prayers begin,
 music beneath the Rosary, a simpler My Prayers, and the chants on one

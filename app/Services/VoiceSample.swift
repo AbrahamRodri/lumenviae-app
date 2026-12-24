@@ -81,6 +81,8 @@ final class VoiceSample {
 
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
+        // To an AirPlay speaker through the app's own audio, as the Rosary's voice goes
+        player.allowsExternalPlayback = false
         // Testing is silent (`SilentTesting`)
         if SilentTesting.isOn { player.volume = 0 }
 

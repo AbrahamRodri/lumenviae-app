@@ -221,6 +221,17 @@
         }
       }
     },
+    "Close search" : {
+      "comment" : "Journal: VoiceOver name of the glyph that puts the search field away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la búsqueda"
+          }
+        }
+      }
+    },
     "Closed" : {
       "comment" : "VoiceOver, Help and Sources & Credits: a row's answer is folded away",
       "localizations" : {
@@ -375,6 +386,50 @@
         }
       }
     },
+    "One leads and the others follow live, each on their own iPhone, from a link" : {
+      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona guía y los demás la siguen en vivo, cada uno en su iPhone, desde un enlace"
+          }
+        }
+      }
+    },
+    "One private list of whom and what you pray for" : {
+      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista privada de por quién y por qué rezas"
+          }
+        }
+      }
+    },
+    "The mystery and the beads while your iPhone is locked" : {
+      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El misterio y las cuentas mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "Your prayer record and journal on each of your iPhones, if you turn it on" : {
+      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración y tu diario en cada uno de tus iPhone, si lo activas"
+          }
+        }
+      }
+    },
     "iCloud & Offline" : {
       "comment" : "Settings: the page that keeps prayer the same on two iPhones and saves the app's content for use without a connection",
       "localizations" : {
@@ -426,6 +481,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir rezando"
+          }
+        }
+      }
+    },
+    "Keep Writing" : {
+      "comment" : "Journal editor: goes back to the words not yet saved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir escribiendo"
           }
         }
       }
@@ -491,17 +557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente, %@"
-          }
-        }
-      }
-    },
-    "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer" : {
-      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda una lista privada de por quién y por qué rezas, y elige de ella para un Rosario, una novena o una oración"
           }
         }
       }
@@ -6257,16 +6312,6 @@
         }
       }
     },
-    "After prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de rezar"
-          }
-        }
-      }
-    },
     "After the Hail Marys, swipe left" : {
       "localizations" : {
         "es" : {
@@ -9802,6 +9847,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar esta serie?"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "comment" : "Journal editor: closes without saving what was written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
+    },
+    "Discard this reflection?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped over a new reflection with words in it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar esta reflexión?"
+          }
+        }
+      }
+    },
+    "Discard your changes?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped after a reflection was changed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar los cambios?"
           }
         }
       }
@@ -15218,16 +15296,6 @@
         }
       }
     },
-    "Mystery, topic, or leave blank" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misterio, tema o déjalo en blanco"
-          }
-        }
-      }
-    },
     "NEW PLAYLIST" : {
       "comment" : "My Prayers page: the button that makes a new playlist, in small capitals",
       "localizations" : {
@@ -16014,16 +16082,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguna meditación coincide con todos esos tipos"
-          }
-        }
-      }
-    },
-    "No reflections yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay reflexiones"
           }
         }
       }
@@ -20975,6 +21033,7 @@
       }
     },
     "Search reflections" : {
+      "comment" : "Journal: VoiceOver name of the search glass",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -22901,16 +22960,6 @@
         }
       }
     },
-    "TO BEGIN, ON TODAY'S MYSTERIES" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PARA EMPEZAR, CON LOS MISTERIOS DE HOY"
-          }
-        }
-      }
-    },
     "TODAY" : {
       "comment" : "Journal: small capitals over a reflection written today",
       "localizations" : {
@@ -23098,16 +23147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca el marcador en cualquier oración para guardarla aquí."
-          }
-        }
-      }
-    },
-    "Tap to add a title" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca para agregar un título"
           }
         }
       }
@@ -28153,16 +28192,6 @@
         }
       }
     },
-    "Write down what comes to you\nwhile you pray, or after." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe lo que te venga\nmientras rezas, o después."
-          }
-        }
-      }
-    },
     "Write in your journal" : {
       "comment" : "Consecration day overview: quiet button opening the day's reflection editor",
       "localizations" : {
@@ -31619,17 +31648,6 @@
         }
       }
     },
-    "Send a link to a Rosary, with your intention and an hour to pray it together if you wish" : {
-      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envía un enlace a un Rosario, con tu intención y una hora para rezarlo juntos si lo deseas"
-          }
-        }
-      }
-    },
     "The Rosary on Your Lock Screen" : {
       "comment" : "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen",
       "localizations" : {
@@ -31641,17 +31659,6 @@
         }
       }
     },
-    "The mystery and the beads, following the voice while your iPhone is locked" : {
-      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
-          }
-        }
-      }
-    },
     "The Saint Michael Prayer after the Rosary." : {
       "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
       "localizations" : {
@@ -31659,17 +31666,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La oración a san Miguel después del Rosario."
-          }
-        }
-      }
-    },
-    "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings" : {
-      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu registro de oración, tu diario y tus favoritos, iguales en cada iPhone donde lo actives en Configuración"
           }
         }
       }
