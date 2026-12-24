@@ -246,8 +246,10 @@ streams and the shelf's background downloads are not reached.
 
 `Tools/dev` is the door to everyday tasks: `Tools/dev check` runs lint,
 the generated-file check, the build and the tests. Run tests with
-`Tools/dev test`, which uses its own simulator ("LumenViae Dev"), never
-the booted one. Fix a new `Tools/dev lint` error rather than baselining
+`Tools/dev test`, which uses the checkout's own simulator ("LumenViae Dev",
+or "LumenViae Dev (<folder>)" in a worktree), never the booted one, and
+waits for one of two build slots on the Mac. Run the full suite once per
+change; `Tools/README.md`, "How much to test", says when. Fix a new `Tools/dev lint` error rather than baselining
 it. Every tool is listed in `Tools/README.md`.
 
 Releases go through `Tools/dev asc` (`Tools/AppStore/README.md`). Every

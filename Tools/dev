@@ -15,7 +15,15 @@ cd "$ROOT"
 PROJECT="app.xcodeproj"
 SCHEME="app"
 BUNDLE_ID="com.lumenviae.app"
-SIM_NAME="${LUMEN_VIAE_SIM_NAME:-LumenViae Dev}"
+# One simulator per checkout: the main checkout's is "LumenViae Dev", a
+# worktree's is "LumenViae Dev (<folder>)", so parallel sessions never test on
+# the same device. Same device type and runtime, so snapshots agree.
+if [[ "$(git rev-parse --git-dir 2>/dev/null)" != "$(git rev-parse --git-common-dir 2>/dev/null)" ]]; then
+  SIM_DEFAULT="LumenViae Dev ($(basename "$ROOT"))"
+else
+  SIM_DEFAULT="LumenViae Dev"
+fi
+SIM_NAME="${LUMEN_VIAE_SIM_NAME:-$SIM_DEFAULT}"
 SIM_DEVICE_TYPE="${LUMEN_VIAE_SIM_DEVICE:-iPhone 17 Pro}"
 DERIVED="$ROOT/.build/DerivedData"
 LOGS="$ROOT/.build/logs"
@@ -75,6 +83,50 @@ print(sorted(ios, key=lambda r: [int(p) for p in r["version"].split(".")])[-1]["
   printf '%s' "$udid"
 }
 
+# At most LUMEN_VIAE_BUILD_SLOTS (default 2) builds and test runs at once on
+# this Mac, across every checkout and session; the rest wait their turn here
+# instead of slowing everyone down. A slot is a directory holding its owner's
+# PID; one whose owner has died is taken over.
+SLOTS_DIR="${LUMEN_VIAE_SLOTS_DIR:-$HOME/Library/Caches/LumenViaeDev/build-slots}"
+SLOT_HELD=""
+
+release_slot() {
+  if [[ -n "$SLOT_HELD" ]]; then rm -rf "$SLOT_HELD"; SLOT_HELD=""; fi
+}
+
+acquire_slot() {
+  local max="${LUMEN_VIAE_BUILD_SLOTS:-2}" waited=0 started=$SECONDS i dir pid
+  [[ "$max" =~ ^[0-9]+$ ]] && (( max > 0 )) || return 0 # 0 turns the limit off
+  mkdir -p "$SLOTS_DIR"
+  while :; do
+    for (( i = 1; i <= max; i++ )); do
+      dir="$SLOTS_DIR/$i"
+      if mkdir "$dir" 2>/dev/null; then
+        printf '%s %s\n' "$$" "$ROOT" >"$dir/owner"
+        SLOT_HELD="$dir"
+        trap release_slot EXIT
+        trap 'release_slot; exit 130' INT TERM
+        (( waited )) && note "build slot $i free after $((SECONDS - started))s"
+        return 0
+      fi
+      # Taken: free it if its owner is gone (an owner file a moment old may
+      # still be being written, so leave a fresh slot alone)
+      pid="$(cut -d' ' -f1 "$dir/owner" 2>/dev/null || true)"
+      if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
+        rm -rf "$dir"; continue
+      elif [[ -z "$pid" ]] && [[ -n "$(find "$dir" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+        rm -rf "$dir"; continue
+      fi
+    done
+    if (( ! waited )); then
+      note "waiting for a build slot ($max in use; LUMEN_VIAE_BUILD_SLOTS sets how many):"
+      cat "$SLOTS_DIR"/*/owner 2>/dev/null | sed 's/^/  pid /' || true
+      waited=1
+    fi
+    sleep 5
+  done
+}
+
 sim_boot() {
   local udid="$1"
   if ! xcrun simctl list devices | grep -q "$udid) (Booted)"; then
@@ -99,8 +151,14 @@ Everyday
                     appTests/ChantCatalogTests
   run [--show]      build, install and launch on that simulator; --show
                     brings Simulator.app forward
-  sim [udid|boot|shutdown|erase|delete]
-                    the tools' own simulator (prints its UDID by default)
+  sim [udid|boot|shutdown|erase|delete|prune]
+                    the tools' own simulator (prints its UDID by default);
+                    each worktree has its own; prune deletes those of
+                    worktrees that are gone
+  before [REF]      build and launch main (or REF) for "before" pictures, in a
+                    worktree per commit that every session shares
+                    Builds, tests and runs wait for one of LUMEN_VIAE_BUILD_SLOTS
+                    (default 2) slots on this Mac; 0 turns the limit off
   clean             remove .build/ (this checkout's DerivedData and logs)
 
 Checks
@@ -222,6 +280,41 @@ cmd_run() {
   note "running on \"$SIM_NAME\" ($udid)"
 }
 
+# Deletes the "LumenViae Dev (<folder>)" simulators whose worktree is gone
+sim_prune() {
+  local live
+  live="$(git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r p; do basename "$p"; done)"
+  xcrun simctl list devices -j | LIVE="$live" python3 -c '
+import json, os, sys
+live = set(os.environ["LIVE"].split("\n"))
+for devices in json.load(sys.stdin)["devices"].values():
+    for d in devices:
+        n = d["name"]
+        if n.startswith("LumenViae Dev (") and n.endswith(")") and n[15:-1] not in live:
+            print(d["udid"], n)
+' | while read -r udid name; do
+    run xcrun simctl shutdown "$udid" 2>/dev/null || true
+    run xcrun simctl delete "$udid"
+  done
+}
+
+# The "before" build for before-and-after pictures: one detached worktree per
+# main commit, ~/Developer/.worktrees/before-<sha>, shared by every session, so
+# main is built once for its pictures rather than once per feature
+cmd_before() {
+  local ref="${1:-origin/main}"
+  run git fetch -q origin main
+  local sha; sha="$(git rev-parse --short=8 "$ref")"
+  local dir="${LUMEN_VIAE_BEFORE_DIR:-$HOME/Developer/.worktrees}/before-$sha"
+  if [[ ! -d "$dir" ]]; then
+    run git worktree add --detach "$dir" "$sha"
+  else
+    note "reusing $dir"
+  fi
+  (cd "$dir" && Tools/dev run)
+  note "before is $sha in $dir; its simulator's UDID: (cd $dir && Tools/dev sim)"
+}
+
 cmd_sim() {
   local udid; udid="$(sim_udid)"
   case "${1:-udid}" in
@@ -230,6 +323,7 @@ cmd_sim() {
     shutdown) run xcrun simctl shutdown "$udid" || true ;;
     erase) run xcrun simctl shutdown "$udid" 2>/dev/null || true; run xcrun simctl erase "$udid" ;;
     delete) run xcrun simctl delete "$udid" ;;
+    prune) sim_prune ;;
     *) fail "sim: unknown action $1" ;;
   esac
 }
@@ -288,15 +382,16 @@ shift || true
 case "$command" in
   help|-h|--help) cmd_help ;;
   doctor) cmd_doctor "$@" ;;
-  build) cmd_build "$@" ;;
-  test) cmd_test "$@" ;;
-  run) cmd_run "$@" ;;
+  build) acquire_slot; cmd_build "$@" ;;
+  test) acquire_slot; cmd_test "$@" ;;
+  run) acquire_slot; cmd_run "$@" ;;
+  before) cmd_before "$@" ;;
   sim) cmd_sim "$@" ;;
   clean) cmd_clean "$@" ;;
   lint) cmd_lint "$@" ;;
   gen-check) cmd_gen_check "$@" ;;
   library-seed) cmd_library_seed "$@" ;;
-  check) cmd_check "$@" ;;
+  check) acquire_slot; cmd_check "$@" ;;
   hooks) cmd_hooks "$@" ;;
   asc) exec python3 Tools/AppStore/asc.py "$@" ;;
   asc-test) run python3 Tools/AppStore/test_asc.py ;;
