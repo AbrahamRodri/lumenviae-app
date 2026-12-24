@@ -892,7 +892,9 @@ struct JournalDetailView: View {
         .sheet(isPresented: $showingEditor) {
             JournalEntryEditorView(
                 category: entry.category,
-                mysteryTitle: entry.mysteryTitle,
+                // A title the reader gave is theirs to change: passed as a
+                // prayer's, it was kept whatever they typed over it
+                mysteryTitle: entry.isMidPrayer || entry.category != nil ? entry.mysteryTitle : nil,
                 mysteryIndex: entry.mysteryIndex,
                 isMidPrayer: entry.isMidPrayer,
                 existingEntry: entry
