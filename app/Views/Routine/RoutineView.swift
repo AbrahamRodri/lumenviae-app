@@ -430,8 +430,16 @@ struct RoutineOpenTime: View {
                 )
             }
 
+            // Clear at the top, deep where the kicker and the name stand:
+            // over a bright painting (the Angelus's clouds) a straight
+            // ramp left them faint
             LinearGradient(
-                colors: [AppColors.cardBackground.opacity(0.1), AppColors.cardBackground],
+                stops: [
+                    .init(color: AppColors.cardBackground.opacity(0.05), location: 0),
+                    .init(color: AppColors.cardBackground.opacity(0.35), location: 0.35),
+                    .init(color: AppColors.cardBackground.opacity(0.82), location: 0.7),
+                    .init(color: AppColors.cardBackground, location: 1),
+                ],
                 startPoint: .top,
                 endPoint: .bottom
             )
