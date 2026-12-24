@@ -214,7 +214,7 @@ struct ContentView: View {
                         isLoading: isStartingPrayer,
                         hides: { $0 == .consecration && router.selectedTab == .consecration }
                     ) { perform($0) }
-                        .padding(.horizontal, FootPill.sideInset)
+                        .padding(.horizontal, FootCard.sideInset)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { routinePillHeight = $0 }
                         .padding(.bottom, footPillBottom)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -842,14 +842,13 @@ struct ContentView: View {
         showsPlayer && !keyboardIsUp ? playerHeight + 8 : 0
     }
 
-    /// Where the routine pill and the chant player stand, one or the
-    /// other: their foot a few points over the tab bar's hairline, close
-    /// enough to read as one thing with it (Abraham, 24 Dec 2026: "the
-    /// pill hovers too far"), and at the foot of a page with no bar. The
-    /// bar's top 52 points are its fade, and the same place for both
-    /// keeps either from jumping when the other comes.
+    /// Where the chant player and the routine pill stand, one or the
+    /// other: the chant player's place before the pill came (Abraham, 24
+    /// Dec 2026: "have it be where it was before any of the changes"), so
+    /// neither jumps when the other comes. The bar's top 52 points are
+    /// its fade.
     private var footPillBottom: CGFloat {
-        shouldShowTabBar ? max(0, tabBarHeight - 52) + FootPill.gapAboveBar : 6
+        shouldShowTabBar ? max(0, tabBarHeight - 52) + 34 : 6
     }
 
     private var chantPlayer: some View {
@@ -857,7 +856,7 @@ struct ContentView: View {
             open: { router.push(.chant(id: ChantPlayer.shared.shown.id)) },
             close: { ChantPlayer.shared.relinquish() }
         )
-        .padding(.horizontal, FootPill.sideInset)
+        .padding(.horizontal, FootCard.sideInset)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chantPlayerHeight = $0 }
     }
 }

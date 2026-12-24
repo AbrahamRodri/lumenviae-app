@@ -76,26 +76,40 @@ struct RoutinePill: View {
         return Button {
             begin(next.act)
         } label: {
+            // Laid out as the chant player lays out its own, on its card
+            // (`FootCard`): where it shows its painting, the time's sign
             HStack(spacing: 12) {
-                RoutineGlyph(name: time.glyph, size: FootPill.signSize)
+                sign(time.glyph)
 
-                FootPillLines(kicker: Text(kicker).contentTransition(.opacity), title: Text(next.title))
-                    .contentTransition(.opacity)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(next.title)
+                        .font(AppFonts.readingFont(16))
+                        .foregroundColor(AppColors.cream)
+                        .lineLimit(1)
+                        .contentTransition(.opacity)
 
-                // An arrow for what is opened, not begun: the Mass, the
-                // Hours, the Consecration's day
+                    Text(kicker)
+                        .font(AppFonts.labelFont(9.5))
+                        .tracking(1.8)
+                        .foregroundColor(AppColors.gold)
+                        .lineLimit(1)
+                        .contentTransition(.opacity)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                // The chant player's disc; an arrow for what is opened,
+                // not begun: the Mass, the Hours, the Consecration's day
                 PlayDiscFace(
                     glyph: next.act == .consecration || (next.isPrayed == nil && next.act != .chooseMeditation)
                         ? "ph-arrow-right" : "ph-play-fill",
                     isLoading: isLoading,
-                    size: FootPill.discSize)
-                    // In the 44-point cell the chant player's disc keeps,
-                    // so the two discs stand at one place
+                    size: 36)
                     .frame(width: 44, height: 44)
                     .accessibilityHidden(true)
             }
-            .footPillShell()
-            .contentShape(Capsule())
+            .frame(minHeight: 44)
+            .footCard()
+            .contentShape(RoundedRectangle(cornerRadius: FootCard.cornerRadius))
         }
         .buttonStyle(GoldCTAButtonStyle())
         .disabled(isLoading)
@@ -129,5 +143,21 @@ struct RoutinePill: View {
         }
         let clock = RoutineClock.words(minutes: time.minutes, on: facts.now)
         return String(localized: "Next at \(clock): \(next.title)", comment: "VoiceOver: the pill above the tab bar; when the next time of day begins, like 7:00 PM, then the prayer")
+    }
+
+    /// The time's sign in a square the size of the chant player's painting
+    private func sign(_ glyph: String) -> some View {
+        AppIcon(glyph, size: 20)
+            .foregroundColor(AppColors.gold)
+            .frame(width: FootCard.signSize, height: FootCard.signSize)
+            .background(
+                RoundedRectangle(cornerRadius: FootCard.signRadius)
+                    .fill(AppColors.backgroundDeep.opacity(0.55))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: FootCard.signRadius)
+                    .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
+            )
+            .accessibilityHidden(true)
     }
 }

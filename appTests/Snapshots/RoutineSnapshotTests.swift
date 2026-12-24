@@ -69,7 +69,7 @@ struct RoutineSnapshotTests {
             AppColors.appGradient.ignoresSafeArea()
 
             RoutinePill(now: evening, store: stores.routine, book: stores.book, resume: stores.resume, mysteries: .joyful) { _ in }
-                .padding(.horizontal, FootPill.sideInset)
+                .padding(.horizontal, FootCard.sideInset)
                 .padding(.bottom, 40)
         }
         .modelContainer(try container())

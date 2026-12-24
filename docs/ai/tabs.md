@@ -102,14 +102,14 @@ the Routine page and the pill.
   `ContentView` in the chant player's place above the bar on every tab's
   own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
   prayer's name, and a play disc (an arrow for the Mass and the Hours, a
-  spinner while a Rosary's set is fetched). It and the chant player
-  share one look (`Components/FootPill.swift`; Abraham, 24 Dec 2026:
-  "the pills should be the same style"): a card-ground capsule with the
-  gold hairline, 56 points high, at the page's 20-point margin, a
-  32-point round sign, a gold small-capitals kicker over a Garamond
-  title, the play disc's face (`PlayDiscFace`), and their foot 8 points
-  over the bar's hairline ("the pill hovers too far"), the one place for
-  both so neither jumps when the other comes. A chant playing takes the
+  spinner while a Rosary's set is fetched). It is drawn on the chant
+  player's squared card (`Components/FootCard.swift`), laid out as the
+  chant player is: the time's sign in a square the painting's size, the
+  prayer's name over the kicker, and the chant player's disc; and it
+  stands where the chant player always stood (Abraham, 24 Dec 2026: "the
+  pills should be the same style", then "i like the square pill for all
+  and have it be where it was before any of the changes"), so neither
+  jumps when the other comes. A chant playing takes the
   place; a keyboard, the tour and a pushed page hide it; on the
   Consecration's own tab a next act that is the Consecration is not
   drawn (it shows an arrow elsewhere); once the day is prayed there is

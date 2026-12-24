@@ -491,13 +491,12 @@
   page's foot, with a ✕ that puts the chant away; it stands aside on a
   chant's own page, a prayer under way and its page before PRAY, the
   readers, the Chapel's arranging, the tour and a consecration day,
-  read from `AppRouter.topRoute`), drawn as the routine's pill is
-  (`FootPill`): the painting cut round, where it stands in gold small
-  capitals over the chant's name, the play disc and the ✕. Where it stands ("Hail, Holy
+  read from `AppRouter.topRoute`): painting, chant, where it stands ("Hail, Holy
   Queen · 0:21 of 3:05", the time kept whole however long the English
   runs, "Adoration and Blessing · 2 of 4", "Silence · 9:12 left", "Next: Tantum
-  Ergo") is the kicker, and a gold hairline of progress runs along its
-  foot; a tap opens the
+  Ergo"), its pause, and a gold hairline of progress (its squared card is
+  shared with the routine's pill, `FootCard`, which takes its place
+  when no chant plays); a tap opens the
   chant — waiting between chants, the next one, whose page's play goes
   on with the set rather than sing the last again. A chant that would
   not play is said there too, wherever it was started ("The chant
