@@ -8,6 +8,7 @@
 //  See ScreenSnapshot.swift for how to record again.
 //
 
+import SnapshotTesting
 import SwiftUI
 import Testing
 
