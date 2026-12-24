@@ -83,7 +83,7 @@ No account, device or install identifier goes with either (the backend's
 `docs/COMPLETION_ANALYTICS.md`). The privacy manifest
 (`PrivacyInfo.xcprivacy`: Product Interaction and Coarse Location, not
 linked, not tracking, for Analytics) and the in-app Privacy Policy
-(`PrivacyPolicySheet` in `Views/Account/AccountView.swift`, "What Reaches
+(`PrivacyPolicyPage` in `Views/Account/AboutView.swift`, "What Reaches
 Us") say so, and App Store Connect's App Privacy answers must match them —
 keep the three in step with any change to what is sent.
 The spoken Rosary (`SimpleRosary.praysAloud`: every Rosary, but for a set

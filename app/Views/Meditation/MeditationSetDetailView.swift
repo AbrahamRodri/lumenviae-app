@@ -160,7 +160,7 @@ struct MeditationSetDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("We couldn't reach the meditations. Try again in a few seconds. To pray without a connection, open Settings and choose Save for Offline.")
+            Text("We couldn't reach the meditations. Try again in a few seconds. To pray without a connection, open Settings, then iCloud & Offline, and choose Save for Offline.")
         }
     }
 

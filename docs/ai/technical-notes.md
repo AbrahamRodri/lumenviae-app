@@ -224,9 +224,8 @@ first second.
   the rest. A newer library kept from the server has its files fetched
   before the next launch reads it (`libraryKept`). Until a recording is
   here, `Chant.audioURL` is the server's URL and the chant streams; a
-  page of sheet music is fetched when it is drawn. Settings → Offline
-  says how far it has gone ("Chants: 41 of 104 saved", "All chants
-  saved", `ChantsSavedLine`), and Save for Offline fetches every chant
+  page of sheet music is fetched when it is drawn. Settings no
+  longer says how far it has gone (Dec 2026), and Save for Offline fetches every chant
   file too, on any network, since the reader asked.
 - **What stays in Swift**: how the app arranges the words — the orders of
   prayer and their seasons, the topics' glyphs, shelves and orders

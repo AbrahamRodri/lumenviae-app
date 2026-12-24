@@ -18,7 +18,7 @@ app/
 │   ├── JournalEntry, PrayerSession                       (SwiftData)
 │   ├── ChapelTile            # + ChapelPlacement — the Chapel page's vocabulary
 │   ├── RosaryStrand          # + BeadPosition — the whole Rosary as one string
-│   ├── RosaryForm            # + RosaryChoice, RosaryInfoRow — one Rosary in three forms
+│   ├── RosaryForm            # + RosaryInfoRow — one Rosary in three forms
 │   ├── RosaryIntention       # what a Rosary is prayed for, a line each
 │   ├── RosaryInvitation      # the link that asks others to pray it: written and read
 │   ├── TogetherRosary        # a Rosary prayed together live: its messages, code and rules
@@ -61,7 +61,7 @@ app/
 │   ├── MissalViewModel, OfficeViewModel
 │   └── TrueDevotionReaderViewModel
 ├── Views/
-│   ├── Home/ Prayer/ Journal/ Progress/ Account/
+│   ├── Home/ Prayer/ Journal/ Progress/ Account/ # Account is Settings, Help & About
 │   ├── Scriptural/           # ScripturalRosaryView (the Scriptural and Holy Rosaries' page),
 │   │                         # ScripturalRosaryPrayerView (the prayer)
 │   ├── Chapel/               # MyChapelView (the tab), ChapelGrid (arrange

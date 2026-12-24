@@ -7,7 +7,7 @@
 
 ### Mystery Types & Schedule
 
-**The two schedules** (Settings → Devotion → Daily Mysteries; Traditional unless chosen):
+**The two schedules** (Settings → The Rosary → Daily Mysteries; Traditional unless chosen):
 
 | Day | Traditional (default) | Modern (RVM 38, 2002) |
 |-----|-----------------------|-----------------------|

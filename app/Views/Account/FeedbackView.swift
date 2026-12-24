@@ -56,15 +56,6 @@ enum FeedbackTopic: String, CaseIterable, Identifiable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .problem: return "ph-wrench"
-        case .idea: return "ph-lightbulb"
-        case .meditations: return "ph-book-open"
-        case .other: return "ph-chat-teardrop-text"
-        }
-    }
-
     /// Leads the subject line, so the inbox groups by kind.
     var subjectPrefix: String {
         switch self {
@@ -285,7 +276,7 @@ struct FeedbackView: View {
     /// The sheet grammar's header. Cancel is the header's quiet act; Send
     /// stays the form's one gold act in the bar at its foot.
     private var header: some View {
-        SheetHeader(kicker: "Lumen Viae", title: String(localized: "Send Feedback", comment: "The feedback sheet's title")) {
+        SheetHeader(title: String(localized: "Send Feedback", comment: "The feedback sheet's title")) {
             SheetHeaderAction(title: String(localized: "Cancel", comment: "Send Feedback: closes the sheet without sending")) { dismiss() }
         }
     }
@@ -348,27 +339,21 @@ struct FeedbackView: View {
         return Button {
             withAnimation(.easeInOut(duration: 0.15)) { topic = value }
         } label: {
-            HStack(spacing: 8) {
-                AppIcon(value.icon, size: 15)
-
-                Text(value.title)
-                    .font(AppFonts.bodyFont(14))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
-                Spacer(minLength: 0)
-            }
-            .foregroundColor(isSelected ? AppColors.goldLight : AppColors.textSecondary)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            Text(value.title)
+                .font(AppFonts.bodyFont(16))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundColor(isSelected ? AppColors.gold : AppColors.cream)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 48)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(isSelected ? AppColors.cardElevated : AppColors.cardBackground.opacity(0.6))
+                    .fill(isSelected ? AppColors.cardElevated : AppColors.cardBackground)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .strokeBorder(
-                        isSelected ? AppColors.gold.opacity(0.7) : AppColors.gold.opacity(0.18),
+                        isSelected ? AppColors.gold.opacity(0.7) : .clear,
                         lineWidth: 1
                     )
             )
@@ -380,8 +365,6 @@ struct FeedbackView: View {
 
     private var messageField: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(String(localized: "Your note", comment: "Send Feedback: label over the message field"))
-
             ZStack(alignment: .topLeading) {
                 if message.isEmpty {
                     Text(topic.prompt)
@@ -402,6 +385,7 @@ struct FeedbackView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .focused($messageFocused)
+                    .accessibilityLabel(Text("Your note", comment: "Send Feedback: label over the message field"))
             }
             // Takes its height from the sheet rather than a constant, so
             // the field fills a Pro Max instead of floating over 300pt
@@ -422,13 +406,12 @@ struct FeedbackView: View {
             )
             .animation(.easeInOut(duration: 0.15), value: messageFocused)
 
-            // Say plainly what rides along. Nothing here is collected
-            // quietly, and nothing reaches our server — the note is an
-            // email you send yourself.
-            Text("Your app version and device are added at the bottom so we can find the problem. Sent as an email from your own account, straight to \(Constants.supportEmail) — nothing goes to our server.")
-                .font(AppFonts.bodyFont(12))
-                .foregroundColor(AppColors.textSecondary.opacity(0.7))
-                .lineSpacing(3)
+            // Say plainly what rides along: nothing here is collected
+            // quietly
+            Text("Sent as an email from you to \(Constants.supportEmail), with your app version, iPhone model and iOS version added.", comment: "Send Feedback: the line under the message field; the placeholder is our email address")
+                .font(AppFonts.bodyFont(14))
+                .foregroundColor(AppColors.textSecondary)
+                .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -547,7 +530,7 @@ struct FeedbackView: View {
 
 // MARK: - Section Label
 
-/// The small gold rubric over each part of the form.
+/// The quiet line over the topics
 private struct SectionLabel: View {
 
     let title: String
@@ -555,10 +538,10 @@ private struct SectionLabel: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        Text(title.uppercased())
-            .font(AppFonts.labelFont(10))
-            .tracking(2)
-            .foregroundColor(AppColors.gold.opacity(0.75))
+        Text(title)
+            .font(AppFonts.bodyFont(16))
+            .foregroundColor(AppColors.textSecondary)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

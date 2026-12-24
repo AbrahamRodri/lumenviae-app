@@ -2,7 +2,7 @@
 
 > Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file.
 
-Settings > A New or Second iPhone > Keep in iCloud (`CloudKeepingRows`)
+Settings > iCloud & Offline > Keep in iCloud (`CloudKeepingRows`)
 keeps the reader's prayer the same on their iPhones, through files in their
 own iCloud Drive. `app/Services/Keeping/`, tests in `CloudKeepingTests`.
 
