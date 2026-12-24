@@ -150,6 +150,8 @@ struct TogetherRosaryTests {
         #expect(move(host(80, playing: false, finished: true), .init(step: 81, at: 0, playing: false, finished: true)) == .stay)
         // The host goes back from the last Amen
         #expect(move(host(79), .init(step: 81, at: 0, playing: false, finished: true)) == .go(79))
+        // Said here a breath before the host's
+        #expect(move(host(80, at: 3), .init(step: 81, at: 0, playing: false, finished: true)) == .stay)
     }
 
     @Test func aPrayerBeginsWhereTheHostIsInIt() {
@@ -158,7 +160,9 @@ struct TogetherRosaryTests {
         }
         #expect(start(host(5), after: 4) == 4)
         #expect(start(host(5), after: 0.2) == 0)
-        #expect(start(host(5), after: 11.5) == 0)
+        // Its last words, never the whole of it again
+        #expect(start(host(5), after: 11.5) == 11.5)
+        #expect(start(host(5), after: 14) == 11.9)
         #expect(start(host(4), after: 4) == 0)
         #expect(start(host(5, playing: false), after: 4) == 0)
         #expect(start(nil, after: 4) == 0)
@@ -207,8 +211,48 @@ struct TogetherRosaryTests {
         session.pretend(.dropped)
         session.pretend(.refused("ended"))
         #expect(session.closed == nil && !session.isConnected)
+        // Its own lost connection may still be counted among the twenty
         session.pretend(.refused("full"))
-        #expect(session.closed == .full)
+        #expect(session.closed == nil)
+        session.pretend(.joined(["people": 1, "host": true]))
+        #expect(session.isConnected)
+    }
+
+    @Test func aGuestBackInReachIsPutBackWithTheHost() {
+        let session = TogetherSession.still(.guest)
+        defer { session.leave() }
+        let place = TogetherMessage.encode(host(4, playing: false))!
+        session.pretend(.message("place", place))
+        var places = 0
+        session.onPlace = { places += 1 }
+        session.pretend(.joined(["people": 1, "host": false, "place": place]))
+        #expect(places == 0, "the host is still away")
+        session.pretend(.joined(["people": 1, "host": true, "place": place]))
+        #expect(places == 1)
+    }
+
+    // MARK: - Links and other pages
+
+    @Test func aWaitWithOthersIsNotTakenAway() throws {
+        let router = AppRouter()
+        let mine = TogetherSession.still(.host)
+        defer { mine.leave() }
+        router.push(.rosaryTogether(mine.invitation))
+        // A second tap on the glyph
+        router.leadTogether(category: .joyful, form: .aloud, intention: nil)
+        #expect(TogetherSession.current === mine && router.routes.count == 1)
+        #expect(!AppRouter.angelusTapOpens(over: router.routes))
+        router.open(try #require(URL(string: "lumenviae://prayers")))
+        #expect(router.routes.count == 1)
+        // Another's Rosary does not end the one led here
+        let code = TogetherCode.code(for: "a friend")
+        let friends = try #require(URL(string: "https://www.lumenviae.org/pray-together/joyful/aloud#live=\(code)"))
+        router.open(friends)
+        #expect(router.topRoute == .rosaryTogether(mine.invitation))
+        // A guest's own wait gives way to it
+        mine.leave()
+        router.open(friends)
+        #expect(router.topRoute == .rosaryTogether(try #require(RosaryInvitation(url: friends))))
     }
 
     @Test func aHostCountsWhoCame() {

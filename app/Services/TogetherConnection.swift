@@ -117,7 +117,9 @@ final class TogetherConnection {
 
     private static let session: URLSession = {
         let config = URLSessionConfiguration.app
-        config.timeoutIntervalForRequest = 15
+        // Longer than the quiet between two heartbeats; a join that hangs
+        // is given up on by `keepAlive`
+        config.timeoutIntervalForRequest = 60
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
     }()
@@ -228,10 +230,11 @@ final class TogetherConnection {
     /// phone that changed networks may not otherwise be told of
     private func keepAlive(_ socket: URLSessionWebSocketTask) async {
         var beat = 0
+        let opened = TogetherClock.phone
         while !Task.isCancelled {
             try? await Task.sleep(for: beat < 4 ? .milliseconds(400) : .seconds(15))
             guard !Task.isCancelled else { return }
-            if TogetherClock.phone - lastHeard > 40_000 {
+            if TogetherClock.phone - lastHeard > 40_000 || (!isJoined && TogetherClock.phone - opened > 15_000) {
                 socket.cancel(with: .goingAway, reason: nil)
                 return
             }

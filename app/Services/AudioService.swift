@@ -176,7 +176,7 @@ final class AudioService {
     /// Lock Screen's commands and Now Playing. The app's one player does;
     /// an instance made for a test of the claims does not, so it can be
     /// driven without taking the real session or the real Lock Screen.
-    private let integratesWithSystem: Bool
+    let integratesWithSystem: Bool
 
     /// Where the app's narration speed is kept
     private let defaults: UserDefaults
@@ -391,6 +391,9 @@ final class AudioService {
     /// control that silently does nothing.
     private var canGoNext = false
     private var canGoPrevious = false
+    /// False while the player is moved from another phone (a Rosary prayed
+    /// together): no skip, scrubber or speed from outside the screen
+    private var allowsSeeking = true
 
     /// Installs track navigation for `owner`, replacing any previous owner's.
     /// `onFinish` runs when a track plays to its end, and only while this
@@ -408,6 +411,7 @@ final class AudioService {
         owner: AnyHashable,
         canGoNext: Bool,
         canGoPrevious: Bool,
+        allowsSeeking: Bool = true,
         onNext: @escaping () -> Void,
         onPrevious: @escaping () -> Void,
         onFinish: (() -> Void)? = nil,
@@ -439,6 +443,7 @@ final class AudioService {
         onTrackFinished = onFinish
         onTrackFailed = onFail
         onTransportRequest = onTransport
+        self.allowsSeeking = allowsSeeking
         updateTrackCommandAvailability()
     }
 
@@ -477,6 +482,7 @@ final class AudioService {
         onTransportRequest = nil
         canGoNext = false
         canGoPrevious = false
+        allowsSeeking = true
         updateTrackCommandAvailability()
     }
 
@@ -487,6 +493,8 @@ final class AudioService {
         var previous: Bool
         var skipForward: Bool
         var skipBackward: Bool
+        /// The scrubber, and the speed
+        var scrubs = true
     }
 
     /// What the Lock Screen and the headphones are offered now. Read by
@@ -498,13 +506,14 @@ final class AudioService {
         // ±10s stands wherever no arrow does — no flow driving tracks, or
         // one with nowhere to step (a prayer opened alone) — so a missed
         // line can still be replayed from the Lock Screen.
-        let skips = !next && !previous
+        let skips = !next && !previous && allowsSeeking
         return RemoteCommandAvailability(
             // Track arrows appear only where there is somewhere to go.
             next: next,
             previous: previous,
             skipForward: skips,
-            skipBackward: skips
+            skipBackward: skips,
+            scrubs: allowsSeeking
         )
     }
 
@@ -516,6 +525,10 @@ final class AudioService {
         center.previousTrackCommand.isEnabled = available.previous
         center.skipForwardCommand.isEnabled = available.skipForward
         center.skipBackwardCommand.isEnabled = available.skipBackward
+        center.seekForwardCommand.isEnabled = available.scrubs
+        center.seekBackwardCommand.isEnabled = available.scrubs
+        center.changePlaybackPositionCommand.isEnabled = available.scrubs
+        center.changePlaybackRateCommand.isEnabled = available.scrubs
     }
 
     // MARK: - Remote Commands (Lock Screen / headphones / watch)

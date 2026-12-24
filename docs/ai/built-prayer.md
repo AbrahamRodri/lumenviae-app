@@ -248,20 +248,33 @@
     channel over `URLSessionWebSocketTask`, with the server's clock). A lost
     connection never stops a Rosary: it is opened again and a guest prays on
     meanwhile. After a deploy the host's phone makes the same room again
-    from its key, so a guest that was in waits three minutes for it.
+    from its key, so a guest that was in waits three minutes for it. In
+    joining, a host says its choices and place again: what it did
+    meanwhile went unheard.
   - *`SpokenRosaryPlayer.pray(with:)`* is where it meets the voice. Leading,
     the player tells its place at every play, pause and move, and when the
     voice is off from what was last told. Following, only the host moves it:
     `TogetherRules` (pure, `TogetherRosaryTests`) says stay, seek, go, hold
     or finish, a third of a second off being left alone. A guest hears the
     host's voice, speed and prayers after the Rosary, never their own
-    settings, and those are not changed.
+    settings, and those are not changed; nor is their own unfinished
+    Rosary (`PrayerResumeService`). A silence plays beneath a guest's Rosary
+    (`keepsVigil`), or iOS would suspend a locked phone when the host
+    pauses and it would never hear play. The Lock Screen gives a guest play
+    and pause alone. A host tells a prayer still to be loaded as it begins,
+    and waits for its guests' sake, paused, while a new voice is fetched.
   - *On the player* the host sees how many are praying over Back, play and
-    Next, and no line while nobody is; a guest has the line in their place, no Go to and no bead to tap,
-    and Music alone under Voice. A guest who pauses from the headphones gets
-    play, which comes back in where the host is. The host's close asks
+    Next, and no line while nobody is, unless the connection is lost; a guest
+    has the line in their place, no Go to and no bead to tap, and Music alone
+    under Voice. A guest who pauses from the headphones gets play, which comes
+    back in where the host is; so does one left paused by a host out of reach
+    (`waitsForPlay`), whose play goes on alone until the host is back. The host's close asks
     before ending it for everyone; when the host has left, a guest is asked
     whether to go on alone.
+  - *Other pages.* Waiting is a prayer under way (`isPrayerUnderWay`): the
+    Angelus bell, a novena's reminder and other links leave it alone. A
+    friend's live link opens over a finished Rosary or a guest's wait, never
+    over a prayer being prayed.
   - Try it against a local server with `LUMEN_VIAE_API_BASE_URL`: the
     socket's address follows it.
 

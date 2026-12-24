@@ -232,7 +232,7 @@ struct MysteryPrayerView: View {
             // View: capturing `self` here would retain the struct, whose
             // @State box holds the view model that owns this closure.
             viewModel.onMysteryChanged = { [weak viewModel, meditationSet, sessionStartedAt, intention] index in
-                guard index > 0, let viewModel else { return }
+                guard index > 0, let viewModel, !viewModel.isFollowing else { return }
                 PrayerResumeService.shared.save(
                     setId: meditationSet.id,
                     setName: meditationSet.name,
@@ -315,10 +315,6 @@ struct MysteryPrayerView: View {
             viewModel.stopAudio()
             viewModel.leaveTogether()
         }
-        // Exactly one `.sheet` on this view. Two of them stacked here — a
-        // journal editor and a playback tray — meant SwiftUI honored one
-        // and silently dropped the rest, including the ⋯ tray attached
-        // further down the hierarchy.
         .asksOnLeavingTogether(
             viewModel.together, asksToEnd: $asksToEnd,
             onEnd: { router.popToRoot() }, onKeepPraying: { viewModel.goAlone() })
@@ -755,6 +751,8 @@ struct MysteryPrayerView: View {
         // A single decade is begun again rather than taken up: resumed,
         // it would come back as the whole Rosary
         guard viewModel.decadeLimit == nil else { return }
+        // The host's Rosary leaves this phone's own unfinished one alone
+        guard !viewModel.isFollowing else { return }
         PrayerResumeService.shared.save(
             setId: meditationSet.id,
             setName: meditationSet.name,
@@ -772,10 +770,12 @@ struct MysteryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
+        let followed = viewModel.isFollowing
         viewModel.together?.prayed()
         let oneDecade = viewModel.decadeLimit != nil
-        // A single decade leaves an unfinished Rosary's place alone
-        if !oneDecade { PrayerResumeService.shared.clear() }
+        // A single decade, or a host's Rosary, leaves an unfinished one's
+        // place alone
+        if !oneDecade, !followed { PrayerResumeService.shared.clear() }
         viewModel.reportCompletion()
         // A learner's first steps (`HomeLead`): the decade counted, and
         // the whole Rosary ending them
@@ -1126,8 +1126,12 @@ extension MysteryPrayerView {
             .accessibilityElement(children: .combine)
             // The footer's Next and Back: said aloud, they step the
             // voice a prayer, where prayForward moved the bead alone
-            .accessibilityAction(named: "Next bead") { oneRosaryStep(forward: true) }
-            .accessibilityAction(named: "Previous bead") { oneRosaryStep(forward: false) }
+            .accessibilityActions {
+                if !viewModel.isFollowing {
+                    Button("Next bead") { oneRosaryStep(forward: true) }
+                    Button("Previous bead") { oneRosaryStep(forward: false) }
+                }
+            }
         }
     }
 
@@ -1149,8 +1153,6 @@ extension MysteryPrayerView {
 
             spokenLine
 
-            // The voice's play and pause stands between Back and Next,
-            // in one place on every step
             if viewModel.isLeading, let together = viewModel.together, TogetherLine.hasNews(together) {
                 TogetherLine(session: together)
                     .keepsChromeSize()
@@ -1159,9 +1161,11 @@ extension MysteryPrayerView {
                     .transition(.opacity)
             }
 
+            // The voice's play and pause stands between Back and Next,
+            // in one place on every step
             Group {
                 if viewModel.isFollowing, !viewModel.isSpokenFinished, let together = viewModel.together {
-                    TogetherGuestFoot(session: together, isHeldHere: viewModel.isHeldHere) {
+                    TogetherGuestFoot(session: together, waitsForPlay: viewModel.waitsForPlay) {
                         viewModel.resumeWithHost()
                     }
                 } else {

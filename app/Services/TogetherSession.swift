@@ -128,11 +128,12 @@ final class TogetherSession {
 
     // MARK: - Leading
 
-    /// The host's own choices, as they stand
-    private func choicesNow(extras: [RosaryClosingExtra]) -> TogetherRosary {
+    /// The host's own choices, as they stand; `voice` when the Rosary is
+    /// said in another than the one chosen (a guest who now leads)
+    private func choicesNow(extras: [RosaryClosingExtra], voice: String? = nil) -> TogetherRosary {
         TogetherRosary(
             category: category.rawValue, form: form.word,
-            voice: NarrationVoiceCatalog.shared.chosenSlug,
+            voice: voice ?? NarrationVoiceCatalog.shared.chosenSlug,
             rate: AudioService.shared.appRate,
             // The chaplet has none
             extras: category == .sevenSorrows ? [] : extras.map(\.rawValue))
@@ -149,9 +150,12 @@ final class TogetherSession {
 
     /// Where this phone's Rosary stands, from its player, with the prayers
     /// its script ends on. A voice or a speed changed since goes first.
-    func tell(_ step: SpokenStep, at: Double, playing: Bool, finished: Bool, extras: [RosaryClosingExtra]) {
+    func tell(
+        _ step: SpokenStep, at: Double, playing: Bool, finished: Bool, extras: [RosaryClosingExtra],
+        voice: String? = nil
+    ) {
         guard isLeading else { return }
-        let choices = choicesNow(extras: extras)
+        let choices = choicesNow(extras: extras, voice: voice)
         if choices != rosary {
             rosary = choices
             if let payload = TogetherMessage.encode(choices) { connection?.send("rosary", payload) }
@@ -220,7 +224,13 @@ final class TogetherSession {
             if role == .guest {
                 hostIsHere = answer["host"] as? Bool ?? true
                 heard(rosary: answer["rosary"])
-                heard(place: answer["place"])
+                // The same place still: a guest who went on alone while out
+                // of reach comes back to it
+                if !heard(place: answer["place"]), hostIsHere { onPlace?() }
+            } else {
+                // Whatever was done while joining went unheard
+                if let rosary, let payload = TogetherMessage.encode(rosary) { connection?.send("rosary", payload) }
+                if let place = placeNow, let payload = TogetherMessage.encode(place) { connection?.send("place", payload) }
             }
         case .refused(let reason):
             isConnected = false
@@ -243,15 +253,15 @@ final class TogetherSession {
     private func refused(_ reason: String) {
         guard role == .guest else { return }
         switch reason {
-        case "full":
-            close(.full)
-        case "ended":
+        case "full", "ended":
+            let over: Closed = reason == "full" ? .full : .ended
             // One this phone was never in is over. One it was in may only
-            // be waiting for its host's phone after a deploy
-            guard rosary != nil else { return close(.ended) }
+            // be waiting for its host's phone after a deploy, or still be
+            // counting this phone's own lost connection
+            guard rosary != nil else { return close(over) }
             let since = missingSince ?? Date()
             missingSince = since
-            if Date().timeIntervalSince(since) > Self.patience { close(.ended) }
+            if Date().timeIntervalSince(since) > Self.patience { close(over) }
         default:
             break
         }
@@ -272,10 +282,13 @@ final class TogetherSession {
         if new.needsNewScript(after: old) { onNewScript?() } else { onSpeed?() }
     }
 
-    private func heard(place part: Any?) {
-        guard let new = TogetherMessage.decode(TogetherPlace.self, from: part), new != place else { return }
+    /// - Returns: whether it was a place not heard before
+    @discardableResult
+    private func heard(place part: Any?) -> Bool {
+        guard let new = TogetherMessage.decode(TogetherPlace.self, from: part), new != place else { return false }
         place = new
         onPlace?()
+        return true
     }
 
     #if DEBUG

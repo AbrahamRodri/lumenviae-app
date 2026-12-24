@@ -24,6 +24,8 @@ extension AppRouter {
     /// Opens a Rosary for others to join, and waits for them on its page.
     /// The intention goes with this phone's Rosary, never with the link.
     func leadTogether(category: MysteryCategory, form: RosaryInvitation.Form, intention: String?) {
+        // A second tap lands before the page has covered the glyph
+        if case .rosaryTogether = topRoute { return }
         var invitation = TogetherSession.lead(category: category, form: form).invitation
         invitation.intention = intention
         push(.rosaryTogether(invitation))

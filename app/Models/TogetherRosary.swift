@@ -172,6 +172,8 @@ enum TogetherRules {
             let there = mine.step == host.step && !mine.between && abs(mine.at - reached) <= tolerance
             return there && !mine.playing ? .stay : .hold(host.step, reached)
         }
+        // The last Amen said here a breath before the host's
+        if mine.finished, host.step == lastStep { return .stay }
         guard mine.playing, !mine.finished else { return .go(host.step) }
 
         if mine.step == host.step {
@@ -209,10 +211,11 @@ enum TogetherRules {
     }
 
     /// Where to begin a recording the host is already in; 0 for one the
-    /// host has only just begun, or has all but ended
+    /// host has only just begun. One all but ended is begun at its last
+    /// words: said again from its first, it would be cut off by the next
     static func start(of step: Int, host: TogetherPlace?, now: Int, rate: Double, length: Double) -> Double {
-        guard let host, host.step == step, host.playing, !host.finished else { return 0 }
+        guard let host, host.step == step, host.playing, !host.finished, length > 0 else { return 0 }
         let reached = host.reached(at: now, rate: rate)
-        return reached > tolerance && reached < length - lead ? reached : 0
+        return reached > tolerance ? min(reached, max(0, length - 0.1)) : 0
     }
 }

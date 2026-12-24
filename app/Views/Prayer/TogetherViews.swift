@@ -127,7 +127,10 @@ struct TogetherWaitingView: View {
         .onAppear(perform: arrive)
         .onDisappear {
             isOnScreen = false
-            UIApplication.shared.isIdleTimerDisabled = false
+            // Not once another page of the kind has taken over
+            if TogetherSession.current == nil || TogetherSession.current === session {
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
             if !hasMovedOn { session?.leave() }
         }
         .task { await fetchSet() }
@@ -195,7 +198,7 @@ struct TogetherWaitingView: View {
         hasSentFirst = true
         Task {
             try? await Task.sleep(for: .milliseconds(900))
-            if isOnScreen, !isGivingWay, !sends { sends = true }
+            if isOnScreen, !isOpening, !isGivingWay, !sends { sends = true }
         }
     }
 
@@ -231,8 +234,11 @@ struct TogetherWaitingView: View {
             Task {
                 await fetchSet()
                 isOpening = false
-                guard TogetherSession.current === session, !hasMovedOn else { return }
+                guard TogetherSession.current === session, session.closed == nil, !hasMovedOn else { return }
                 guard let meditationSet else {
+                    // A guest's page stops waiting to open by itself, and
+                    // offers JOIN
+                    waited = false
                     showsLoadFailure = true
                     return
                 }
@@ -248,7 +254,7 @@ struct TogetherWaitingView: View {
         withAnimation(Motion.givesWay) { isGivingWay = true }
         Task {
             try? await Task.sleep(for: Motion.givesWayGap)
-            guard isOnScreen, TogetherSession.current === session else {
+            guard isOnScreen, TogetherSession.current === session, session.closed == nil else {
                 isGivingWay = false
                 return
             }
@@ -337,6 +343,9 @@ struct TogetherWaitingPage<Painting: View>: View {
         }
         .allowsHitTesting(!isGivingWay)
         .animation(Motion.words, value: status)
+        .onChange(of: status) { _, now in
+            if let now { AccessibilityNotification.Announcement(now).post() }
+        }
         .animation(Motion.words, value: people)
         .animation(Motion.chrome, value: act)
         // Someone has come: felt in the hand, for a host who has put the
@@ -482,7 +491,12 @@ private struct TogetherSender: UIViewControllerRepresentable {
         sheet.overrideUserInterfaceStyle = .dark
         sheet.completionWithItemsHandler = { activity, sent, _, _ in
             // An app backed out of leaves the sheet up, to choose another
-            if sent || activity == nil { isPresented = false }
+            if sent || activity == nil { return isPresented = false }
+            // Unless it took the sheet with it
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                if anchor.presentedViewController == nil { isPresented = false }
+            }
         }
         anchor.present(sheet, animated: true)
     }
@@ -568,15 +582,16 @@ struct TogetherLine: View {
 
 /// A guest's foot, in Back, play and Next's place and at their height: the
 /// host has those. Play stands here only when this phone was paused by
-/// itself, to come back in.
+/// itself, to come back in, or when the host who paused it is out of
+/// reach, to go on without them.
 struct TogetherGuestFoot: View {
     let session: TogetherSession
-    let isHeldHere: Bool
+    let waitsForPlay: Bool
     let onPlay: () -> Void
 
     var body: some View {
         ZStack {
-            if isHeldHere {
+            if waitsForPlay {
                 OneRosaryPlayDisc(glyph: .play, isLoading: false, isEnabled: true, action: onPlay)
                     .transition(.opacity)
             } else {
@@ -585,7 +600,7 @@ struct TogetherGuestFoot: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: OneRosaryPlayDisc.diameter)
-        .animation(Motion.crossfade, value: isHeldHere)
+        .animation(Motion.crossfade, value: waitsForPlay)
     }
 }
 

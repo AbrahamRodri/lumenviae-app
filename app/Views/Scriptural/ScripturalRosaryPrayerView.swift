@@ -138,7 +138,7 @@ struct ScripturalRosaryPrayerView: View {
             // as the place to resume. Value copies and a weak model: the
             // View's @State box holds the model that holds this closure.
             viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt, intention] index in
-                guard let viewModel, viewModel.novena == nil else { return }
+                guard let viewModel, viewModel.novena == nil, !viewModel.isFollowing else { return }
                 PrayerResumeService.shared.save(
                     kind: viewModel.resumeKind,
                     setId: 0,
@@ -188,8 +188,6 @@ struct ScripturalRosaryPrayerView: View {
             viewModel.stopSpeaking()
             viewModel.leaveTogether()
         }
-        // Exactly one `.sheet` on this view — two stacked here would have
-        // SwiftUI honor one and silently drop the rest.
         .asksOnLeavingTogether(
             viewModel.together, asksToEnd: $asksToEnd,
             onEnd: { leave() }, onKeepPraying: { viewModel.goAlone() })
@@ -475,6 +473,8 @@ struct ScripturalRosaryPrayerView: View {
         // A novena day keeps its own place (NovenaStore.keep)
         guard viewModel.novena == nil else { return }
         guard mystery > 0 || bead > 0 || evenAtTheStart else { return }
+        // The host's Rosary leaves this phone's own unfinished one alone
+        guard !viewModel.isFollowing else { return }
         PrayerResumeService.shared.save(
             kind: viewModel.resumeKind,
             setId: 0,
@@ -493,11 +493,12 @@ struct ScripturalRosaryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
+        let followed = viewModel.isFollowing
         viewModel.together?.prayed()
         PrayerReporter.shared.finished(viewModel.completion)
         if let day = viewModel.novena {
             NovenaStore.shared.forgetKept(novenaID: day.novenaID)
-        } else {
+        } else if !followed {
             PrayerResumeService.shared.clear()
         }
         // A novena day prayed in this Rosary is marked at its AMEN
@@ -943,8 +944,12 @@ extension ScripturalRosaryPrayerView {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityAction(named: "Next bead", prayForward)
-            .accessibilityAction(named: "Previous bead", prayBack)
+            .accessibilityActions {
+                if !viewModel.isFollowing {
+                    Button("Next bead", action: prayForward)
+                    Button("Previous bead", action: prayBack)
+                }
+            }
         }
     }
 
@@ -981,7 +986,7 @@ extension ScripturalRosaryPrayerView {
 
             Group {
                 if viewModel.isFollowing, !viewModel.isSpokenFinished, let together = viewModel.together {
-                    TogetherGuestFoot(session: together, isHeldHere: viewModel.isHeldHere) {
+                    TogetherGuestFoot(session: together, waitsForPlay: viewModel.waitsForPlay) {
                         viewModel.resumeWithHost()
                     }
                 } else {

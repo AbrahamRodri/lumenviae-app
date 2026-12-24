@@ -794,6 +794,9 @@ extension ScripturalRosaryViewModel {
     /// A guest paused here, by the headphones or the Lock Screen
     var isHeldHere: Bool { spoken?.isHeldHere == true }
 
+    /// A guest with only this phone's play to go on (`SpokenRosaryPlayer`)
+    var waitsForPlay: Bool { spoken?.waitsForPlay == true }
+
     /// The Rosary takes its place in one prayed together, before it begins
     func join(_ session: TogetherSession?) { together = session }
 
@@ -957,6 +960,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
     func narrationVoiceChanged() async {
         guard isPrayingAloud, !isFollowing else { return }
         hostVoice = nil
+        spoken?.voice = nil
         await restartSpoken()
     }
 
@@ -1123,6 +1127,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
             NovenaStore.shared.keep(step, novenaID: novena.novenaID, day: novena.dayNumber)
             return
         }
+        guard !isFollowing else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: resumeKind,

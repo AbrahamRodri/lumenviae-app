@@ -1913,7 +1913,8 @@ struct RosaryStopsPill: View {
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel(title ?? RosaryStopsPill.label(current, of: stops, isChaplet: isChaplet))
         .accessibilityValue(days?.spoken ?? "")
-        .accessibilityHint(Text("Opens the parts of the Rosary, to go to any of them", comment: "Simple Rosary player: VoiceOver hint on the pill at the top"))
+        .accessibilityHint(opens ? Text("Opens the parts of the Rosary, to go to any of them", comment: "Simple Rosary player: VoiceOver hint on the pill at the top") : Text(verbatim: ""))
+        .accessibilityRemoveTraits(opens ? [] : .isButton)
     }
 
     /// "Mystery 2 of 5", "Sorrow 3 of 7", "Opening Prayers", "Closing

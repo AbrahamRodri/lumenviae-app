@@ -877,6 +877,7 @@ final class PrayerSessionViewModel {
         // A guest hears the host's voice, whatever is chosen here
         guard !isFollowing else { return }
         hostVoice = nil
+        spoken?.voice = nil
         await beginAgainInNewVoice()
     }
 
@@ -1028,6 +1029,9 @@ final class PrayerSessionViewModel {
 
     /// A guest paused here, by the headphones or the Lock Screen
     var isHeldHere: Bool { spoken?.isHeldHere == true }
+
+    /// A guest with only this phone's play to go on (`SpokenRosaryPlayer`)
+    var waitsForPlay: Bool { spoken?.waitsForPlay == true }
 
     /// The Rosary takes its place in one prayed together, before it begins
     func join(_ session: TogetherSession?) { together = session }
@@ -1387,6 +1391,9 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             meditation.mystery.map { "\($0.category.lowercased())_\($0.order)" }
                 ?? "\(category.rawValue)_\(index + 1)"
         }
+        // A failure left from the last try says nothing of this one, and
+        // while it stands no guest is following
+        spokenFailure = nil
         // A guest prays the host's Rosary: its voice, and its prayers after
         let hosts = isFollowing ? together?.rosary : nil
         if let hosts { hostVoice = hosts.voice }
@@ -1413,7 +1420,6 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
             claim.onTransport = nil
         }
 
-        spokenFailure = nil
         let player = SpokenRosaryPlayer(script: script, host: self, audio: audioService)
         player.voice = hostVoice
         player.extras = extras
@@ -1541,7 +1547,7 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     func spokenRosaryReached(_ step: SpokenStep) {
         // A single decade keeps no place, and leaves an unfinished
         // Rosary's place as it was
-        guard decadeLimit == nil else { return }
+        guard decadeLimit == nil, !isFollowing else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: .meditationSet,

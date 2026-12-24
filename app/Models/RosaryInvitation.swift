@@ -143,7 +143,8 @@ nonisolated struct RosaryInvitation: Hashable {
         }
         intention = RosaryIntention.received(values["for"]?.removingPercentEncoding)
         time = values["at"].flatMap { Self.hour($0, now: now) }
-        live = values["live"].flatMap { TogetherCode.isCode($0) ? $0 : nil }
+        // The app's own bundled meditations have no recording to keep in step
+        live = form == .bundled ? nil : values["live"].flatMap { TogetherCode.isCode($0) ? $0 : nil }
     }
 
     init(category: MysteryCategory?, form: Form?, intention: String? = nil, time: Date? = nil, live: String? = nil) {

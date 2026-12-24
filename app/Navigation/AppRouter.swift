@@ -196,10 +196,22 @@ extension AppRoute {
     /// closes one, which a link must not take away
     var isPrayerUnderWay: Bool {
         switch self {
-        case .prayerSession, .scripturalRosaryPrayer, .guidedRosary, .prayAlong, .completion:
+        // Waiting to pray with others is a prayer too: left for another
+        // page, the host's wait ends the Rosary for everyone who has come
+        case .prayerSession, .scripturalRosaryPrayer, .guidedRosary, .prayAlong, .completion, .rosaryTogether:
             return true
         default:
             return false
+        }
+    }
+
+    /// Whether a friend's live Rosary may open in this page's place
+    @MainActor
+    var givesWayToLiveRosary: Bool {
+        switch self {
+        case .completion: return true
+        case .rosaryTogether: return TogetherSession.current?.isLeading != true
+        default: return false
         }
     }
 }
@@ -967,12 +979,17 @@ final class AppRouter {
     /// prayer (`isPrayerUnderWay`) it only brings the app forward where it
     /// is, as the Angelus bell's notification does; ContentView holds it
     /// back over a sheet or a consecration day. A link of any other scheme
-    /// is left alone.
+    /// is left alone. A Rosary led live is happening now, so its link opens
+    /// over a prayer that is done, or a wait this phone does not lead.
     func open(_ url: URL) {
         // The link of the Rosary this phone is already in opens nothing
-        if let code = RosaryInvitation(url: url)?.live, code == TogetherSession.current?.code { return }
+        let live = RosaryInvitation(url: url)?.live
+        if let live, live == TogetherSession.current?.code { return }
         guard let destination = Self.destination(of: url),
-              !routes.contains(where: { $0?.isPrayerUnderWay == true }) else { return }
+              !routes.contains(where: { route in
+                  guard let route, route.isPrayerUnderWay else { return false }
+                  return live == nil || !route.givesWayToLiveRosary
+              }) else { return }
         popToRoot()
         selectedTab = .home
         switch destination {
