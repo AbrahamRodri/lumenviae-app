@@ -232,6 +232,28 @@
         }
       }
     },
+    "Collapsed" : {
+      "comment" : "VoiceOver: a part of the page that is folded shut",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        }
+      }
+    },
+    "Expanded" : {
+      "comment" : "VoiceOver: a part of the page that is folded open",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
+          }
+        }
+      }
+    },
     "Hear %@ sung" : {
       "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
       "localizations" : {

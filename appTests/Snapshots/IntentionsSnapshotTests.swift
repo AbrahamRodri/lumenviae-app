@@ -49,6 +49,11 @@ struct IntentionsSnapshotTests {
             IntentionsView(store: written, now: now), named: "intentions")
     }
 
+    @Test func pageWithAnsweredOpen() {
+        ScreenSnapshot.assertScreen(
+            IntentionsView(store: written, now: now, showsAnswered: true), named: "intentions-answered")
+    }
+
     @Test func pageWithNone() {
         ScreenSnapshot.assertScreen(
             IntentionsView(store: empty, now: now), named: "intentions-empty")
