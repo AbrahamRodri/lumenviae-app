@@ -276,7 +276,10 @@ struct RoutineStrip: View {
                     .contentTransition(.opacity)
             }
             .padding(.horizontal, 14)
-            .frame(height: Self.height)
+            // Grows with the text: a fixed height clipped the name and
+            // its prayers at the larger Dynamic Type sizes
+            .padding(.vertical, 10)
+            .frame(minHeight: Self.height)
             .background(ground)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
