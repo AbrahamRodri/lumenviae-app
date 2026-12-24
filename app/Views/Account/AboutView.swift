@@ -138,11 +138,11 @@ struct HelpPage: View {
         Question(
             id: 0,
             asked: String(localized: "How do I begin praying?", comment: "Help & Support: a question, or a button"),
-            answer: String(localized: "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the voice and its speed, just above Pray.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
+            answer: String(localized: "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or No Meditation, where every prayer is said aloud and nothing is read between. The next page shows how you'll pray, the voice and its speed, just above Pray.", comment: "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words")
         ),
         Question(
             id: 1,
-            asked: String(localized: "How to Pray the Rosary", comment: "About Lumen Viae: a section heading"),
+            asked: String(localized: "How do I pray the Rosary?", comment: "Help & Support: a question, or a button"),
             answer: String(localized: "A Rosary has five mysteries. For each one, think on its scene and pray one Our Father, ten Hail Marys, a Glory Be and the Fatima Prayer, together called a decade. The app guides you through all five, with an optional meditation for each: a short reading from a saint or from Scripture.", comment: "About Lumen Viae: a section's text")
         ),
         Question(
@@ -393,7 +393,9 @@ struct SourcesCreditsPage: View {
                 open = open == work.id ? nil : work.id
             } head: {
                 HStack(spacing: 14) {
-                    if let painting = work.painting {
+                    // A picture the console has replaced is another
+                    // painter's: never shown beside this one's name
+                    if let painting = work.painting, PaintingLibrary.current.file(for: painting) == nil {
                         ThumbnailImage(name: painting, focal: UnitPoint(x: 0.5, y: 0.3), size: CGSize(width: 46, height: 46))
                             .frame(width: 46, height: 46)
                             .clipShape(RoundedRectangle(cornerRadius: 8))

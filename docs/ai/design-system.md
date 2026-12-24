@@ -325,9 +325,7 @@ completion, the streak widget's flame (damping 0.5–0.65); nothing a
 person uses to pray does. The two press styles (`SacredCardButtonStyle`,
 `GoldCTAButtonStyle`) share one beat, and bare glyphs — the header's
 glass, a month arrow, a tab — take `QuietGlyphButtonStyle` so no chrome
-tap feels dead. A segment of a Rosary choice's pill is not a bare
-glyph: it takes `SacredCardButtonStyle`, since half the pill dipping to
-0.9 read as a jolt under the thumb.
+tap feels dead.
 
 Five rules, learned the hard way:
 

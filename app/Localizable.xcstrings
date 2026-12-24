@@ -221,6 +221,28 @@
         }
       }
     },
+    "For a Rosary you read. Said aloud, it always has them." : {
+      "comment" : "Settings, The Rosary: the line under the Opening and Closing Prayers switch",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un Rosario que lees. En voz alta, siempre las lleva."
+          }
+        }
+      }
+    },
+    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or No Meditation, where every prayer is said aloud and nothing is read between. The next page shows how you'll pray, the voice and its speed, just above Pray." : {
+      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o Sin meditación, donde cada oración se dice en voz alta y no se lee nada entre ellas. La siguiente página muestra cómo vas a rezar, la voz y su velocidad, justo encima de Rezar."
+          }
+        }
+      }
+    },
     "Hear %@ sung" : {
       "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
       "localizations" : {
@@ -265,13 +287,24 @@
         }
       }
     },
+    "How do I pray the Rosary?" : {
+      "comment" : "Help & Support: a question, or a button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo se reza el Rosario?"
+          }
+        }
+      }
+    },
     "iCloud & Offline" : {
       "comment" : "Settings: the page that keeps prayer the same on two iPhones and saves the app's content for use without a connection",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud y sin conexión"
+            "value" : "iCloud y uso sin conexión"
           }
         }
       }
@@ -550,13 +583,13 @@
         }
       }
     },
-    "Sent as an email from you to %@, with your app version and iPhone model added." : {
+    "Sent as an email from you to %@, with your app version, iPhone model and iOS version added." : {
       "comment" : "Send Feedback: the line under the message field; the placeholder is our email address",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se envía como un correo tuyo a %@, con la versión de la app y el modelo de tu iPhone."
+            "value" : "Se envía como un correo tuyo a %@, con la versión de la app, el modelo de tu iPhone y la versión de iOS."
           }
         }
       }
@@ -1514,7 +1547,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos acceder a las meditaciones. Inténtalo de nuevo en unos segundos. Para rezar sin conexión, abre Configuración, luego iCloud y sin conexión, y elige Guardar sin conexión."
+            "value" : "No pudimos acceder a las meditaciones. Inténtalo de nuevo en unos segundos. Para rezar sin conexión, abre Configuración, luego iCloud y uso sin conexión, y elige Guardar sin conexión."
           }
         }
       }
@@ -4934,17 +4967,6 @@
         }
       }
     },
-    "A dark chapel lit by warm gold" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una capilla oscura iluminada por un oro cálido"
-          }
-        }
-      }
-    },
     "A day with a Rosary in it" : {
       "comment" : "Daily prayer reminder notification for readers building a daily habit: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters",
       "localizations" : {
@@ -5083,17 +5105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un año completo de oración diaria, para mayor gloria de Dios."
-          }
-        }
-      }
-    },
-    "A gentle, warm voice" : {
-      "comment" : "Settings, narration voice: the line under the woman's voice describing it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz suave y cálida"
           }
         }
       }
@@ -5520,17 +5531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una voz guía cada oración, sin lecturas entre ellas."
-          }
-        }
-      }
-    },
-    "A warm, reverent voice" : {
-      "comment" : "Settings, narration voice: the line under the man's voice describing it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz cálida y reverente"
           }
         }
       }
@@ -9230,17 +9230,6 @@
         }
       }
     },
-    "Dark navy, quiet and plain" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azul marino oscuro, sereno y sencillo"
-          }
-        }
-      }
-    },
     "Day %lld" : {
       "comment" : "Chapel, Consecration tile: the large figure, the day of the 33, followed apart by / 33\nConsecration introduction, page 4: a station of the path that is one day long\nConsecration reflection editor: kicker naming the day of the preparation\nConsecration, Your journey card: span of a period one day long\nLock Screen, a consecration day's chant: the album line naming the day of the preparation\nVoiceOver, consecration Your journey card: one day's cell",
       "localizations" : {
@@ -9468,17 +9457,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días 1–12"
-          }
-        }
-      }
-    },
-    "Deep blue, the color of Mary" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azul profundo, el color de María"
           }
         }
       }
@@ -11366,17 +11344,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De la Pascua a Pentecostés"
-          }
-        }
-      }
-    },
-    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the voice and its speed, just above Pray." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o el Rosario en audio, donde escuchas y rezas a la par. La siguiente página muestra cómo vas a rezar, la voz y su velocidad, justo encima de Rezar."
           }
         }
       }
@@ -15276,17 +15243,6 @@
         }
       }
     },
-    "Narration voice" : {
-      "comment" : "Heading over the choice of recorded voice that reads the meditations, in Settings and the player",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de la narración"
-          }
-        }
-      }
-    },
     "Nativity of the Blessed Virgin Mary" : {
       "comment" : "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on",
       "localizations" : {
@@ -16175,16 +16131,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada guardado aún · unos %@"
-          }
-        }
-      }
-    },
-    "Notifications are off for Lumen Viae. Turn them on in your iPhone's Settings app, then choose a time in Lumen Viae's Settings, under Devotion." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones de Lumen Viae están desactivadas. Actívalas en la app Configuración de tu iPhone y luego elige una hora en la Configuración de Lumen Viae, en Devoción."
           }
         }
       }

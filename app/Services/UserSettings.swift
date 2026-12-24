@@ -354,13 +354,6 @@ final class UserSettings {
         }
     }
 
-    /// What the voice setting is called wherever it is offered - Settings
-    /// and the player's playback sheet.
-    static let narrationVoiceTitle = String(
-        localized: "Narration voice",
-        comment: "Heading over the choice of recorded voice that reads the meditations, in Settings and the player"
-    )
-
     /// Said under every choice of voice: the voice reads the spoken
     /// prayers and the meditations, and a chant has one recording, so
     /// choosing another voice during a chant changes nothing

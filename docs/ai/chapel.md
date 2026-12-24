@@ -292,7 +292,7 @@ is the focus block's, as the Prayers tile's PRAY is outlined. Halves
 lead with a figure or a headline, left-aligned — but the streak's,
 centred under its ember as drawn. The foot of the page is ARRANGE THIS
 PAGE in an outlined capsule — the 2×2 arrange mark, not the board's
-faders, which are Settings' door — over "Or press and hold anywhere."
+faders, then Settings' door — over "Or press and hold anywhere."
 and the imprint, which the board leaves off and the page keeps. The
 default order is Today, Streak, Consecration, Prayers, Reading,
 Journal, Chant, Library, Today in the Church: the live sections lead,

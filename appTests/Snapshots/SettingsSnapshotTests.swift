@@ -36,6 +36,10 @@ struct SettingsSnapshotTests {
         ScreenSnapshot.assertScreen(ReminderSettingsPage(), named: "reminders")
     }
 
+    @Test func about() {
+        ScreenSnapshot.assertScreen(AboutView(), named: "about")
+    }
+
     @Test func help() {
         ScreenSnapshot.assertScreen(HelpPage(open: 4), named: "help")
     }
@@ -47,6 +51,10 @@ struct SettingsSnapshotTests {
 
     @Test func texts() {
         ScreenSnapshot.assertScreen(SourcesCreditsPage(part: .texts), named: "credits-texts")
+    }
+
+    @Test func licences() {
+        ScreenSnapshot.assertScreen(SourcesCreditsPage(part: .licences), named: "credits-licences")
     }
 
     @Test func feedback() {

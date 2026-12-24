@@ -27,6 +27,12 @@ struct SettingsPagesTests {
         #expect(AppRouter.launchRoute("settings:nothing") == nil)
     }
 
+    @Test func theRemindersRowSaysWhatWillRing() {
+        #expect(AccountView.remindersValue(time: "6:00 AM", bell: false) == "6:00 AM")
+        #expect(AccountView.remindersValue(time: nil, bell: true) == "On")
+        #expect(AccountView.remindersValue(time: nil, bell: false) == "Off")
+    }
+
     @Test func whatsNewOpensThePageItNames() {
         let routes = WhatsNewRelease.all.flatMap(\.items).map(\.route)
         #expect(routes.contains(.settingsPage(.keeping)))

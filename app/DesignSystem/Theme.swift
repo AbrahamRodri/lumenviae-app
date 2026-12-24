@@ -67,15 +67,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// One-line character description shown in the theme picker
-    var detail: String {
-        switch self {
-        case .marianBlue: return String(localized: "Deep blue, the color of Mary", comment: "Settings, Appearance: the line under a color theme")
-        case .midnight:   return String(localized: "Dark navy, quiet and plain", comment: "Settings, Appearance: the line under a color theme")
-        case .candlelit:  return String(localized: "A dark chapel lit by warm gold", comment: "Settings, Appearance: the line under a color theme")
-        }
-    }
-
     /// The theme's colors.
     ///
     /// Stored, not rebuilt: every `AppColors` accessor reaches through here,

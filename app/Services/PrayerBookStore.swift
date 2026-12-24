@@ -294,6 +294,14 @@ final class PrayerBookStore {
         if allowed { scheduleAngelus() }
     }
 
+    /// Lets go of a refusal once the reader has allowed notifications in
+    /// the iPhone's Settings, so the page stops asking for it
+    func refreshAngelusRefusal() async {
+        guard angelusBellDenied else { return }
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        if status == .authorized || status == .provisional { angelusBellDenied = false }
+    }
+
     /// Re-lays the three bells — at launch, so a changed wording or a
     /// restored backup never leaves them stale
     func refreshAngelusBell() {

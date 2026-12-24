@@ -408,7 +408,7 @@ struct FeedbackView: View {
 
             // Say plainly what rides along: nothing here is collected
             // quietly
-            Text("Sent as an email from you to \(Constants.supportEmail), with your app version and iPhone model added.", comment: "Send Feedback: the line under the message field; the placeholder is our email address")
+            Text("Sent as an email from you to \(Constants.supportEmail), with your app version, iPhone model and iOS version added.", comment: "Send Feedback: the line under the message field; the placeholder is our email address")
                 .font(AppFonts.bodyFont(14))
                 .foregroundColor(AppColors.textSecondary)
                 .lineSpacing(2)

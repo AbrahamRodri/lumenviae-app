@@ -50,9 +50,9 @@ struct AccountView: View {
                 SettingsRule()
                 door(
                     "ph-bell", String(localized: "Reminders", comment: "Settings: the page that sets the daily reminder and the Angelus bell"), .reminders,
-                    value: userSettings.remindersEnabled
-                        ? userSettings.reminderTimeLabel
-                        : String(localized: "Off", comment: "Settings: the line under a row"))
+                    value: Self.remindersValue(
+                        time: userSettings.remindersEnabled && !userSettings.notificationAuthorizationDenied ? userSettings.reminderTimeLabel : nil,
+                        bell: PrayerBookStore.shared.angelusBell))
                 SettingsRule()
                 door("ph-globe", String(localized: "Language", comment: "Settings: a section heading, the language the app's words are shown in"), .language, value: AppLanguage.rowName)
             }
@@ -68,6 +68,14 @@ struct AccountView: View {
                 }
             }
         }
+    }
+
+    /// The reminder's time, or whether anything rings at all. A reminder
+    /// the phone refuses says Off, since it will not come.
+    static func remindersValue(time: String?, bell: Bool) -> String {
+        time ?? (bell
+            ? String(localized: "On", comment: "Settings, the Reminders row: no daily reminder, but the Angelus bell rings")
+            : String(localized: "Off", comment: "Settings: the line under a row"))
     }
 
     private func door(_ icon: String, _ title: String, _ page: SettingsDoor, value: String? = nil) -> some View {

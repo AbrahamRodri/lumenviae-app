@@ -314,6 +314,7 @@ struct RosarySettingsPage: View {
             SettingsGroup {
                 SettingsToggleRow(title: OpeningPrayersChoice.title, isOn: $userSettings.showsOpeningPrayers)
             }
+            SettingsNote(String(localized: "For a Rosary you read. Said aloud, it always has them.", comment: "Settings, The Rosary: the line under the Opening and Closing Prayers switch"))
 
             // The three prayers said after the closing prayer, never in
             // the Seven Sorrows chaplet, which closes in its own way
