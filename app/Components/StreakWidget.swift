@@ -9,8 +9,7 @@
 //  ═══════════════════════════════════════════════════════════════════════════
 //
 //  Shows the current prayer streak as a living candle flame, this week's
-//  prayer days, and progress toward the next devotional milestone
-//  (Triduum, Novena, Consecration...).
+//  prayer days, and progress toward the next milestone, by its days alone.
 //
 //  Design rules:
 //  - Only completed days are highlighted — missed days are never called
@@ -28,6 +27,9 @@ struct StreakWidget: View {
 
     /// Whether a Rosary was completed today
     let hasPrayedToday: Bool
+
+    /// Today's prayer day, ringed in the week
+    let today: Date
 
     /// Prayer status for the current week, Sunday through Saturday
     let weekStatus: [(date: Date, didPray: Bool)]
@@ -79,7 +81,7 @@ struct StreakWidget: View {
                         WeekDayDot(
                             date: day.date,
                             didPray: day.didPray,
-                            isToday: PrayerDay.isToday(day.date)
+                            isToday: day.date == today
                         )
                         .frame(maxWidth: .infinity)
                         .scaleEffect(dotsAppeared ? 1 : 0.4)
@@ -200,7 +202,10 @@ struct FlameOrb: View {
     /// reduced, on the Chapel page and on the streak card alike.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var animates: Bool { isLit && !reduceMotion }
+    /// Held still while the page is drawn for a snapshot
+    @Environment(\.drawsMotionAtRest) private var drawsMotionAtRest
+
+    private var animates: Bool { isLit && !reduceMotion && !drawsMotionAtRest }
 
     var body: some View {
         ZStack {
@@ -246,14 +251,17 @@ struct FlameOrb: View {
 
 // MARK: - MilestoneProgressLine
 
-/// Thin progress bar toward the next devotional milestone,
-/// e.g. "9 days · a novena · 3 days away".
+/// Thin progress bar toward the next milestone: "9 DAYS", "3 days away".
+/// The Church's name for the run is not said here (Abraham, 24 Dec 2026:
+/// "get rid of the faith week or novena").
 struct MilestoneProgressLine: View {
     let streak: Int
     let milestone: StreakMilestone
 
     /// Animates the bar filling from zero on appear
     @State private var barAppeared = false
+
+    @Environment(\.drawsMotionAtRest) private var drawsMotionAtRest
 
     private var daysAway: Int { milestone.days - streak }
 
@@ -268,7 +276,7 @@ struct MilestoneProgressLine: View {
                     AppIcon(milestone.icon, size: 11)
                         .foregroundColor(AppColors.gold)
 
-                    Text(milestone.title.uppercased())
+                    Text(milestone.name.uppercased())
                         .font(AppFonts.bodyFont(11))
                         .tracking(2)
                         .foregroundColor(AppColors.gold)
@@ -296,7 +304,7 @@ struct MilestoneProgressLine: View {
                                 endPoint: .trailing
                             )
                         )
-                        .frame(width: max(6, geo.size.width * (barAppeared ? progress : 0)))
+                        .frame(width: max(6, geo.size.width * (barAppeared || drawsMotionAtRest ? progress : 0)))
                         .animation(.easeOut(duration: 0.9).delay(0.3), value: barAppeared)
                 }
             }
@@ -354,6 +362,7 @@ private struct WeekDayDot: View {
         StreakWidget(
             streak: 6,
             hasPrayedToday: true,
+            today: PrayerDay.today(),
             weekStatus: (0..<7).map { offset in
                 let date = Calendar.current.date(byAdding: .day, value: offset - 3, to: Date())!
                 return (date: date, didPray: offset < 4)
@@ -363,6 +372,7 @@ private struct WeekDayDot: View {
         StreakWidget(
             streak: 0,
             hasPrayedToday: false,
+            today: PrayerDay.today(),
             weekStatus: (0..<7).map { offset in
                 let date = Calendar.current.date(byAdding: .day, value: offset - 3, to: Date())!
                 return (date: date, didPray: false)

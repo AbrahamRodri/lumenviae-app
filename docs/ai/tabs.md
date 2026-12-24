@@ -39,7 +39,7 @@ page opens its own page rather than turning beneath them.
 | Consecration | Yes | The 33-day preparation for Marian consecration |
 | Prayers | Yes | The Prayer Book: the order for this hour at its head, six shortcuts, My Prayers with My Intentions first, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
 | Journal | No — pushed, via Settings | Reflections, searchable, stored on device |
-| Progress | No — pushed, via Settings | Streaks, milestones ahead, prayer history ("Prayer Record") |
+| Progress | No — pushed, via Settings | Streaks, the next milestone, prayer history ("Prayer Record") |
 | Chant | Yes, while the Chapel is archived | The Chant Library (see The Chant Library below) |
 | Chapel | No — archived (`ArchivedPages.chapel`) | My Chapel — the user's arrangeable page (Settings lives behind Home's gear) |
 

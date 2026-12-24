@@ -56,22 +56,6 @@ struct ChapelPagesAndTourTests {
         #expect(!ChapelPlacement.isOnPage(.consecration, in: stowed), "put away, the Today row comes back")
     }
 
-    // MARK: Milestones ahead
-
-    @Test func theMilestonesAheadAreTheNextOnesNearestFirst() {
-        let ahead = StreakMilestone.ahead(of: 0)
-        #expect(ahead.first?.days == StreakMilestone.next(after: 0)?.days)
-        #expect(ahead.count == min(5, StreakMilestone.all.count))
-        #expect(ahead.map(\.days) == ahead.map(\.days).sorted())
-        #expect(StreakMilestone.ahead(of: 9).allSatisfy { $0.days > 9 })
-    }
-
-    @Test func pastTheLastMilestoneNothingIsAhead() {
-        let last = StreakMilestone.all.last!.days
-        #expect(StreakMilestone.ahead(of: last).isEmpty)
-        #expect(StreakMilestone.ahead(of: last - 1).map(\.days) == [last])
-    }
-
     // MARK: The tour
 
     @Test func theTourStopsAtConsecrateBetweenPrayersAndChant() {
