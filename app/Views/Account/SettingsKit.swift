@@ -155,14 +155,16 @@ struct SettingsRow<Trailing: View>: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
 
+            // Sized before the name, which takes what is left and wraps;
+            // the other way round the name's full width left it none
             if let value {
                 Text(value)
                     .font(AppFonts.bodyFont(16))
                     .foregroundColor(AppColors.textSecondary)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
+                    .layoutPriority(1)
             }
 
             trailing
