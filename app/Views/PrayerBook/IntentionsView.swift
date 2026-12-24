@@ -298,10 +298,11 @@ struct IntentionsView: View {
             .compositingGroup()
             .overlay(alignment: .top) {
                 LinearGradient(
-                    colors: [AppColors.backgroundDeep.opacity(0.6), AppColors.backgroundDeep.opacity(0)],
+                    colors: [AppColors.backgroundDeep.opacity(0.5), AppColors.backgroundDeep.opacity(0)],
                     startPoint: .top, endPoint: .bottom
                 )
-                .frame(height: safeTop + Self.backFoot + 24)
+                // Under the clock only: any lower and it puts out the dusk
+                .frame(height: safeTop + 28)
             }
             .mask(
                 LinearGradient(
