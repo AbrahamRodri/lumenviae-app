@@ -70,16 +70,13 @@ is_worktree() {
 resolve_sim_name() {
   [[ -n "$SIM_NAME" ]] && return 0
   if ! is_worktree; then SIM_NAME="LumenViae Dev"; return 0; fi
-  local pool="${LUMEN_VIAE_SIM_POOL:-4}" n f owner lock="$SIM_LEASES.lock" waited=0 oldest="" busy
+  local pool="${LUMEN_VIAE_SIM_POOL:-4}" n f owner waited=0 oldest="" busy
   [[ "$pool" =~ ^[0-9]+$ ]] && (( 10#$pool > 0 )) || fail "LUMEN_VIAE_SIM_POOL must be a number above 0"
   pool=$((10#$pool))
   mkdir -p "$SIM_LEASES"
   while :; do
     # A short lock while choosing, so two sessions never take the same one
-    until mkdir "$lock" 2>/dev/null; do
-      [[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]] && rm -rf "$lock"
-      sleep 1
-    done
+    sim_lease_lock
     SIM_NAME=""
     for (( n = 2; n <= pool + 1; n++ )); do
       f="$SIM_LEASES/$n"
@@ -94,8 +91,9 @@ resolve_sim_name() {
     if [[ -z "$SIM_NAME" ]]; then
       busy="$(cat "$SLOTS_DIR"/*/owner 2>/dev/null | cut -d' ' -f2- || true)"
       oldest=""
-      for f in $(ls -tr "$SIM_LEASES" 2>/dev/null); do
-        f="$SIM_LEASES/$f"; owner="$(cat "$f")"
+      for f in $(cd "$SIM_LEASES" && ls -tr 2>/dev/null); do
+        [[ "$f" =~ ^[0-9]+$ ]] && (( f >= 2 && f <= pool + 1 )) || continue
+        f="$SIM_LEASES/$f"; owner="$(cat "$f" 2>/dev/null)" || continue
         [[ -n "$(find "$f" -mmin +120 2>/dev/null)" ]] || continue
         grep -qxF "$owner" <<<"$busy" && continue
         oldest="$f"; break
@@ -105,19 +103,35 @@ resolve_sim_name() {
         printf '%s\n' "$ROOT" >"$oldest"; SIM_NAME="LumenViae Dev $(basename "$oldest")"
       fi
     fi
-    rm -rf "$lock"
+    rm -rf "$SIM_LEASES.lock"
     [[ -n "$SIM_NAME" ]] && return 0
     (( waited )) || note "every pool simulator is in use (LUMEN_VIAE_SIM_POOL=$pool); waiting" >&2
     waited=1; sleep 30
   done
 }
 
+# The short lock around choosing or freeing a lease; a lock whose holder has
+# died is taken over
+sim_lease_lock() {
+  local lock="$SIM_LEASES.lock" pid
+  mkdir -p "$SIM_LEASES"
+  until mkdir "$lock" 2>/dev/null; do
+    pid="$(cat "$lock/pid" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$lock"; continue; fi
+    if [[ -z "$pid" ]] && [[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then rm -rf "$lock"; continue; fi
+    sleep 1
+  done
+  printf '%s\n' "$$" >"$lock/pid"
+}
+
 # Frees this worktree's lease (the simulator stays, for the next worktree)
 release_sim_lease() {
   local f
+  sim_lease_lock
   for f in "$SIM_LEASES"/*; do
-    [[ -f "$f" ]] && [[ "$(cat "$f")" == "$ROOT" ]] && rm -f "$f"
+    [[ -f "$f" ]] && [[ "$(cat "$f" 2>/dev/null || true)" == "$ROOT" ]] && rm -f "$f"
   done
+  rm -rf "$SIM_LEASES.lock"
   return 0
 }
 
@@ -503,16 +517,16 @@ shift || true
 case "$command" in
   help|-h|--help) cmd_help ;;
   doctor) cmd_doctor "$@" ;;
-  build) acquire_slot; cmd_build "$@" ;;
-  test) acquire_slot; cmd_test "$@" ;;
-  run) acquire_slot; cmd_run "$@" ;;
+  build) resolve_sim_name; acquire_slot; cmd_build "$@" ;;
+  test) resolve_sim_name; acquire_slot; cmd_test "$@" ;;
+  run) resolve_sim_name; acquire_slot; cmd_run "$@" ;;
   before) cmd_before "$@" ;;
   sim) cmd_sim "$@" ;;
   clean) cmd_clean "$@" ;;
   lint) cmd_lint "$@" ;;
   gen-check) cmd_gen_check "$@" ;;
   library-seed) cmd_library_seed "$@" ;;
-  check) acquire_slot; cmd_check "$@" ;;
+  check) resolve_sim_name; acquire_slot; cmd_check "$@" ;;
   hooks) cmd_hooks "$@" ;;
   asc) exec python3 Tools/AppStore/asc.py "$@" ;;
   asc-test) run python3 Tools/AppStore/test_asc.py ;;
