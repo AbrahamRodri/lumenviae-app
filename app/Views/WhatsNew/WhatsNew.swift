@@ -43,29 +43,29 @@ struct WhatsNewRelease: Identifiable {
     static let all: [WhatsNewRelease] = [
         WhatsNewRelease(version: "4.7", items: [
             WhatsNewItem(
-                icon: "ph-heart",
-                title: String(
-                    localized: "My Intentions",
-                    comment: "Prayers tab and its page: the reader's private list of whom and what they pray for"
-                ),
-                detail: String(
-                    localized: "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer",
-                    comment: "What's New sheet: one plain line under My Intentions, saying what it is"
-                ),
-                route: .intentions
-            ),
-            WhatsNewItem(
                 icon: "ph-export",
                 title: String(
                     localized: "Pray with Others",
                     comment: "What's New sheet: name of a 4.7 change, sending a link to a Rosary to pray together"
                 ),
                 detail: String(
-                    localized: "Send a link to a Rosary, with your intention and an hour to pray it together if you wish",
+                    localized: "One leads and the others follow live, each on their own iPhone, from a link",
                     comment: "What's New sheet: one plain line under Pray with Others, saying what it is"
                 ),
-                // Today's mysteries: the share button is on each Rosary's page
+                // Today's mysteries: each Rosary's page has the button to pray it with others
                 route: .meditationSelection(category: ScheduleService.categoryForToday())
+            ),
+            WhatsNewItem(
+                icon: "ph-heart",
+                title: String(
+                    localized: "My Intentions",
+                    comment: "Prayers tab and its page: the reader's private list of whom and what they pray for"
+                ),
+                detail: String(
+                    localized: "One private list of whom and what you pray for",
+                    comment: "What's New sheet: one plain line under My Intentions, saying what it is"
+                ),
+                route: .intentions
             ),
             WhatsNewItem(
                 icon: "lv-rosary",
@@ -74,7 +74,7 @@ struct WhatsNewRelease: Identifiable {
                     comment: "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen"
                 ),
                 detail: String(
-                    localized: "The mystery and the beads, following the voice while your iPhone is locked",
+                    localized: "The mystery and the beads while your iPhone is locked",
                     comment: "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is"
                 ),
                 route: .rosaryAloud(ScheduleService.categoryForToday())
@@ -86,7 +86,7 @@ struct WhatsNewRelease: Identifiable {
                     comment: "What's New sheet: name of a 4.7 change, the reader's prayer the same on their iPhones; the same words as the switch in Settings"
                 ),
                 detail: String(
-                    localized: "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings",
+                    localized: "Your prayer record and journal on each of your iPhones, if you turn it on",
                     comment: "What's New sheet: one plain line under Keep in iCloud, saying what it is"
                 ),
                 route: .settingsPage(.keeping)

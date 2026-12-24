@@ -386,6 +386,50 @@
         }
       }
     },
+    "One leads and the others follow live, each on their own iPhone, from a link" : {
+      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una persona guía y los demás la siguen en vivo, cada uno en su iPhone, desde un enlace"
+          }
+        }
+      }
+    },
+    "One private list of whom and what you pray for" : {
+      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista privada de por quién y por qué rezas"
+          }
+        }
+      }
+    },
+    "The mystery and the beads while your iPhone is locked" : {
+      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El misterio y las cuentas mientras tu iPhone está bloqueado"
+          }
+        }
+      }
+    },
+    "Your prayer record and journal on each of your iPhones, if you turn it on" : {
+      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de oración y tu diario en cada uno de tus iPhone, si lo activas"
+          }
+        }
+      }
+    },
     "iCloud & Offline" : {
       "comment" : "Settings: the page that keeps prayer the same on two iPhones and saves the app's content for use without a connection",
       "localizations" : {
@@ -513,17 +557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente, %@"
-          }
-        }
-      }
-    },
-    "Keep one private list of whom and what you pray for, and choose from it for a Rosary, a novena or a prayer" : {
-      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda una lista privada de por quién y por qué rezas, y elige de ella para un Rosario, una novena o una oración"
           }
         }
       }
@@ -31800,17 +31833,6 @@
         }
       }
     },
-    "Send a link to a Rosary, with your intention and an hour to pray it together if you wish" : {
-      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envía un enlace a un Rosario, con tu intención y una hora para rezarlo juntos si lo deseas"
-          }
-        }
-      }
-    },
     "The Rosary on Your Lock Screen" : {
       "comment" : "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen",
       "localizations" : {
@@ -31822,17 +31844,6 @@
         }
       }
     },
-    "The mystery and the beads, following the voice while your iPhone is locked" : {
-      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El misterio y las cuentas, al paso de la voz mientras tu iPhone está bloqueado"
-          }
-        }
-      }
-    },
     "The Saint Michael Prayer after the Rosary." : {
       "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
       "localizations" : {
@@ -31840,17 +31851,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La oración a san Miguel después del Rosario."
-          }
-        }
-      }
-    },
-    "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings" : {
-      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu registro de oración, tu diario y tus favoritos, iguales en cada iPhone donde lo actives en Configuración"
           }
         }
       }
