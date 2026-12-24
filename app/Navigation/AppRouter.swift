@@ -457,7 +457,8 @@ final class AppRouter {
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
-    /// `together:<category>[:begun]` (leading the Audio Rosary live),
+    /// `together:<category>[:begun][:set:<id>]` (leading the Audio Rosary
+    /// live, or that meditation set from its waiting page),
     /// `prayer:<category>[:<mystery>[:<bead>]]` (the category's bundled
     /// meditation set), `prayerOrder:<id>`, `devotionPrayer:<id>` (a prayer on the pray-along screen), `guidedRosary:<category>` and
     /// `rosaryLesson:<n>`, `chantSet:<occasion id>` (a sung set's page, like
@@ -514,11 +515,16 @@ final class AppRouter {
         // This phone leading the Audio Rosary live: waiting for others, or
         // with `:begun` already praying. The link goes to the console
         case ("together", let c?):
+            // `set:<id>` leads that meditation set; `begun` the Audio
+            // Rosary already praying. A set opens on the waiting page,
+            // which fetches its meditations when BEGIN is pressed
+            let setID = parts.firstIndex(of: "set").flatMap { parts.indices.contains($0 + 1) ? Int(parts[$0 + 1]) : nil }
+            let form: RosaryInvitation.Form = setID.map(RosaryInvitation.Form.init(setID:)) ?? .aloud
             // The router is made more than once at launch: one room, not two
-            let session = TogetherSession.current.flatMap { $0.isLeading ? $0 : nil }
-                ?? TogetherSession.lead(category: c, form: .aloud)
+            let session = TogetherSession.current.flatMap { $0.isLeading && $0.form == form ? $0 : nil }
+                ?? TogetherSession.lead(category: c, form: form)
             print("Praying together: \(session.invitation.appURL?.absoluteString ?? "no link")")
-            guard parts.count > 2, parts[2] == "begun" else { return (.rosaryTogether(session.invitation), nil) }
+            guard setID == nil, parts.contains("begun") else { return (.rosaryTogether(session.invitation), nil) }
             session.begin()
             return (.scripturalRosaryPrayer(ScripturalRosaryLaunch(category: c, form: .plain, together: true)), nil)
         case ("scripturalRosaryPrayer", let c?), ("rosaryAloudPrayer", let c?):
