@@ -730,6 +730,14 @@ struct ReaderRail: View {
     /// other: a rail that shows its first name whole starts at an edge
     @State private var overflow = RailOverflow()
 
+    /// The name just tapped. It is in view already, where the reader's
+    /// own finger left the rail, so the rail stays still when it lights.
+    /// It once moved to keep the name near its leading edge, and after a
+    /// rail scrolled by hand that glide set out from where the rail last
+    /// stood by itself: the rail sprang back to the section being read,
+    /// then travelled all the way to the name tapped (Abraham, 22 Dec 2026)
+    @State private var tapped: Int?
+
     var body: some View {
         let lit = litItem(offset.activeIndex)
 
@@ -738,6 +746,8 @@ struct ReaderRail: View {
                 HStack(spacing: 22) {
                     ForEach(items) { item in
                         ReaderRailName(name: item.name, isLit: item.id == lit) {
+                            // A name already lit lights nothing new
+                            if item.id != lit { tapped = item.id }
                             onTap(item)
                         }
                         .id(item.id)
@@ -759,7 +769,9 @@ struct ReaderRail: View {
                 }
             }
             .onChange(of: lit) { _, target in
-                guard let target else { return }
+                let chosen = tapped
+                tapped = nil
+                guard let target, target != chosen else { return }
                 proxy.keepLit(target, at: .leading)
             }
         }

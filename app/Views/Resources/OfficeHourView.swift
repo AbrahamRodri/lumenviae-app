@@ -237,7 +237,7 @@ struct OfficeHourView: View {
                 jumpHold = index
                 landing = nil
                 scroll.activeIndex = index
-                proxy.go(to: target, anchor: anchor) {
+                proxy.go(to: target, .chosenSection, anchor: anchor) {
                     jumpHold = nil
                     landing = ReaderLanding(index: index, pastTop: scroll.pastTop)
                     refreshActiveSection()
