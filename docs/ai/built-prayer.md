@@ -205,10 +205,8 @@
   `PrayerSessionMigrationTests` holds that, because `appApp` falls back to
   an empty store in memory and would hide a failure.
 
-  **Praying with others** (4.6). The share glyph on the finish page (not
-  after a novena's day or a single decade; the Rosary's page has only the
-  people glyph since 4.7, Abraham, 24 Dec 2026: "dont have that just keep
-  the button up top") opens
+  **Praying with others** (4.6). The share glyph on the Rosary's page and on
+  the finish page (not after a novena's day or a single decade) opens
   `InviteSheet`: include the intention (off until turned on), a day and hour
   (off), and the system share sheet. What is sent is a link
   (`RosaryInvitation`): the mysteries and the form in its path, the
@@ -235,7 +233,11 @@
     `.rosaryTogether`, `TogetherWaitingView`: the share sheet by itself, the
     count, BEGIN, and the people glyph to send the link again. The link is
     the invitation's with `live=<code>` in its fragment; an app without this
-    ignores it and opens the Rosary to pray alone. The host's intention
+    ignores it and opens the Rosary to pray alone. The page
+    (`TogetherWaitingPage`) has nothing to set, so the painting takes most
+    of it, drifting slowly nearer, with the words at its foot; someone
+    joining is felt as a tap in the hand, and at BEGIN every phone's page
+    goes down into the dark its prayer's stillness opens from. The host's intention
     never goes in it.
   - *A guest* waits on the same page and begins with the host; come late,
     JOIN. Ended or full, Pray It on My Own opens the ordinary invitation.

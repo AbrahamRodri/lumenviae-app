@@ -52,6 +52,7 @@ struct MeditationSetDetailView: View {
 
     /// What this Rosary is prayed for, if anything is written
     @State private var intention: String?
+    @State private var showsInvite = false
 
     init(
         summary: MeditationSetSummary, beginner: Bool = false, invitation: RosaryInvitation? = nil,
@@ -105,6 +106,7 @@ struct MeditationSetDetailView: View {
                 onDecline: { onDecline?() }
             ) : nil,
             invitation: invitation,
+            onInvite: viewModel.category == nil ? nil : { showsInvite = true },
             onTogether: togetherAction,
             footLink: viewModel.previewText == nil ? nil : RosaryConfirmFootLink(
                 title: String(
@@ -133,6 +135,12 @@ struct MeditationSetDetailView: View {
                 .presentationDragIndicator(.visible)
                 .sheetGround()
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
+        .sheet(isPresented: $showsInvite) {
+            if let category = viewModel.category {
+                InviteSheet(
+                    category: category, form: RosaryInvitation.Form(setID: viewModel.summary.id), intention: $intention)
+            }
         }
         .task {
             await viewModel.load()

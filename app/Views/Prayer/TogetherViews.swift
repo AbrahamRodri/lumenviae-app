@@ -72,6 +72,9 @@ struct TogetherWaitingView: View {
     @State private var saysNoConnection = false
     /// The page gave way to the Rosary, or to praying it alone
     @State private var hasMovedOn = false
+    /// Everything on it is going down into the dark the prayer opens from
+    @State private var isGivingWay = false
+    @State private var isOnScreen = false
 
     private var category: MysteryCategory { invitation.category ?? ScheduleService.categoryForToday() }
     private var isHost: Bool { session?.role == .host }
@@ -84,29 +87,24 @@ struct TogetherWaitingView: View {
     private var hostIsPraying: Bool { !isHost && session?.hasBegun == true && !waited }
 
     var body: some View {
-        RosaryConfirmPage(
+        TogetherWaitingPage(
             kicker: isHost ? TogetherWords.title : String(
                 localized: "You are invited to pray", comment: "Praying together, a guest's waiting page: small capitals over the name of the mysteries"),
             title: category.devotionTitle,
-            subtitle: status,
-            preparing: isOpening && meditationSet == nil ? String(
+            status: isOpening ? String(
                 localized: "Preparing the meditations",
                 comment: "A meditation set's page: shown on the Pray button while the set is still loading after Pray was tapped"
-            ) : nil,
-            onTogether: isHost ? { sends = true } : nil,
-            prayTitle: act,
-            showsPray: act != nil,
+            ) : status,
+            people: session?.people ?? 0,
+            act: act,
+            actEnabled: !isOpening,
+            isGivingWay: isGivingWay,
+            onInvite: isHost ? { sends = true } : nil,
             onBack: { router.pop() },
-            onPray: press
+            onAct: press
         ) {
             CachedAssetImage(category.cardImageName, focal: category.cardFocalPoint)
-        } choices: {
-            EmptyView()
-        } ledger: {
-            EmptyView()
         }
-        .animation(Motion.crossfade, value: status)
-        .animation(Motion.crossfade, value: act)
         .sheet(isPresented: $sends) {
             if let message = session?.invitation.message {
                 SystemShareSheet(text: message)
@@ -126,6 +124,7 @@ struct TogetherWaitingView: View {
         }
         .onAppear(perform: arrive)
         .onDisappear {
+            isOnScreen = false
             UIApplication.shared.isIdleTimerDisabled = false
             if !hasMovedOn { session?.leave() }
         }
@@ -177,6 +176,7 @@ struct TogetherWaitingView: View {
     // MARK: - What it does
 
     private func arrive() {
+        isOnScreen = true
         UIApplication.shared.isIdleTimerDisabled = true
         guard session == nil, let code = invitation.live, let form = invitation.form else { return }
         if let own = TogetherSession.current, own.code == code {
@@ -204,16 +204,17 @@ struct TogetherWaitingView: View {
 
     /// The Rosary itself, in this page's place
     private func open() {
-        guard !isOpening, !hasMovedOn, let session, closed == nil else { return }
+        guard !isOpening, !isGivingWay, !hasMovedOn, let session, closed == nil else { return }
         // Told before this phone's own Rosary opens, so the guests' do too
         session.begin()
         let intention = isHost ? invitation.intention : nil
         switch session.form {
         case .scriptural, .aloud:
-            hasMovedOn = true
-            router.replaceTop(with: .scripturalRosaryPrayer(ScripturalRosaryLaunch(
-                category: category, form: session.form == .aloud ? .plain : .scriptural,
-                intention: intention, together: true)))
+            giveWay(session) {
+                router.replaceTop(with: .scripturalRosaryPrayer(ScripturalRosaryLaunch(
+                    category: category, form: session.form == .aloud ? .plain : .scriptural,
+                    intention: intention, together: true)))
+            }
         case .set, .bundled:
             isOpening = true
             Task {
@@ -224,9 +225,26 @@ struct TogetherWaitingView: View {
                     showsLoadFailure = true
                     return
                 }
-                hasMovedOn = true
-                router.beginTogether(meditationSet, intention: intention)
+                giveWay(session) { router.beginTogether(meditationSet, intention: intention) }
             }
+        }
+    }
+
+    /// The page goes down into the dark, and the prayer opens in its place
+    /// with nothing sliding across: its own stillness begins in that same
+    /// dark (`Stillness`), so the two read as one
+    private func giveWay(_ session: TogetherSession, to opens: @escaping () -> Void) {
+        withAnimation(Motion.givesWay) { isGivingWay = true }
+        Task {
+            try? await Task.sleep(for: Motion.givesWayGap)
+            guard isOnScreen, TogetherSession.current === session else {
+                isGivingWay = false
+                return
+            }
+            hasMovedOn = true
+            var unseen = Transaction()
+            unseen.disablesAnimations = true
+            withTransaction(unseen, opens)
         }
     }
 
@@ -252,6 +270,169 @@ struct TogetherWaitingView: View {
         _ = try? await RosaryAudioPack.shared.prepare(
             voice: rosary.voice, clips: SpokenRosaryScript.clips(in: script)
         ) { _, _ in }
+    }
+}
+
+// MARK: - TogetherWaitingPage
+
+/// How the wait looks. There is nothing to set on it, so the painting has
+/// nearly the whole page and the words stand at its foot, over the one act:
+/// the name, how the wait stands, and BEGIN or JOIN. A guest who is only
+/// waiting has no button at all.
+struct TogetherWaitingPage<Painting: View>: View {
+
+    let kicker: String
+    let title: String
+    let status: String?
+    var people = 0
+    let act: String?
+    var actEnabled = true
+    var isGivingWay = false
+    var onInvite: (() -> Void)?
+    let onBack: () -> Void
+    let onAct: () -> Void
+    @ViewBuilder let painting: () -> Painting
+
+    /// How much of the page's height the painting stands on
+    private static var paintingShare: CGFloat { 0.78 }
+
+    var body: some View {
+        ZStack {
+            AppColors.background
+                .ignoresSafeArea()
+
+            GeometryReader { page in
+                plate(height: page.size.height * Self.paintingShare)
+            }
+            .ignoresSafeArea()
+            .opacity(isGivingWay ? 0 : 1)
+            .accessibilityHidden(true)
+
+            VStack(spacing: 0) {
+                header
+                Spacer(minLength: 24)
+                words
+                    .devotionalEntrance()
+                if let act {
+                    GoldCTAButton(title: act, glyph: .play, action: onAct)
+                        .disabled(!actEnabled)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 30)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.bottom, act == nil ? 40 : 8)
+            .opacity(isGivingWay ? 0 : 1)
+        }
+        .allowsHitTesting(!isGivingWay)
+        .animation(Motion.words, value: status)
+        .animation(Motion.words, value: people)
+        .animation(Motion.chrome, value: act)
+        // Someone has come: felt in the hand, for a host who has put the
+        // phone down to wait
+        .sensoryFeedback(trigger: people) { before, now in
+            now > before ? .impact(weight: .medium, intensity: 0.7) : nil
+        }
+        .navigationBarHidden(true)
+    }
+
+    private var header: some View {
+        HStack {
+            PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
+                localized: "Back",
+                comment: "A Rosary's own page: VoiceOver name of the back button"
+            ), action: onBack)
+            Spacer()
+            if let onInvite {
+                PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onInvite)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    /// Opaque over its upper half, then dissolving into the page's ground
+    /// behind the words
+    private func plate(height: CGFloat) -> some View {
+        painting()
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .modifier(PaintingDrift())
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.35), location: 0),
+                        .init(color: .black.opacity(0.05), location: 0.25),
+                        .init(color: AppColors.background.opacity(0.75), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: .black.opacity(0.35), location: 0.8),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+    }
+
+    private var words: some View {
+        VStack(spacing: 12) {
+            Text(kicker.uppercased())
+                .font(AppFonts.labelFont(10))
+                .tracking(3)
+                .foregroundColor(AppColors.gold)
+
+            Text(title)
+                .font(AppFonts.titleFont(30))
+                .foregroundColor(AppColors.cream)
+                .lineSpacing(5)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+
+            if let status {
+                Text(status)
+                    .font(AppFonts.italicFont(18))
+                    .foregroundColor(AppColors.cream.opacity(0.85))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.numericText(value: Double(people)))
+            }
+        }
+        .multilineTextAlignment(.center)
+        .shadow(color: AppColors.background.opacity(0.8), radius: 8, y: 1)
+        .padding(.horizontal, 28)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The painting comes slowly nearer and goes back while the page waits,
+/// so a wait of some minutes is not a still picture. At rest under Reduce
+/// Motion.
+private struct PaintingDrift: ViewModifier {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.drawsMotionAtRest) private var drawsMotionAtRest
+
+    func body(content: Content) -> some View {
+        if reduceMotion || drawsMotionAtRest {
+            content
+        } else {
+            content.phaseAnimator([1, 1.06]) { painting, scale in
+                painting.scaleEffect(scale)
+            } animation: { _ in
+                Motion.paintingDrift
+            }
+        }
     }
 }
 

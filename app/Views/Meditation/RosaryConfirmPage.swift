@@ -63,16 +63,13 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     /// What a friend's link asked, when one opened this page
     var invitation: RosaryInvitation? = nil
 
+    /// Asks others to pray this Rosary: the share glyph across from Back
+    var onInvite: (() -> Void)? = nil
+
     /// Opens this Rosary for others to join live: the people glyph at the
     /// top right (Abraham, 24 Dec 2026: "a button like community looking
     /// at the top right")
     var onTogether: (() -> Void)? = nil
-
-    /// The gold button's word, when it is not PRAY
-    var prayTitle: String? = nil
-
-    /// False while there is nothing to press: a guest waiting for the host
-    var showsPray = true
 
     /// A quiet link under PRAY (a set's "Read the first meditation")
     var footLink: RosaryConfirmFootLink? = nil
@@ -161,7 +158,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
             // The one act, fixed at the foot
             VStack {
                 Spacer()
-                if showsPray { prayFoot.transition(.opacity) }
+                prayFoot
             }
 
             // The page's own deep ground behind the status bar and Back,
@@ -331,14 +328,15 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     // MARK: - Chrome
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
             PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
                 localized: "Back",
                 comment: "A Rosary's own page: VoiceOver name of the back button"
             ), action: onBack)
             Spacer()
-            // The people glyph alone: no share glyph beside it (Abraham,
-            // 24 Dec 2026: "dont have that just keep the button up top")
+            if let onInvite {
+                PrayerHeaderButton(icon: InviteButton.icon, size: 16, label: InviteButton.label, action: onInvite)
+            }
             if let onTogether {
                 PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
             }
@@ -358,7 +356,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     /// only ever deepens.
     private var prayFoot: some View {
         VStack(spacing: 2) {
-            GoldCTAButton(title: prayTitle ?? String(
+            GoldCTAButton(title: String(
                 localized: "Pray",
                 comment: "A Rosary's own page: the gold button that begins the Rosary"
             ), glyph: .play, action: onPray)
