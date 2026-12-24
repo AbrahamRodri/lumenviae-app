@@ -514,7 +514,9 @@ final class AppRouter {
         // This phone leading the Audio Rosary live: waiting for others, or
         // with `:begun` already praying. The link goes to the console
         case ("together", let c?):
-            let session = TogetherSession.lead(category: c, form: .aloud)
+            // The router is made more than once at launch: one room, not two
+            let session = TogetherSession.current.flatMap { $0.isLeading ? $0 : nil }
+                ?? TogetherSession.lead(category: c, form: .aloud)
             print("Praying together: \(session.invitation.appURL?.absoluteString ?? "no link")")
             guard parts.count > 2, parts[2] == "begun" else { return (.rosaryTogether(session.invitation), nil) }
             session.begin()
