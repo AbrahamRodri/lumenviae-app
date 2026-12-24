@@ -15,11 +15,13 @@
 - **Progress** — streaks, history, and milestones, reached from the
   Chapel's Prayer Streak and Library tiles, Settings, and
   Explore's search, and pushed with the gold Back over the tab it was
-  opened from. Under the streak, MILESTONES AHEAD lists the next five of
-  `StreakMilestone.all` (`StreakMilestone.ahead(of:)`) — each its sign,
-  its days and the Church's name for them, and its blessing — the
-  nearest marked NEXT: what is to come, never what was missed; past the
-  last milestone the section stands down.
+  opened from. The page (`PrayerRecordPage`) is the streak card
+  (`StreakWidget`: the flame, the week, and the next milestone by its
+  days alone over its bar), the month's days prayed on soft gold discs,
+  the Rosaries prayed by their mysteries, and what they were prayed for.
+  The card is its one box; there is no list of milestones and no quote
+  (Abraham, 24 Dec 2026: "very verbose and bulky"). What the Church calls
+  a run of days is said on the finish page, on its day.
 - **Journal** — entries after a Rosary or consecration day, written
   freely from the Journal page, or kept from a book as a note; searchable,
   editable, and entirely on device. It has no place in the bar (Prayers
@@ -39,6 +41,18 @@
   Explore's search, which finds it by name and does not list it in Learn
   More, as Progress does. The page and every door to it say **Journal**
   and wear `ph-book-open` (the Chapel's tile included); the things written in it stay reflections.
+  Before anything is written (`JournalEmptyPage`, 24 Dec 2026, "giving the
+  prompts is nice its just crouded", "closer to old look") it is the open
+  book, the day's three questions (`JournalPrompts`) as ruled rows that open
+  the editor with the question as the title, and Write Your First Reflection.
+  In the editor (`JournalEntryEditorView`) the title or question is set
+  whole, with no box, hint or count round it, and words not saved are
+  asked about before they go (Cancel asks; the page cannot be swiped away).
+  In the list the first cards come up one after another, a reflection just
+  kept rises into its place and one deleted closes up, and a card opens into
+  its page and goes back into it (`paintingDoor`). Search is ready to type,
+  finds by a mystery's name with or without accents, and puts its filter
+  away with its field.
 - **33-day Consecration** — feast-day selection, per-day scripture and reading,
   bilingual prayers, journal prompts, and a completion rite. The tab's day page
   (`ConsecrationDayOverviewView`) opens on the period's painting from the

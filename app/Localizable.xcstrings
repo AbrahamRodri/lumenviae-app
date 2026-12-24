@@ -221,6 +221,17 @@
         }
       }
     },
+    "Close search" : {
+      "comment" : "Journal: VoiceOver name of the glyph that puts the search field away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la búsqueda"
+          }
+        }
+      }
+    },
     "Closed" : {
       "comment" : "VoiceOver, Help and Sources & Credits: a row's answer is folded away",
       "localizations" : {
@@ -426,6 +437,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir rezando"
+          }
+        }
+      }
+    },
+    "Keep Writing" : {
+      "comment" : "Journal editor: goes back to the words not yet saved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir escribiendo"
           }
         }
       }
@@ -1849,16 +1871,6 @@
         }
       }
     },
-    "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.”"
-          }
-        }
-      }
-    },
     "%@ %@" : {
       "comment" : "VoiceOver: a narration position or length, minutes then seconds, like 3 minutes 20 seconds",
       "localizations" : {
@@ -3189,7 +3201,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it\nVoiceOver, milestones ahead: a milestone's title then its blessing",
+      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6263,16 +6275,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Después de Misa"
-          }
-        }
-      }
-    },
-    "After prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de rezar"
           }
         }
       }
@@ -9827,6 +9829,39 @@
         }
       }
     },
+    "Discard" : {
+      "comment" : "Journal editor: closes without saving what was written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
+    },
+    "Discard this reflection?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped over a new reflection with words in it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar esta reflexión?"
+          }
+        }
+      }
+    },
+    "Discard your changes?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped after a reflection was changed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar los cambios?"
+          }
+        }
+      }
+    },
     "Dismiss unfinished Rosary" : {
       "localizations" : {
         "es" : {
@@ -10857,17 +10892,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "POR PRIMERA VEZ"
-          }
-        }
-      }
-    },
-    "FRI" : {
-      "comment" : "Prayer Record calendar: column head for Friday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VIE"
           }
         }
       }
@@ -14511,17 +14535,6 @@
         }
       }
     },
-    "MON" : {
-      "comment" : "Prayer Record calendar: column head for Monday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LUN"
-          }
-        }
-      }
-    },
     "MOVING" : {
       "localizations" : {
         "es" : {
@@ -15001,16 +15014,6 @@
         }
       }
     },
-    "Milestones Ahead" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próximas metas"
-          }
-        }
-      }
-    },
     "Modern" : {
       "comment" : "Settings, Daily Mysteries: the name of a weekly schedule of mysteries",
       "localizations" : {
@@ -15310,16 +15313,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Misterio %lld de %lld"
-          }
-        }
-      }
-    },
-    "Mystery, topic, or leave blank" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misterio, tema o déjalo en blanco"
           }
         }
       }
@@ -15920,23 +15913,6 @@
         }
       }
     },
-    "Next: %@. %@" : {
-      "comment" : "VoiceOver, milestones ahead: the nearest milestone, its title then its blessing",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Next: %1$@. %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próxima: %1$@. %2$@"
-          }
-        }
-      }
-    },
     "Night" : {
       "comment" : "Prayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)\nRoutine tab: name of a time of day",
       "localizations" : {
@@ -16127,16 +16103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguna meditación coincide con todos esos tipos"
-          }
-        }
-      }
-    },
-    "No reflections yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay reflexiones"
           }
         }
       }
@@ -20509,17 +20475,6 @@
         }
       }
     },
-    "SAT" : {
-      "comment" : "Prayer Record calendar: column head for Saturday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SÁB"
-          }
-        }
-      }
-    },
     "SAVE FOR OFFLINE" : {
       "localizations" : {
         "es" : {
@@ -20628,17 +20583,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VELOCIDAD Y TEMPORIZADOR"
-          }
-        }
-      }
-    },
-    "SUN" : {
-      "comment" : "Prayer Record calendar: column head for Sunday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DOM"
           }
         }
       }
@@ -21153,6 +21097,7 @@
       }
     },
     "Search reflections" : {
+      "comment" : "Journal: VoiceOver name of the search glass",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -23029,16 +22974,6 @@
         }
       }
     },
-    "THE DAYS YOU HAVE PRAYED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LOS DÍAS QUE HAS REZADO"
-          }
-        }
-      }
-    },
     "THE MYSTERIES YOU WILL PRAY" : {
       "localizations" : {
         "es" : {
@@ -23122,27 +23057,6 @@
         }
       }
     },
-    "THU" : {
-      "comment" : "Prayer Record calendar: column head for Thursday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JUE"
-          }
-        }
-      }
-    },
-    "TO BEGIN, ON TODAY'S MYSTERIES" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PARA EMPEZAR, CON LOS MISTERIOS DE HOY"
-          }
-        }
-      }
-    },
     "TODAY" : {
       "comment" : "Journal: small capitals over a reflection written today",
       "localizations" : {
@@ -23182,17 +23096,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MAÑANA"
-          }
-        }
-      }
-    },
-    "TUE" : {
-      "comment" : "Prayer Record calendar: column head for Tuesday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MAR"
           }
         }
       }
@@ -23341,16 +23244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca el marcador en cualquier oración para guardarla aquí."
-          }
-        }
-      }
-    },
-    "Tap to add a title" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca para agregar un título"
           }
         }
       }
@@ -27616,17 +27509,6 @@
         }
       }
     },
-    "WED" : {
-      "comment" : "Prayer Record calendar: column head for Wednesday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MIÉ"
-          }
-        }
-      }
-    },
     "Whom you pray for" : {
       "comment" : "Prayers tab, My Prayers shelf: the note under My Intentions while the list is empty",
       "localizations" : {
@@ -28458,16 +28340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe una oración propia, o una que tu familia dice con sus propias palabras."
-          }
-        }
-      }
-    },
-    "Write down what comes to you\nwhile you pray, or after." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe lo que te venga\nmientras rezas, o después."
           }
         }
       }
@@ -30751,16 +30623,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "×%lld"
-          }
-        }
-      }
-    },
-    "– 1 THESSALONIANS 5:17–18" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "– 1 TESALONICENSES 5:17–18"
           }
         }
       }

@@ -29,7 +29,7 @@ struct PrayedForSection: View {
 
     var body: some View {
         if !sessions.isEmpty {
-            VStack(spacing: 16) {
+            VStack(spacing: 8) {
                 Text("Prayed For", comment: "Prayer Record: heading over the intentions of past Rosaries")
                     .font(AppFonts.italicFont(20))
                     .foregroundColor(AppColors.gold)
@@ -53,12 +53,6 @@ struct PrayedForSection: View {
                         }
                     }
                 }
-                .padding(.vertical, 4)
-                .padding(.leading, 16)
-                .background(
-                    RoundedRectangle(cornerRadius: 16)
-                        .strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
-                )
             }
             .confirmationDialog(
                 String(localized: "Remove this intention?", comment: "Prayer Record: asked before an intention is taken away"),
