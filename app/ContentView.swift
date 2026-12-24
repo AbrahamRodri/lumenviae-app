@@ -804,8 +804,23 @@ struct ContentView: View {
     /// bar: on a tab's own page, and never on the Routine tab (the page
     /// says it), under a keyboard, the tour, or the Chapel's arranging
     private var showsRoutinePill: Bool {
-        shouldShowTabBar && router.path.isEmpty && router.selectedTab != .routine
-            && !keyboardIsUp && !firstUseTour.isRunning
+        Self.routinePillStands(
+            over: router.routes, pathIsEmpty: router.path.isEmpty, tab: router.selectedTab,
+            barShows: shouldShowTabBar, keyboardIsUp: keyboardIsUp, tourRuns: firstUseTour.isRunning)
+    }
+
+    /// Whether the routine's pill may stand: at a tab's own page with the
+    /// bar showing, never on the Routine tab, under a keyboard or the
+    /// tour, and never over a prayer under way, a Rosary prayed live with
+    /// others and its wait included (`AppRoute.isPrayerUnderWay`), as a
+    /// link and the Angelus bell never open over one: the pill would only
+    /// offer to begin another prayer over it
+    static func routinePillStands(
+        over routes: [AppRoute?], pathIsEmpty: Bool, tab: AppTab,
+        barShows: Bool, keyboardIsUp: Bool, tourRuns: Bool
+    ) -> Bool {
+        barShows && pathIsEmpty && tab != .routine && !keyboardIsUp && !tourRuns
+            && !routes.contains { $0?.isPrayerUnderWay == true }
     }
 
     // MARK: - The chant player

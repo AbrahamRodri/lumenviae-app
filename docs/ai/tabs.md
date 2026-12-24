@@ -110,7 +110,9 @@ the Routine page and the pill.
   pills should be the same style", then "i like the square pill for all
   and have it be where it was before any of the changes"), so neither
   jumps when the other comes. A chant playing takes the
-  place; a keyboard, the tour and a pushed page hide it; on the
+  place; a keyboard, the tour, a pushed page and any prayer under way
+  (a Rosary prayed live with others and its wait among them,
+  `ContentView.routinePillStands`) hide it; on the
   Consecration's own tab a next act that is the Consecration is not
   drawn (it shows an arrow elsewhere); once the day is prayed there is
   none, and no room is kept for it. The Consecration tab, a sibling
