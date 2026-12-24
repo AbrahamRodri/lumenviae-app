@@ -34,8 +34,9 @@ The Rosary's own page (RosaryConfirmPage — a set's, the Scriptural
 Rosary's and the Audio Rosary's are the same page)
     │
     ├── The painting dissolving into the page, Back over it
-    ├── Kicker, name in Cinzel, one italic line (a set's: "From" its book)
-    ├── YOUR ROSARY TODAY: rows only, no choices — Mysteries (not for a
+    ├── Kicker, name in Cinzel, and for a set one italic line, "From" its book
+    ├── The people glyph at the top right: pray it with others live
+    ├── Rows only, no heading and no choices — Mysteries (not for a
     │   set), Voice & speed (the prayers' speed; meditations stay at 1×);
     │   a set's page is one card of settings instead (Voice and speed,
     │   Show words and beads, Save for offline)
@@ -121,7 +122,8 @@ Building needs Xcode 26.
   anonymous note for every finished Rosary (its set, or its form and
   mysteries; whether aloud; the app's version) and that one of eight other
   devotions was done, never which (`PrayerReport`, sent once by
-  `PrayerReporter`). Debug, simulator and TestFlight builds mark theirs as
+  `PrayerReporter`). A Rosary led live passes through our server to the
+  guests and is not kept (`TogetherSession`). Debug, simulator and TestFlight builds mark theirs as
   tests. Change what is sent only with the Privacy Policy, the privacy
   manifest and `docs/ai/content-api.md` ("What the app reports, whole").
 

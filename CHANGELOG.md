@@ -29,6 +29,8 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - The Prayers tab opens on the prayers for the hour, over their painting
 - Send a link to a Rosary, with the intention and an hour if wished, to
   pray it with others; without the app it opens a page on the website
+- Pray a Rosary together live: one person leads, the others follow on
+  their own iPhones in step, from a link
 - Open a hymn, a sequence or the Magnificat in the Chant Library from the
   list of parts in the Mass and the Hours of Prayer, and the day's Mass
   with Sing this Mass

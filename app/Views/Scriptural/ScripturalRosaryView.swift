@@ -11,8 +11,8 @@
 //  Both are reached from a mysteries' page, WAYS TO PRAY, with
 //  those mysteries already chosen, and both are set on the Rosary's own
 //  page (`RosaryConfirmPage`), as a meditation set is: the mysteries'
-//  painting dissolving into the page, the name, one line saying what the
-//  form is, then YOUR ROSARY TODAY and PRAY.
+//  painting dissolving into the page, the name with nothing under it
+//  (Abraham, 24 Dec 2026), then the rows and PRAY.
 //
 //  Neither offers a choice of how to pray: both are said aloud, the
 //  beads moving with the voice, and to pray quietly one mutes or pauses
@@ -72,17 +72,12 @@ struct ScripturalRosaryView: View {
                 comment: "The Scriptural Rosary's own page: small capitals over its name, saying what it is"
             ),
             title: ScripturalRosaryViewModel.displayName(for: form),
-            subtitle: isPlain
-                ? String(
-                    localized: "A voice leads every prayer, with no readings between.",
-                    comment: "The Audio Rosary's own page: the italic line under its name"
-                )
-                : String(
-                    localized: "One verse of Scripture for every Hail Mary.",
-                    comment: "The Scriptural Rosary's own page: the italic line under its name"
-                ),
             invitation: invitation,
             onInvite: { showsInvite = true },
+            onTogether: {
+                router.leadTogether(
+                    category: category, form: isPlain ? .aloud : .scriptural, intention: intention)
+            },
             onBack: { router.pop() },
             onPray: {
                 guard !isOpening else { return }
@@ -148,8 +143,7 @@ struct ScripturalRosaryView: View {
         }
     }
 
-    /// What the form is, past the line under its name — which the ledger
-    /// does not say twice
+    /// What the form is, said here and nowhere above
     private var about: String {
         isPlain
             ? String(

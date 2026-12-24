@@ -77,6 +77,15 @@ enum Motion {
     static let paintingSettles = Animation.easeOut(duration: 1.6)
     static let paintingSettlesFade = Animation.easeOut(duration: 0.9)
 
+    /// A painting coming slowly nearer behind a page that waits
+    /// (`TogetherWaitingPage`): too slow to be seen moving
+    static let paintingDrift = Animation.easeInOut(duration: 28)
+
+    /// A page going down into the dark a prayer opens from, and how long
+    /// the prayer waits to take its place (`Stillness`)
+    static let givesWay = Animation.easeIn(duration: 0.5)
+    static let givesWayGap: Duration = .milliseconds(520)
+
     /// An empty card breathing while what fills it is on its way
     /// (`LoadingPlate`): slow enough to read as calm, not as busy
     static let loadingBreath = Animation.easeInOut(duration: 1.1)

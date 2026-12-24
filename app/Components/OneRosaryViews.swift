@@ -1865,6 +1865,9 @@ struct RosaryStopsPill: View {
     /// A novena day's nine dashes, which stand under the pill on every
     /// step in place of the Rosary's own
     var days: NovenaDays? = nil
+    /// False for a guest of a Rosary prayed together: the pill says where
+    /// it stands and opens nothing, so it wears no caret
+    var opens = true
     let action: () -> Void
 
     var body: some View {
@@ -1880,8 +1883,10 @@ struct RosaryStopsPill: View {
                         // A long part's name (MEDITACIÓN DE HOY at AX1)
                         // shrinks rather than end on an ellipsis
                         .minimumScaleFactor(0.75)
-                    AppIcon("ph-caret-down", size: 9)
-                        .foregroundColor(AppColors.gold)
+                    if opens {
+                        AppIcon("ph-caret-down", size: 9)
+                            .foregroundColor(AppColors.gold)
+                    }
                 }
                 .padding(.horizontal, 13)
                 .padding(.vertical, 6)
@@ -1908,7 +1913,8 @@ struct RosaryStopsPill: View {
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel(title ?? RosaryStopsPill.label(current, of: stops, isChaplet: isChaplet))
         .accessibilityValue(days?.spoken ?? "")
-        .accessibilityHint(Text("Opens the parts of the Rosary, to go to any of them", comment: "Simple Rosary player: VoiceOver hint on the pill at the top"))
+        .accessibilityHint(opens ? Text("Opens the parts of the Rosary, to go to any of them", comment: "Simple Rosary player: VoiceOver hint on the pill at the top") : Text(verbatim: ""))
+        .accessibilityRemoveTraits(opens ? [] : .isButton)
     }
 
     /// "Mystery 2 of 5", "Sorrow 3 of 7", "Opening Prayers", "Closing

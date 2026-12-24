@@ -42,6 +42,8 @@ struct ScripturalRosaryPrayerView: View {
 
     /// The one sheet this screen presents at a time.
     @State private var activeSheet: ScripturalSheet?
+    /// The system's share sheet with the link to this Rosary, led live
+    @State private var sendsTogether = false
     /// The Rosary has gone to its completion screen: the AMEN tap and the
     /// voice's own end must not both take it there
     @State private var hasFinished = false
@@ -56,6 +58,9 @@ struct ScripturalRosaryPrayerView: View {
     /// Sequenced on `onDismiss` rather than a timer: presenting into a
     /// dismissal drops the new presentation.
     @State private var pendingHandoff: (() -> Void)?
+
+    /// The host is closing a Rosary others are praying
+    @State private var asksToEnd = false
 
     /// True while a tap on the artwork has cleared the chrome
     @State private var chromeHidden = false
@@ -90,6 +95,7 @@ struct ScripturalRosaryPrayerView: View {
             startAtBead: launch.startBead,
             priorSeconds: launch.priorSeconds
         )
+        if launch.together { model.join(TogetherSession.current) }
         if let id = launch.novenaID, let day = launch.novenaDay {
             model.novena = NovenaDayContext.resolve(
                 novenaID: id, day: day, intention: NovenaStore.shared.progress[id]?.intention)
@@ -132,7 +138,7 @@ struct ScripturalRosaryPrayerView: View {
             // as the place to resume. Value copies and a weak model: the
             // View's @State box holds the model that holds this closure.
             viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt, intention] index in
-                guard let viewModel, viewModel.novena == nil else { return }
+                guard let viewModel, viewModel.novena == nil, !viewModel.isAnothers else { return }
                 PrayerResumeService.shared.save(
                     kind: viewModel.resumeKind,
                     setId: 0,
@@ -151,8 +157,7 @@ struct ScripturalRosaryPrayerView: View {
         // one has not been recorded: the Rosary carries on in it, paused
         // if it was paused
         .onChange(of: userSettings.narrationVoiceSlug) {
-            guard viewModel.isPrayingAloud else { return }
-            Task { await viewModel.restartSpoken() }
+            Task { await viewModel.narrationVoiceChanged() }
         }
         // The last Amen said aloud: felt in the pocket, as the glowing
         // AMEN is seen on the screen
@@ -181,9 +186,12 @@ struct ScripturalRosaryPrayerView: View {
         // Leaving the Rosary must not leave it being said over other screens
         .onDisappear {
             viewModel.stopSpeaking()
+            viewModel.leaveTogether()
         }
-        // Exactly one `.sheet` on this view — two stacked here would have
-        // SwiftUI honor one and silently drop the rest.
+        .asksOnLeavingTogether(
+            viewModel.together, asksToEnd: $asksToEnd,
+            onEnd: { leave() }, onKeepPraying: { viewModel.goAlone() })
+        .sendsTogether(viewModel.together?.invitation, isPresented: $sendsTogether)
         .sheet(item: $activeSheet, onDismiss: runPendingHandoff) { sheet in
             switch sheet {
             case .journal:
@@ -213,7 +221,7 @@ struct ScripturalRosaryPrayerView: View {
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
 
             case .playback:
-                PlaybackSettingsSheet()
+                PlaybackSettingsSheet(musicOnly: viewModel.isFollowing)
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -267,6 +275,18 @@ struct ScripturalRosaryPrayerView: View {
         }
     }
 
+    // MARK: - Prayed Together
+
+    /// The way out. A host others are praying with is asked first: leaving
+    /// ends the Rosary for them all.
+    private func close() {
+        if viewModel.isLeading, (viewModel.together?.people ?? 0) > 0 {
+            asksToEnd = true
+        } else {
+            leave()
+        }
+    }
+
     // MARK: - The Painting
 
     /// The mystery's own painting, the one the meditation's player shows
@@ -313,9 +333,13 @@ struct ScripturalRosaryPrayerView: View {
                 meditationTitle: mysteryName,
                 setName: viewModel.displayName
             ),
+            onPrayWithOthers: viewModel.togetherForm == nil || viewModel.isFollowing ? nil : {
+                viewModel.leadOthers()
+                sendsTogether = true
+            },
             onAddReflection: { activeSheet = .journal },
             onGiveFeedback: { activeSheet = .feedback },
-            onEndSession: { leave() }
+            onEndSession: close
         )
     }
 
@@ -449,6 +473,8 @@ struct ScripturalRosaryPrayerView: View {
         // A novena day keeps its own place (NovenaStore.keep)
         guard viewModel.novena == nil else { return }
         guard mystery > 0 || bead > 0 || evenAtTheStart else { return }
+        // The host's Rosary leaves this phone's own unfinished one alone
+        guard !viewModel.isAnothers else { return }
         PrayerResumeService.shared.save(
             kind: viewModel.resumeKind,
             setId: 0,
@@ -467,10 +493,11 @@ struct ScripturalRosaryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
+        viewModel.together?.prayed()
         PrayerReporter.shared.finished(viewModel.completion)
         if let day = viewModel.novena {
             NovenaStore.shared.forgetKept(novenaID: day.novenaID)
-        } else {
+        } else if !viewModel.isAnothers {
             PrayerResumeService.shared.clear()
         }
         // A novena day prayed in this Rosary is marked at its AMEN
@@ -525,7 +552,7 @@ extension ScripturalRosaryPrayerView {
     }
 
     fileprivate func tappableBeads(_ rail: OneRosaryRail) -> Set<Int> {
-        guard viewModel.spokenPendant == nil, !beadsHeld else { return [] }
+        guard viewModel.spokenPendant == nil, !beadsHeld, !viewModel.isFollowing else { return [] }
         let strand = viewModel.strand
         let active = viewModel.strandIndex
         let near = max(active - 4, 0)...min(active + 4, strand.count - 1)
@@ -685,14 +712,18 @@ extension ScripturalRosaryPrayerView {
 
     /// The way out
     fileprivate var oneRosaryHeader: some View {
-        OneRosaryHeader(onClose: { leave() }) {
+        OneRosaryHeader(onClose: close) {
             RosaryStopsPill(
                 stops: viewModel.stops,
                 current: viewModel.currentStop,
                 isChaplet: viewModel.category == .sevenSorrows,
                 title: viewModel.novenaPillTitle,
-                days: viewModel.novenaDays
-            ) { activeSheet = .stops }
+                days: viewModel.novenaDays,
+                opens: !viewModel.isFollowing
+            ) {
+                if !viewModel.isFollowing { activeSheet = .stops }
+            }
+            .allowsHitTesting(!viewModel.isFollowing)
         } trailing: {
             if viewModel.isPrayingAloud, viewModel.spokenFailure == nil {
                 SimpleRosaryMuteButton(isMuted: viewModel.isMuted) { viewModel.toggleMuted() }
@@ -912,8 +943,12 @@ extension ScripturalRosaryPrayerView {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityAction(named: "Next bead", prayForward)
-            .accessibilityAction(named: "Previous bead", prayBack)
+            .accessibilityActions {
+                if !viewModel.isFollowing {
+                    Button("Next bead", action: prayForward)
+                    Button("Previous bead", action: prayBack)
+                }
+            }
         }
     }
 
@@ -940,27 +975,43 @@ extension ScripturalRosaryPrayerView {
                 }
             }
 
-            OneRosaryFooter(
-                canGoBack: !beadsHeld
-                    && (!viewModel.isFirstBeadOfRosary || viewModel.canStepBackIntoOpening
-                        || (aloud && viewModel.spokenPendant != nil)),
-                canGoOn: !beadsHeld && !viewModel.isSpokenFinished,
-                isLast: oneRosaryComplete,
-                amenBeckons: viewModel.isSpokenFinished,
-                // The voice's play and pause, between Back and Next,
-                // while every prayer is said aloud
-                play: aloud && viewModel.spokenFailure == nil
-                    ? OneRosaryPlayDisc(
-                        glyph: viewModel.isSpeaking ? .pause : .play,
-                        isLoading: viewModel.spokenStatus != nil,
-                        isEnabled: !viewModel.isSpokenFinished,
-                        ring: viewModel.heldWords == nil ? nil : { viewModel.holdProgress(at: Date()) }
-                    ) { viewModel.toggleSpeaking() }
-                    : nil,
-                onBack: prayBack,
-                onNext: prayForward,
-                onAmen: finishRosary
-            )
+            if viewModel.isLeading, let together = viewModel.together, TogetherLine.hasNews(together) {
+                TogetherLine(session: together)
+                    .keepsChromeSize()
+                    .padding(.horizontal, 22)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+            }
+
+            Group {
+                if viewModel.isFollowing, !viewModel.isSpokenFinished, let together = viewModel.together {
+                    TogetherGuestFoot(session: together, waitsForPlay: viewModel.waitsForPlay) {
+                        viewModel.resumeWithHost()
+                    }
+                } else {
+                    OneRosaryFooter(
+                        canGoBack: !beadsHeld
+                            && (!viewModel.isFirstBeadOfRosary || viewModel.canStepBackIntoOpening
+                                || (aloud && viewModel.spokenPendant != nil)),
+                        canGoOn: !beadsHeld && !viewModel.isSpokenFinished,
+                        isLast: oneRosaryComplete,
+                        amenBeckons: viewModel.isSpokenFinished,
+                        // The voice's play and pause, between Back and Next,
+                        // while every prayer is said aloud
+                        play: aloud && viewModel.spokenFailure == nil
+                            ? OneRosaryPlayDisc(
+                                glyph: viewModel.isSpeaking ? .pause : .play,
+                                isLoading: viewModel.spokenStatus != nil,
+                                isEnabled: !viewModel.isSpokenFinished,
+                                ring: viewModel.heldWords == nil ? nil : { viewModel.holdProgress(at: Date()) }
+                            ) { viewModel.toggleSpeaking() }
+                            : nil,
+                        onBack: prayBack,
+                        onNext: prayForward,
+                        onAmen: finishRosary
+                    )
+                }
+            }
             .keepsChromeSize()
             .padding(.horizontal, 22)
             .padding(.top, 16)

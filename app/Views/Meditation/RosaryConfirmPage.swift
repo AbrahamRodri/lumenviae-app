@@ -7,9 +7,10 @@
 //  and the Holy Rosary (`RosaryForm`).
 //
 //  The painting fills the top and dissolves into the page; over its foot
-//  the title block — a kicker, the name in Cinzel, one italic line. Then
-//  YOUR ROSARY TODAY: ruled rows for what is set — which mysteries, and
-//  the voice and the prayers' speed. One gold act at the foot, PRAY, and
+//  the title block — a kicker, the name in Cinzel, and on a set's page one
+//  italic line. Then ruled rows for what is set, with no heading over them
+//  (Abraham, 24 Dec 2026: "dont need the your rosary today title") — which
+//  mysteries, and the voice and the prayers' speed. One gold act at the foot, PRAY, and
 //  nothing beneath it.
 //
 //  There are no choices to make before PRAY: every Rosary is said aloud
@@ -64,6 +65,11 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
     /// Asks others to pray this Rosary: the share glyph across from Back
     var onInvite: (() -> Void)? = nil
+
+    /// Opens this Rosary for others to join live: the people glyph at the
+    /// top right (Abraham, 24 Dec 2026: "a button like community looking
+    /// at the top right")
+    var onTogether: (() -> Void)? = nil
 
     /// A quiet link under PRAY (a set's "Read the first meditation")
     var footLink: RosaryConfirmFootLink? = nil
@@ -322,7 +328,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     // MARK: - Chrome
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
             PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
                 localized: "Back",
                 comment: "A Rosary's own page: VoiceOver name of the back button"
@@ -330,6 +336,9 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
             Spacer()
             if let onInvite {
                 PrayerHeaderButton(icon: InviteButton.icon, size: 16, label: InviteButton.label, action: onInvite)
+            }
+            if let onTogether {
+                PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
             }
         }
         .padding(.horizontal, 16)
@@ -569,7 +578,7 @@ struct SetSettingsCard: View {
 
 // MARK: - RosaryChoicesSection
 
-/// YOUR ROSARY TODAY: the choices a form offers, then its rows. Reads and
+/// The choices a form offers, as its rows. Reads and
 /// writes the settings themselves, so it agrees with every other place
 /// they are offered.
 struct RosaryChoicesSection: View {
@@ -598,9 +607,6 @@ struct RosaryChoicesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            YourRosaryTodayLabel()
-                .padding(.bottom, 6)
-
             // No choices: every prayer is said aloud and the beads always
             // hang. Abraham, Nov 2026: "Yes, only Rosary"
             // The last row leaves its rule to the ledger's own, below,
@@ -694,30 +700,6 @@ private enum RosaryChoicesSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
-// MARK: - YourRosaryTodayLabel
-
-/// The section's name in small gold capitals, and a rule fading out
-/// beside it
-struct YourRosaryTodayLabel: View {
-    var body: some View {
-        HStack(spacing: 12) {
-            Text("YOUR ROSARY TODAY")
-                .font(AppFonts.labelFont(9))
-                .tracking(2.5)
-                .foregroundColor(AppColors.gold.opacity(0.8))
-                .accessibilityAddTraits(.isHeader)
-
-            LinearGradient(
-                colors: [AppColors.gold.opacity(0.35), AppColors.gold.opacity(0)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(height: AppLine.hairline)
-            .accessibilityHidden(true)
-        }
-    }
-}
-
 // MARK: - RosaryInfoRowView
 
 /// A ruled row: what it is in small capitals, what is set beside it,
@@ -800,10 +782,7 @@ private struct VoiceAndSpeedSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(kicker: String(
-                    localized: "Your Rosary today",
-                    comment: "Voice & speed sheet from a Rosary's own page: small capitals over its title"
-                ), title: String(
+                SheetHeader(title: String(
                     localized: "Voice & Speed",
                     comment: "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word"
                 )) {
