@@ -7460,7 +7460,7 @@
         }
       }
     },
-    "CONSECRATION" : {
+    "CONSECRATE" : {
       "comment" : "Tab bar label for the 33-day Marian consecration, in capitals",
       "localizations" : {
         "es" : {

@@ -216,7 +216,9 @@ struct ContentView: View {
                     ) { perform($0) }
                         .padding(.horizontal, 14)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { routinePillHeight = $0 }
-                        .padding(.bottom, max(0, tabBarHeight - 52) + 34)
+                        // Close over the bar, as one thing with it (Abraham,
+                        // 24 Dec 2026: "the pill hovers too far")
+                        .padding(.bottom, max(0, tabBarHeight - 52) + 20)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }

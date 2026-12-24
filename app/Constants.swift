@@ -120,7 +120,7 @@ struct Constants {
     // MARK: Tab Bar Labels
 
     static let homeTab = String(localized: "HOME", comment: "Tab bar label, in capitals")
-    static let consecrationTab = String(localized: "CONSECRATION", comment: "Tab bar label for the 33-day Marian consecration, in capitals")
+    static let consecrationTab = String(localized: "CONSECRATE", comment: "Tab bar label for the 33-day Marian consecration, in capitals")
     static let journalTab = String(localized: "JOURNAL", comment: "Tab bar label, in capitals")
     static let progressTab = String(localized: "PRAYER RECORD", comment: "Tab bar label for streaks and prayer history, in capitals")
     static let chapelTab = String(localized: "CHAPEL", comment: "Tab bar label, in capitals")
