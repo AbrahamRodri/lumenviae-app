@@ -8,6 +8,7 @@
 //  What is prayed and where it stands is `TogetherSession`'s.
 //
 
+import LinkPresentation
 import SwiftUI
 import UIKit
 
@@ -61,6 +62,7 @@ struct TogetherWaitingView: View {
     @Environment(AppRouter.self) private var router
     @State private var session: TogetherSession?
     @State private var sends = false
+    @State private var hasSentFirst = false
     /// The Rosary's own set, fetched while the page waits
     @State private var meditationSet: MeditationSet?
     @State private var isOpening = false
@@ -74,6 +76,14 @@ struct TogetherWaitingView: View {
     /// Everything on it is going down into the dark the prayer opens from
     @State private var isGivingWay = false
     @State private var isOnScreen = false
+
+    /// A host's page knows its Rosary from its first frame: found only as
+    /// the page appeared, it was drawn for a moment as a guest's
+    init(invitation: RosaryInvitation) {
+        self.invitation = invitation
+        let own = TogetherSession.current
+        _session = State(initialValue: own?.code == invitation.live ? own : nil)
+    }
 
     private var category: MysteryCategory { invitation.category ?? ScheduleService.categoryForToday() }
     private var isHost: Bool { session?.role == .host }
@@ -104,14 +114,7 @@ struct TogetherWaitingView: View {
         ) {
             CachedAssetImage(category.cardImageName, focal: category.cardFocalPoint)
         }
-        .sheet(isPresented: $sends) {
-            if let message = session?.invitation.message {
-                SystemShareSheet(text: message)
-                    .presentationDetents([.medium, .large])
-                    .presentationBackground(AppColors.backgroundDeep)
-                    .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-            }
-        }
+        .sendsTogether(session?.invitation, isPresented: $sends)
         .alert("Couldn't load these meditations", isPresented: $showsLoadFailure) {
             Button("Try Again") {
                 Task {
@@ -177,12 +180,10 @@ struct TogetherWaitingView: View {
     private func arrive() {
         isOnScreen = true
         UIApplication.shared.isIdleTimerDisabled = true
-        guard session == nil, let code = invitation.live, let form = invitation.form else { return }
-        if let own = TogetherSession.current, own.code == code {
-            session = own
+        if let session {
             // The link is sent first: nobody can join before it is
-            if own.role == .host, !own.hasBegun { sendFirst() }
-        } else {
+            if session.role == .host, !session.hasBegun { sendFirst() }
+        } else if let code = invitation.live, let form = invitation.form {
             session = .follow(category: category, form: form, code: code)
         }
     }
@@ -190,6 +191,8 @@ struct TogetherWaitingView: View {
     /// Once the page and its painting have been seen, not with them: a
     /// sheet that comes up as the page opens covers what it belongs to
     private func sendFirst() {
+        guard !hasSentFirst else { return }
+        hasSentFirst = true
         Task {
             try? await Task.sleep(for: .milliseconds(900))
             if isOnScreen, !isGivingWay, !sends { sends = true }
@@ -444,18 +447,84 @@ private struct PaintingDrift: ViewModifier {
     }
 }
 
-// MARK: - SystemShareSheet
+// MARK: - Sending the link
 
-/// The system's own share sheet, for a page that opens it by itself: a
-/// `ShareLink` opens only from a tap on it
-struct SystemShareSheet: UIViewControllerRepresentable {
-    let text: String
+extension View {
+    /// The system's share sheet with the link to a Rosary prayed together.
+    /// A `ShareLink` opens only from a tap on it, and this one comes up by
+    /// itself; put up by UIKit, not in a `.sheet`, which laid its own black
+    /// page over the painting behind it
+    func sendsTogether(_ invitation: RosaryInvitation?, isPresented: Binding<Bool>) -> some View {
+        background(TogetherSender(invitation: invitation, isPresented: isPresented).accessibilityHidden(true))
+    }
+}
 
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [text], applicationActivities: nil)
+private struct TogetherSender: UIViewControllerRepresentable {
+    let invitation: RosaryInvitation?
+    @Binding var isPresented: Bool
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let anchor = UIViewController()
+        anchor.view.backgroundColor = .clear
+        anchor.view.isUserInteractionEnabled = false
+        return anchor
     }
 
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_ anchor: UIViewController, context: Context) {
+        guard isPresented, anchor.presentedViewController == nil else { return }
+        guard let invitation, let item = TogetherLinkItem(invitation), anchor.view.window != nil else {
+            // Nothing to send, or nowhere to show it: the glyph is there
+            // to ask again
+            Task { isPresented = false }
+            return
+        }
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        sheet.overrideUserInterfaceStyle = .dark
+        sheet.completionWithItemsHandler = { activity, sent, _, _ in
+            // An app backed out of leaves the sheet up, to choose another
+            if sent || activity == nil { isPresented = false }
+        }
+        anchor.present(sheet, animated: true)
+    }
+}
+
+/// The message with its link, and what the share sheet shows at its head:
+/// the mysteries' own painting beside the line, where plain text had a
+/// blank page
+private final class TogetherLinkItem: NSObject, UIActivityItemSource {
+    private let message: String
+    private let link: LPLinkMetadata
+
+    init?(_ invitation: RosaryInvitation) {
+        guard let message = invitation.message, let category = invitation.category else { return nil }
+        self.message = message
+        link = LPLinkMetadata()
+        link.title = message.components(separatedBy: "\n").first
+        link.originalURL = invitation.url
+        if let painting = ImageCacheService.shared.image(named: category.cardImageName) {
+            link.iconProvider = NSItemProvider(object: Self.square(painting, focal: category.cardFocalPoint))
+        }
+        super.init()
+    }
+
+    /// The painting cut to a square round what matters in it
+    private static func square(_ painting: UIImage, focal: UnitPoint) -> UIImage {
+        let side: CGFloat = 180
+        let scale = side / max(min(painting.size.width, painting.size.height), 1)
+        let size = CGSize(width: painting.size.width * scale, height: painting.size.height * scale)
+        let origin = CGPoint(x: (side - size.width) * focal.x, y: (side - size.height) * focal.y)
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            painting.draw(in: CGRect(origin: origin, size: size))
+        }
+    }
+
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { message }
+
+    func activityViewController(
+        _ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?
+    ) -> Any? { message }
+
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? { link }
 }
 
 // MARK: - TogetherLine

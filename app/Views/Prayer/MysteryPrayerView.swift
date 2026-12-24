@@ -31,6 +31,8 @@ struct MysteryPrayerView: View {
     @State private var viewModel: PrayerSessionViewModel
     /// The one sheet this screen presents at a time.
     @State private var activeSheet: PlayerSheet?
+    /// The system's share sheet with the link to this Rosary, led live
+    @State private var sendsTogether = false
     /// The Rosary has gone to its completion screen: the AMEN tap and the
     /// voice's own end must not both take it there
     @State private var hasFinished = false
@@ -320,6 +322,7 @@ struct MysteryPrayerView: View {
         .asksOnLeavingTogether(
             viewModel.together, asksToEnd: $asksToEnd,
             onEnd: { router.popToRoot() }, onKeepPraying: { viewModel.goAlone() })
+        .sendsTogether(viewModel.together?.invitation, isPresented: $sendsTogether)
         .sheet(item: $activeSheet, onDismiss: runPendingHandoff) { sheet in
             switch sheet {
             case .journal:
@@ -369,14 +372,6 @@ struct MysteryPrayerView: View {
                     LineShareSheet(share: lineShare)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
-                        .presentationBackground(AppColors.backgroundDeep)
-                        .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                }
-
-            case .others:
-                if let message = viewModel.together?.invitation.message {
-                    SystemShareSheet(text: message)
-                        .presentationDetents([.medium, .large])
                         .presentationBackground(AppColors.backgroundDeep)
                         .dynamicTypeSize(...DynamicTypeSize.appMaximum)
                 }
@@ -580,7 +575,7 @@ struct MysteryPrayerView: View {
             ),
             onPrayWithOthers: viewModel.togetherForm == nil || viewModel.isFollowing ? nil : {
                 viewModel.leadOthers()
-                activeSheet = .others
+                sendsTogether = true
             },
             onAddReflection: { activeSheet = .journal },
             onGiveFeedback: { activeSheet = .feedback },
@@ -1286,8 +1281,6 @@ private enum PlayerSheet: String, Identifiable {
     case stops
     /// One line on its painting, to share
     case line
-    /// The link of this Rosary, led for others to join
-    case others
 
     var id: String { rawValue }
 }
