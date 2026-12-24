@@ -66,9 +66,9 @@ is_worktree() {
 # Sets SIM_NAME. A worktree's lease is a file per pool simulator holding the
 # checkout's path; its time is the last use. A worktree keeps its own lease,
 # else takes a free one (none yet, or its checkout is gone), else the one
-# longest unused (over a day: a session that is still at work keeps its own,
-# and wt-env's SIM_UDID stays true) whose checkout holds no build slot, else
-# waits.
+# longest unused (over a day, so a session still at work keeps its own; after
+# that, wt-env up again to refresh .wt.env) whose checkout holds no build
+# slot, else waits.
 resolve_sim_name() {
   [[ -n "$SIM_NAME" ]] && return 0
   if ! is_worktree; then SIM_NAME="LumenViae Dev"; return 0; fi
