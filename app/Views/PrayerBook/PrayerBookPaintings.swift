@@ -148,9 +148,9 @@ struct PrayerBookPainting: Equatable {
         asset: "mary_virgin_in_prayer", focal: UnitPoint(x: 0.5, y: 0.27), caption: "The Virgin in Prayer"
     )
 
-    /// My Intentions' own: the sick man asking, and Christ's hand out to him
+    /// My Intentions' own: two people stopped in a field to pray
     static let intentions = PrayerBookPainting(
-        asset: "prayer_healing_sick", focal: UnitPoint(x: 0.45, y: 0.3), caption: "Christ Healing the Sick"
+        asset: "topic_daily_prayers", focal: UnitPoint(x: 0.3, y: 0.3), caption: "The Angelus"
     )
 
     /// An order's painting on its shortcut, its page and its topic's Pray
