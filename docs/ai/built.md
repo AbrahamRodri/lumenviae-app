@@ -15,11 +15,13 @@
 - **Progress** — streaks, history, and milestones, reached from the
   Chapel's Prayer Streak and Library tiles, Settings, and
   Explore's search, and pushed with the gold Back over the tab it was
-  opened from. Under the streak, MILESTONES AHEAD lists the next five of
-  `StreakMilestone.all` (`StreakMilestone.ahead(of:)`) — each its sign,
-  its days and the Church's name for them, and its blessing — the
-  nearest marked NEXT: what is to come, never what was missed; past the
-  last milestone the section stands down.
+  opened from. The page (`PrayerRecordPage`) is the streak card
+  (`StreakWidget`: the flame, the week, and the next milestone by its
+  days alone over its bar), the month's days prayed on soft gold discs,
+  the Rosaries prayed by their mysteries, and what they were prayed for.
+  The card is its one box; there is no list of milestones and no quote
+  (Abraham, 24 Dec 2026: "very verbose and bulky"). What the Church calls
+  a run of days is said on the finish page, on its day.
 - **Journal** — entries after a Rosary or consecration day, written
   freely from the Journal page, or kept from a book as a note; searchable,
   editable, and entirely on device. It has no place in the bar (Prayers

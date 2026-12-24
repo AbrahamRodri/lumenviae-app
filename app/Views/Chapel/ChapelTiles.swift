@@ -1003,10 +1003,8 @@ struct ChapelFlameTile: View {
     }
 
     /// "9 days · a novena · 1 day away" — the next milestone, and how far
-    /// off it stands. Word for word the Prayer Record's own line
-    /// (`MilestoneProgressLine`), so the two surfaces agree. Still an
-    /// invitation ahead, never a warning: the distance is to something,
-    /// not from something lost.
+    /// off it stands. Still an invitation ahead, never a warning: the
+    /// distance is to something, not from something lost.
     private var milestoneLine: String? {
         guard let next = StreakMilestone.next(after: streak) else { return nil }
         let away = next.days - streak
