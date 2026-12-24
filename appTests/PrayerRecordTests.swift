@@ -66,11 +66,10 @@ struct PrayerRecordTests {
         prayed(daysAgo: 0, .joyful)
         prayed(daysAgo: 1, .joyful)
         prayed(daysAgo: 2, .sevenSorrows)
-        let counts = history.rosariesByCategory()
+        let counts = PrayerHistoryService.rosariesByCategory(in: history.allSessions())
         #expect(counts[.joyful] == 2)
         #expect(counts[.sevenSorrows] == 1)
-        #expect(counts[.luminous] == 0)
-        #expect(counts.count == MysteryCategory.allCases.count, "every set counted, none left out")
+        #expect(counts.count == 2, "only the sets prayed, never a nought")
     }
 
     @Test func aDaysRosariesAreThatPrayerDaysAlone() {

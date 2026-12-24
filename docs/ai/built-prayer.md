@@ -327,6 +327,17 @@
   system stopped it underneath (`keepGoing`). Never ducked
   under the voice; always 1x; never on the text version or the pray-along
   pages. The same raw values are used on Android and the web.
+  On AirPlay (Abraham, 24 Dec 2026: "the audio breaks when using it can
+  hear bg rosary but not the prayers"): `AudioService` says every
+  recording through one kept AVPlayer (`keptPlayer`), its item replaced
+  and emptied on reset, made again only after a media-server reset or a
+  failure of its own; a player made afresh for each prayer never reached
+  the speaker while the music's, made once, did (Apple's WWDC19 AirPlay 2
+  advice: one player, its item replaced). The voice, the music and the
+  onboarding's voice sample all set `allowsExternalPlayback = false`, so
+  they go to the speaker as the app's own audio, mixed as on the phone.
+  `AudioAirPlayTests` keeps that shape; only a real iPhone and speaker
+  can hear it.
 - **Audio** — narration for meditations, and chant from the Chant
   Library (below).
 

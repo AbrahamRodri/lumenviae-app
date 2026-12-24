@@ -75,7 +75,8 @@
   without its player, on a fixed day, and a sung set's page (an
   occasion at rest, sung and at `.xLarge`, the reader's own set full and
   empty, a set that is gone), the completion screen for every set, on a
-  first and a milestone day, on a small phone and at the largest text)
+  first and a milestone day, on a small phone and at the largest text,
+  the Prayer Record whole, on a first visit and at the largest text)
   from fixed data
   with swift-snapshot-testing (the
   test target's one package; the app has none) and compares them with

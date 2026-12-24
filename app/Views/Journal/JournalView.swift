@@ -33,6 +33,17 @@ struct JournalView: View {
     @State private var searchText = ""
     @State private var entryPendingDelete: JournalEntry? = nil
 
+    /// Deleted from its own page: let go once the page has closed into its
+    /// card, so the reflections are seen to close up over it
+    @State private var deletedWhenClosed: JournalEntry? = nil
+    @FocusState private var searchFocused: Bool
+
+    /// The page has arrived: a card shown from now on is there at once,
+    /// but for a reflection only just kept
+    @State private var hasArrived = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// The starter question chosen on the empty page, opening the editor
     /// with it as the reflection's title
     @State private var promptToWrite: StarterPrompt? = nil
@@ -52,10 +63,7 @@ struct JournalView: View {
 
     private var filteredEntries: [JournalEntry] {
         guard !searchText.isEmpty else { return entries }
-        return entries.filter {
-            $0.text.localizedCaseInsensitiveContains(searchText) ||
-            ($0.mysteryTitle ?? "").localizedCaseInsensitiveContains(searchText)
-        }
+        return entries.filter { $0.matches(searchText) }
     }
 
     /// Reused across renders — a fresh `DateFormatter` per grouping pass is
@@ -101,8 +109,14 @@ struct JournalView: View {
                 // list by a crossfade, never a cut
                 ZStack(alignment: .top) {
                     if entries.isEmpty {
-                        emptyState
-                            .transition(.opacity)
+                        JournalEmptyPage { question in
+                            if let question {
+                                promptToWrite = StarterPrompt(text: question)
+                            } else {
+                                showingNewEntry = true
+                            }
+                        }
+                        .transition(.opacity)
                     } else {
                         journalList
                             .transition(.opacity)
@@ -110,6 +124,10 @@ struct JournalView: View {
                 }
                 .animation(Motion.crossfade, value: entries.isEmpty)
             }
+        }
+        // The last reflection gone, there is nothing left to search
+        .onChange(of: entries.isEmpty) { _, isEmpty in
+            if isEmpty { closeSearch() }
         }
         // New entry sheet
         .sheet(item: $promptToWrite) { prompt in
@@ -127,8 +145,10 @@ struct JournalView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
         // Detail / edit sheet
-        .sheet(item: $selectedEntry) { entry in
-            JournalDetailView(entry: entry)
+        .sheet(item: $selectedEntry, onDismiss: deleteWhatWasOpen) { entry in
+            JournalDetailView(entry: entry) { deletedWhenClosed = entry }
+                // Opens out of its card, and closes back into it
+                .opensFromPainting(Self.door(entry))
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
@@ -184,7 +204,7 @@ struct JournalView: View {
 
                 // With nothing written yet there is nothing to lay out,
                 // search, or scroll past — and the empty state already
-                // carries its own "Write First Entry". Four controls over
+                // carries its own "Write Your First Reflection". Four controls over
                 // a blank page, three of them inert and two of them gold,
                 // was the page arguing with itself.
                 HStack(spacing: 18) {
@@ -193,18 +213,20 @@ struct JournalView: View {
                             .transition(.opacity)
 
                         // Search toggle
-                        Button(action: { withAnimation(Motion.panel) { showingSearch.toggle() } }) {
-                            AppIcon("ph-magnifying-glass", size: 18)
+                        Button(action: toggleSearch) {
+                            AppIcon(showingSearch ? "ph-x" : "ph-magnifying-glass", size: 18)
                                 .foregroundColor(AppColors.gold)
                                 .frame(width: 30, height: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(QuietGlyphButtonStyle())
-                        .accessibilityLabel("Search reflections")
+                        .accessibilityLabel(showingSearch
+                            ? String(localized: "Close search", comment: "Journal: VoiceOver name of the glyph that puts the search field away")
+                            : String(localized: "Search reflections", comment: "Journal: VoiceOver name of the search glass"))
                         .transition(.opacity)
 
                         // New general entry
-                        Button(action: { showingNewEntry = true }) {
+                        Button(action: writeNew) {
                             ZStack {
                                 Circle()
                                     .fill(AppColors.gold)
@@ -213,6 +235,7 @@ struct JournalView: View {
                                     .foregroundColor(AppColors.background)
                             }
                         }
+                        .buttonStyle(GoldCTAButtonStyle())
                         .accessibilityLabel("New reflection")
                     }
                 }
@@ -231,6 +254,10 @@ struct JournalView: View {
                         .font(AppFonts.bodyFont(15))
                         .foregroundColor(AppColors.cream)
                         .tint(AppColors.gold)
+                        .focused($searchFocused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .onAppear { searchFocused = true }
 
                     if !searchText.isEmpty {
                         Button(action: { withAnimation(Motion.crossfade) { searchText = "" } }) {
@@ -264,9 +291,30 @@ struct JournalView: View {
 
             // Gold divider
             Rectangle()
-                .fill(AppColors.gold.opacity(0.25))
-                .frame(height: 1)
+                .fill(AppColors.gold.opacity(0.35))
+                .frame(height: AppLine.hairline)
         }
+    }
+
+    /// Put away, the search lets go of what was typed: a filter left on
+    /// behind a closed field made reflections seem lost
+    private func closeSearch() {
+        guard showingSearch else { return }
+        withAnimation(Motion.panel) {
+            showingSearch = false
+            searchText = ""
+        }
+    }
+
+    private func toggleSearch() {
+        if showingSearch { closeSearch() } else { withAnimation(Motion.panel) { showingSearch = true } }
+    }
+
+    /// Begins a reflection over the whole journal: kept while a search was
+    /// on, one that did not match it was nowhere to be seen
+    private func writeNew() {
+        closeSearch()
+        showingNewEntry = true
     }
 
     /// Gallery and list, as a pair of glyphs where the lit one is the
@@ -290,6 +338,7 @@ struct JournalView: View {
             }
         }
         .accessibilityElement(children: .contain)
+        .sensoryFeedback(.selection, trigger: usesListLayout)
     }
 
     private func layoutButton(
@@ -314,7 +363,24 @@ struct JournalView: View {
 
     // MARK: - List
 
+    private static let listTop = "journal.top"
+
     private var journalList: some View {
+        ScrollViewReader { reader in
+            list
+                // A reflection just kept is brought into view
+                .onChange(of: entries.count) { before, now in
+                    guard now > before else { return }
+                    withAnimation(reduceMotion ? nil : Motion.panel) { reader.scrollTo(Self.listTop, anchor: .top) }
+                }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            hasArrived = true
+        }
+    }
+
+    private var list: some View {
         ScrollView(showsIndicators: false) {
             // A search that narrows to nothing fades to the empty
             // message in place of the list, and back
@@ -333,12 +399,17 @@ struct JournalView: View {
                     }
                     .padding(.top, 24)
                     .padding(.horizontal, 20)
+                    .id(Self.listTop)
+                    // The cards beneath make room for a new one, and close
+                    // up over one deleted
+                    .animation(reduceMotion ? nil : Motion.settle, value: entries.map(\.id))
                     .transition(.opacity)
                 }
             }
             .animation(Motion.crossfade, value: filteredEntries.isEmpty)
             .animation(Motion.crossfade, value: searchText)
         }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     /// Shown when a search matches nothing: name the query, offer a hint,
@@ -385,8 +456,8 @@ struct JournalView: View {
             // Month header with decorative lines
             HStack(spacing: 12) {
                 Rectangle()
-                    .fill(AppColors.gold.opacity(0.4))
-                    .frame(height: 1)
+                    .fill(AppColors.gold.opacity(0.45))
+                    .frame(height: AppLine.hairline)
                     .frame(maxWidth: 40)
 
                 // The month keeps its one line and the rule beside it
@@ -401,8 +472,8 @@ struct JournalView: View {
                     .fixedSize()
 
                 Rectangle()
-                    .fill(AppColors.gold.opacity(0.4))
-                    .frame(height: 1)
+                    .fill(AppColors.gold.opacity(0.45))
+                    .frame(height: AppLine.hairline)
                     .frame(maxWidth: .infinity)
             }
 
@@ -410,18 +481,21 @@ struct JournalView: View {
             // deletion lives in a long-press menu + the detail view)
             VStack(spacing: usesListLayout ? 0 : 16) {
                 ForEach(group.entries) { entry in
-                    // Row and card share a slot so the layout toggle
-                    // crossfades each entry rather than popping it
-                    ZStack(alignment: .top) {
-                        if usesListLayout {
-                            JournalEntryRow(entry: entry)
-                                .transition(.opacity)
-                        } else {
-                            JournalEntryCard(entry: entry)
-                                .transition(.opacity)
+                    Button { open(entry) } label: {
+                        // Row and card share a slot so the layout toggle
+                        // crossfades each entry rather than popping it
+                        ZStack(alignment: .top) {
+                            if usesListLayout {
+                                JournalEntryRow(entry: entry)
+                                    .transition(.opacity)
+                            } else {
+                                JournalEntryCard(entry: entry)
+                                    .transition(.opacity)
+                            }
                         }
                     }
-                    .onTapGesture { selectedEntry = entry }
+                    .buttonStyle(SacredCardButtonStyle())
+                    .paintingDoor(Self.door(entry), cornerRadius: 14)
                     .contextMenu {
                         Button(role: .destructive) {
                             entryPendingDelete = entry
@@ -429,99 +503,68 @@ struct JournalView: View {
                             Label("Delete", systemImage: "trash")
                         }
                     }
+                    .modifier(EntryArrival(delay: arrivalDelay(entry)))
+                    .transition(.asymmetric(insertion: .identity, removal: reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96))))
                 }
             }
         }
     }
 
-    // MARK: - Empty State
+    // MARK: - Arriving
 
-    /// Three questions on today's mysteries, each a ruled row that opens
-    /// the editor with the question as the reflection's title, so a
-    /// first page is never blank.
-    private var starterPrompts: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("TO BEGIN, ON TODAY'S MYSTERIES")
-                .font(AppFonts.labelFont(10))
-                .tracking(2)
-                .foregroundColor(AppColors.gold.opacity(0.8))
-                .padding(.bottom, 6)
-
-            ForEach(JournalPrompts.today, id: \.self) { prompt in
-                Button(action: { promptToWrite = StarterPrompt(text: prompt) }) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(prompt)
-                            .font(AppFonts.italicFont(16))
-                            .foregroundColor(AppColors.cream.opacity(0.9))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        AppIcon("ph-caret-right", size: 12)
-                            .foregroundColor(AppColors.gold.opacity(0.7))
-                    }
-                    .padding(.vertical, 12)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityHint("Begins a reflection with this question as its title")
-
-                Divider()
-                    .background(AppColors.gold.opacity(0.16))
-            }
-        }
+    /// The first cards come up one after another as the page opens, and a
+    /// reflection just kept comes up as the page it was written on goes
+    /// down. Any other card is simply there.
+    private func arrivalDelay(_ entry: JournalEntry) -> Double? {
+        if entry.createdAt.timeIntervalSinceNow > -4 { return 0.3 }
+        if hasArrived { return nil }
+        return filteredEntries.prefix(6).firstIndex { $0.id == entry.id }.map { Double($0) * 0.06 }
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 20) {
-            Spacer()
-
-            AppIcon("ph-book-open", size: 52)
-                .foregroundColor(AppColors.gold.opacity(0.3))
-
-            VStack(spacing: 8) {
-                Text("No reflections yet")
-                    .font(AppFonts.italicFont(22))
-                    .foregroundColor(AppColors.cream.opacity(0.8))
-
-                Text("Write down what comes to you\nwhile you pray, or after.")
-                    .font(AppFonts.bodyFont(15))
-                    .foregroundColor(AppColors.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-            }
-
-            starterPrompts
-                .padding(.horizontal, 32)
-                .padding(.top, 4)
-
-            Button(action: { showingNewEntry = true }) {
-                HStack(spacing: 8) {
-                    AppIcon("ph-note-pencil", size: 16)
-                    Text("Write Your First Reflection")
-                        .tracking(1)
-                }
-                .font(AppFonts.bodyFont(15))
-                .foregroundColor(AppColors.background)
-                .padding(.horizontal, 28)
-                .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: 30)
-                        .fill(AppColors.goldLight)
-                )
-            }
-            .padding(.top, 8)
-
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
-    }
+    /// The card a reflection opens out of
+    private static func door(_ entry: JournalEntry) -> String { "journal:\(entry.id.uuidString)" }
 
     // MARK: - Actions
+
+    private func open(_ entry: JournalEntry) {
+        searchFocused = false
+        selectedEntry = entry
+    }
+
+    private func deleteWhatWasOpen() {
+        guard let entry = deletedWhenClosed else { return }
+        deletedWhenClosed = nil
+        deleteEntry(entry)
+    }
 
     private func deleteEntry(_ entry: JournalEntry) {
         withAnimation(Motion.crossfade) {
             modelContext.delete(entry)
         }
         try? modelContext.save()
+    }
+}
+
+// MARK: - EntryArrival
+
+/// A card coming up into its place, once. With no delay it is there from
+/// the start; under Reduce Motion it only fades.
+private struct EntryArrival: ViewModifier {
+    let delay: Double?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.drawsMotionAtRest) private var drawsMotionAtRest
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let isUp = shown || delay == nil || drawsMotionAtRest
+        content
+            .opacity(isUp ? 1 : 0)
+            .offset(y: isUp || reduceMotion ? 0 : 14)
+            .onAppear {
+                guard let delay else { return shown = true }
+                withAnimation(.easeOut(duration: 0.5).delay(delay)) { shown = true }
+            }
     }
 }
 
@@ -729,10 +772,11 @@ extension JournalEntry {
 // MARK: - JournalDetailView
 
 struct JournalDetailView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     let entry: JournalEntry
+    /// Asked to be deleted: the page closes, and its opener lets it go
+    let onDelete: () -> Void
 
     @State private var showingEditor = false
     @State private var showingDeleteConfirm = false
@@ -755,6 +799,7 @@ struct JournalDetailView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
+                    .buttonStyle(QuietGlyphButtonStyle())
                     .accessibilityLabel("Back")
 
                     Spacer()
@@ -766,6 +811,7 @@ struct JournalDetailView: View {
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(QuietGlyphButtonStyle())
                         .accessibilityLabel("Edit reflection")
 
                         Button(action: { showingDeleteConfirm = true }) {
@@ -774,45 +820,47 @@ struct JournalDetailView: View {
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(QuietGlyphButtonStyle())
                         .accessibilityLabel("Delete reflection")
                     }
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
 
-                Rectangle()
-                    .fill(AppColors.gold.opacity(0.2))
-                    .frame(height: 1)
-
                 // Content
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
                         // Mystery / subject info
                         VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                AppIcon(entry.categoryIcon, size: 13)
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                AppIcon(entry.categoryIcon, size: 14)
                                     .foregroundColor(AppColors.gold)
+                                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
 
+                                // A question for a title runs to two lines
                                 Text(entry.subjectLabel)
-                                    .font(AppFonts.italicFont(20))
+                                    .font(AppFonts.italicFont(22))
                                     .foregroundColor(AppColors.cream)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
 
                             Text(dateString)
-                                .font(AppFonts.bodyFont(12))
+                                .font(AppFonts.bodyFont(13))
                                 .foregroundColor(AppColors.textSecondary)
 
                             if entry.isMidPrayer {
                                 Text("Written during prayer")
-                                    .font(AppFonts.bodyFont(12))
-                                    .foregroundColor(AppColors.gold.opacity(0.7))
+                                    .font(AppFonts.bodyFont(13))
+                                    .foregroundColor(AppColors.textSecondary)
                             }
                         }
-                        .padding(.top, 24)
+                        .padding(.top, 14)
 
                         Rectangle()
-                            .fill(AppColors.gold.opacity(0.2))
-                            .frame(height: 1)
+                            .fill(AppColors.gold.opacity(0.35))
+                            .frame(height: AppLine.hairline)
 
                         if let kept = entry.keptPassage {
                             // A page kept from a book, in three parts: the
@@ -861,7 +909,9 @@ struct JournalDetailView: View {
         .sheet(isPresented: $showingEditor) {
             JournalEntryEditorView(
                 category: entry.category,
-                mysteryTitle: entry.mysteryTitle,
+                // A title the reader gave is theirs to change: passed as a
+                // prayer's, it was kept whatever they typed over it
+                mysteryTitle: entry.isMidPrayer || entry.category != nil ? entry.mysteryTitle : nil,
                 mysteryIndex: entry.mysteryIndex,
                 isMidPrayer: entry.isMidPrayer,
                 existingEntry: entry
@@ -873,8 +923,7 @@ struct JournalDetailView: View {
         }
         .confirmationDialog("Delete this reflection?", isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                modelContext.delete(entry)
-                try? modelContext.save()
+                onDelete()
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}

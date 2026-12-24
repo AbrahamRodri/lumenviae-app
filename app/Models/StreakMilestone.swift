@@ -189,16 +189,9 @@ struct StreakMilestone: Identifiable, Equatable {
 
     /// The next milestone ahead of this streak, if any.
     /// Used for the goal-gradient line on the streak card
-    /// ("9 days · a novena · 3 days away").
+    /// ("9 days", "3 days away").
     static func next(after streak: Int) -> StreakMilestone? {
         all.first { $0.days > streak }
-    }
-
-    /// The milestones still ahead of this streak, the nearest first, for
-    /// the Prayer Record's MILESTONES AHEAD: what is to come, never what
-    /// was missed.
-    static func ahead(of streak: Int, limit: Int = 5) -> [StreakMilestone] {
-        Array(all.filter { $0.days > streak }.prefix(limit))
     }
 
     /// The most recent milestone already achieved, if any.
