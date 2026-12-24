@@ -112,8 +112,8 @@
     untimed, it stays where the reader leaves it. A set read
     as text opens on that same reader as the Rosary itself.
   - **Speeds.** The prayers are said at one of six steps, 0.8× to 1.3×
-    (`PlaybackSpeedChoice`, "Prayer Speed", in the playback sheet and the
-    Voice & speed sheet), and **a meditation is always read at 1×**: the
+    (`PlaybackSpeedChoice`, "Prayer Speed", in the player's Voice & Music sheet
+    and the Voice & speed sheet), and **a meditation is always read at 1×**: the
     spoken Rosary borrows 1× for its meditation segments
     (`SpokenRosaryPlayer.playsAtNaturalPace`, `setPace(for:)`) and gives
     the prayers' speed back after, and a set's own narration claim borrows
@@ -305,7 +305,7 @@
   The music beneath (Abraham, 16 Dec 2026: "piano and strings 20db and
   soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,
   `softPad`, `sleepyHead`, kept as `UserSettings.backgroundMusic`, off by default) is
-  chosen in the player's Playback sheet (`BackgroundMusicChoice`) and in
+  chosen in the player's Voice & Music sheet (`BackgroundMusicChoice`) and in
   Settings' Voice & Music (`SoundSettingsPage`). Two of Kevin
   MacLeod's tracks (CC BY 4.0) and Tsorthan Grove's lofi "Sleepy Head"
   (CC0, also 20 dB under; Abraham, 17 Dec 2026: "sleepy head add it"),
@@ -428,8 +428,8 @@
   stay off the Lock Screen.
 
   **The prayers' speed is six steps** (`PlaybackSpeedChoice`, "Prayer
-  Speed", in the playback sheet and the Voice & speed sheet): 0.8×, 0.9×,
-  1×, 1.1×, 1.2× and 1.3× as capsules, the chosen one lit
+  Speed", in the Voice & Music and Voice & speed sheets): 0.8×, 0.9×,
+  1×, 1.1×, 1.2× and 1.3× on one track, the chosen one lit
   (`PlaybackSpeedChoice.isChosen`, which lights the nearest step for a
   speed stored between them). A tap sets the app's own speed
   (`AudioService.appRate`, `setAppRate`), never a speed a chant or a book

@@ -300,9 +300,6 @@ struct LibraryChapterReaderView: View {
 
             case .textOptions:
                 LibraryTextOptionsSheet()
-                    .presentationDetents([.height(400)])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
             case .player:
@@ -1213,20 +1210,25 @@ struct LibraryTextOptionsSheet: View {
     var body: some View {
         @Bindable var settings = settings
 
-        LibraryTraySheet(
+        OptionsSheet(
             title: String(localized: "Reading Size", comment: "Spiritual Reading, the reading size sheet: title"),
-            note: String(localized: "Applies to every book in Spiritual Reading.", comment: "Spiritual Reading, the reading size sheet: note under the slider")
+            estimate: 300
         ) {
-            SheetSizeSlider(scale: $settings.readingTextScale)
+            SheetGroup {
+                SheetSizeSlider(scale: $settings.readingTextScale)
 
-            Text("Whosoever followeth Me shall not walk in darkness.")
-                .font(AppFonts.readingFont(settings.readingFontSize))
-                .foregroundColor(AppColors.cream.opacity(0.92))
-                .lineSpacing(ReadingTypography.lineSpacing(for: settings.readingFontSize))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-                .padding(.horizontal, SheetMetrics.gutter)
-                .padding(.top, 18)
+                Text("Whosoever followeth Me shall not walk in darkness.")
+                    .font(AppFonts.readingFont(settings.readingFontSize))
+                    .foregroundColor(AppColors.cream.opacity(0.92))
+                    .lineSpacing(ReadingTypography.lineSpacing(for: settings.readingFontSize))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(SheetMetrics.cardGutter)
+                    .sheetRowRule()
+            }
+
+            SheetNote(String(localized: "Applies to every book in Spiritual Reading.", comment: "Spiritual Reading, the reading size sheet: note under the slider"), underCard: true)
         }
     }
 }

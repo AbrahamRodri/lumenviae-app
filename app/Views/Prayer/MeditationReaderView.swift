@@ -171,7 +171,6 @@ struct MeditationReaderView: View {
             switch sheet {
             case .textOptions:
                 ReaderTextOptionsSheet()
-                    .presentationDetents([.height(ReaderTextOptionsSheet.height(showsNarrationOptions: true))])
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -614,7 +613,6 @@ private enum ReaderSheet: String, Identifiable {
 struct ReaderTextOptionsSheet: View {
 
     @Environment(UserSettings.self) private var userSettings
-    @Environment(\.dismiss) private var dismiss
 
     /// Whether the "while listening" section is drawn. The Scriptural
     /// Rosary has no narration to follow, and a toggle for one there
@@ -627,77 +625,49 @@ struct ReaderTextOptionsSheet: View {
     /// screen is changed, not in More
     var showsPartsToggle = false
 
-    /// The sheet's height, for its detent — the header and the size
-    /// slider alone, or those and the narration row under its label, or
-    /// the parts' switch.
-    static func height(showsNarrationOptions: Bool, showsPartsToggle: Bool = false) -> CGFloat {
-        (showsNarrationOptions ? 306 : 196) + (showsPartsToggle ? 92 : 0)
-    }
-
     var body: some View {
         @Bindable var settings = userSettings
 
-        return VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(title: String(localized: "Text", comment: "Meditation reader, text options sheet: its title")) {
-                SheetHeaderAction(title: String(
-                    localized: "Done",
-                    comment: "Sheet header button that closes the sheet"
-                )) { dismiss() }
+        return OptionsSheet(
+            title: String(localized: "Text", comment: "Meditation reader, text options sheet: its title"),
+            estimate: 210
+        ) {
+            SheetGroup {
+                SheetSizeSlider(scale: $settings.textSizeScale)
             }
 
-            SheetSizeSlider(label: String(
-                localized: "Size",
-                comment: "Meditation reader, text options sheet: the text size slider's name"
-            ), scale: $settings.textSizeScale)
-
             if showsPartsToggle {
-                SheetSectionLabel(String(
-                    localized: "On the Screen",
-                    comment: "The Rosary's player, text sheet: section label over what the screen shows around the prayer"
-                ))
-
-                SheetToggleRow(
-                    title: String(
-                        localized: "Show words and beads",
-                        comment: "The Rosary's player, text sheet: switch that shows the prayer's words and the beads at the edge"
-                    ),
-                    detail: String(
-                        localized: "When off, only the prayer’s name stays.",
-                        comment: "The Rosary's player, text sheet: the line under Show Words and Beads, saying what is left when it is off"
-                    ),
-                    isOn: $settings.rosaryShowsWordsAndBeads,
-                    showsDivider: false,
-                    // Two lines, now the sheet measures itself: at the
-                    // accessibility sizes one cut the line mid-word
-                    detailLineLimit: 2
-                )
+                SheetGroup {
+                    SheetToggleRow(
+                        title: String(
+                            localized: "Show words and beads",
+                            comment: "The Rosary's player, text sheet: switch that shows the prayer's words and the beads at the edge"
+                        ),
+                        hint: String(
+                            localized: "When off, only the prayer’s name stays.",
+                            comment: "The Rosary's player, text sheet: the line under Show Words and Beads, saying what is left when it is off"
+                        ),
+                        isOn: $settings.rosaryShowsWordsAndBeads
+                    )
+                }
             }
 
             if showsNarrationOptions {
-                SheetSectionLabel(String(
-                    localized: "While listening",
-                    comment: "Meditation reader, text options sheet: section label over the choices that apply while the narration plays"
-                ))
-
-                SheetToggleRow(
-                    title: String(
-                        localized: "Follow the narration",
-                        comment: "Meditation reader, text options sheet: switch that scrolls the page with the voice"
-                    ),
-                    detail: String(
-                        localized: "The page keeps pace with the voice",
-                        comment: "Meditation reader, text options sheet: the line under Follow the narration"
-                    ),
-                    isOn: $settings.readerAutoScroll,
-                    showsDivider: false,
-                    detailLineLimit: 1
-                )
+                SheetGroup {
+                    SheetToggleRow(
+                        title: String(
+                            localized: "Follow the narration",
+                            comment: "Meditation reader, text options sheet: switch that scrolls the page with the voice"
+                        ),
+                        hint: String(
+                            localized: "The page keeps pace with the voice",
+                            comment: "Meditation reader, text options sheet: the line under Follow the narration"
+                        ),
+                        isOn: $settings.readerAutoScroll
+                    )
+                }
             }
-
-            Spacer(minLength: 16)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sheetGround()
     }
 }
 

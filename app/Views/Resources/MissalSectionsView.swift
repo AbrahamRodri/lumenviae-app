@@ -884,10 +884,6 @@ struct MissalLayoutChoiceSheet: View {
     /// shows the layout in force rather than a fresh question.
     @State private var selection: MissalLayout?
 
-    /// Carries the lit capsule between the two toggles instead of
-    /// blinking it out of one and into the other.
-    @Namespace private var toggle
-
     /// The Introit of the First Sunday of Advent — where the missal's
     /// own year begins, one line in each tongue so both layouts have
     /// something to pair.
@@ -911,24 +907,18 @@ struct MissalLayoutChoiceSheet: View {
     private var chosen: MissalLayout { selection ?? .interlinear }
 
     var body: some View {
-        // Set as every other sheet is — kicker over title, flush left on
-        // the gutter. Everything beneath is full width (the toggles, the
+        // Set as every other sheet is, its title flush left on the gutter. Everything beneath is full width (the toggles, the
         // specimen, the button), so nothing asks the column to be centred.
         VStack(alignment: .leading, spacing: 0) {
             SheetHeader(
-                kicker: String(localized: "The Mass", comment: "The Mass's one-time layout question: small kicker over the title"),
                 title: String(
                     localized: "The Mass is in Latin with English beside it. How should they sit?",
                     comment: "The Mass's one-time layout question, asked on first opening: line-by-line or side-by-side Latin and English"
                 )
             )
 
-            HStack(spacing: 10) {
-                capsule(.interlinear, String(localized: "Line by line", comment: "The Mass layout choice: each Latin line with its English under it"))
-                capsule(.sideBySide, String(localized: "Side by side", comment: "The Mass layout choice: Latin and English in two columns"))
-            }
-            .padding(.horizontal, SheetMetrics.gutter)
-            .padding(.top, 8)
+            MissalLayoutSegments(selection: chosen) { selection = $0 }
+                .padding(.horizontal, SheetMetrics.gutter)
 
             specimen
                 .padding(.horizontal, SheetMetrics.gutter)
@@ -954,48 +944,6 @@ struct MissalLayoutChoiceSheet: View {
         .presentationBackground(AppColors.background)
         .onAppear {
             if settings.hasChosenMissalLayout { selection = settings.missalLayout }
-        }
-    }
-
-    // MARK: - The Toggles
-
-    /// The same struck capsule the Aa sheet uses for this setting, so
-    /// the choice looks the same wherever it is made.
-    private func capsule(_ layout: MissalLayout, _ title: String) -> some View {
-        let isSelected = chosen == layout
-
-        return Button {
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
-                selection = layout
-            }
-        } label: {
-            Text(title.uppercased())
-                .font(AppFonts.labelFont(10))
-                .tracking(1.6)
-                .foregroundColor(isSelected ? AppColors.goldLight : AppColors.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .background(capsuleGround(isSelected))
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    /// The lit ground is a single view handed between the two capsules,
-    /// so it slides across rather than appearing where it is wanted.
-    @ViewBuilder
-    private func capsuleGround(_ isSelected: Bool) -> some View {
-        if isSelected {
-            Capsule()
-                .fill(AppColors.cardElevated)
-                .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.7), lineWidth: 1))
-                .matchedGeometryEffect(id: "missalLayoutLit", in: toggle)
-        } else {
-            Capsule()
-                .fill(AppColors.background.opacity(0.5))
-                .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.15), lineWidth: 1))
         }
     }
 
@@ -1039,67 +987,30 @@ struct MissalLayoutChoiceSheet: View {
 
 // MARK: - MissalTextSizeSheet
 
-/// The reader's size slider, alone — the missal has no narration to
-/// follow. Writes the same app-wide scale every reading surface uses,
-/// so the page behind the sheet resizes as the thumb moves.
+/// The Order of Mass page's own Aa sheet: the size and the layout. Writes
+/// the same app-wide scale every reading surface uses, so the page behind
+/// the sheet resizes as the thumb moves.
 struct MissalTextSizeSheet: View {
 
     @Environment(UserSettings.self) private var userSettings
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var settings = userSettings
 
-        return VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(
-                kicker: String(localized: "Order of Mass", comment: "The Order of Mass page's text options sheet: small kicker"),
-                title: String(localized: "Text Options", comment: "The Order of Mass page's text options sheet: title")
-            ) {
-                SheetHeaderAction(title: String(localized: "Done", comment: "Sheet header act that closes the sheet")) { dismiss() }
+        return OptionsSheet(
+            title: String(localized: "Text Options", comment: "The Order of Mass page's text options sheet: title"),
+            estimate: 260
+        ) {
+            SheetGroup {
+                SheetSizeSlider(scale: $settings.textSizeScale)
             }
 
-            SheetSizeSlider(label: String(localized: "Size", comment: "Text options sheet: the text size slider's name"), scale: $settings.textSizeScale)
-
-            SheetSectionLabel(String(localized: "Translation", comment: "The Order of Mass text options: heading over the layout of the Latin and its English translation"))
-
-            HStack(spacing: 6) {
-                layoutCapsule(String(localized: "Line by line", comment: "The Mass layout choice: each Latin line with its English under it"), layout: .interlinear)
-                layoutCapsule(String(localized: "Side by side", comment: "The Mass layout choice: Latin and English in two columns"), layout: .sideBySide)
+            SheetSectionLabel(MissalLayoutSegments.name, overCard: true)
+            MissalLayoutSegments(selection: userSettings.missalLayout) {
+                userSettings.missalLayoutPreference = $0.rawValue
             }
-            .padding(.horizontal, SheetMetrics.gutter)
+            .onSheetCardMargins()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sheetGround()
-    }
-
-    private func layoutCapsule(_ title: String, layout: MissalLayout) -> some View {
-        let isSelected = userSettings.missalLayout == layout
-
-        return Button {
-            userSettings.missalLayoutPreference = layout.rawValue
-        } label: {
-            Text(title.uppercased())
-                .font(AppFonts.labelFont(10))
-                .tracking(1.6)
-                .foregroundColor(isSelected ? AppColors.goldLight : AppColors.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .background(
-                    Capsule().fill(
-                        isSelected ? AppColors.cardElevated : AppColors.background.opacity(0.5)
-                    )
-                )
-                .overlay(
-                    Capsule().strokeBorder(
-                        AppColors.gold.opacity(isSelected ? 0.7 : 0.15),
-                        lineWidth: 1
-                    )
-                )
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

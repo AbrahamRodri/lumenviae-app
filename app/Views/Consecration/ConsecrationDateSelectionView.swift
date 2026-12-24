@@ -448,7 +448,6 @@ struct ConsecrationDateSelectionView: View {
     private var customStartSheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             SheetHeader(
-                kicker: String(localized: "Consecration to Mary", comment: "Consecration, Start at Any Day sheet: kicker over the title"),
                 title: String(localized: "Start at Any Day", comment: "Consecration: title of the sheet for joining the 33 days partway"),
                 lead: String(
                     localized: "Praying along with a book or a group? Begin wherever they are.",
@@ -472,12 +471,12 @@ struct ConsecrationDateSelectionView: View {
                 VStack(spacing: 6) {
                     if let phase = ConsecrationPhase.phase(for: customStartDay) {
                         Text("\(phase.displayName) — \(phase.subtitle)")
-                            .font(AppFonts.italicFont(13))
-                            .foregroundColor(AppColors.gold.opacity(0.8))
+                            .font(AppFonts.italicFont(15))
+                            .foregroundColor(AppColors.gold.opacity(0.85))
                     }
 
                     Text("Consecration Day: \(consecrationDate(startingAt: customStartDay), style: .date)")
-                        .font(AppFonts.bodyFont(12))
+                        .font(AppFonts.bodyFont(14))
                         .foregroundColor(AppColors.textSecondary)
                 }
 
@@ -499,9 +498,7 @@ struct ConsecrationDateSelectionView: View {
             Spacer(minLength: 0)
         }
         .sheetGround()
-        // Taller than the 440 it had: the sheet header keeps room above
-        // its kicker for the drag indicator
-        .presentationDetents([.height(490)])
+        .presentationDetents([.height(470)])
     }
 
     /// The date Day 34 lands on when today counts as `day`.

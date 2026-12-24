@@ -36,8 +36,6 @@ struct OrdoMissaeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showTextOptions) {
             MissalTextSizeSheet()
-                .presentationDetents([.height(330)])
-                .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
         .task { await load() }

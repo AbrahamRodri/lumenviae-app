@@ -81,15 +81,23 @@ struct PrayerTrackTray: View {
     /// host that owns the sheet.
     @Binding var pendingHandoff: (() -> Void)?
 
-    static let rowHeight: CGFloat = SheetMetrics.rowMinHeight
-
-    /// Slack under the last row, so it clears the home indicator.
-    static let bottomPadding: CGFloat = 20
-
     /// A first guess at the tray's height, for the frame before it has
-    /// been measured: a header, the rows, and the slack under them
-    private static func estimatedHeight(rows: Int) -> CGFloat {
-        100 + CGFloat(rows) * rowHeight + bottomPadding
+    /// been measured: a header, the rows, and the room between the cards
+    private static func estimatedHeight(rows: Int, groups: Int) -> CGFloat {
+        88 + CGFloat(rows) * SheetMetrics.rowMinHeight + CGFloat(groups) * SheetMetrics.cardSpacing
+    }
+
+    /// The rows as the cards they stand on: what is done with this Rosary,
+    /// what is sent from it, and last what leaves or answers it
+    static func groups(_ rows: [Row]) -> [[Row]] {
+        let kinds: [[Row]] = [
+            [.others, .reflection, .download],
+            [.share, .shareLine],
+            [.expand, .end, .feedback]
+        ]
+        return kinds
+            .map { kind in kind.filter(rows.contains) }
+            .filter { !$0.isEmpty }
     }
 
     /// The acts this tray offers, in order.
@@ -129,35 +137,33 @@ struct PrayerTrackTray: View {
 
     var body: some View {
         let rows = Self.rows(for: placement, actions: actions)
+        let groups = Self.groups(rows)
 
         VStack(spacing: 0) {
-            // The set over the meditation the acts are about, free to wrap.
-            // The sheet measures what it holds, so a meditation's longer
-            // name ("The Descent of the Holy Spirit upon the Apostles") is
-            // set in full; it was once shrunk and cut to fit a header of
-            // counted height.
-            SheetHeader(
-                kicker: actions.feedbackContext.setName,
-                title: actions.feedbackContext.meditationTitle
-            )
+            // The meditation the acts are about, free to wrap. The sheet
+            // measures what it holds, so a meditation's longer name ("The
+            // Descent of the Holy Spirit upon the Apostles") is set in
+            // full; it was once shrunk and cut to fit a counted header.
+            SheetHeader(title: actions.feedbackContext.meditationTitle)
 
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                view(for: row, showsDivider: index < rows.count - 1)
+            ForEach(groups, id: \.self) { group in
+                SheetGroup {
+                    ForEach(group, id: \.self) { view(for: $0) }
+                }
             }
         }
-        .padding(.bottom, Self.bottomPadding)
-        .fittedSheetDetent(estimate: Self.estimatedHeight(rows: rows.count))
+        .fittedSheetDetent(estimate: Self.estimatedHeight(rows: rows.count, groups: groups.count))
         .sheetGround()
     }
 
     // MARK: - Rows
 
     @ViewBuilder
-    private func view(for row: Row, showsDivider: Bool) -> some View {
+    private func view(for row: Row) -> some View {
         switch row {
         case .others:
             if let onPrayWithOthers = actions.onPrayWithOthers {
-                TrayRow(icon: TogetherWords.icon, title: TogetherWords.title, showsDivider: showsDivider) {
+                TrayRow(icon: TogetherWords.icon, title: TogetherWords.title) {
                     handoff(onPrayWithOthers)
                 }
             }
@@ -166,20 +172,20 @@ struct PrayerTrackTray: View {
             TrayRow(icon: "ph-note-pencil", title: String(
                 localized: "Add a reflection",
                 comment: "Prayer screen, More menu: row that opens the journal editor"
-            ), showsDivider: showsDivider) {
+            )) {
                 handoff(actions.onAddReflection)
             }
 
         case .download:
-            downloadRow(showsDivider: showsDivider)
+            downloadRow
 
         case .feedback:
             // Handed off like the reflection editor: the form is another
             // sheet, and presenting into this one's dismissal drops it.
-            TrayRow(icon: "ph-chat-teardrop-text", title: String(
+            TrayRow(icon: "ph-envelope-simple", title: String(
                 localized: "Send Feedback",
                 comment: "Prayer screen, More menu: row that opens the feedback form"
-            ), showsDivider: showsDivider) {
+            )) {
                 handoff(actions.onGiveFeedback)
             }
 
@@ -191,7 +197,7 @@ struct PrayerTrackTray: View {
                 TrayRowLabel(icon: "ph-export", title: String(
                     localized: "Share",
                     comment: "Prayer screen, More menu: row that shares the meditation"
-                ), showsDivider: showsDivider)
+                ))
             }
             .buttonStyle(.plain)
 
@@ -200,7 +206,7 @@ struct PrayerTrackTray: View {
                 TrayRow(icon: "ph-image", title: String(
                     localized: "Share a line as a picture",
                     comment: "Prayer screen, More menu: row that opens the sheet sharing one line on its painting"
-                ), showsDivider: showsDivider) {
+                )) {
                     handoff(onShareLine)
                 }
             }
@@ -210,7 +216,7 @@ struct PrayerTrackTray: View {
                 TrayRow(icon: "ph-caret-up", title: String(
                     localized: "Expand player",
                     comment: "Meditation reader, More menu: row that goes back to the full player"
-                ), showsDivider: showsDivider) {
+                )) {
                     handoff(onExpand)
                 }
             }
@@ -219,7 +225,7 @@ struct PrayerTrackTray: View {
             TrayRow(icon: "ph-x", title: String(
                 localized: "End prayer",
                 comment: "Prayer screen, More menu: row that leaves the Rosary"
-            ), showsDivider: showsDivider) {
+            )) {
                 handoff(actions.onEndSession)
             }
         }
@@ -227,12 +233,12 @@ struct PrayerTrackTray: View {
 
     /// Save the narration for a Rosary prayed without a signal.
     @ViewBuilder
-    private func downloadRow(showsDivider: Bool) -> some View {
+    private var downloadRow: some View {
         if isSaved {
             TrayRow(icon: "ph-trash", title: String(
                 localized: "Remove offline copy",
                 comment: "Prayer screen, More menu: row that deletes the saved narration"
-            ), showsDivider: showsDivider) {
+            )) {
                 offline.removeAudio(meditationId: actions.meditationId, voice: actions.voice)
                 dismiss()
             }
@@ -246,7 +252,6 @@ struct PrayerTrackTray: View {
                     localized: "Save for offline",
                     comment: "Prayer screen, More menu: row that saves the narration for praying without a connection"
                 ),
-                showsDivider: showsDivider,
                 isEnabled: !isDownloading
             ) {
                 Task {
@@ -274,18 +279,17 @@ struct PrayerTrackTray: View {
 
 // MARK: - Tray Row
 
-/// One act in the tray, as a sheet's ruled row.
+/// One act in the tray
 private struct TrayRow: View {
 
     let icon: String
     let title: String
-    var showsDivider: Bool = true
     var isEnabled: Bool = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            TrayRowLabel(icon: icon, title: title, showsDivider: showsDivider)
+            TrayRowLabel(icon: icon, title: title)
         }
         .buttonStyle(SacredCardButtonStyle())
         .disabled(!isEnabled)
@@ -298,14 +302,9 @@ private struct TrayRowLabel: View {
     let icon: String
     let title: String
 
-    /// The last row in a tray carries no rule — a hairline hanging under
-    /// the final act reads as a row that failed to load
-    var showsDivider: Bool = true
-
     var body: some View {
         // Acts, not doors: nothing stands at the trailing edge
-        SheetRow(title, icon: icon, accessory: .none, showsDivider: showsDivider)
-            .frame(height: PrayerTrackTray.rowHeight)
+        SheetRow(title, icon: icon, accessory: .none)
     }
 }
 

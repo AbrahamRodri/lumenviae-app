@@ -440,7 +440,7 @@ struct SetSettingsCard: View {
                 withAnimation(Motion.settle) { settings.rosaryShowsWordsAndBeads.toggle() }
             } label: {
                 row(String(localized: "Show words and beads", comment: "A meditation set's page, its settings card: the switch for the player's words and beads")) {
-                    BeadSwitch(isOn: settings.rosaryShowsWordsAndBeads)
+                    SheetSwitch(isOn: settings.rosaryShowsWordsAndBeads)
                 }
             }
             .buttonStyle(.plain)
@@ -480,8 +480,6 @@ struct SetSettingsCard: View {
         .prayForSheet(isPresented: $showsPrayFor, intention: $intention)
         .sheet(isPresented: $showsVoice) {
             VoiceAndSpeedSheet(category: category)
-                .presentationDetents([.large])
-                .sheetGround()
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
     }
@@ -506,7 +504,7 @@ struct SetSettingsCard: View {
                                 .contentTransition(.numericText())
                                 .transition(.opacity)
                         default:
-                            BeadSwitch(isOn: state == .saved)
+                            SheetSwitch(isOn: state == .saved)
                                 .transition(.opacity)
                         }
                     }
@@ -629,12 +627,10 @@ struct RosaryChoicesSection: View {
             switch sheet {
             case .voice:
                 VoiceAndSpeedSheet(category: chosenCategory)
-                    .presentationDetents([.large])
-                    .sheetGround()
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
             case .mysteries:
                 if let mysteries {
-                    // As tall as its six rows, as the Pray tray is
+                    // As tall as its six rows
                     MysteriesChoiceSheet(form: form, selection: mysteries, today: today)
                         .fittedSheetDetent(estimate: 520)
                         .sheetGround()
@@ -768,98 +764,52 @@ struct RosaryInfoRowView: View {
 
 // MARK: - VoiceAndSpeedSheet
 
-/// Who reads and how fast — and, for the four sets of the Rosary, the
-/// prayers some add after it, which only a voice saying every prayer
-/// says. In the sheet grammar: the voices as capsules, the speed in its
-/// six steps, then ruled rows each with its own switch.
-private struct VoiceAndSpeedSheet: View {
+/// Who reads and how fast, and, for the four sets of the Rosary, the
+/// prayers some add after it.
+struct VoiceAndSpeedSheet: View {
 
     let category: MysteryCategory?
 
     @Environment(UserSettings.self) private var settings
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(title: String(
-                    localized: "Voice & Speed",
-                    comment: "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word"
-                )) {
-                    SheetHeaderAction(title: String(
-                        localized: "Done",
-                        comment: "Sheet header button that closes the sheet"
-                    )) { dismiss() }
-                }
+        OptionsSheet(
+            title: String(
+                localized: "Voice & Speed",
+                comment: "Voice & Speed sheet from a Rosary's own page: its title. Abraham, 21 Dec 2026: sheet titles capitalise every word"
+            ),
+            estimate: 520
+        ) {
+            VoiceAndSpeedChoices()
 
+            if category != .sevenSorrows {
                 SheetSectionLabel(String(
-                    localized: "Voice",
-                    comment: "Voice & speed sheet: section label over the narration voices"
-                ))
-                NarrationVoiceChoice()
-                    .padding(.horizontal, SheetMetrics.gutter)
-                SheetNote(UserSettings.narrationVoiceCaption)
-
-                SheetSectionLabel(String(
-                    localized: "Prayer Speed",
-                    comment: "Voice & speed sheet: section label over the steps that set how fast the prayers are said"
-                ))
-                PlaybackSpeedChoice()
-                    .padding(.horizontal, SheetMetrics.gutter)
-                SheetNote(String(
-                    localized: "Meditations are always read at 1×.",
-                    comment: "Voice & speed sheet: the note under the prayers' speed: it does not change the meditations"
-                ))
-
-                if category != .sevenSorrows {
-                    SheetSectionLabel(String(
-                        localized: "After the Rosary",
-                        comment: "Voice & speed sheet: section label over the prayers that may be said after the Rosary"
-                    ))
+                    localized: "After the Rosary",
+                    comment: "Voice & speed sheet: section label over the prayers that may be said after the Rosary"
+                ), overCard: true)
+                SheetGroup {
                     ForEach(RosaryClosingExtra.allCases, id: \.self) { extra in
-                        switchRow(
-                            extra.title,
-                            detail: extra.detail,
+                        SheetToggleRow(
+                            title: extra.title,
+                            hint: extra.detail,
                             isOn: Binding(
                                 get: { settings.isChosen(extra) },
                                 set: { settings.setChosen(extra, $0) }
                             )
                         )
                     }
-                    SheetNote(String(
-                        localized: "Played after the closing prayer.",
-                        comment: "Voice & speed sheet, Audio Rosary: note under the prayers after the Rosary"
-                    ))
                 }
             }
-            .padding(.bottom, 24)
         }
-        .scrollBounceBehavior(.basedOnSize)
-    }
-
-    /// A ruled row whose whole width is its switch
-    private func switchRow(_ title: String, detail: String, isOn: Binding<Bool>) -> some View {
-        Button {
-            withAnimation(Motion.settle) { isOn.wrappedValue.toggle() }
-        } label: {
-            SheetRow(title, detail: detail, detailLineLimit: nil) {
-                BeadSwitch(isOn: isOn.wrappedValue)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(isOn.wrappedValue ? Text("On") : Text("Off"))
-        .accessibilityHint(detail)
-        .accessibilityAddTraits(.isToggle)
     }
 }
 
 // MARK: - MysteriesChoiceSheet
 
-/// The five sets of mysteries and the chaplet, the chosen one lit and
-/// checked, the day's marked TODAY. A tap chooses and closes: nothing is
+/// The five sets of mysteries and the chaplet, the chosen one checked, the
+/// day's marked Today. A tap chooses and closes: nothing is
 /// remembered, and tomorrow's page opens on tomorrow's mysteries.
-private struct MysteriesChoiceSheet: View {
+struct MysteriesChoiceSheet: View {
 
     let form: RosaryForm
     @Binding var selection: MysteryCategory
@@ -870,14 +820,9 @@ private struct MysteriesChoiceSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SheetHeader(
-                kicker: ScripturalRosaryViewModel.displayName(for: form == .holy ? SpokenForm.plain : .scriptural),
                 title: String(
                     localized: "Choose the Mysteries",
                     comment: "Choose the Mysteries sheet from a Rosary's own page: its title"
-                ),
-                lead: String(
-                    localized: "The scenes from the lives of Jesus and Mary that you will pray on.",
-                    comment: "Choose the Mysteries sheet: the line under the title saying what the mysteries are"
                 )
             ) {
                 SheetHeaderAction(title: String(
@@ -886,42 +831,42 @@ private struct MysteriesChoiceSheet: View {
                 )) { dismiss() }
             }
 
-            ForEach(MysteryCategory.allCases, id: \.self) { category in
-                let chosen = category == selection
+            SheetGroup {
+                ForEach(MysteryCategory.allCases, id: \.self) { category in
+                    let chosen = category == selection
 
-                Button {
-                    withAnimation(Motion.crossfade) { selection = category }
-                    dismiss()
-                } label: {
-                    SheetRow(
-                        category.devotionTitle,
-                        // The check takes the trailing edge from TODAY when
-                        // today's mysteries are the chosen ones, as they
-                        // usually are: the line under the name says it
-                        detail: chosen && category == today
-                            ? String(
-                                localized: "Today · \(category.subtitle)",
-                                comment: "Choose the Mysteries sheet: the line under today's mysteries when they are chosen; the rest says what they are about"
-                            )
-                            : category.subtitle,
-                        icon: category.iconName,
-                        accessory: chosen
-                            ? .check
-                            : (category == today
-                                ? .label(String(localized: "Today", comment: "Choose the Mysteries sheet: small tracked label beside today's mysteries"))
-                                : .none),
-                        isLit: chosen
+                    Button {
+                        withAnimation(Motion.crossfade) { selection = category }
+                        dismiss()
+                    } label: {
+                        SheetRow(
+                            category.devotionTitle,
+                            // The check takes the trailing edge from TODAY when
+                            // today's mysteries are the chosen ones, as they
+                            // usually are: the line under the name says it
+                            detail: chosen && category == today
+                                ? String(
+                                    localized: "Today · \(category.subtitle)",
+                                    comment: "Choose the Mysteries sheet: the line under today's mysteries when they are chosen; the rest says what they are about"
+                                )
+                                : category.subtitle,
+                            accessory: chosen
+                                ? .check
+                                : (category == today
+                                    ? .label(String(localized: "Today", comment: "Choose the Mysteries sheet: small tracked label beside today's mysteries"))
+                                    : .none),
+                            isLit: chosen
+                        )
+                    }
+                    .buttonStyle(SacredCardButtonStyle())
+                    .accessibilityLabel(
+                        category == today
+                            ? Text("\(category.devotionTitle), today's")
+                            : Text(category.devotionTitle)
                     )
+                    .accessibilityAddTraits(chosen ? [.isSelected] : [])
                 }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(
-                    category == today
-                        ? Text("\(category.devotionTitle), today's")
-                        : Text(category.devotionTitle)
-                )
-                .accessibilityAddTraits(chosen ? [.isSelected] : [])
             }
         }
-        .padding(.bottom, 24)
     }
 }

@@ -146,9 +146,6 @@ struct LibraryBookView: View {
 
             case .goal:
                 ReadingGoalSheet()
-                    .presentationDetents([.height(450)])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
             case .notes:

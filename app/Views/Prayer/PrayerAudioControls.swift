@@ -136,121 +136,80 @@ struct PlaybackSettingsSheet: View {
     /// host's speed: only the music beneath is this phone's to choose
     var musicOnly = false
 
-    @Environment(\.dismiss) private var dismiss
-
-    /// The height it opens at for the one frame before it is measured.
-    /// The sheet then stands as tall as what it holds: a counted height
-    /// of 420 stood here, and a fourth choice of music left its second
-    /// row cut off at the foot. Taller than the glass (the accessibility
-    /// text sizes), it opens full and scrolls.
-    static let fallbackHeight: CGFloat = 480
-
     var body: some View {
-        // Scrolls only when the words outgrow the sheet
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(title: String(
-                    localized: "Playback",
-                    comment: "Playback settings sheet on the prayer screen: its title"
-                )) {
-                    SheetHeaderAction(title: String(
-                        localized: "Done",
-                        comment: "Sheet header button that closes the sheet"
-                    )) { dismiss() }
-                }
-
-                if !musicOnly {
-                    SheetSectionLabel(String(
-                        localized: "Voice",
-                        comment: "Playback settings sheet: section label over the narration voices"
-                    ))
-
-                    // No line under the voices here (Abraham, 17 Nov 2026:
-                    // "voice we don't need that subtitle"); Settings keeps it
-                    NarrationVoiceChoice()
-                        .padding(.horizontal, SheetMetrics.gutter)
-
-                    SheetSectionLabel(String(
-                        localized: "Prayer Speed",
-                        comment: "Playback settings sheet: section label over the steps that set how fast the prayers are said"
-                    ))
-
-                    PlaybackSpeedChoice()
-                        .padding(.horizontal, SheetMetrics.gutter)
-                    SheetNote(String(
-                        localized: "Meditations are always read at 1×.",
-                        comment: "Playback settings sheet: the note under the prayers' speed: it does not change the meditations"
-                    ))
-                }
-
-                SheetSectionLabel(String(
-                    localized: "Music",
-                    comment: "Playback settings sheet: section label over the music played beneath the voice"
-                ))
-
-                BackgroundMusicChoice()
-                    .padding(.horizontal, SheetMetrics.gutter)
+        OptionsSheet(title: musicOnly ? Self.music : Self.title, estimate: 560) {
+            if !musicOnly {
+                VoiceAndSpeedChoices()
+                SheetSectionLabel(Self.music, overCard: true)
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .padding(.bottom, 20)
-            .sheetContentMeasure()
+
+            BackgroundMusicChoice()
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .fittedScrollingSheet(fallback: [.height(Self.fallbackHeight)])
-        .sheetGround()
+    }
+
+    private static let title = String(
+        localized: "Voice & Music",
+        comment: "Playback settings sheet on the prayer screen: its title, as Settings names the same choices"
+    )
+
+    private static let music = String(
+        localized: "Music",
+        comment: "Playback settings sheet: section label over the music played beneath the voice"
+    )
+}
+
+/// The voice and the prayers' speed, each under its name, as the player's
+/// sheet and a Rosary's own page both set them
+struct VoiceAndSpeedChoices: View {
+    var body: some View {
+        // No line under the voices here (Abraham, 17 Nov 2026: "voice we
+        // don't need that subtitle")
+        SheetSectionLabel(NarrationVoiceChoice.name, overCard: true)
+        NarrationVoiceChoice()
+            .onSheetCardMargins()
+
+        SheetSectionLabel(PlaybackSpeedChoice.name, overCard: true)
+        PlaybackSpeedChoice()
+            .onSheetCardMargins()
+        SheetNote(String(
+            localized: "Meditations are always read at 1×.",
+            comment: "Playback settings sheet: the note under the prayers' speed: it does not change the meditations"
+        ), underCard: true)
     }
 }
 
 // MARK: - Choices Shared With the Set's Page
 
-/// The voices as capsules: two or three words that fit one row, each a
-/// choice of its own. A choice takes effect on the narration playing,
-/// which the player hears through the settings change. Shared by the
-/// playback sheet and the set's page, so the choice looks the same
+/// The voices on one track, two or three words that fit one row. A choice
+/// takes effect on the narration playing, which the player hears through
+/// the settings change. Shared by the player's sheet, a Rosary's own page
+/// and the notice over a voice not recorded, so the choice looks the same
 /// wherever it is made.
 struct NarrationVoiceChoice: View {
 
-    /// Capsule height: 44 in the sheet, a little less on the set's page
-    var height: CGFloat = 44
+    /// 48 in a sheet, a little less in the player's notice
+    var height: CGFloat = 48
 
     private var voices: NarrationVoiceCatalog { .shared }
 
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(voices.voices) { voice in
-                let selected = voices.chosenSlug == voice.slug
-                Button {
-                    voices.choose(voice)
-                } label: {
-                    Text(voice.displayName)
-                        .font(AppFonts.bodyFont(14))
-                        .foregroundColor(selected ? AppColors.background : AppColors.cream.opacity(0.75))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: height)
-                        .background(
-                            Capsule()
-                                .fill(selected ? AppColors.goldLight : AppColors.cardElevated)
-                        )
-                }
-                .accessibilityLabel(voice.displayName)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
-            }
-        }
-        .dynamicTypeSize(...Self.largestCapsuleType)
+    static var name: String {
+        String(localized: "Voice", comment: "Playback settings sheet: section label over the narration voices")
     }
 
-    /// How large the words in a row of choices may grow. Past this the
-    /// speed row's "0.75×" was cut to "0…." — a choice no one could
-    /// read — so the voices and the speed stop growing here, and their
-    /// words shrink a little rather than cut.
-    static let largestCapsuleType = DynamicTypeSize.accessibility1
+    var body: some View {
+        SheetSegments(
+            name: Self.name,
+            options: voices.voices.map { .init(value: $0.slug, title: $0.displayName) },
+            selection: voices.chosenSlug,
+            height: height
+        ) { slug in
+            guard let voice = voices.voices.first(where: { $0.slug == slug }) else { return }
+            voices.choose(voice)
+        }
+    }
 }
 
-/// The prayers' speed as six steps, 0.8× to 1.3×, each a capsule as the
-/// voices are. Abraham, Nov 2026: "the step buttons replace the speed
+/// The prayers' speed as six steps on one track, 0.8× to 1.3×. Abraham, Nov 2026: "the step buttons replace the speed
 /// slider". A slider of twentieths from 0.7× to 1.7× stood here, and a
 /// speed a reader had liked could not be found again.
 ///
@@ -266,35 +225,21 @@ struct PlaybackSpeedChoice: View {
 
     private var audio: AudioService { .shared }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    static var name: String {
+        String(
+            localized: "Prayer Speed",
+            comment: "Playback settings sheet: section label over the steps that set how fast the prayers are said"
+        )
+    }
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Self.steps, id: \.self) { rate in
-                let selected = Self.isChosen(rate, appRate: audio.appRate)
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.settle) { audio.setAppRate(rate) }
-                } label: {
-                    Text(Self.rateLabel(rate))
-                        .font(AppFonts.bodyFont(14))
-                        .monospacedDigit()
-                        .foregroundColor(selected ? AppColors.background : AppColors.cream.opacity(0.75))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 44)
-                        .background(
-                            Capsule()
-                                .fill(selected ? AppColors.goldLight : AppColors.cardElevated)
-                        )
-                }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(Self.spokenRate(rate))
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
-            }
-        }
-        .sensoryFeedback(.selection, trigger: audio.appRate)
-        .dynamicTypeSize(...NarrationVoiceChoice.largestCapsuleType)
+        SheetSegments(
+            name: Self.name,
+            options: Self.steps.map {
+                .init(value: $0, title: Self.rateLabel($0), spoken: Self.spokenRate($0))
+            },
+            selection: Self.steps.first { Self.isChosen($0, appRate: audio.appRate) }
+        ) { audio.setAppRate($0) }
     }
 
     /// Whether a step is the speed the prayers are said at
@@ -319,44 +264,22 @@ struct PlaybackSpeedChoice: View {
     }
 }
 
-/// The music beneath the Rosary said aloud (`BackgroundMusic`): No Music,
-/// Piano and Strings, Soft Pad and Sleepy Head, two to a row, each a
-/// capsule as the speeds are. The choice is kept in `UserSettings` and heard at once on a Rosary playing.
-/// Shared by the Voice sheet and Settings.
+/// The music beneath the Rosary said aloud (`BackgroundMusic`), a row to
+/// each, as Settings lists it. The choice is kept in `UserSettings` and
+/// heard at once on a Rosary playing.
 struct BackgroundMusicChoice: View {
 
     private var settings: UserSettings { .shared }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2), spacing: 6) {
+        SheetGroup {
             ForEach(BackgroundMusic.allCases) { track in
-                let selected = settings.backgroundMusic == track
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.settle) { settings.backgroundMusic = track }
-                } label: {
-                    Text(track.title)
-                        .font(AppFonts.bodyFont(14))
-                        .foregroundColor(selected ? AppColors.background : AppColors.cream.opacity(0.75))
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 6)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 44)
-                        .background(
-                            Capsule()
-                                .fill(selected ? AppColors.goldLight : AppColors.cardElevated)
-                        )
+                SheetChoiceRow(title: track.title, isChosen: settings.backgroundMusic == track) {
+                    settings.backgroundMusic = track
                 }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(track.title)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
         }
         .sensoryFeedback(.selection, trigger: settings.backgroundMusic)
-        .dynamicTypeSize(...NarrationVoiceChoice.largestCapsuleType)
     }
 }
 

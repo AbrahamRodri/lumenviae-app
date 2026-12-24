@@ -7,8 +7,8 @@
 //  plain words. The list of an hour's parts is the missal's own
 //  (`ReaderIndexSheet`).
 //
-//  Everything here stands on `MissalSheetShell` and `MissalSheetChip`,
-//  so a setting made in the breviary looks exactly like the same
+//  Its Aa sheet shares `LiturgyLanguageChoices` with the missal's, so a
+//  setting made in the breviary looks exactly like the same
 //  setting made in the missal. What the office has no data for — the
 //  vestment colour, posture cues, the Ordinary's tier — is simply
 //  absent rather than guessed at.
@@ -140,7 +140,7 @@ enum OfficeRank {
 
 // MARK: - OfficeReadingSheet
 
-/// The Aa sheet: language, bilingual layout, and the reading size. The
+/// The Aa sheet: the reading size, language and bilingual layout. The
 /// missal's sheet with the parts the breviary has no data for taken
 /// out — no posture cues, no Ordinary to fold in, no sung form.
 ///
@@ -151,75 +151,22 @@ struct OfficeReadingSheet: View {
 
     @Environment(UserSettings.self) private var settings
 
-    /// The bilingual order restored when "Both" is re-chosen, owned by
-    /// the hour screen so a Latin detour never loses it.
     @Binding var preferredBilingual: PrayerLanguage
 
     var body: some View {
         @Bindable var settings = settings
 
-        return MissalSheetShell(kicker: String(localized: "Hours of Prayer", comment: "Small kicker over a sheet opened from the Hours of Prayer (the Divine Office)"), title: String(localized: "Text Options", comment: "Hours of Prayer, text options sheet (the Aa button): title")) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    MissalSheetChipGroup(String(localized: "Language", comment: "Hours of Prayer, text options sheet (the Aa button): heading over the language choice")) {
-                        MissalSheetChip(
-                            title: String(localized: "Latin", comment: "Hours of Prayer, text options sheet (the Aa button): language choice: Latin only"),
-                            isSelected: settings.prayerLanguage == .latin
-                        ) { choose(.latin) }
-
-                        MissalSheetChip(
-                            title: String(localized: "English", comment: "Hours of Prayer, text options sheet (the Aa button): language choice: English only"),
-                            isSelected: settings.prayerLanguage == .english
-                        ) { choose(.english) }
-
-                        MissalSheetChip(
-                            title: String(localized: "Both", comment: "Hours of Prayer, text options sheet (the Aa button): language choice: Latin and English together"),
-                            isSelected: settings.prayerLanguage.isBilingual
-                        ) { chooseBoth() }
-                    }
-
-                    MissalSheetChipGroup(String(localized: "Latin and English", comment: "Hours of Prayer, text options sheet (the Aa button): heading over how the Latin and English are laid out")) {
-                        MissalSheetChip(
-                            title: String(localized: "Line by line", comment: "The Mass layout choice: each Latin line with its English under it"),
-                            isSelected: settings.missalLayout == .interlinear
-                        ) {
-                            settings.missalLayoutPreference = MissalLayout.interlinear.rawValue
-                        }
-
-                        MissalSheetChip(
-                            title: String(localized: "Side by side", comment: "The Mass layout choice: Latin and English in two columns"),
-                            isSelected: settings.missalLayout == .sideBySide
-                        ) { chooseSideBySide() }
-                    }
-
-                    SheetSizeSlider(scale: $settings.missalTextScale)
-
-                    SheetNote(String(localized: "These settings apply to the Mass texts as well.", comment: "Hours of Prayer, text options sheet (the Aa button): note that the same settings also change the Mass"))
-                        .padding(.top, 8)
-                }
-                .padding(.bottom, 36)
+        return OptionsSheet(
+            title: String(localized: "Text Options", comment: "Hours of Prayer, text options sheet (the Aa button): title"),
+            estimate: 380
+        ) {
+            SheetGroup {
+                SheetSizeSlider(scale: $settings.missalTextScale)
             }
-        }
-    }
 
-    // MARK: - Choices
+            LiturgyLanguageChoices(preferredBilingual: $preferredBilingual)
 
-    private func choose(_ language: PrayerLanguage) {
-        if settings.prayerLanguage.isBilingual {
-            preferredBilingual = settings.prayerLanguage
-        }
-        settings.prayerLanguagePreference = language.rawValue
-    }
-
-    private func chooseBoth() {
-        settings.prayerLanguagePreference = preferredBilingual.rawValue
-    }
-
-    /// Two columns need two languages: side by side forces Both.
-    private func chooseSideBySide() {
-        settings.missalLayoutPreference = MissalLayout.sideBySide.rawValue
-        if !settings.prayerLanguage.isBilingual {
-            settings.prayerLanguagePreference = preferredBilingual.rawValue
+            SheetNote(String(localized: "These settings apply to the Mass texts as well.", comment: "Hours of Prayer, text options sheet (the Aa button): note that the same settings also change the Mass"), underCard: true)
         }
     }
 }

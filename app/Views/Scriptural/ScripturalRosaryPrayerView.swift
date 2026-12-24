@@ -211,11 +211,6 @@ struct ScripturalRosaryPrayerView: View {
                     showsNarrationOptions: false,
                     showsPartsToggle: true
                 )
-                    // As tall as its rows measure, at every text size: opened full
-                    // at the accessibility sizes, it stood over a band of empty ground
-                    .fittedSheetDetent(estimate: ReaderTextOptionsSheet.height(
-                        showsNarrationOptions: false,
-                        showsPartsToggle: true))
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -248,7 +243,6 @@ struct ScripturalRosaryPrayerView: View {
             case .stops:
                 RosaryStopsSheet(
                     title: viewModel.novena.map(\.goToTitle) ?? viewModel.category.devotionTitle,
-                    kicker: viewModel.novena == nil ? viewModel.displayName : nil,
                     stops: viewModel.stops,
                     current: viewModel.currentStop,
                     mysteryNames: MysteryData.mysteries(for: viewModel.category).map(\.name),

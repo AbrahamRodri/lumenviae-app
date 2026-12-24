@@ -15,8 +15,6 @@ import AVFoundation
 struct ReminderSoundSheet: View {
 
     @Environment(UserSettings.self) private var userSettings
-    @Environment(\.dismiss) private var dismiss
-
     /// Preview player, retained while a sample plays
     @State private var player: AVAudioPlayer?
 
@@ -24,16 +22,11 @@ struct ReminderSoundSheet: View {
     @State private var previewingFile: String?
 
     var body: some View {
-        // Scrolls so the last sound is never cut on a small phone, where
-        // the header and the rows can stand taller than the medium detent
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(
-                    kicker: String(localized: "Daily reminder", comment: "Settings, Reminder Sound sheet: the small label over its title"),
-                    title: String(localized: "Reminder Sound", comment: "Settings, Reminder Sound sheet: its title"),
-                    lead: String(localized: "Tap a sound to hear it and make it yours.", comment: "Settings, Reminder Sound sheet: the line under its title")
-                )
-
+        OptionsSheet(
+            title: String(localized: "Reminder Sound", comment: "Settings, Reminder Sound sheet: its title"),
+            estimate: 260
+        ) {
+            SheetGroup {
                 ForEach(ReminderSound.all) { sound in
                     ReminderSoundRow(
                         sound: sound,
@@ -44,12 +37,10 @@ struct ReminderSoundSheet: View {
                         preview(sound)
                     }
                 }
-
-                SheetNote(String(localized: "The chime was made for Lumen Viae; the bell is a public domain recording.", comment: "Settings, Reminder Sound sheet: the note at its foot"))
             }
+
+            SheetNote(String(localized: "Tap a sound to hear it and make it yours.", comment: "Settings, Reminder Sound sheet: the line under its title"), underCard: true)
         }
-        .sheetGround()
-        .presentationDetents([.medium])
         .onDisappear {
             player?.stop()
         }
@@ -84,9 +75,8 @@ struct ReminderSoundSheet: View {
 
 // MARK: - ReminderSoundRow
 
-/// A selectable sound option, as a sheet row: glyph, name, character
-/// line, and at the trailing edge the check when chosen — or, while its
-/// sample plays, the animated speaker in its place.
+/// A selectable sound: its name, and at the trailing edge the check when
+/// chosen — or, while its sample plays, the animated speaker in its place.
 private struct ReminderSoundRow: View {
     let sound: ReminderSound
     let isSelected: Bool
@@ -95,12 +85,7 @@ private struct ReminderSoundRow: View {
 
     var body: some View {
         Button(action: action) {
-            SheetRow(
-                sound.displayName,
-                detail: sound.detail,
-                icon: sound.icon,
-                isLit: isSelected
-            ) {
+            SheetRow(sound.displayName, isLit: isSelected) {
                 if isPlaying {
                     AppIcon("ph-speaker-high-fill", size: 16)
                         .foregroundColor(AppColors.goldLight)
@@ -111,6 +96,8 @@ private struct ReminderSoundRow: View {
             }
         }
         .buttonStyle(SacredCardButtonStyle())
+        .accessibilityHint(sound.detail)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

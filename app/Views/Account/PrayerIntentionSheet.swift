@@ -19,46 +19,23 @@ import SwiftUI
 struct PrayerIntentionSheet: View {
 
     @Environment(UserSettings.self) private var userSettings
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        // Scrolls so the last intention and the note are never cut where
-        // the two-line title stands taller than the medium detent
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(
-                    kicker: String(localized: "Reminders", comment: "Settings, What Brings You to the Rosary sheet: the small label over its title"),
-                    title: String(localized: "What Brings You to the Rosary?", comment: "Settings, What Brings You to the Rosary sheet: its title"),
-                    lead: String(localized: "Choose any that fit. We'll word your reminders to match.", comment: "Settings, What Brings You to the Rosary sheet: the line under its title")
-                )
-
+        OptionsSheet(
+            title: String(localized: "What Brings You to the Rosary?", comment: "Settings, What Brings You to the Rosary sheet: its title"),
+            estimate: 460
+        ) {
+            SheetGroup {
                 ForEach(PrayerIntention.allCases) { intention in
-                    let chosen = userSettings.hasIntention(intention)
-
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            userSettings.toggleIntention(intention)
-                        }
-                    } label: {
-                        SheetRow(
-                            intention.displayName,
-                            detail: intention.detail,
-                            accessory: chosen ? .check : .none,
-                            isLit: chosen,
-                            // The details were free to wrap before; a
-                            // narrow phone shouldn't lose their ends
-                            detailLineLimit: 2
-                        )
-                    }
-                    .buttonStyle(SacredCardButtonStyle())
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                    SheetChoiceRow(
+                        title: intention.displayName,
+                        detail: intention.detail,
+                        isChosen: userSettings.hasIntention(intention)
+                    ) { userSettings.toggleIntention(intention) }
                 }
-
-                SheetNote(String(localized: "Choose none and your reminders use a general set of words.", comment: "Settings, What Brings You to the Rosary sheet: the note at its foot"))
             }
+
+            SheetNote(String(localized: "Choose any that fit. We'll word your reminders to match.", comment: "Settings, What Brings You to the Rosary sheet: the line under its title"), underCard: true)
         }
-        .sheetGround()
-        .presentationDetents([.medium])
     }
 }
 

@@ -807,7 +807,7 @@ struct NovenaReminderSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
                     title: String(localized: "A Reminder Each Day", comment: "Reminder sheet: title"),
                     lead: String(
@@ -831,6 +831,8 @@ struct NovenaReminderSheet: View {
                     .font(AppFonts.readingFont(17))
                     .foregroundColor(AppColors.cream.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, SheetMetrics.gutter)
+                    .padding(.bottom, 18)
                     VStack(spacing: 10) {
                         GoldCTAButton(
                             title: String(
@@ -851,33 +853,26 @@ struct NovenaReminderSheet: View {
                             onDone(nil, false)
                         }
                     }
+                    .padding(.horizontal, SheetMetrics.gutter)
                 } else {
                     DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
                         .datePickerStyle(.wheel)
                         .labelsHidden()
                         .frame(maxWidth: .infinity)
                         .colorScheme(.dark)
+                        .padding(.bottom, SheetMetrics.cardSpacing)
 
                     if showsIntentionChoice {
-                        Toggle(isOn: $withIntention) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(
-                                    String(
-                                        localized: "Show my intention in the reminder",
-                                        comment: "Reminder sheet: switch")
-                                )
-                                .font(AppFonts.readingFont(17))
-                                .foregroundColor(AppColors.cream)
-                                Text(
-                                    String(
-                                        localized: "It will show on your lock screen.",
-                                        comment: "Reminder sheet: the line under the intention switch")
-                                )
-                                .font(AppFonts.readingItalicFont(14))
-                                .foregroundColor(AppColors.textSecondary)
-                            }
+                        SheetGroup {
+                            SheetToggleRow(
+                                title: String(
+                                    localized: "Show my intention in the reminder",
+                                    comment: "Reminder sheet: switch"),
+                                detail: String(
+                                    localized: "It will show on your lock screen.",
+                                    comment: "Reminder sheet: the line under the intention switch"),
+                                isOn: $withIntention)
                         }
-                        .tint(AppColors.gold)
                     }
 
                     VStack(spacing: 10) {
@@ -903,9 +898,10 @@ struct NovenaReminderSheet: View {
                             }
                         }
                     }
+                    .padding(.horizontal, SheetMetrics.gutter)
                 }
             }
-            .padding(22)
+            .padding(.bottom, 22)
             .sheetContentMeasure()
         }
         // As tall as it holds, not the whole glass over an empty half
