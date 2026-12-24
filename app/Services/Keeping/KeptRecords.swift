@@ -193,6 +193,8 @@ nonisolated enum KeptKind: String, CaseIterable, Sendable {
     case prayerByHeart
     case favoriteChant
     case learnedChant
+    /// My Intentions, by the intention's own id
+    case intention
     case setting
 
     // My Prayers'
@@ -228,6 +230,7 @@ nonisolated enum KeptKind: String, CaseIterable, Sendable {
         case .bookListening: return ["track", "trackIndex", "seconds", "duration", "listenedAt"]
         case .trueDevotion: return ["chapter", "paragraph", "updatedAt"]
         case .setting: return ["value"]
+        case .intention: return ["words", "addedAt", "answeredAt"]
         case .myPrayer: return ["title", "text", "art"]
         case .myPlaylist: return ["name", "prayers", "art"]
         case .consecrationDay, .bookChapter, .bookMark, .trueDevotionChapter, .trueDevotionMark,

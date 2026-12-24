@@ -282,6 +282,14 @@ struct MyPrayersShelf: View {
 
     private var isEmpty: Bool { store.playlists.isEmpty && store.prayers.isEmpty }
 
+    /// How many, and never which: the page is open where others may see it
+    private var intentionsNote: String {
+        let count = IntentionStore.shared.open.count
+        return count == 0
+            ? String(localized: "Whom you pray for", comment: "Prayers tab, My Prayers shelf: the note under My Intentions while the list is empty")
+            : String(localized: "\(count) to pray for", comment: "Prayers tab, My Prayers shelf: the note under My Intentions, how many people and needs are on the list")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             PrayersShelfHeading(
@@ -291,59 +299,51 @@ struct MyPrayersShelf: View {
                 ),
                 seeAll: isEmpty ? nil : { router.push(.myPrayers) }
             )
-            if isEmpty {
-                MyPrayersInvite(
-                    line: String(
-                        localized: "Gather the prayers you say together, or write one of your own.",
-                        comment: "Prayers tab, My Prayers shelf: the invitation shown while the reader has nothing of their own"
-                    ),
-                    action: String(
-                        localized: "BEGIN",
-                        comment: "Prayers tab, My Prayers shelf: the button that makes the reader's first playlist or prayer, in small capitals"
-                    )
-                ) { choosing = true }
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
-                        // First, so it is never a long swipe away
-                        MyPrayersNewCover { choosing = true }
-                        ForEach(store.playlists) { playlist in
-                            MyPrayersCover(
-                                painting: MyPlaylistView.painting(of: playlist),
-                                title: playlist.displayName,
-                                note: PrayerBookView.prayerCount(MyPrayersStore.shared.resolvedPrayers(of: playlist).count)
-                            ) {
-                                router.push(.myPlaylist(id: playlist.id))
-                            }
-                            .contextMenu {
-                                if !MyPrayersStore.shared.resolvedPrayers(of: playlist).isEmpty {
-                                    Button {
-                                        router.push(.prayAlong(.playlist(playlist)))
-                                    } label: {
-                                        Label("Pray", image: "ph-play-fill")
-                                    }
-                                }
-                            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    MyPrayersCover(
+                        painting: .intentions, title: IntentionsView.title, note: intentionsNote
+                    ) {
+                        router.push(.intentions)
+                    }
+                    // Beside it, so it is never a long swipe away
+                    MyPrayersNewCover { choosing = true }
+                    ForEach(store.playlists) { playlist in
+                        MyPrayersCover(
+                            painting: MyPlaylistView.painting(of: playlist),
+                            title: playlist.displayName,
+                            note: PrayerBookView.prayerCount(MyPrayersStore.shared.resolvedPrayers(of: playlist).count)
+                        ) {
+                            router.push(.myPlaylist(id: playlist.id))
                         }
-                        ForEach(store.prayers) { prayer in
-                            MyPrayersCover(
-                                painting: .prayer(prayer.prayerID),
-                                title: prayer.bookPrayer.title,
-                                note: String(localized: "My own", comment: "Prayers tab, My Prayers shelf: the note under a prayer the reader wrote")
-                            ) {
-                                router.push(.devotionPrayer(id: prayer.prayerID))
-                            }
-                            .contextMenu {
-                                Button { editing = prayer } label: {
-                                    Label("Edit", image: "ph-pencil-simple")
+                        .contextMenu {
+                            if !MyPrayersStore.shared.resolvedPrayers(of: playlist).isEmpty {
+                                Button {
+                                    router.push(.prayAlong(.playlist(playlist)))
+                                } label: {
+                                    Label("Pray", image: "ph-play-fill")
                                 }
                             }
                         }
                     }
-                    .padding(.horizontal, 20)
+                    ForEach(store.prayers) { prayer in
+                        MyPrayersCover(
+                            painting: .prayer(prayer.prayerID),
+                            title: prayer.bookPrayer.title,
+                            note: String(localized: "My own", comment: "Prayers tab, My Prayers shelf: the note under a prayer the reader wrote")
+                        ) {
+                            router.push(.devotionPrayer(id: prayer.prayerID))
+                        }
+                        .contextMenu {
+                            Button { editing = prayer } label: {
+                                Label("Edit", image: "ph-pencil-simple")
+                            }
+                        }
+                    }
                 }
-                .padding(.horizontal, -20)
+                .padding(.horizontal, 20)
             }
+            .padding(.horizontal, -20)
         }
         // What was chosen is shown once the choice's sheet is down: a
         // sheet or alert asked for while another closes is dropped

@@ -239,7 +239,6 @@ struct MeditationSetDetailView: View {
             do {
                 let fullSet = try await viewModel.resolve()
                 guard router.generation == generation else { return }
-                RecentIntentions.shared.note(intention)
                 // A learner who knows the prayers keeps the path and
                 // leaves the helps off
                 router.navigateToPrayerSession(

@@ -88,7 +88,7 @@ nonisolated struct RosaryInvitation: Hashable {
         guard let category, let form else { return nil }
         let start = host.map { "\(scheme)://\($0)/" } ?? "\(scheme)://"
         var parts: [String] = []
-        if let words = RosaryIntention.kept(intention)?.addingPercentEncoding(withAllowedCharacters: Self.plain) {
+        if let words = RosaryIntention.forLink(intention)?.addingPercentEncoding(withAllowedCharacters: Self.plain) {
             parts.append("for=\(words)")
         }
         if let time { parts.append("at=\(Int(time.timeIntervalSince1970))") }

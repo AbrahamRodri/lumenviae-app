@@ -23,6 +23,8 @@ import SwiftUI
 /// scroll view's top fade would not let a painting inside it do.
 struct ChantTodayPainting: View {
     let name: String
+    /// Where its subject stands; nil is the Chant Library's own for it
+    var focal: UnitPoint?
     let scroll: ChantSavedScroll
 
     /// The painting's height below the status bar
@@ -51,7 +53,7 @@ struct ChantTodayPainting: View {
 
     private var painting: some View {
         ZStack(alignment: .top) {
-            CachedAssetImage(name, focal: ChantThumbnail.focalPoint(for: name))
+            CachedAssetImage(name, focal: focal ?? ChantThumbnail.focalPoint(for: name))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .opacity(0.62)
@@ -94,12 +96,39 @@ struct ChantTodayHero: View {
     let today: ChantOfTheDay
     let open: () -> Void
 
+    var body: some View {
+        TabHero(
+            label: Text("TODAY", comment: "Chant page: small label over today's chant, at the head of the page"),
+            name: today.chant.latinTitle, reason: today.line, open: open
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Today's chant, \(today.chant.spokenName). \(today.line)", comment: "VoiceOver: the Chant page's Today's chant, its name and why it is sung today"))
+        .accessibilityHint(Text("Opens the chant", comment: "VoiceOver hint: today's chant on the Chant page opens its page"))
+        .accessibilityAddTraits(.isButton)
+        .animation(Motion.crossfade, value: today.chant.id)
+    }
+}
+
+// MARK: - TabHero
+
+/// The one door over a painting's foot at the head of a tab: a small gold
+/// label, a name with an outlined arrow beside it, and one line. Today's
+/// chant, and on the Prayers tab the prayers for this hour
+/// (`PrayersHourHero`), so the two pages open alike.
+struct TabHero: View {
+    let label: Text
+    let name: String
+    let reason: String
+    /// How many lines the reason may take, below the accessibility sizes
+    var reasonLines = 1
+    let open: () -> Void
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("TODAY", comment: "Chant page: small label over today's chant, at the head of the page")
+                label
                     .font(AppFonts.labelFont(10))
                     .tracking(2.5)
                     .foregroundColor(AppColors.gold)
@@ -130,15 +159,10 @@ struct ChantTodayHero: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle(scales: false))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Today's chant, \(today.chant.spokenName). \(today.line)", comment: "VoiceOver: the Chant page's Today's chant, its name and why it is sung today"))
-        .accessibilityHint(Text("Opens the chant", comment: "VoiceOver hint: today's chant on the Chant page opens its page"))
-        .accessibilityAddTraits(.isButton)
-        .animation(Motion.crossfade, value: today.chant.id)
     }
 
     private var title: some View {
-        Text(today.chant.latinTitle)
+        Text(name)
             .font(AppFonts.titleFont(28))
             .foregroundColor(AppColors.cream)
             .lineSpacing(1)
@@ -148,10 +172,11 @@ struct ChantTodayHero: View {
     }
 
     private var line: some View {
-        Text(today.line)
+        Text(reason)
             .font(AppFonts.readingItalicFont(15))
             .foregroundColor(AppColors.cream.opacity(0.72))
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : reasonLines)
+            .multilineTextAlignment(.leading)
             .shadow(color: .black.opacity(0.75), radius: 14, y: 1)
             .contentTransition(.opacity)
     }

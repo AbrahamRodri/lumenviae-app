@@ -47,6 +47,7 @@ private final class Phone {
     let container: ModelContainer
     let favorites: FavoritesService
     let book: PrayerBookStore
+    let intentions: IntentionStore
     let prayers: MyPrayersStore
     let home: URL
     var storeID: String? = UUID().uuidString
@@ -69,6 +70,7 @@ private final class Phone {
         home = URL.temporaryDirectory.appendingPathComponent(suite, isDirectory: true)
         favorites = FavoritesService(defaults: defaults)
         book = PrayerBookStore(defaults: defaults)
+        intentions = IntentionStore(defaults: defaults)
         prayers = MyPrayersStore(directory: home.appendingPathComponent("MyPrayers"))
         let defaults = defaults
         let side = KeptPhone(
@@ -76,6 +78,7 @@ private final class Phone {
             storeID: { [self] in storeID },
             preferences: KeptPreferences(
                 defaults: defaults, favorites: favorites, book: book, chants: ChantShelfStore(defaults: defaults),
+                intentions: intentions,
                 settings: [Self.size: { defaults.set($0?.number, forKey: Self.size) }]),
             prayers: KeptMyPrayers(store: prayers),
             since: { since }, isReadable: { true }, isBusy: { false })
@@ -224,6 +227,30 @@ struct CloudKeepingTests {
         await second.keeper.keep()
         let rows = try second.context.fetch(FetchDescriptor<PrayerSession>(sortBy: [SortDescriptor(\.completedAt)]))
         #expect(rows.map(\.intention) == [nil, "For my mother"])
+    }
+
+    @Test func theIntentionsAreOneList() async throws {
+        let (first, second) = try await pair()
+        let anna = try #require(first.intentions.add("For Anna", now: first.now))
+        second.intentions.add("Dad's surgery", now: second.now.addingTimeInterval(60))
+        await first.keeper.keep()
+        await second.keeper.keep()
+        await first.keeper.keep()
+        #expect(first.intentions.openWords == ["Dad's surgery", "For Anna"])
+        #expect(second.intentions.openWords == first.intentions.openWords)
+
+        second.now += 120
+        second.intentions.markAnswered(anna.id, now: second.now)
+        await second.keeper.keep()
+        await first.keeper.keep()
+        #expect(first.intentions.answered.map(\.words) == ["For Anna"])
+        #expect(first.intentions.answered.first?.answeredAt == second.now)
+
+        first.now += 240
+        first.intentions.remove(anna.id)
+        await first.keeper.keep()
+        await second.keeper.keep()
+        #expect(second.intentions.list.map(\.words) == ["Dad's surgery"])
     }
 
     @Test func theNewerOfTwoEditsStands() async throws {
