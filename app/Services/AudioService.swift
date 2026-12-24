@@ -86,6 +86,36 @@ final class AudioService {
 
     private var player: AVPlayer?
 
+    /// The one AVPlayer every recording is said through, kept from the
+    /// first load until the audio system is reset. `player` is nil while
+    /// nothing is loaded; this one stays, and each recording is put in it
+    /// with `replaceCurrentItem`. On AirPlay a player made afresh for
+    /// every prayer never reached the speaker, while the music's player,
+    /// made once, did: the music was heard and the prayers were not.
+    /// Apple's advice for AirPlay 2 is the same: one player, its item
+    /// replaced (WWDC19, "Reaching the Big Screen with AirPlay 2").
+    private var keptPlayer: AVPlayer?
+
+    /// The kept player, made the first time it is wanted. Never external
+    /// playback: the voice goes to an AirPlay speaker as the music beside
+    /// it does, through the app's own audio, so the two are mixed there
+    /// as they are on the phone, and the voice's volume and pace stay
+    /// the app's to set.
+    private func playerForNextRecording() -> AVPlayer {
+        // A player that failed itself (not its item) never plays again
+        if let keptPlayer, keptPlayer.status != .failed { return keptPlayer }
+        let made = AVPlayer()
+        made.allowsExternalPlayback = false
+        keptPlayer = made
+        return made
+    }
+
+    #if DEBUG
+        /// The player a recording is said through, for the tests of its
+        /// being one and the same
+        var keptPlayerForTesting: AVPlayer? { keptPlayer }
+    #endif
+
     /// The volume moving between quiet and heard (`rampVolume`): a pause
     /// let down, a resume or an unmute brought up. One at a time; a new
     /// one, a reset or the sleep timer's own fade calls it off.
@@ -332,6 +362,9 @@ final class AudioService {
             // and the "press play" this message asks for could never work.
             self.setupAudioSession()
             self.reset()
+            // The kept player died with the audio system: a new one for
+            // the next recording
+            self.keptPlayer = nil
             self.errorMessage = String(
                 localized: "The audio stopped. Open this mystery again to continue.",
                 comment: "Player error when the audio system was reset under a meditation (after another app took it)"
@@ -1450,7 +1483,9 @@ final class AudioService {
         // track — the player's fetch plus a throwaway asset's.
         let asset = AVURLAsset(url: url)
         let playerItem = AVPlayerItem(asset: asset)
-        player = AVPlayer(playerItem: playerItem)
+        let voice = playerForNextRecording()
+        voice.replaceCurrentItem(with: playerItem)
+        player = voice
         player?.isMuted = isMuted || SilentTesting.isOn
 
         do {
@@ -1858,6 +1893,10 @@ final class AudioService {
         removeTimeObserver()
         removeEndOfPlaybackObserver()
         removeTransportObservations()
+        // The player is kept for the next recording, emptied and still:
+        // it must not begin the next item on its own
+        player?.pause()
+        player?.replaceCurrentItem(with: nil)
         player = nil
         currentURL = nil
         itemOwnerSerial = nil
