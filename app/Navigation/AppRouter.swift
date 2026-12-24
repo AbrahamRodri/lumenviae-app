@@ -457,6 +457,7 @@ final class AppRouter {
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
     /// `rosaryAloudPrayer:<category>[:<mystery>[:<bead>]]`,
+    /// `together:<category>[:begun]` (leading the Audio Rosary live),
     /// `prayer:<category>[:<mystery>[:<bead>]]` (the category's bundled
     /// meditation set), `prayerOrder:<id>`, `devotionPrayer:<id>` (a prayer on the pray-along screen), `guidedRosary:<category>` and
     /// `rosaryLesson:<n>`, `chantSet:<occasion id>` (a sung set's page, like
@@ -510,6 +511,14 @@ final class AppRouter {
         case ("scripturalRosary", let c?): return (.scripturalRosary(c), nil)
         case ("rosaryAloud", let c?): return (.rosaryAloud(c), nil)
         case ("guidedRosary", let c?): return (.guidedRosary(c), nil)
+        // This phone leading the Audio Rosary live: waiting for others, or
+        // with `:begun` already praying. The link goes to the console
+        case ("together", let c?):
+            let session = TogetherSession.lead(category: c, form: .aloud)
+            print("Praying together: \(session.invitation.appURL?.absoluteString ?? "no link")")
+            guard parts.count > 2, parts[2] == "begun" else { return (.rosaryTogether(session.invitation), nil) }
+            session.begin()
+            return (.scripturalRosaryPrayer(ScripturalRosaryLaunch(category: c, form: .plain, together: true)), nil)
         case ("scripturalRosaryPrayer", let c?), ("rosaryAloudPrayer", let c?):
             let form: SpokenForm = name == "rosaryAloudPrayer" ? .plain : .scriptural
             return (.scripturalRosaryPrayer(ScripturalRosaryLaunch(
