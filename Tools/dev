@@ -288,7 +288,7 @@ cmd_run() {
   local app="$DERIVED/Build/Products/Debug-iphonesimulator/app.app"
   [[ -d "$app" ]] || fail "built app not found at $app"
   run xcrun simctl install "$udid" "$app"
-  run xcrun simctl launch "$udid" "$BUNDLE_ID"
+  run xcrun simctl launch "$udid" "$BUNDLE_ID" -LVMuteAudio YES # testing is silent
   if (( show )); then run open -a Simulator --args -CurrentDeviceUDID "$udid"; fi
   note "running on \"$SIM_NAME\" ($udid)"
 }
