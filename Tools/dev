@@ -4,10 +4,9 @@
 #   Tools/dev help
 #
 # Every command prints what it runs. Builds and tests use the checkout's
-# own simulator ("LumenViae Dev", or "LumenViae Dev (<folder>)" in a
-# worktree, borrowed from a fixed set), never the booted one, which the live
-# Simulator panel drives,
-# and wait for one of the Mac's build slots. Build products and logs go under
+# own simulator ("LumenViae Dev", or in a worktree one borrowed from
+# "LumenViae Dev 2" to "LumenViae Dev 5"), never the booted one, which the
+# live Simulator panel drives, and wait for one of the Mac's build slots. Build products and logs go under
 # .build/ in this checkout, so two worktrees never share DerivedData.
 set -euo pipefail
 
