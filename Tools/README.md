@@ -21,7 +21,8 @@ otherwise. Run everything from the repository root.
 | `build` | Builds the app for the tools' own simulator, one architecture, without booting it. |
 | `test [-only appTests/Suite]` | Runs `appTests` on the tools' own simulator. |
 | `run [--show]` | Builds, installs and launches the app on that simulator; `--show` brings Simulator.app forward. |
-| `sim [udid\|boot\|shutdown\|erase\|delete]` | The tools' own simulator. |
+| `sim [udid\|boot\|shutdown\|erase\|delete\|prune]` | The checkout's own simulator; `prune` deletes the simulators of worktrees that are gone. |
+| `before [REF]` | Builds and launches main (or `REF`) for "before" pictures in `~/Developer/.worktrees/before`, the one detached worktree every session shares: moved to the commit each time and built incrementally, one session at a time. |
 | `clean` | Removes `.build/`. |
 | `lint …` | The CLAUDE.md rules over `app/` (below). |
 | `gen-check …` | Generated files against their generators (below). |
@@ -30,11 +31,30 @@ otherwise. Run everything from the repository root.
 | `hooks install\|uninstall\|status` | The opt-in git hooks (below). |
 | `asc …`, `asc-test` | App Store Connect (below). |
 
-**The tools' own simulator.** `test` and `run` use a simulator named
-"LumenViae Dev", created on first use (an iPhone 17 Pro on the newest iOS
-runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either).
-They never use the booted simulator, because other Claude sessions and the
-live Simulator panel drive that one.
+**The tools' own simulator.** `test` and `run` use a simulator of the
+checkout's own, created on first use (an iPhone 17 Pro on the newest iOS
+runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either):
+"LumenViae Dev" for the main checkout, "LumenViae Dev (<folder>)" for a
+worktree, so sessions working side by side never wait for each other's
+device. Every one is the same device type on the same runtime, so the
+snapshots agree. They never use the booted simulator, because the live
+Simulator panel drives that one. `Tools/dev sim prune` deletes the shut-down ones
+of removed worktrees.
+
+**Build slots.** `build`, `test`, `run` and `check` take one of
+`LUMEN_VIAE_BUILD_SLOTS` (default 2) slots on this Mac before they start,
+across every checkout and session, and the rest wait their turn ("waiting for
+a build slot", with the holders' PIDs and checkouts). Three builds at once
+slow every one of them and have overloaded the Mac. A slot whose holder has
+died is taken over; `LUMEN_VIAE_BUILD_SLOTS=0` turns the limit off.
+
+**How much to test.** The full suite (about 1,850 tests, 3 minutes on top of
+the build) runs once per change, on the SHA that goes to review, with the
+reviewer working on that SHA at the same time. While building, run only the
+suites a change touches (`Tools/dev test -only appTests/<Suite>`). After
+merging main into a branch, build and run the touched suites again; run the
+full suite again only when the merge needed a hand-resolved conflict in
+Swift code. Merged main gets one full run per batch.
 
 **Opening a debug build on a page.** A simulator cannot tap its way to
 every screen, so a debug build reads three launch variables:
