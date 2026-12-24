@@ -76,7 +76,11 @@ the Routine page and the pill.
   painting, the kicker (NOW, NEXT and the hour, or where a Rosary
   stopped), its prayers as painted tiles in a row, and the one gold act
   (BEGIN, BEGIN EARLY, CONTINUE), which opens the first prayer not known
-  prayed. A strip tapped opens in its place. Once the day is prayed,
+  prayed. A strip tapped opens in its place; the time whose hour has
+  come then says NOW in gold on its strip. Scrolled, the page lays the
+  Consecration's clock ground under the status bar. A debug build shows
+  the page at another hour with
+  `SIMCTL_CHILD_LUMEN_VIAE_ROUTINE_HOUR=19:30` (`RoutineClock.debugNow`). Once the day is prayed,
   tomorrow's first time waits below. Never a duration, a tally or a
   missed day.
 - **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
