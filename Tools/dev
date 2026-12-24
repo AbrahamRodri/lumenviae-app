@@ -167,9 +167,10 @@ Everyday
   before [REF]      build and launch main (or REF) for "before" pictures, in
                     the one before worktree every session shares
 
-build, test, run and check wait for one of LUMEN_VIAE_BUILD_SLOTS (default 2)
-slots on this Mac; 0 turns the limit off.
   clean             remove .build/ (this checkout's DerivedData and logs)
+                    (build, test, run and check wait for one of
+                    LUMEN_VIAE_BUILD_SLOTS, default 2, slots on this Mac;
+                    0 turns the limit off)
 
 Checks
   lint [files] [--all] [--update-baseline] [--self-test] [--list-rules]
@@ -292,11 +293,13 @@ cmd_run() {
   note "running on \"$SIM_NAME\" ($udid)"
 }
 
-# Deletes the shut-down "LumenViae Dev (<folder>)" simulators whose worktree
-# folder is gone
+# Deletes the shut-down "LumenViae Dev (<folder>)" simulators whose folder is
+# not one of this repository's worktrees. Simulators carry no owner, so run it
+# from the checkout whose worktrees made them (the iOS repo's main checkout)
 sim_prune() {
   local live
   live="$(git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r p; do [[ -d "$p" ]] && basename "$p"; done || true)"
+  live="$live"$'\n'"before"
   xcrun simctl list devices -j | LIVE="$live" python3 -c '
 import json, os, sys
 live = set(os.environ["LIVE"].split("\n"))
@@ -318,6 +321,13 @@ for devices in json.load(sys.stdin)["devices"].values():
 # REF) each time, so main is built once, incrementally, rather than from cold
 # in a worktree per feature. A lock beside it keeps two sessions from moving
 # or building it at once.
+BEFORE_LOCK=""; BEFORE_CHILD=""
+before_cleanup() {
+  if [[ -n "$BEFORE_CHILD" ]]; then pkill -TERM -P "$BEFORE_CHILD" 2>/dev/null || true; kill "$BEFORE_CHILD" 2>/dev/null || true; wait "$BEFORE_CHILD" 2>/dev/null || true; fi
+  release_slot
+  if [[ -n "$BEFORE_LOCK" ]]; then rm -rf "$BEFORE_LOCK"; BEFORE_LOCK=""; fi
+}
+
 cmd_before() {
   local ref="${1:-origin/main}"
   local base="${LUMEN_VIAE_BEFORE_DIR:-$HOME/Developer/.worktrees}"
@@ -326,11 +336,15 @@ cmd_before() {
   until mkdir "$lock" 2>/dev/null; do
     pid="$(cat "$lock/pid" 2>/dev/null || true)"
     if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$lock"; continue; fi
+    if [[ -z "$pid" ]] && [[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then rm -rf "$lock"; continue; fi
     (( waited )) || note "waiting for the before build (pid ${pid:-?} has it)"
     waited=1; sleep 5
   done
   printf '%s\n' "$$" >"$lock/pid"
-  trap "rm -rf $(printf '%q' "$lock")" EXIT
+  BEFORE_LOCK="$lock"; BEFORE_CHILD=""
+  trap before_cleanup EXIT
+  trap 'before_cleanup; exit 130' INT
+  trap 'before_cleanup; exit 143' TERM
   [[ "$ref" == origin/* ]] && { run git fetch -q origin "${ref#origin/}" || note "fetch failed; using the local $ref"; }
   local sha; sha="$(git rev-parse --verify "$ref^{commit}")"
   if [[ -d "$dir" ]]; then
@@ -338,8 +352,17 @@ cmd_before() {
   else
     run git worktree add --detach "$dir" "$sha"
   fi
-  (cd "$dir" && Tools/dev run)
-  note "before is ${sha:0:8} in \"$dir\"; its simulator: (cd \"$dir\" && Tools/dev sim)"
+  # The slot is taken here and the simulator named here, because the
+  # worktree's own Tools/dev is REF's, which may predate both
+  acquire_slot
+  trap before_cleanup EXIT
+  trap 'before_cleanup; exit 130' INT
+  trap 'before_cleanup; exit 143' TERM
+  (cd "$dir" && LUMEN_VIAE_SIM_NAME="LumenViae Dev (before)" LUMEN_VIAE_BUILD_SLOTS=0 Tools/dev run) &
+  BEFORE_CHILD=$!
+  wait "$BEFORE_CHILD" || fail "the before build failed"
+  BEFORE_CHILD=""
+  note "before is ${sha:0:8} in \"$dir\", on the simulator \"LumenViae Dev (before)\""
 }
 
 cmd_sim() {
