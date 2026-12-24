@@ -150,7 +150,7 @@ struct PrayerBookPainting: Equatable {
 
     /// My Intentions' own: two people stopped in a field to pray
     static let intentions = PrayerBookPainting(
-        asset: "topic_daily_prayers", focal: UnitPoint(x: 0.46, y: 0.4), caption: "The Angelus"
+        asset: "topic_daily_prayers", focal: UnitPoint(x: 0.3, y: 0.3), caption: "The Angelus"
     )
 
     /// An order's painting on its shortcut, its page and its topic's Pray

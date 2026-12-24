@@ -68,7 +68,7 @@ struct IntentionsView: View {
                             .padding(.bottom, 56)
                             .devotionalEntrance(delay: 0.06)
                     }
-                    .animation(Motion.settle, value: store.list)
+                    .animation(reduceMotion ? nil : Motion.settle, value: store.list)
                 }
                 .ignoresSafeArea(edges: .top)
 
@@ -205,6 +205,7 @@ struct IntentionsView: View {
                 Text(verbatim: intention.words)
                     .font(AppFonts.bodyFont(19.5))
                     .foregroundColor(isHeld ? AppColors.gold : AppColors.cream.opacity(isAnswered ? 0.8 : 1))
+                    .animation(Motion.ease(0.45), value: isHeld)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,9 +223,8 @@ struct IntentionsView: View {
             }
             .contentShape(Rectangle())
         }
-        .disabled(isHeld)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
+        // Not disabled, which would grey the words as they turn gold
+        .allowsHitTesting(!isHeld)
         .accessibilityLabel(Text(verbatim: "\(intention.words), \(spokenDay(intention))"))
         .accessibilityHint(String(localized: "Mark it answered, edit it or remove it", comment: "VoiceOver hint: an intention on the My Intentions page"))
         .transition(isAnswered || reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -232,8 +232,9 @@ struct IntentionsView: View {
 
     /// Kept as answered at once; what follows is only how it leaves the list
     private func answer(_ intention: Intention) {
+        guard held?.id != intention.id else { return }
         guard !reduceMotion else { return store.markAnswered(intention.id) }
-        withAnimation(Motion.ease(0.45)) { held = intention }
+        held = intention
         store.markAnswered(intention.id)
         Task {
             try? await Task.sleep(for: .milliseconds(850))
