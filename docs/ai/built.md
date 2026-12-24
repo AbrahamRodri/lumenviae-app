@@ -39,6 +39,18 @@
   Explore's search, which finds it by name and does not list it in Learn
   More, as Progress does. The page and every door to it say **Journal**
   and wear `ph-book-open` (the Chapel's tile included); the things written in it stay reflections.
+  Before anything is written (`JournalEmptyPage`, 24 Dec 2026, "giving the
+  prompts is nice its just crouded", "closer to old look") it is the open
+  book, the day's three questions (`JournalPrompts`) as ruled rows that open
+  the editor with the question as the title, and Write Your First Reflection.
+  In the editor (`JournalEntryEditorView`) the title or question is set
+  whole, with no box, hint or count round it, and words not saved are
+  asked about before they go (Cancel asks; the page cannot be swiped away).
+  In the list the first cards come up one after another, a reflection just
+  kept rises into its place and one deleted closes up, and a card opens into
+  its page and goes back into it (`paintingDoor`). Search is ready to type,
+  finds by a mystery's name with or without accents, and puts its filter
+  away with its field.
 - **33-day Consecration** — feast-day selection, per-day scripture and reading,
   bilingual prayers, journal prompts, and a completion rite. The tab's day page
   (`ConsecrationDayOverviewView`) opens on the period's painting from the
