@@ -36,6 +36,10 @@ struct RoutinePill: View {
     private let mysteries: MysteryCategory?
     private var query = RoutineFactsQuery()
 
+    /// Whether this pill began the prayer being prepared: a Rosary begun
+    /// from the page behind it is not the pill's to turn its disc for
+    @State private var beganHere = false
+
     /// A fixed moment for snapshots; the clock otherwise
     private let fixedNow: Date?
 
@@ -66,14 +70,24 @@ struct RoutinePill: View {
 
             if let time = day.open, let next = facts.next(in: time, of: store.routine), !hides(next.act) {
                 pill(time: time, next: next, isNow: day.moment == .now, facts: facts)
+            } else {
+                // Nothing to draw, and said so in points: its host keeps
+                // room for the pill by the height it measures
+                Color.clear.frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
             }
+        }
+        .onChange(of: isLoading) { _, loading in
+            if !loading { beganHere = false }
         }
     }
 
     private func pill(time: RoutineTime, next: RoutinePrayer, isNow: Bool, facts: RoutineFacts) -> some View {
         let kicker = kicker(time: time, next: next, isNow: isNow, facts: facts)
+        let turns = isLoading && beganHere
 
         return Button {
+            beganHere = true
             begin(next.act)
         } label: {
             // Laid out as the chant player lays out its own, on its card
@@ -102,7 +116,7 @@ struct RoutinePill: View {
                 PlayDiscFace(
                     glyph: next.act == .consecration || (next.isPrayed == nil && next.act != .chooseMeditation)
                         ? "ph-arrow-right" : "ph-play-fill",
-                    isLoading: isLoading,
+                    isLoading: turns,
                     size: 36)
                     .frame(width: 44, height: 44)
                     .accessibilityHidden(true)
@@ -115,7 +129,7 @@ struct RoutinePill: View {
         .disabled(isLoading)
         .animation(Motion.crossfade, value: next.id)
         .animation(Motion.crossfade, value: isNow)
-        .accessibilityLabel(isLoading
+        .accessibilityLabel(turns
             ? String(localized: "Preparing prayer", comment: "VoiceOver: the pill above the tab bar while a Rosary is being fetched")
             : spoken(time: time, next: next, isNow: isNow, facts: facts))
         .accessibilityHint(Text("Begins it", comment: "VoiceOver hint: the pill above the tab bar begins the routine's next prayer"))
@@ -126,7 +140,7 @@ struct RoutinePill: View {
             return String(localized: "CONTINUE", comment: "Routine tab: the gold button over a time of day whose Rosary was left unfinished")
         }
         if isNow {
-            return String(localized: "NOW · \(time.title.uppercased())", comment: "The pill above the tab bar, small capitals: the time of day whose hour has come, like NOW · EVENING")
+            return String(localized: "NOW · \(time.title.uppercased(with: .current))", comment: "The pill above the tab bar, small capitals: the time of day whose hour has come, like NOW · EVENING")
         }
         let clock = RoutineClock.words(minutes: time.minutes, on: facts.now)
         return String(localized: "NEXT · \(clock)", comment: "Routine tab, small capitals over the open time of day that begins later; the clock time is like 7:00 PM")
