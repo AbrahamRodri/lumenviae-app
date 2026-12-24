@@ -138,7 +138,16 @@ struct OptionsSheetSnapshotTests {
             height: 760, named: "voice-and-music-largest")
     }
 
-    private func assertSheet(_ sheet: some View, height: CGFloat, named name: String) {
+    private func assertSheet(
+        _ sheet: some View,
+        height: CGFloat,
+        named name: String,
+        fileID: StaticString = #fileID,
+        file filePath: StaticString = #filePath,
+        testName: String = #function,
+        line: UInt = #line,
+        column: UInt = #column
+    ) {
         ScreenSnapshot.assertScreen(
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -147,6 +156,11 @@ struct OptionsSheetSnapshotTests {
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 38, topTrailingRadius: 38))
             }
             .background(AppColors.backgroundDeep.ignoresSafeArea()),
-            named: name)
+            named: name,
+            fileID: fileID,
+            file: filePath,
+            testName: testName,
+            line: line,
+            column: column)
     }
 }
