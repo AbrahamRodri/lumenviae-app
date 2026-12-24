@@ -23057,25 +23057,6 @@
         }
       }
     },
-<<<<<<< HEAD
-    "THU" : {
-      "comment" : "Prayer Record calendar: column head for Thursday, three-letter small capitals",
-=======
-    "TO BEGIN, ON TODAY'S MYSTERIES" : {
->>>>>>> origin/main
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-<<<<<<< HEAD
-            "value" : "JUE"
-=======
-            "value" : "PARA EMPEZAR, CON LOS MISTERIOS DE HOY"
->>>>>>> origin/main
-          }
-        }
-      }
-    },
     "TODAY" : {
       "comment" : "Journal: small capitals over a reflection written today",
       "localizations" : {
