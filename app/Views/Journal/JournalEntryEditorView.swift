@@ -45,25 +45,28 @@ struct JournalEntryEditorView: View {
 
     // MARK: - State
 
-    @State private var text: String = ""
+    @State private var text: String
 
     /// Editable subject — only active when NOT opened from prayer flow
-    @State private var subjectText: String = ""
+    @State private var subjectText: String
 
     /// Asked before words not yet saved are let go
     @State private var confirmingDiscard = false
 
     @FocusState private var bodyFocused: Bool
-    @FocusState private var subjectFocused: Bool
 
     // MARK: - Computed
 
     /// True when the subject/category is pre-determined by the calling context
     private var isSubjectLocked: Bool {
-        isMidPrayer || lockedCategory != nil
+        isMidPrayer || lockedCategory != nil || isConsecrationDay
     }
 
+    /// A reflection on a day of the consecration is named by its day
+    private var isConsecrationDay: Bool { existingEntry?.isConsecrationEntry == true }
+
     private var displayedSubject: String {
+        if let entry = existingEntry, isConsecrationDay { return entry.subjectLabel }
         if let title = lockedMysteryTitle { return title }
         if let cat = lockedCategory { return cat.displayName }
         return subjectText.isEmpty
@@ -98,6 +101,11 @@ struct JournalEntryEditorView: View {
         self.existingEntry = existingEntry
         self.initialSubject = initialSubject
         self.today = today
+        // A new reflection's title starts empty, under its placeholder:
+        // typed into the field, "General Reflection" was saved as the
+        // title of every reflection not renamed
+        _text = State(initialValue: existingEntry?.text ?? "")
+        _subjectText = State(initialValue: existingEntry.map { $0.mysteryTitle ?? "" } ?? initialSubject ?? "")
     }
 
     // MARK: - Body
@@ -162,15 +170,6 @@ struct JournalEntryEditorView: View {
             Button(String(localized: "Keep Writing", comment: "Journal editor: goes back to the words not yet saved"), role: .cancel) {}
         }
         .onAppear {
-            // A new reflection's title starts empty, under its placeholder:
-            // typed into the field, "General Reflection" was saved as the
-            // title of every reflection not renamed
-            if let entry = existingEntry {
-                text = entry.text
-                subjectText = entry.mysteryTitle ?? ""
-            } else if let initialSubject {
-                subjectText = initialSubject
-            }
             // Always go straight to the body field
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 bodyFocused = true
@@ -222,8 +221,12 @@ struct JournalEntryEditorView: View {
 
     /// Whether closing now would lose something the reader wrote
     private var hasUnsavedWords: Bool {
-        guard let entry = existingEntry else { return !hasNoText }
-        return text != entry.text || (!isSubjectLocked && subjectText != (entry.mysteryTitle ?? ""))
+        JournalWriting.hasUnsavedWords(
+            text: text,
+            savedText: existingEntry?.text ?? "",
+            title: isSubjectLocked ? nil : subjectText,
+            savedTitle: existingEntry.map { $0.mysteryTitle ?? "" } ?? initialSubject ?? ""
+        )
     }
 
     // MARK: - Subject
@@ -249,14 +252,13 @@ struct JournalEntryEditorView: View {
             .font(AppFonts.italicFont(20))
             .foregroundColor(AppColors.cream)
             .tint(AppColors.gold)
-            .focused($subjectFocused)
             .submitLabel(.next)
             // A field that wraps takes Return as a new line: here it goes
             // on to the reflection, and a pasted title stays one paragraph
-            .onChange(of: subjectText) { _, typed in
+            .onChange(of: subjectText) { before, typed in
                 guard typed.contains(where: \.isNewline) else { return }
-                let goesOn = subjectFocused && typed.last?.isNewline == true
-                subjectText = typed.split(whereSeparator: \.isNewline).joined(separator: " ")
+                let (title, goesOn) = JournalWriting.title(before: before, typed: typed)
+                subjectText = title
                 if goesOn { bodyFocused = true }
             }
         }

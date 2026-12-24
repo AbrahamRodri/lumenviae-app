@@ -32,6 +32,10 @@ struct JournalView: View {
     @State private var showingSearch = false
     @State private var searchText = ""
     @State private var entryPendingDelete: JournalEntry? = nil
+
+    /// Deleted from its own page: let go once the page has closed into its
+    /// card, so the reflections are seen to close up over it
+    @State private var deletedWhenClosed: JournalEntry? = nil
     @FocusState private var searchFocused: Bool
 
     /// The page has arrived: a card shown from now on is there at once,
@@ -59,12 +63,7 @@ struct JournalView: View {
 
     private var filteredEntries: [JournalEntry] {
         guard !searchText.isEmpty else { return entries }
-        return entries.filter {
-            // As a reader types it: no accent or capital needed, and a
-            // reflection after a Rosary found by its mysteries' name
-            $0.text.localizedStandardContains(searchText) ||
-            $0.subjectLabel.localizedStandardContains(searchText)
-        }
+        return entries.filter { $0.matches(searchText) }
     }
 
     /// Reused across renders — a fresh `DateFormatter` per grouping pass is
@@ -126,6 +125,10 @@ struct JournalView: View {
                 .animation(Motion.crossfade, value: entries.isEmpty)
             }
         }
+        // The last reflection gone, there is nothing left to search
+        .onChange(of: entries.isEmpty) { _, isEmpty in
+            if isEmpty { closeSearch() }
+        }
         // New entry sheet
         .sheet(item: $promptToWrite) { prompt in
             JournalEntryEditorView(isMidPrayer: false, initialSubject: prompt.text)
@@ -142,8 +145,8 @@ struct JournalView: View {
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
         // Detail / edit sheet
-        .sheet(item: $selectedEntry) { entry in
-            JournalDetailView(entry: entry)
+        .sheet(item: $selectedEntry, onDismiss: deleteWhatWasOpen) { entry in
+            JournalDetailView(entry: entry) { deletedWhenClosed = entry }
                 // Opens out of its card, and closes back into it
                 .opensFromPainting(Self.door(entry))
                 .presentationDetents([.large])
@@ -223,7 +226,7 @@ struct JournalView: View {
                         .transition(.opacity)
 
                         // New general entry
-                        Button(action: { showingNewEntry = true }) {
+                        Button(action: writeNew) {
                             ZStack {
                                 Circle()
                                     .fill(AppColors.gold)
@@ -295,11 +298,23 @@ struct JournalView: View {
 
     /// Put away, the search lets go of what was typed: a filter left on
     /// behind a closed field made reflections seem lost
-    private func toggleSearch() {
+    private func closeSearch() {
+        guard showingSearch else { return }
         withAnimation(Motion.panel) {
-            showingSearch.toggle()
-            if !showingSearch { searchText = "" }
+            showingSearch = false
+            searchText = ""
         }
+    }
+
+    private func toggleSearch() {
+        if showingSearch { closeSearch() } else { withAnimation(Motion.panel) { showingSearch = true } }
+    }
+
+    /// Begins a reflection over the whole journal: kept while a search was
+    /// on, one that did not match it was nowhere to be seen
+    private func writeNew() {
+        closeSearch()
+        showingNewEntry = true
     }
 
     /// Gallery and list, as a pair of glyphs where the lit one is the
@@ -489,9 +504,7 @@ struct JournalView: View {
                         }
                     }
                     .modifier(EntryArrival(delay: arrivalDelay(entry)))
-                    .transition(.asymmetric(
-                        insertion: .identity,
-                        removal: reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96))))
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity.combined(with: .scale(scale: 0.96))))
                 }
             }
         }
@@ -503,7 +516,8 @@ struct JournalView: View {
     /// reflection just kept comes up as the page it was written on goes
     /// down. Any other card is simply there.
     private func arrivalDelay(_ entry: JournalEntry) -> Double? {
-        if hasArrived { return entry.createdAt.timeIntervalSinceNow > -4 ? 0.3 : nil }
+        if entry.createdAt.timeIntervalSinceNow > -4 { return 0.3 }
+        if hasArrived { return nil }
         return filteredEntries.prefix(6).firstIndex { $0.id == entry.id }.map { Double($0) * 0.06 }
     }
 
@@ -515,6 +529,12 @@ struct JournalView: View {
     private func open(_ entry: JournalEntry) {
         searchFocused = false
         selectedEntry = entry
+    }
+
+    private func deleteWhatWasOpen() {
+        guard let entry = deletedWhenClosed else { return }
+        deletedWhenClosed = nil
+        deleteEntry(entry)
     }
 
     private func deleteEntry(_ entry: JournalEntry) {
@@ -752,10 +772,11 @@ extension JournalEntry {
 // MARK: - JournalDetailView
 
 struct JournalDetailView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     let entry: JournalEntry
+    /// Asked to be deleted: the page closes, and its opener lets it go
+    let onDelete: () -> Void
 
     @State private var showingEditor = false
     @State private var showingDeleteConfirm = false
@@ -882,10 +903,6 @@ struct JournalDetailView: View {
                         Spacer(minLength: 80)
                     }
                     .padding(.horizontal, 24)
-                    // Words changed in the editor fade to the new ones
-                    .id(entry.text)
-                    .transition(.opacity)
-                    .animation(Motion.crossfade, value: entry.text)
                 }
             }
         }
@@ -906,8 +923,7 @@ struct JournalDetailView: View {
         }
         .confirmationDialog("Delete this reflection?", isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                modelContext.delete(entry)
-                try? modelContext.save()
+                onDelete()
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
