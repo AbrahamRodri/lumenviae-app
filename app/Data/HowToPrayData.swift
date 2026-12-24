@@ -294,14 +294,14 @@ The Coronation — Jesus crowning thee
                 detail: "The app knows, but here is the rule",
                 paragraphs: [
                     "The custom is to pray the Joyful Mysteries on Monday and Thursday, the Sorrowful on Tuesday and Friday, and the Glorious on Wednesday and Saturday. Sunday follows the season: the Joyful in Advent, the Sorrowful in Lent, and the Glorious the rest of the year.",
-                    "A newer schedule, given with the Luminous Mysteries in 2002, prays the Luminous on Thursday and moves the Joyful to Saturday. The app follows the older custom unless you choose the newer one in Settings, under Devotion.",
+                    "A newer schedule, given with the Luminous Mysteries in 2002, prays the Luminous on Thursday and moves the Joyful to Saturday. The app follows the older custom unless you choose the newer one in Settings, under The Rosary.",
                     "Either way, the schedule is a help and not a law. Any set may be prayed on any day, and the home page's grid always offers them all.",
                 ],
                 quote: nil,
                 doors: [
                     .page(
-                        .settings, icon: "ph-faders", title: "Daily Mysteries",
-                        note: "Choose the schedule in Settings, under Devotion")
+                        .settingsPage(.rosary), icon: "ph-calendar-dots", title: "Daily Mysteries",
+                        note: "Choose the schedule in Settings, under The Rosary")
                 ]
             ),
             LibraryReading(

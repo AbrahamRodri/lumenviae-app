@@ -89,7 +89,7 @@ struct WhatsNewRelease: Identifiable {
                     localized: "Your prayer record, journal and favorites, the same on each iPhone where you turn it on in Settings",
                     comment: "What's New sheet: one plain line under Keep in iCloud, saying what it is"
                 ),
-                route: .settings
+                route: .settingsPage(.keeping)
             )
         ]),
         WhatsNewRelease(version: "4.2", items: [
@@ -117,8 +117,8 @@ struct WhatsNewRelease: Identifiable {
                     localized: "With your iPhone in Spanish: the screens, the Rosary, the prayers, the meditations, the Consecration and the Divine Office. The voice that reads is still English",
                     comment: "What's New sheet: one plain line under Lumen Viae in Spanish (beta), saying what is in Spanish and what is not"
                 ),
-                // Settings, where the App Language row stands
-                route: .settings
+                // Settings' page where the App Language row stands
+                route: .settingsPage(.language)
             )
         ]),
         WhatsNewRelease(version: "4.1", items: [

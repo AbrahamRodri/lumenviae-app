@@ -20,7 +20,7 @@ import SwiftUI
 // MARK: - RuleEditorSheet
 
 /// The Rule of Prayer's own editor: which devotions are on the daily
-/// checklist, and in what order. Opened from Settings → Devotion, the
+/// checklist, and in what order. Opened from Settings → The Rosary, the
 /// EDIT on the Chapel's Today tile, and the Chapel's focus while the
 /// rule is empty — the Chapel page itself is arranged in place and
 /// needs no sheet.

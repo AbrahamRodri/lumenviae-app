@@ -13,15 +13,15 @@ its glass opens the one search, pushed over the tab). `AppTab.barTabs` is the ba
 tab stop open Chant, and a push of `.chantLibrary` turns to the tab, as
 the Prayer Book's doors do. The Chapel's view, tiles and saved layout
 are untouched; set the constant false and it is back in Chant's place.
-The Prayer Record and the Journal are reached from Settings → Devotion
-and Explore's search, and the Journal from the completion screen; the
+The Prayer Record and the Journal are reached from Settings, whose
+two paintings they are, and Explore's search, and the Journal from the completion screen; the
 Daily Prayers row stands down in Settings, since only the Chapel reads
 the rule. The Chapel's doors described below are the ones it has when
 it is brought back.
 
 `AppTab` (in `Components/CustomTabBar.swift`) has seven cases, but the bar shows
 four — Progress is reached from the Chapel's flame tile and Library tile,
-Settings → Devotion and Explore's search instead, to keep the bar from
+Settings and Explore's search instead, to keep the bar from
 crowding the raised Pray button, and the Journal, which gave its place to
 Prayers, from the Chapel's Journal and Library tiles, Explore's search,
 and the completion screen's Write a Reflection. **Neither is turned to as a
@@ -41,7 +41,7 @@ page opens its own page rather than turning beneath them.
 | Journal | No — pushed, via Settings | Reflections, searchable, stored on device |
 | Progress | No — pushed, via Settings | Streaks, milestones ahead, prayer history ("Prayer Record") |
 | Chant | Yes, while the Chapel is archived | The Chant Library (see The Chant Library below) |
-| Chapel | No — archived (`ArchivedPages.chapel`) | My Chapel — the user's arrangeable page (Settings and About live in the home masthead) |
+| Chapel | No — archived (`ArchivedPages.chapel`) | My Chapel — the user's arrangeable page (Settings lives behind Home's gear) |
 
 The **Pray** button raised over the bar runs the user's chosen quick act
 (today's Rosary by default), and **press-and-hold** opens a tray of their
@@ -64,12 +64,13 @@ door, Home's card included, resumes through `AppRouter.resume`; if a
 meditation set cannot be loaded, the act begins as it always has.
 
 The home header is the wordmark framed by the app's chrome:
-**ph-faders → Settings** and **ph-info → About** together on the left,
-the search glass alone on the right. No flame — the streak lives in the Chapel's own Prayer Streak
-tile, which opens the Prayer Record (the whole tile is its door; Settings →
-Devotion is the other standing door to the Progress page, and Explore's
+**ph-gear-six → Settings** on the left, the search glass on the right.
+About had its own ph-info beside it until Dec 2026 (Abraham: "One
+gear"); it is Settings' last row, Help & About. No flame — the streak lives in the Chapel's own Prayer Streak
+tile, which opens the Prayer Record (the whole tile is its door; Settings
+is the other standing door to the Progress page, and Explore's
 search finds it as "Prayer Record"). The masthead is the **only** door
-to Settings and About — not the Chapel's day strip, which reads the
+to Settings — not the Chapel's day strip, which reads the
 liturgical day and carries only the journal's pencil, and not the Chapel's foot, which is the arrange
 control and the imprint, nothing else.
 

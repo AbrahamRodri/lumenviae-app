@@ -97,8 +97,7 @@
   - **A switch row carries no icon** (Abraham, 17 Nov 2026: "on case
     case bases but gearing torwards no"): Show Words and Beads, Follow
     the narration and the After the Rosary switches stand bare
-    (`ToggleRow.icon` is optional). Settings' own rows keep theirs, since
-    every Settings row has one; navigation rows and buttons keep theirs.
+    (`SettingsToggleRow` has none); doors and buttons keep theirs.
   - **On a mystery's Our Father**, READ THE MEDITATION (`OneRosaryReadLink`,
     with the meditation's title) opens it as text in `MeditationReaderView`
     over the player, the voice going on beneath. The reader follows the
@@ -246,7 +245,7 @@
   soft pad 18db no dip"): `BackgroundMusic` (`none`, `pianoStrings`,
   `softPad`, `sleepyHead`, kept as `UserSettings.backgroundMusic`, off by default) is
   chosen in the player's Playback sheet (`BackgroundMusicChoice`) and in
-  Settings' Prayer Experience (`BackgroundMusicRow`). Two of Kevin
+  Settings' Voice & Music (`SoundSettingsPage`). Two of Kevin
   MacLeod's tracks (CC BY 4.0) and Tsorthan Grove's lofi "Sleepy Head"
   (CC0, also 20 dB under; Abraham, 17 Dec 2026: "sleepy head add it"),
   all credited in Sources & Credits, bundled as

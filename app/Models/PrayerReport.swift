@@ -7,7 +7,7 @@
 //  was. Nothing here names the person, the phone or the install, and a
 //  devotion's report never says which prayer, chant, book or day it was.
 //
-//  Anything added here is added to the Privacy Policy (`PrivacyPolicySheet`,
+//  Anything added here is added to the Privacy Policy (`PrivacyPolicyPage`,
 //  "What Reaches Us"), `PrivacyInfo.xcprivacy` and App Store Connect's App
 //  Privacy answers in the same change.
 //
