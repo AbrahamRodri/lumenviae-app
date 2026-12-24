@@ -149,4 +149,19 @@ nonisolated enum RoutineClock {
         let date = calendar.date(byAdding: .minute, value: minutes, to: start) ?? start
         return date.formatted(date: .omitted, time: .shortened)
     }
+
+    /// A debug build can be shown the routine at another hour, for
+    /// screenshots: SIMCTL_CHILD_LUMEN_VIAE_ROUTINE_HOUR=19:30 xcrun
+    /// simctl launch … Nil in a release build, or with no hour given.
+    static var debugNow: Date? {
+        #if DEBUG
+        guard let value = ProcessInfo.processInfo.environment["LUMEN_VIAE_ROUTINE_HOUR"] else { return nil }
+        let parts = value.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        let start = Calendar.current.startOfDay(for: Date())
+        return Calendar.current.date(byAdding: .minute, value: parts[0] * 60 + parts[1], to: start)
+        #else
+        return nil
+        #endif
+    }
 }

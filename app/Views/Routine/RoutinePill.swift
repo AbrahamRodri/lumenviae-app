@@ -36,7 +36,7 @@ struct RoutinePill: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let facts = query.facts(at: context.date)
+            let facts = query.facts(at: RoutineClock.debugNow ?? context.date)
             let day = facts.day(of: store.routine)
 
             if let time = day.open, let next = facts.next(in: time, of: store.routine) {

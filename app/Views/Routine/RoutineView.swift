@@ -42,7 +42,7 @@ struct RoutineView: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let facts = query.facts(at: fixedNow ?? context.date)
+            let facts = query.facts(at: fixedNow ?? RoutineClock.debugNow ?? context.date)
             let day = facts.day(of: store.routine)
 
             ScrollView {
