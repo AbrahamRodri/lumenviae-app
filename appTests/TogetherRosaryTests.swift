@@ -216,7 +216,7 @@ struct TogetherRosaryTests {
         defer { session.leave() }
         #expect(TogetherWords.joined(session.people) == "Waiting for others to join")
         session.pretend(.message("people", ["count": 1]))
-        #expect(TogetherWords.joined(session.people) == "1 person has joined.")
+        #expect(TogetherWords.joined(session.people) == "1 person has joined")
         session.pretend(.message("people", ["count": 3]))
         #expect(TogetherWords.praying(session.people) == "3 people are praying with you")
         session.begin()
