@@ -33,6 +33,9 @@ struct RoutineView: View {
     /// A strip the reader opened by hand, in place of the clock's own
     @State private var chosenID: String?
 
+    /// The status bar's height, for the ground the clock stands on
+    @State private var safeTop: CGFloat = 0
+
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
 
@@ -69,6 +72,12 @@ struct RoutineView: View {
             }
             .scrollIndicators(.hidden)
             .background(AppColors.appGradient.ignoresSafeArea())
+            // Scrolled, the title slid under the clock: the ground the
+            // Consecration's pages lay under it keeps the two apart
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
+            .overlay(alignment: .top) {
+                ConsecrationClockGround(safeTop: safeTop, isShown: true)
+            }
             .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: openID(day))
             .animation(Motion.crossfade, value: day.prayed)
         }
