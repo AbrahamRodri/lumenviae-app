@@ -349,6 +349,10 @@ struct PrayerLaunch {
 @Observable
 final class AppRouter {
 
+    /// A Rosary's set is being fetched after a tap, wherever the tap was:
+    /// `ContentView` sets it, the Routine page's gold act waits on it
+    var isPreparingPrayer = false
+
     // MARK: - Navigation State
 
     /// Any mutation (push, pop, system back-swipe) bumps `generation`:

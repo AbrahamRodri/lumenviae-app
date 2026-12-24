@@ -19,9 +19,6 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = HomeViewModel()
 
-    /// Today's celebration, for the band at the head of the page
-    @State private var todayInChurch = TodayInChurch()
-
     /// Resume-card state while the interrupted session's set reloads
     @State private var isResuming = false
     @State private var resumeError: String?
@@ -100,14 +97,6 @@ struct HomeView: View {
                     .padding(.top, 32)
                     .devotionalEntrance(delay: 0.16)
 
-                    // The day's four rows, between the mysteries and the
-                    // colophon: the preparation, the hour's prayers, then
-                    // the feast's Mass and Office, each on its own live fact.
-                    TodaysPrayerSection(today: todayInChurch)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 44)
-                    .devotionalEntrance(delay: 0.22)
-
                     // The books, after the Church's own day and before
                     // the colophon: what is being read is a quieter
                     // thing than what is being prayed, and belongs
@@ -157,19 +146,11 @@ struct HomeView: View {
                 )
             }
         }
-        .task {
-            await todayInChurch.load()
-        }
-        // The feast is the one thing on this page that goes stale by the
-        // clock. Home does not rebuild on foreground, so it re-asks on
-        // the way back in; `load()` returns at once unless the day turned.
+        // The canonical hour turns eight times a day, and its own timer
+        // may have slept through a suspension
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            // The feast turns at midnight; the canonical hour turns
-            // eight times a day, and its own timer may have slept
-            // through a suspension.
             CanonicalClock.shared.refresh()
-            Task { await todayInChurch.load() }
         }
     }
 

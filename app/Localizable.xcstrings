@@ -188,6 +188,28 @@
         }
       }
     },
+    "BEGIN EARLY" : {
+      "comment" : "Routine tab: the gold button over a time of day that begins later today",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "COMENZAR ANTES"
+          }
+        }
+      }
+    },
+    "Begins it" : {
+      "comment" : "VoiceOver hint: the pill above the tab bar begins the routine's next prayer",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comienza la oración"
+          }
+        }
+      }
+    },
     "Choose from your intentions" : {
       "comment" : "VoiceOver hint: the pause in a prayer where the reader names a request; a tap opens the Pray for sheet",
       "localizations" : {
@@ -217,6 +239,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conclusión"
+          }
+        }
+      }
+    },
+    "CONTINUE" : {
+      "comment" : "Routine tab: the gold button over a time of day whose Rosary was left unfinished",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CONTINUAR"
           }
         }
       }
@@ -430,6 +463,28 @@
         }
       }
     },
+    "Next at %@: %@" : {
+      "comment" : "VoiceOver: the pill above the tab bar; when the next time of day begins, like 7:00 PM, then the prayer",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente, %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "NEXT · %@" : {
+      "comment" : "Routine tab, small capitals over the open time of day that begins later; the clock time is like 7:00 PM",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIGUIENTE · %@"
+          }
+        }
+      }
+    },
     "Next, %@" : {
       "localizations" : {
         "es" : {
@@ -502,6 +557,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿No está aquí tu respuesta? Escríbenos. Leemos cada mensaje."
+          }
+        }
+      }
+    },
+    "Now, %@: %@" : {
+      "comment" : "VoiceOver: the pill above the tab bar; a time of day whose hour has come, then the prayer, like Now, Evening: The Rosary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora, %1$@: %2$@"
           }
         }
       }
@@ -656,6 +722,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suena a las 6 a. m., al mediodía y a las 6 p. m."
+          }
+        }
+      }
+    },
+    "ROUTINE" : {
+      "comment" : "Tab bar label for the reader's daily routine of prayer, in capitals",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RUTINA"
           }
         }
       }
@@ -1129,6 +1206,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "propia de hoy"
+          }
+        }
+      }
+    },
+    "TOMORROW · %@" : {
+      "comment" : "Routine tab, once today's routine is prayed: small capitals over tomorrow's first time of day; the weekday is like FRIDAY",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAÑANA · %@"
           }
         }
       }
@@ -1724,6 +1812,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No pudimos acceder a las meditaciones. Inténtalo de nuevo en unos segundos. Para rezar sin conexión, abre Configuración, luego iCloud y uso sin conexión, y elige Guardar sin conexión."
+          }
+        }
+      }
+    },
+    "YOU STOPPED AT %@" : {
+      "comment" : "Routine tab, small capitals over the open time of day: where an unfinished Rosary stopped, like THE THIRD JOYFUL MYSTERY",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TE QUEDASTE EN %@"
+          }
+        }
+      }
+    },
+    "Your day of prayer: morning, noon, evening and night, each with its prayers, and the one to begin now." : {
+      "comment" : "First-use tour: a coach mark's words beside the Routine tab, saying what it is and what it does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu día de oración: mañana, mediodía, tarde y noche, cada momento con sus oraciones, y la que toca comenzar ahora."
+          }
+        }
+      }
+    },
+    "Your Routine" : {
+      "comment" : "First-use tour: small capitals naming the Routine tab, the reader's day of prayer\nRoutine tab: the page's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rutina"
           }
         }
       }
@@ -6912,7 +7033,7 @@
       }
     },
     "BEGIN" : {
-      "comment" : "Home, Today's Prayer: small capitals under the consecration row before it is started",
+      "comment" : "Home, Today's Prayer: small capitals under the consecration row before it is started\nRoutine tab: the gold button that begins the open time of day's first prayer",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7790,7 +7911,7 @@
         }
       }
     },
-    "CONSECRATION" : {
+    "CONSECRATE" : {
       "comment" : "Tab bar label for the 33-day Marian consecration, in capitals",
       "localizations" : {
         "es" : {
@@ -8909,7 +9030,7 @@
       }
     },
     "Continue %@" : {
-      "comment" : "VoiceOver, Chapel Today tile: a daily prayer's row for one already under way, like Continue Morning Prayers",
+      "comment" : "VoiceOver, Chapel Today tile: a daily prayer's row for one already under way, like Continue Morning Prayers\nVoiceOver: the pill above the tab bar for a Rosary left unfinished; the name is the prayer's, like Today's Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10513,7 +10634,7 @@
       }
     },
     "Evening" : {
-      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 8 PM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)",
+      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 8 PM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)\nRoutine tab: name of a time of day",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14965,7 +15086,7 @@
       }
     },
     "Morning" : {
-      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 6 AM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)",
+      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 6 AM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)\nRoutine tab: name of a time of day",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15345,7 +15466,7 @@
       }
     },
     "NOW · %@" : {
-      "comment" : "Home, Today's Prayer: small capitals, the hour of the Office now, then when it ends (a phrase like until noon), like NOW · UNTIL NOON",
+      "comment" : "Home, Today's Prayer: small capitals, the hour of the Office now, then when it ends (a phrase like until noon), like NOW · UNTIL NOON\nThe pill above the tab bar, small capitals: the time of day whose hour has come, like NOW · EVENING\nRoutine tab, small capitals over the open time of day whose hour has come; the clock time is like 7:00 PM",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15817,7 +15938,7 @@
       }
     },
     "Night" : {
-      "comment" : "Prayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)",
+      "comment" : "Prayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)\nRoutine tab: name of a time of day",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16097,7 +16218,7 @@
       }
     },
     "Noon" : {
-      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 12 PM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)",
+      "comment" : "Onboarding, A Daily Reminder slide: a choice card's name, a reminder at 12 PM\nPrayers tab: the name of one of the day's three stations on the strip of hours, shown in small capitals (Morning, Noon, Evening, Night)\nRoutine tab: name of a time of day",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18698,7 +18819,7 @@
       }
     },
     "Prayer" : {
-      "comment" : "Chant library and search: one chant of this kind, for a small kicker like HYMN · 4:24\nSearch, the best match card: small capitals saying what kind of thing the match is",
+      "comment" : "Chant library and search: one chant of this kind, for a small kicker like HYMN · 4:24\nSearch, the best match card: small capitals saying what kind of thing the match is\nRoutine tab: name of a time of day the reader made and did not name",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19045,6 +19166,7 @@
       }
     },
     "Preparing prayer" : {
+      "comment" : "VoiceOver: the pill above the tab bar while a Rosary is being fetched",
       "localizations" : {
         "es" : {
           "stringUnit" : {

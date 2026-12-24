@@ -81,24 +81,10 @@ struct ChantMiniPlayer: View {
                 .accessibilityLabel("Stop and close the player")
             }
         }
-        .padding(.vertical, 8)
-        .padding(.leading, 10)
-        .padding(.trailing, close == nil ? 6 : 2)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(AppColors.cardElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
-        )
-        .overlay(alignment: .bottomLeading) {
+        // The card the routine's pill shares (`FootCard`)
+        .footCard(trailingPadding: close == nil ? 6 : 2) {
             ChantMiniProgress(player: player)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
         }
-        .shadow(color: .black.opacity(0.45), radius: 16, y: 6)
     }
 
     private var title: String {

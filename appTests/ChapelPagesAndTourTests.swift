@@ -87,7 +87,7 @@ struct ChapelPagesAndTourTests {
 
     @Test func theBarShowsChantInTheChapelsPlace() {
         #expect(ArchivedPages.chapel)
-        #expect(AppTab.barTabs == [.home, .consecration, .prayers, .chant])
+        #expect(AppTab.barTabs == [.home, .prayers, .routine, .chant, .consecration])
         #expect(!AppTab.barTabs.contains(.chapel))
         #expect(FirstUseTourStop.chant.name == "Chant")
     }
