@@ -35,6 +35,9 @@ struct RoutineView: View {
 
     /// The status bar's height, for the ground the clock stands on
     @State private var safeTop: CGFloat = 0
+    /// The head has left its place: the clock's ground comes in. At rest
+    /// it would dim the date beneath it
+    @State private var isScrolled = false
 
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
@@ -51,6 +54,7 @@ struct RoutineView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head(facts.now)
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -4 } action: { isScrolled = $0 }
 
                     RoutineWeek(today: facts.now)
                         .padding(.top, 18)
@@ -76,7 +80,7 @@ struct RoutineView: View {
             // Consecration's pages lay under it keeps the two apart
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
             .overlay(alignment: .top) {
-                ConsecrationClockGround(safeTop: safeTop, isShown: true)
+                ConsecrationClockGround(safeTop: safeTop, isShown: isScrolled)
             }
             .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: openID(day))
             .animation(Motion.crossfade, value: day.prayed)
@@ -126,7 +130,12 @@ struct RoutineView: View {
                 time: time,
                 prayers: prayers,
                 isPrayed: isPrayed,
-                clock: RoutineClock.words(minutes: time.minutes, on: facts.now)
+                // The time whose hour has come keeps saying so when the
+                // reader has opened another by hand
+                clock: time.id == day.openID && day.moment == .now
+                    ? String(localized: "NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals")
+                    : RoutineClock.words(minutes: time.minutes, on: facts.now),
+                isNow: time.id == day.openID && day.moment == .now
             ) {
                 chosenID = time.id
             }
@@ -181,6 +190,7 @@ struct RoutineView: View {
                 prayers: facts.prayers(of: first, in: store.routine),
                 isPrayed: false,
                 clock: RoutineClock.words(minutes: first.minutes, on: next),
+                isNow: false,
                 action: nil
             )
         }
@@ -255,6 +265,8 @@ struct RoutineStrip: View {
     let prayers: [RoutinePrayer]
     let isPrayed: Bool
     let clock: String
+    /// Its hour has come: the clock's words stand in gold
+    var isNow = false
     /// Opens it; nil for a strip that only waits (tomorrow's)
     var action: (() -> Void)?
 
@@ -281,7 +293,7 @@ struct RoutineStrip: View {
                 Text(isPrayed ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed") : clock)
                     .font(AppFonts.labelFont(10))
                     .tracking(1.6)
-                    .foregroundColor(isPrayed ? AppColors.gold : AppColors.cream.opacity(0.85))
+                    .foregroundColor(isPrayed || isNow ? AppColors.gold : AppColors.cream.opacity(0.85))
                     .contentTransition(.opacity)
             }
             .padding(.horizontal, 14)
