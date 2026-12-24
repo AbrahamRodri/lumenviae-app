@@ -82,7 +82,9 @@ extension Routine {
         var changed = self
         changed.times = times.map { time in
             var time = time
-            time.items = items[time.id] ?? []
+            // What this build cannot name has no row, and stays where it was
+            let unknown = time.items.filter { PrayerShortcut(rawValue: $0) == nil }
+            time.items = (items[time.id] ?? []) + unknown
             return time
         }
         return changed

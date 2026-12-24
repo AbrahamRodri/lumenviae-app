@@ -389,8 +389,10 @@ struct RoutineTimeSheet: View {
             "",
             selection: Binding(
                 get: {
-                    let start = Calendar.current.startOfDay(for: Date())
-                    return Calendar.current.date(byAdding: .minute, value: time?.minutes ?? 0, to: start) ?? start
+                    // By the clock's own hour and minute, so a day the
+                    // clocks change shows the hour that was set
+                    let minutes = time?.minutes ?? 0
+                    return Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date()
                 },
                 set: { date in change { $0.minutes = RoutineClock.minutes(of: date) } }
             ),

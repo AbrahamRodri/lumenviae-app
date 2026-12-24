@@ -93,7 +93,7 @@ struct RoutineView: View {
                             .padding(.top, 4)
                     }
 
-                    if day.isPrayed, let first = store.routine.ordered(on: RoutineClock.weekday(of: RoutineClock.tomorrow(after: facts.now))).first {
+                    if day.isPrayed, let first = store.routine.ordered(on: RoutineClock.weekdayTomorrow(after: facts.now)).first {
                         tomorrow(first, facts: facts)
                     }
                 }
@@ -133,7 +133,10 @@ struct RoutineView: View {
 
     /// The time standing open: the one tapped, else the clock's
     private func openID(_ day: RoutineDay) -> String? {
-        chosenID ?? day.openID
+        // A time opened by hand and then removed, or taken off today, in
+        // the editor is no longer one to stand open
+        if let chosenID, day.times.contains(where: { $0.id == chosenID }) { return chosenID }
+        return day.openID
     }
 
     // MARK: - Head

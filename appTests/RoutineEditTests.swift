@@ -72,6 +72,13 @@ struct RoutineEditTests {
         }
     }
 
+    @Test func whatThisBuildCannotNameStaysWhereItWasThroughADrag() {
+        var routine = Routine.starter
+        routine.times[1].items.append("a_prayer_from_a_later_build")
+        let moved = routine.moving(rows: IndexSet(integer: 8), to: 6)
+        #expect(moved.times.first { $0.id == "noon" }?.items == ["angelus", "todays_rosary", "a_prayer_from_a_later_build"])
+    }
+
     // MARK: - Adding and removing
 
     @Test func aTapAddsAPrayerAndASecondTakesItOut() {
@@ -154,6 +161,31 @@ struct RoutineEditTests {
         let sunday = RoutineDay(routine: routine, minutes: 19 * 60 + 30, weekday: 1) { ["morning", "noon"].contains($0.id) }
         #expect(sunday.openID == "evening")
         #expect(sunday.moment == .now)
+    }
+
+    @Test func aTimeWithNothingInItNeverStandsOpen() {
+        var routine = Routine.starter
+        routine.put(.new(id: "mine"))
+
+        // Half past three: the empty three o'clock is passed over for Evening
+        let afternoon = RoutineDay(routine: routine, minutes: 15 * 60 + 30) { ["morning", "noon"].contains($0.id) }
+        #expect(afternoon.openID == "evening")
+        #expect(afternoon.moment == .next)
+
+        // And it does not keep the day from being prayed
+        let done = RoutineDay(routine: routine, minutes: 22 * 60) { $0.id != "mine" }
+        #expect(done.openID == nil)
+        #expect(done.isPrayed)
+    }
+
+    @Test func tomorrowsDayOfTheWeekIsTheNextPrayerDays() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Chicago")!
+        // Thursday evening, and half past twelve that night: Friday both times
+        let evening = calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 22))!
+        let late = calendar.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 0, minute: 30))!
+        #expect(RoutineClock.weekdayTomorrow(after: evening, calendar: calendar) == 6)
+        #expect(RoutineClock.weekdayTomorrow(after: late, calendar: calendar) == 6)
     }
 
     @Test func theDayOfTheWeekIsThePrayerDays() {

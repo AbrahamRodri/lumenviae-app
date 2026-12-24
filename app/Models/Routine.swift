@@ -142,13 +142,16 @@ nonisolated struct RoutineDay: Equatable, Sendable {
         // The hour that has come: the last one begun. Before the first,
         // the first, which is then still to come. Of two times at that
         // hour, the first not prayed, in the order they were kept
-        let begun = times.last { $0.minutes <= minutes }?.minutes ?? times.first?.minutes
-        let current = times.first { $0.minutes == begun && !prayed.contains($0.id) }
+        // A time with nothing in it yet is never the open one: it has
+        // nothing to begin, and would hold the day and the pill at a stand
+        let held = times.filter { !$0.items.isEmpty }
+        let begun = held.last { $0.minutes <= minutes }?.minutes ?? held.first?.minutes
+        let current = held.first { $0.minutes == begun && !prayed.contains($0.id) }
 
         if let current {
             openID = current.id
             moment = current.minutes <= minutes ? .now : .next
-        } else if let later = times.first(where: { $0.minutes > minutes && !prayed.contains($0.id) }) {
+        } else if let later = held.first(where: { $0.minutes > minutes && !prayed.contains($0.id) }) {
             openID = later.id
             moment = .next
         } else {
@@ -190,6 +193,13 @@ nonisolated enum RoutineClock {
     /// still Thursday's
     static func weekday(of date: Date, calendar: Calendar = .current) -> Int {
         calendar.component(.weekday, from: PrayerDay.day(of: date, calendar: calendar))
+    }
+
+    /// The day of the week of the prayer day after this instant's
+    static func weekdayTomorrow(after date: Date, calendar: Calendar = .current) -> Int {
+        // `tomorrow` is a calendar midnight, which `weekday(of:)` would
+        // read as the night before
+        calendar.component(.weekday, from: tomorrow(after: date, calendar: calendar))
     }
 
     /// "7:00 PM", in the reader's own way of writing the hour

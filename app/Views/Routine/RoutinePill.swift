@@ -87,7 +87,9 @@ struct RoutinePill: View {
         let turns = isLoading && beganHere
 
         return Button {
-            beganHere = true
+            // Only a Rosary is prepared; any other act opens at once and
+            // would leave this set for a Rosary begun elsewhere
+            beganHere = [.todaysRosary, .scripturalRosary, .rosaryAloud, .sevenSorrows].contains(next.act)
             begin(next.act)
         } label: {
             // Laid out as the chant player lays out its own, on its card
