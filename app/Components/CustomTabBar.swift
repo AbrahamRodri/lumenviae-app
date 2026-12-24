@@ -7,19 +7,21 @@
 //  Custom tab bar (instead of TabView) so it can match the design system
 //  and hide during the prayer flow.
 //
-//  Layout: five tabs in a floating capsule (Home, Prayers, Routine,
-//  Chant, Consecration), and no raised button (Abraham, 24 Dec 2026:
-//  "a but 5"). Routine stands in the middle, where the Pray button's act
-//  went: what is next to pray is named in the pill above the bar
-//  (`RoutinePill`) on every other tab. A tab bar is for going somewhere,
-//  so the one act that begins a prayer left it. Chant stands where the
-//  Chapel stood while the Chapel is archived (`ArchivedPages.chapel`).
-//  Progress has no tab; it opens from Settings, Devotion, Prayer Record
-//  and Explore's search. Nor has the Journal.
+//  Layout: five tabs (Home, Prayers, Routine, Chant, Consecrate), and no
+//  raised button (Abraham, 24 Dec 2026: "a but 5"). Routine stands in the
+//  middle, where the Pray button's act went: what is next to pray is
+//  named in the pill above the bar (`RoutinePill`) on every other tab. A
+//  tab bar is for going somewhere, so the one act that begins a prayer
+//  left it. Chant stands where the Chapel stood while the Chapel is
+//  archived (`ArchivedPages.chapel`). Progress has no tab; it opens from
+//  Settings, Devotion, Prayer Record and Explore's search. Nor has the
+//  Journal.
 //
-//  The bar floats over the page's foot: content dissolves into the
-//  ground behind it through a fade, and the capsule is a card with the
-//  gold hairline every card wears.
+//  The bar is the page's foot, not a slab laid over it, nor a capsule
+//  floating over it (Abraham, 24 Dec 2026: "i like the old nav not being
+//  a pill"): content dissolves into it through a fade, its surface is the
+//  same color the app gradient bottoms out at, and the only division is a
+//  gold hairline, the same one the reader's compact bar uses.
 //
 
 import SwiftUI
@@ -125,12 +127,10 @@ struct CustomTabBar: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
     }
 
-    /// Even gaps between content-sized tabs, not equal cells: equal
-    /// fifths let CONSECRATION spill past the capsule's rim while the
-    /// row still measured as fitting, so the smaller steps never came.
+    /// The tabs at their own widths, Routine on the bar's centre axis.
     /// Measured whole, a row too wide fails and the next step is tried.
     private func tabRow(_ label: TabBarItem.LabelStyle) -> some View {
-        HStack(spacing: 0) {
+        CentredTabRow {
             ForEach(visibleTabs, id: \.self) { tab in
                 TabBarItem(
                     tab: tab,
@@ -141,45 +141,111 @@ struct CustomTabBar: View {
                 }
                 .frame(minWidth: 44)
                 .firstUseTourStop(tourStop(for: tab))
-
-                if tab != visibleTabs.last {
-                    Spacer(minLength: 6)
-                }
             }
         }
     }
 
-    /// The bar proper: a capsule floating over the ground the fade above
-    /// it ends in
+    /// The bar proper, under the fade above it
     private var barSurface: some View {
-        // The labels whole at one size: where the row would not fit at
-        // the full size (Spanish on a 4.7-inch phone), every label steps
-        // down together
-        ViewThatFits(in: .horizontal) {
-            tabRow(TabBarItem.LabelStyle.regular)
-            tabRow(TabBarItem.LabelStyle.compact)
-            tabRow(TabBarItem.LabelStyle.tight)
+        VStack(spacing: 0) {
+            // The one division: a gold hairline, the same weight the
+            // reader's compact bar uses
+            Rectangle()
+                .fill(AppColors.gold.opacity(0.15))
+                .frame(height: AppLine.hairline)
+
+            // The labels whole at one size: where the row would not fit at
+            // the full size (Spanish on a 4.7-inch phone), every label steps
+            // down together
+            ViewThatFits(in: .horizontal) {
+                tabRow(TabBarItem.LabelStyle.regular)
+                tabRow(TabBarItem.LabelStyle.compact)
+                tabRow(TabBarItem.LabelStyle.tight)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .background(
-            Capsule(style: .continuous)
-                .fill(AppColors.cardBackground)
-                .shadow(color: Color.black.opacity(0.45), radius: 14, y: 6)
-        )
-        .overlay(
-            Capsule(style: .continuous)
-                .strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline)
-        )
-        .padding(.horizontal, 14)
-        .padding(.bottom, 4)
         // The fade above the bar carries on behind it, in the color the
-        // page gradient bottoms out at, through the home indicator
+        // page gradient bottoms out at, all the way through the home
+        // indicator. So the page runs unbroken to the foot of the screen,
+        // while scrolling text still has something to dissolve into
+        // instead of sliding out crisply under the icons.
         .background(
             AppColors.backgroundDeep
                 .ignoresSafeArea()
         )
+    }
+}
+
+// MARK: - CentredTabRow
+
+/// The bar's row: the middle tab on the centre axis, the tabs either side
+/// of it spread evenly over their half. Content-sized, not equal cells:
+/// CONSECRATE is over twice HOME's width, so equal cells pool air around
+/// the short labels, and equal fifths once let the long label spill past
+/// the edge while the row still measured as fitting. Its width asked for
+/// is the widest half twice over, so a row that cannot keep the middle
+/// centred with every label whole does not fit, and the next step comes.
+nonisolated struct CentredTabRow: Layout {
+
+    /// The least air between two tabs
+    var minimumGap: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let height = sizes.map(\.height).max() ?? 0
+        let needed = neededWidth(sizes)
+        return CGSize(width: max(needed, proposal.width ?? needed), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard !sizes.isEmpty else { return }
+        let middle = sizes.count / 2
+        let middleWidth = sizes[middle].width
+        let half = (bounds.width - middleWidth) / 2
+
+        func place(_ index: Int, at x: CGFloat) {
+            subviews[index].place(
+                at: CGPoint(x: x, y: bounds.midY),
+                anchor: .leading,
+                proposal: ProposedViewSize(sizes[index]))
+        }
+
+        place(middle, at: bounds.midX - middleWidth / 2)
+
+        // Left half: from the leading edge to the middle tab, a gap after each
+        let left = Array(0..<middle)
+        if !left.isEmpty {
+            let used = left.map { sizes[$0].width }.reduce(0, +)
+            let gap = (half - used) / CGFloat(left.count)
+            var x = bounds.minX
+            for index in left {
+                place(index, at: x)
+                x += sizes[index].width + gap
+            }
+        }
+
+        // Right half: from the middle tab to the trailing edge, a gap before each
+        let right = Array((middle + 1)..<sizes.count)
+        if !right.isEmpty {
+            let used = right.map { sizes[$0].width }.reduce(0, +)
+            let gap = (half - used) / CGFloat(right.count)
+            var x = bounds.midX + middleWidth / 2
+            for index in right {
+                x += gap
+                place(index, at: x)
+                x += sizes[index].width
+            }
+        }
+    }
+
+    private func neededWidth(_ sizes: [CGSize]) -> CGFloat {
+        guard !sizes.isEmpty else { return 0 }
+        let middle = sizes.count / 2
+        let left = sizes[..<middle].map(\.width).reduce(0, +) + CGFloat(middle) * minimumGap
+        let right = sizes[(middle + 1)...].map(\.width).reduce(0, +) + CGFloat(sizes.count - middle - 1) * minimumGap
+        return sizes[middle].width + 2 * max(left, right)
     }
 }
 
@@ -210,6 +276,7 @@ struct LatinCross: Shape {
 }
 
 // MARK: - TabBarItem
+
 
 /// A single tab button. The icon crossfades from light to fill weight
 /// when selected, and a small gold bead settles in beneath the label.

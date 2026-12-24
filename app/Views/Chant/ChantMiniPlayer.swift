@@ -14,8 +14,8 @@ import SwiftUI
 /// the chant's page. While a set waits between chants it names the next
 /// and its button sings it; while a set keeps a silence it says so.
 ///
-/// It is the one filled surface on the library's pages, because it
-/// floats over a page that scrolls beneath it, as the tab bar does.
+/// It is drawn as the routine's pill is (`FootPill`), since the two take
+/// turns in the one place above the tab bar.
 struct ChantMiniPlayer: View {
 
     let open: () -> Void
@@ -37,19 +37,18 @@ struct ChantMiniPlayer: View {
         HStack(spacing: 12) {
             Button(action: open) {
                 HStack(spacing: 12) {
-                    ChantThumbnail(name: ChantCatalog.painting(for: chant))
+                    // The painting cut round, in the place the routine
+                    // pill's sign stands (`FootPill`)
+                    ChantThumbnail(
+                        name: ChantCatalog.painting(for: chant),
+                        size: FootPill.signSize,
+                        radius: FootPill.signSize / 2)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(title)
-                            .font(AppFonts.readingFont(16))
-                            .foregroundColor(AppColors.cream)
-                            .lineLimit(1)
-                        subtitle
-                            .font(AppFonts.readingItalicFont(12.5))
-                            .foregroundColor(AppColors.textSecondary)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Where it stands in small capitals over the chant
+                    FootPillLines(
+                        kicker: subtitle,
+                        title: Text(title),
+                        kickerColor: player.error == nil ? AppColors.gold : AppColors.textSecondary)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -64,7 +63,7 @@ struct ChantMiniPlayer: View {
                 // next chant
                 isPlaying: player.chantGoesOn && !player.waitingForNext,
                 isLoading: player.isLoading,
-                size: 36,
+                size: FootPill.discSize,
                 label: player.waitingForNext ? chant.spokenName : title
             ) {
                 player.togglePlayback()
@@ -74,31 +73,20 @@ struct ChantMiniPlayer: View {
                 Button(action: close) {
                     AppIcon("ph-x", size: 13)
                         .foregroundColor(AppColors.textSecondary)
-                        .frame(width: 36, height: 44)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietGlyphButtonStyle())
                 .accessibilityLabel("Stop and close the player")
             }
         }
-        .padding(.vertical, 8)
-        .padding(.leading, 10)
-        .padding(.trailing, close == nil ? 6 : 2)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(AppColors.cardElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
-        )
+        .footPillShell()
         .overlay(alignment: .bottomLeading) {
             ChantMiniProgress(player: player)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipShape(Capsule(style: .continuous))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .shadow(color: .black.opacity(0.45), radius: 16, y: 6)
     }
 
     private var title: String {

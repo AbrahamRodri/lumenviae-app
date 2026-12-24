@@ -8,7 +8,7 @@
 //  what the pill for all the different looks above the nav").
 //
 //  Its looks: the next time later today (NEXT and its hour), the time
-//  whose hour has come (NOW, the rim gold), a Rosary left off (CONTINUE),
+//  whose hour has come (NOW), a Rosary left off (CONTINUE),
 //  a prayer being prepared (the disc turns), something to read (an arrow
 //  in place of the play disc). Where it is not drawn is its host's to
 //  say: not on the Routine tab, in a prayer, under a keyboard, nor while
@@ -77,37 +77,24 @@ struct RoutinePill: View {
             begin(next.act)
         } label: {
             HStack(spacing: 12) {
-                RoutineGlyph(name: time.glyph, size: 32)
+                RoutineGlyph(name: time.glyph, size: FootPill.signSize)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(kicker)
-                        .font(AppFonts.labelFont(9.5))
-                        .tracking(1.8)
-                        .foregroundColor(AppColors.gold)
-                        .lineLimit(1)
-                        .contentTransition(.opacity)
-
-                    Text(next.title)
-                        .font(AppFonts.bodyFont(16))
-                        .foregroundColor(AppColors.cream)
-                        .lineLimit(1)
-                        .contentTransition(.opacity)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                FootPillLines(kicker: Text(kicker).contentTransition(.opacity), title: Text(next.title))
+                    .contentTransition(.opacity)
 
                 // An arrow for what is opened, not begun: the Mass, the
                 // Hours, the Consecration's day
-                disc(reads: next.act == .consecration || (next.isPrayed == nil && next.act != .chooseMeditation))
+                PlayDiscFace(
+                    glyph: next.act == .consecration || (next.isPrayed == nil && next.act != .chooseMeditation)
+                        ? "ph-arrow-right" : "ph-play-fill",
+                    isLoading: isLoading,
+                    size: FootPill.discSize)
+                    // In the 44-point cell the chant player's disc keeps,
+                    // so the two discs stand at one place
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
             }
-            .padding(.leading, 10)
-            .padding(.trailing, 8)
-            .frame(minHeight: 52)
-            .background(Capsule(style: .continuous).fill(AppColors.cardElevated))
-            .overlay(
-                Capsule(style: .continuous)
-                    .strokeBorder(AppColors.gold.opacity(isNow ? 0.85 : 0.25), lineWidth: isNow ? 1 : AppLine.hairline)
-            )
-            .shadow(color: Color.black.opacity(0.4), radius: 10, y: 4)
+            .footPillShell()
             .contentShape(Capsule())
         }
         .buttonStyle(GoldCTAButtonStyle())
@@ -142,27 +129,5 @@ struct RoutinePill: View {
         }
         let clock = RoutineClock.words(minutes: time.minutes, on: facts.now)
         return String(localized: "Next at \(clock): \(next.title)", comment: "VoiceOver: the pill above the tab bar; when the next time of day begins, like 7:00 PM, then the prayer")
-    }
-
-    /// The play disc; an arrow for what is read, not prayed along; the
-    /// spinner while a prayer is prepared
-    private func disc(reads: Bool) -> some View {
-        ZStack {
-            Circle().fill(AppColors.gold.opacity(0.14))
-            Circle().strokeBorder(AppColors.gold.opacity(0.6), lineWidth: 1)
-
-            if isLoading {
-                ProgressView()
-                    .tint(AppColors.gold)
-                    .transition(.opacity)
-            } else {
-                AppIcon(reads ? "ph-arrow-right" : "ph-play-fill", size: 14)
-                    .foregroundColor(AppColors.gold)
-                    .transition(.opacity)
-            }
-        }
-        .frame(width: 36, height: 36)
-        .animation(Motion.crossfade, value: isLoading)
-        .accessibilityHidden(true)
     }
 }

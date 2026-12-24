@@ -21,36 +21,7 @@ struct ChantPlayDisc: View {
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                Circle()
-                    .fill(AppColors.cardBackground)
-                Circle()
-                    .strokeBorder(AppColors.goldLight, lineWidth: 1)
-
-                // Play, pause and the spinner crossfade over one another
-                // rather than swapping under the thumb: three branches
-                // sharing one slot, as the tile's own disc drew them
-                ZStack {
-                    if isLoading {
-                        ProgressView()
-                            .tint(AppColors.goldLight)
-                            .scaleEffect(0.8)
-                            .transition(.opacity)
-                    } else if isPlaying {
-                        AppIcon("ph-pause-fill", size: size * 0.32)
-                            .foregroundColor(AppColors.goldLight)
-                            .transition(.opacity)
-                    } else {
-                        AppIcon("ph-play-fill", size: size * 0.32)
-                            .foregroundColor(AppColors.goldLight)
-                            .transition(.opacity)
-                    }
-                }
-                .animation(Motion.crossfade, value: isLoading)
-                .animation(Motion.crossfade, value: isPlaying)
-            }
-            .frame(width: size, height: size)
-            .shadow(color: AppColors.gold.opacity(0.3), radius: size * 0.2)
+            PlayDiscFace(glyph: isPlaying ? "ph-pause-fill" : "ph-play-fill", isLoading: isLoading, size: size)
             // Drawn at its size, answering to 44 whatever that is
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Circle())
@@ -60,6 +31,45 @@ struct ChantPlayDisc: View {
             isLoading ? Text("Loading \(label)")
                 : isPlaying ? Text("Pause \(label)") : Text("Play \(label)")
         )
+    }
+}
+
+// MARK: - PlayDiscFace
+
+/// The play disc's face, without its tap: a chant's disc draws it, and so
+/// does the routine's pill, whose whole capsule is the tap (`FootPill`).
+/// The glyph and the spinner crossfade over one another rather than
+/// swapping under the thumb.
+struct PlayDiscFace: View {
+    let glyph: String
+    let isLoading: Bool
+    var size: CGFloat = 46
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(AppColors.cardBackground)
+            Circle()
+                .strokeBorder(AppColors.goldLight, lineWidth: 1)
+
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                        .tint(AppColors.goldLight)
+                        .scaleEffect(0.8)
+                        .transition(.opacity)
+                } else {
+                    AppIcon(glyph, size: size * 0.32)
+                        .foregroundColor(AppColors.goldLight)
+                        .id(glyph)
+                        .transition(.opacity)
+                }
+            }
+            .animation(Motion.crossfade, value: isLoading)
+            .animation(Motion.crossfade, value: glyph)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: AppColors.gold.opacity(0.3), radius: size * 0.2)
     }
 }
 

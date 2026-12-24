@@ -203,7 +203,7 @@ struct ContentView: View {
                 Spacer()
                 if showsChantPlayer {
                     chantPlayer
-                        .padding(.bottom, shouldShowTabBar ? max(0, tabBarHeight - 52) + 34 : 6)
+                        .padding(.bottom, footPillBottom)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 } else if showsRoutinePill {
                     // What the routine holds next, in the place a chant
@@ -214,11 +214,9 @@ struct ContentView: View {
                         isLoading: isStartingPrayer,
                         hides: { $0 == .consecration && router.selectedTab == .consecration }
                     ) { perform($0) }
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, FootPill.sideInset)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { routinePillHeight = $0 }
-                        // Close over the bar, as one thing with it (Abraham,
-                        // 24 Dec 2026: "the pill hovers too far")
-                        .padding(.bottom, max(0, tabBarHeight - 52) + 20)
+                        .padding(.bottom, footPillBottom)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -841,12 +839,22 @@ struct ContentView: View {
         showsPlayer && !keyboardIsUp ? playerHeight + 8 : 0
     }
 
+    /// Where the routine pill and the chant player stand, one or the
+    /// other: their foot a few points over the tab bar's hairline, close
+    /// enough to read as one thing with it (Abraham, 24 Dec 2026: "the
+    /// pill hovers too far"), and at the foot of a page with no bar. The
+    /// bar's top 52 points are its fade, and the same place for both
+    /// keeps either from jumping when the other comes.
+    private var footPillBottom: CGFloat {
+        shouldShowTabBar ? max(0, tabBarHeight - 52) + FootPill.gapAboveBar : 6
+    }
+
     private var chantPlayer: some View {
         ChantMiniPlayer(
             open: { router.push(.chant(id: ChantPlayer.shared.shown.id)) },
             close: { ChantPlayer.shared.relinquish() }
         )
-        .padding(.horizontal, 12)
+        .padding(.horizontal, FootPill.sideInset)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chantPlayerHeight = $0 }
     }
 }
