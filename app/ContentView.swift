@@ -19,22 +19,8 @@ struct ContentView: View {
     @State private var router = AppRouter()
     @State private var isConsecrationNavigating: Bool = false
 
-    /// Guards the Pray button against double-taps while a set loads
+    /// Guards a Rosary's beginning against double-taps while a set loads
     @State private var isStartingPrayer = false
-
-    /// The Pray button's press-and-hold tray
-    @State private var showPrayTray = false
-
-    /// The act chosen in the tray, run once the tray has finished
-    /// leaving — an act that presents its own sheet (the Mass, the
-    /// Office) must not present into a dismissal.
-    @State private var pendingTrayShortcut: PrayerShortcut?
-
-    /// The tray asked for its editor; opened once the tray has left.
-    @State private var pendingTrayArrange = false
-
-    /// The Pray button's own editor (quick tap + hold menu)
-    @State private var showPrayEditor = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -66,6 +52,7 @@ struct ContentView: View {
     /// the one standing over them
     @State private var chantPlayerHeight: CGFloat = 0
     @State private var tabBarHeight: CGFloat = 0
+    @State private var routinePillHeight: CGFloat = 0
     /// A keyboard is up: the player stands under it then, and the pages
     /// keep no room for it
     @State private var keyboardIsUp = false
@@ -184,10 +171,7 @@ struct ContentView: View {
                     selectedTab: Binding(
                         get: { router.selectedTab },
                         set: { router.switchTo($0) }
-                    ),
-                    isLoadingPrayer: isStartingPrayer,
-                    onPrayNow: { perform(UserSettings.shared.prayQuickAction) },
-                    onPrayHold: { showPrayTray = true }
+                    )
                 )
                     .ignoresSafeArea(.all, edges: .bottom)
                     .opacity(shouldShowTabBar ? 1 : 0)
@@ -215,9 +199,18 @@ struct ContentView: View {
                     chantPlayer
                         .padding(.bottom, shouldShowTabBar ? max(0, tabBarHeight - 52) + 34 : 6)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                } else if showsRoutinePill {
+                    // What the routine holds next, in the place a chant
+                    // playing takes: begun from any tab but its own
+                    RoutinePill(isLoading: isStartingPrayer) { perform($0) }
+                        .padding(.horizontal, 14)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { routinePillHeight = $0 }
+                        .padding(.bottom, max(0, tabBarHeight - 52) + 34)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: showsChantPlayer)
+            .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: showsRoutinePill)
             .animation(Motion.panel, value: shouldShowTabBar)
             // Where the bar stands, keyboard or none
             .ignoresSafeArea(.keyboard)
@@ -295,33 +288,6 @@ struct ContentView: View {
             // arriving rather than skipped
             try? await Task.sleep(for: .milliseconds(450))
             step.perform(with: router)
-        }
-        .sheet(isPresented: $showPrayTray, onDismiss: {
-            if let shortcut = pendingTrayShortcut {
-                pendingTrayShortcut = nil
-                perform(shortcut)
-            }
-            if pendingTrayArrange {
-                pendingTrayArrange = false
-                showPrayEditor = true
-            }
-        }) {
-            PrayShortcutTray(
-                pendingShortcut: $pendingTrayShortcut,
-                pendingArrange: $pendingTrayArrange
-            )
-            .environment(UserSettings.shared)
-            // The tray opens as tall as it measures (`fittedSheetDetent`)
-            .presentationBackground(AppColors.background)
-            // A sheet takes its text size from the phone, not from the
-            // root, so it carries the app's cap itself
-            .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-        }
-        .sheet(isPresented: $showPrayEditor) {
-            PrayButtonEditorSheet()
-                .environment(UserSettings.shared)
-                .presentationBackground(AppColors.background)
-                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
         // What's New, or a new reader's tour: each once, on the home page
         // itself and never over a prayer, so asked again whenever the
@@ -402,7 +368,7 @@ struct ContentView: View {
         // Today's Rosary" fetches its set before it pushes, and on a cold
         // server the tour began first and the prayer opened under it
         guard router.path.isEmpty, router.selectedTab == .home, !router.chapelArranging,
-              !showPrayTray, !showPrayEditor, whatsNewRelease == nil,
+              whatsNewRelease == nil,
               !isStartingPrayer, !firstUseTour.isRunning, !showsTranslationNotice else { return }
         // In Spanish, the AI notice comes first: an alert raised beside
         // What's New's sheet is the one SwiftUI drops
@@ -582,6 +548,9 @@ struct ContentView: View {
                 .transition(tabTurn)
         case .chant:
             ChantLibraryView(isTabRoot: true)
+                .transition(tabTurn)
+        case .routine:
+            RoutineView()
                 .transition(tabTurn)
         }
     }
@@ -811,6 +780,16 @@ struct ContentView: View {
             .contains { $0.rootViewController?.presentedViewController != nil }
     }
 
+    // MARK: - The routine's pill
+
+    /// Whether the pill naming the routine's next prayer stands over the
+    /// bar: on a tab's own page, and never on the Routine tab (the page
+    /// says it), under a keyboard, the tour, or the Chapel's arranging
+    private var showsRoutinePill: Bool {
+        shouldShowTabBar && router.path.isEmpty && router.selectedTab != .routine
+            && !keyboardIsUp && !firstUseTour.isRunning
+    }
+
     // MARK: - The chant player
 
     /// Whether what the Chant Library is singing stands at the foot of
@@ -835,7 +814,10 @@ struct ContentView: View {
     /// it: kept on the stack's root and on each pushed page, since an
     /// inset on the NavigationStack itself reaches the root alone
     private var chantPlayerRoom: CGFloat {
-        Self.chantPlayerRoom(showsPlayer: showsChantPlayer, keyboardIsUp: keyboardIsUp, playerHeight: chantPlayerHeight)
+        if showsRoutinePill && !showsChantPlayer {
+            return Self.chantPlayerRoom(showsPlayer: true, keyboardIsUp: keyboardIsUp, playerHeight: routinePillHeight)
+        }
+        return Self.chantPlayerRoom(showsPlayer: showsChantPlayer, keyboardIsUp: keyboardIsUp, playerHeight: chantPlayerHeight)
     }
 
     /// The player's height and an 8-point gap while it shows; none while

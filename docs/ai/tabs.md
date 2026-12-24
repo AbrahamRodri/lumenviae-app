@@ -19,8 +19,8 @@ Daily Prayers row stands down in Settings, since only the Chapel reads
 the rule. The Chapel's doors described below are the ones it has when
 it is brought back.
 
-`AppTab` (in `Components/CustomTabBar.swift`) has seven cases, but the bar shows
-four — Progress is reached from the Chapel's flame tile and Library tile,
+`AppTab` (in `Components/CustomTabBar.swift`) has eight cases, but the bar shows
+five — Progress is reached from the Chapel's flame tile and Library tile,
 Settings → Devotion and Explore's search instead, to keep the bar from
 crowding the raised Pray button, and the Journal, which gave its place to
 Prayers, from the Chapel's Journal and Library tiles, Explore's search,
@@ -35,7 +35,8 @@ page opens its own page rather than turning beneath them.
 
 | Tab | In the bar | Purpose |
 |-----|-----------|---------|
-| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, Today's Prayer, the reading shelf, quote |
+| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, the reading shelf, quote |
+| Routine | Yes | The day's times of prayer and what is prayed at each (see The Routine below) |
 | Consecration | Yes | The 33-day preparation for Marian consecration |
 | Prayers | Yes | The Prayer Book: the order for this hour at its head, six shortcuts, My Prayers with My Intentions first, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
 | Journal | No — pushed, via Settings | Reflections, searchable, stored on device |
@@ -43,9 +44,55 @@ page opens its own page rather than turning beneath them.
 | Chant | Yes, while the Chapel is archived | The Chant Library (see The Chant Library below) |
 | Chapel | No — archived (`ArchivedPages.chapel`) | My Chapel — the user's arrangeable page (Settings and About live in the home masthead) |
 
-The **Pray** button raised over the bar runs the user's chosen quick act
-(today's Rosary by default), and **press-and-hold** opens a tray of their
-chosen devotions (`PrayShortcutTray`).
+**The Routine tab took the Pray button's place** (Abraham, 24 Dec 2026:
+"instead of the pray button i want to switch it to routine"). The bar is
+a floating capsule of five tabs, Home, Prayers, Routine, Chant and
+Consecration ("a but 5"), with no raised button. The Pray button's tray
+and its editor (`PrayShortcutTray`, `PrayButtonEditorSheet`) are kept in
+the tree but nothing presents them; what follows about the tray describes
+them as they were. `ContentView.perform` still runs every act, now from
+the Routine page and the pill.
+
+### The Routine
+
+- **The model** is `Models/Routine.swift`, pure: a `Routine` of
+  `RoutineTime`s (a kind, an optional name, the minute it begins, its
+  prayers as `PrayerShortcut` raw values), and `RoutineDay`, which says
+  which time stands open at a minute and whether its hour has come
+  (`.now`) or is ahead (`.next`). A time gone by unprayed is never
+  brought back or marked; once every time is prayed none is open.
+- **Kept** by `RoutineStore` in UserDefaults (`routine.v1`), never sent.
+  Everyone begins on `Routine.starter`: Morning Prayers and Today's Mass,
+  the Angelus, the Rosary, Night Prayers.
+- **What was prayed** is read by `RoutineFacts` (`Services/RoutineStore.swift`):
+  a Rosary by the last `PrayerSession` of the prayer day, an order by
+  `PrayerBookStore.wasOffered`, the Consecration's day by its progress.
+  The Mass and the Hours are never marked. A Consecration under way
+  stands first in the day's first time of its own accord.
+- **The page** is `Views/Routine/RoutineView.swift`, design H ("h is
+  best"): the date and "Your Routine", the week with today ringed, then
+  each time as a painted strip (`RoutineStrip`: glyph, name, prayers in
+  one line, PRAYED or its hour). The open time is `RoutineOpenTime`: its
+  painting, the kicker (NOW, NEXT and the hour, or where a Rosary
+  stopped), its prayers as painted tiles in a row, and the one gold act
+  (BEGIN, BEGIN EARLY, CONTINUE), which opens the first prayer not known
+  prayed. A strip tapped opens in its place. Once the day is prayed,
+  tomorrow's first time waits below. Never a duration, a tally or a
+  missed day.
+- **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
+  `ContentView` in the chant player's place above the bar on every tab's
+  own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
+  prayer's name, and a play disc (an arrow for the Mass and the Hours, a
+  spinner while a Rosary's set is fetched). A chant playing takes the
+  place; a keyboard, the tour and a pushed page hide it; once the day is
+  prayed there is none.
+- **Home's Today's Prayer left** with it (the card's "Yes, Routine
+  replaces it"). `TodaysPrayerSection` is no longer drawn; its
+  `TodaysPrayerRow.consecration` still words the Consecration's tile.
+- **Not built yet:** editing the routine (EDIT, adding a time or a
+  prayer from anywhere in the app, days of the week), a reminder for
+  each time, a novena joining its time, iCloud keeping, the widget, Siri
+  and the Watch.
 
 **An unfinished Rosary is taken up, never begun again over.** The Pray
 button's tap, its tray, and the Chapel's focus and Today rows continue a

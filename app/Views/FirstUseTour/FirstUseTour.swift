@@ -33,6 +33,7 @@ import SwiftUI
 enum FirstUseTourStop: Int, CaseIterable {
     /// `chant` is the bar's last tab: Chant, or the Chapel while it is
     /// not archived (`ArchivedPages.chapel`)
+    /// `pray` is the Routine tab, where the raised Pray button stood
     case today, pray, prayers, consecration, chant, explore
 
     /// The place's name, as the mark's kicker
@@ -45,8 +46,8 @@ enum FirstUseTourStop: Int, CaseIterable {
             )
         case .pray:
             return String(
-                localized: "The Pray Button",
-                comment: "First-use tour: small capitals naming the raised Pray button over the tab bar"
+                localized: "Your Routine",
+                comment: "First-use tour: small capitals naming the Routine tab, the reader's day of prayer"
             )
         case .prayers:
             return String(
@@ -83,8 +84,8 @@ enum FirstUseTourStop: Int, CaseIterable {
             )
         case .pray:
             return String(
-                localized: "Tap it to begin today's Rosary at once. Press and hold to choose another prayer.",
-                comment: "First-use tour: a coach mark's words beside the raised Pray button over the tab bar, saying what it is and what it does"
+                localized: "Your day of prayer: morning, noon, evening and night, each with its prayers. What comes next waits above this bar on every page.",
+                comment: "First-use tour: a coach mark's words beside the Routine tab, saying what it is and what it does"
             )
         case .prayers:
             return String(
@@ -116,7 +117,7 @@ enum FirstUseTourStop: Int, CaseIterable {
     }
 
     /// Round controls are lit in a circle, the rest in a rounded frame
-    var isRound: Bool { self == .pray || self == .explore }
+    var isRound: Bool { self == .explore }
 }
 
 // MARK: - FirstUseTour

@@ -125,6 +125,7 @@ struct Constants {
     static let progressTab = String(localized: "PRAYER RECORD", comment: "Tab bar label for streaks and prayer history, in capitals")
     static let chapelTab = String(localized: "CHAPEL", comment: "Tab bar label, in capitals")
     static let chantTab = String(localized: "CHANT", comment: "Tab bar label for the Gregorian chant library, in capitals")
+    static let routineTab = String(localized: "ROUTINE", comment: "Tab bar label for the reader's daily routine of prayer, in capitals")
     static let prayersTab = String(localized: "PRAYERS", comment: "Tab bar label for the prayer book, in capitals")
 }
 

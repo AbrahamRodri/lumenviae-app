@@ -7,19 +7,19 @@
 //  Custom tab bar (instead of TabView) so it can match the design system
 //  and hide during the prayer flow.
 //
-//  Layout: four tabs (Home, Consecration, Prayers, Chant) plus a raised
-//  "Pray" button in the bottom-right — the prime action position. It
-//  starts today's Rosary directly, no selection screens. Chant stands
-//  where the Chapel stood while the Chapel is archived
-//  (`ArchivedPages.chapel`). Progress has no tab; it opens from Settings
-//  → Devotion → Prayer Record and Explore's search. Nor has the Journal,
-//  since Prayers took its place: it opens from Settings → Devotion and
-//  Explore's search, and is written in after a prayer, at its Amen.
+//  Layout: five tabs in a floating capsule (Home, Prayers, Routine,
+//  Chant, Consecration), and no raised button (Abraham, 24 Dec 2026:
+//  "a but 5"). Routine stands in the middle, where the Pray button's act
+//  went: what is next to pray is named in the pill above the bar
+//  (`RoutinePill`) on every other tab. A tab bar is for going somewhere,
+//  so the one act that begins a prayer left it. Chant stands where the
+//  Chapel stood while the Chapel is archived (`ArchivedPages.chapel`).
+//  Progress has no tab; it opens from Settings, Devotion, Prayer Record
+//  and Explore's search. Nor has the Journal.
 //
-//  The bar is the page's foot, not a slab laid over it: content dissolves
-//  into it through a fade, its surface is the same color the app gradient
-//  bottoms out at, and the only division is a gold hairline — the same
-//  one the reader's compact bar uses.
+//  The bar floats over the page's foot: content dissolves into the
+//  ground behind it through a fade, and the capsule is a card with the
+//  gold hairline every card wears.
 //
 
 import SwiftUI
@@ -37,12 +37,14 @@ enum AppTab: CaseIterable {
     case prayers
     /// The Chant Library, in the Chapel's place while it is archived
     case chant
+    /// The reader's routine, in the Pray button's place
+    case routine
 
     /// The tabs shown in the bar, in order. Progress and the Journal are
     /// pushed pages now; Chant stands in the Chapel's place while the
     /// Chapel is archived.
     static var barTabs: [AppTab] {
-        [.home, .consecration, .prayers, ArchivedPages.chapel ? .chant : .chapel]
+        [.home, .prayers, .routine, ArchivedPages.chapel ? .chant : .chapel, .consecration]
     }
 
     var title: String {
@@ -54,6 +56,7 @@ enum AppTab: CaseIterable {
         case .chapel:       return Constants.chapelTab
         case .prayers:      return Constants.prayersTab
         case .chant:        return Constants.chantTab
+        case .routine:      return Constants.routineTab
         }
     }
 
@@ -70,6 +73,8 @@ enum AppTab: CaseIterable {
         case .prayers:      return "lv-prayer-book"
         // The Chant Library's note, as Explore's door to it wears
         case .chant:        return "ph-music-note"
+        // The clock that repeats, as routine pages wear elsewhere
+        case .routine:      return "ph-clock-clockwise"
         }
     }
 
@@ -88,16 +93,6 @@ struct CustomTabBar: View {
 
     @Binding var selectedTab: AppTab
 
-    /// Whether today's meditation set is still loading after a Pray tap
-    var isLoadingPrayer: Bool = false
-
-    /// Runs the user's chosen quick act (invoked by a tap of the raised
-    /// Pray button — today's Rosary unless they've chosen otherwise)
-    var onPrayNow: () -> Void = {}
-
-    /// Opens the press-and-hold tray of the user's chosen devotions
-    var onPrayHold: () -> Void = {}
-
     /// Tabs shown in the bar
     private let visibleTabs: [AppTab] = AppTab.barTabs
 
@@ -105,6 +100,7 @@ struct CustomTabBar: View {
     private func tourStop(for tab: AppTab) -> FirstUseTourStop? {
         switch tab {
         case .consecration: return .consecration
+        case .routine: return .pray
         case .prayers: return .prayers
         case .chapel, .chant: return .chant
         default: return nil
@@ -129,6 +125,8 @@ struct CustomTabBar: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
     }
 
+    /// Five equal cells: with a tab in the middle the row is read from
+    /// its centre, and equal cells keep Routine on the bar's axis
     private func tabRow(_ label: TabBarItem.LabelStyle) -> some View {
         HStack(spacing: 0) {
             ForEach(visibleTabs, id: \.self) { tab in
@@ -139,183 +137,43 @@ struct CustomTabBar: View {
                 ) {
                     selectedTab = tab
                 }
-                .frame(minWidth: 44)
+                .frame(minWidth: 44, maxWidth: .infinity)
                 .firstUseTourStop(tourStop(for: tab))
-
-                if tab != visibleTabs.last {
-                    Spacer(minLength: 8)
-                }
             }
         }
     }
 
-    /// The bar proper. Kept separate from the fade above it so the raised
-    /// Pray button anchors to the bar's own top edge — aligned to the
-    /// outer stack it would ride up on the gradient instead.
+    /// The bar proper: a capsule floating over the ground the fade above
+    /// it ends in
     private var barSurface: some View {
-        VStack(spacing: 0) {
-            // The one division: a gold hairline, the same weight the
-            // reader's compact bar uses
-            Rectangle()
-                .fill(AppColors.gold.opacity(0.15))
-                .frame(height: AppLine.hairline)
-
-            // Even gaps between content-sized tabs, not equal cells:
-            // CONSECRATE is over twice HOME's width, so equal cells pool
-            // air around the short labels and the bar reads lopsided.
-            // The trailing padding keeps the last tab clear of the
-            // raised Pray medallion.
-            // The labels whole at one size: where the row would not fit at
-            // the full size (Spanish on a 4.7-inch phone, CONSAGRACIÓN
-            // cut to CONSAGRACIÓ…), every label steps down together
-            ViewThatFits(in: .horizontal) {
-                tabRow(TabBarItem.LabelStyle.regular)
-                tabRow(TabBarItem.LabelStyle.compact)
-                tabRow(TabBarItem.LabelStyle.tight)
-            }
-            .padding(.leading, 20)
-            .padding(.trailing, 104)
-            .padding(.top, 12)
+        // The labels whole at one size: where the row would not fit at
+        // the full size (Spanish on a 4.7-inch phone), every label steps
+        // down together
+        ViewThatFits(in: .horizontal) {
+            tabRow(TabBarItem.LabelStyle.regular)
+            tabRow(TabBarItem.LabelStyle.compact)
+            tabRow(TabBarItem.LabelStyle.tight)
         }
+        .padding(.horizontal, 8)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(
+            Capsule(style: .continuous)
+                .fill(AppColors.cardBackground)
+                .shadow(color: Color.black.opacity(0.45), radius: 14, y: 6)
+        )
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline)
+        )
+        .padding(.horizontal, 14)
+        .padding(.bottom, 4)
         // The fade above the bar carries on behind it, in the color the
-        // page gradient bottoms out at, all the way through the home
-        // indicator. So the page runs unbroken to the foot of the screen
-        // — no slab edge — while scrolling text still has something to
-        // dissolve into instead of sliding out crisply under the icons.
+        // page gradient bottoms out at, through the home indicator
         .background(
             AppColors.backgroundDeep
                 .ignoresSafeArea()
         )
-        .overlay(alignment: .topTrailing) {
-            PrayNowButton(
-                isLoading: isLoadingPrayer,
-                action: onPrayNow,
-                onHold: onPrayHold
-            )
-            .firstUseTourStop(.pray)
-            .padding(.trailing, 12)
-            .offset(y: -20)
-        }
-    }
-}
-
-// MARK: - PrayNowButton
-
-/// The standing invitation to pray — a dark votive medallion with a gold
-/// rim and Latin cross, raised out of the bar's bottom-right corner.
-/// One tap starts today's Rosary (the mystery set for the current
-/// weekday), skipping every selection screen.
-///
-/// Deliberately understated: it matches the app's dark-card / gold-line
-/// language instead of competing with the gold prayer CTAs above it.
-///
-/// Struck down to four layers — glow, face, rim, mark. The old inner
-/// hairline and radial sheen read as busy at 62pt once the bar around
-/// it went quiet.
-struct PrayNowButton: View {
-    /// Shows a spinner in place of the cross while the meditation set loads
-    var isLoading: Bool = false
-
-    var action: () -> Void = {}
-
-    /// Opens the press-and-hold tray. A hold that fired must not also
-    /// fire the tap on release — the stamp below swallows that one tap.
-    var onHold: () -> Void = {}
-
-    /// When the last press-and-hold fired.
-    ///
-    /// A timestamp rather than a flag, because the release that was
-    /// meant to clear a flag often never reaches the button: `onHold`
-    /// presents the tray while the finger is still down, over the
-    /// medallion, so the touch is cancelled and the `Button` action
-    /// never runs. A flag left true then swallowed the next real tap —
-    /// the user pressed PRAY and nothing happened. A stamp ages out on
-    /// its own, so the worst case is one ignored tap inside a moment of
-    /// the hold, never a button that has to be pressed twice.
-    @State private var lastHoldAt: Date?
-
-    /// Bumped on every hold, so two holds in a row each get their
-    /// haptic — a boolean trigger fell silent the second time.
-    @State private var holdCount = 0
-
-    /// How long after a hold a tap is read as that hold's own release.
-    private static let holdSuppressionWindow: TimeInterval = 1.5
-
-    var body: some View {
-        Button(action: {
-            if let lastHoldAt,
-               Date().timeIntervalSince(lastHoldAt) < Self.holdSuppressionWindow {
-                self.lastHoldAt = nil
-                return
-            }
-            lastHoldAt = nil
-            action()
-        }) {
-            ZStack {
-                // Faint, steady candle glow — presence, not pulsing
-                Circle()
-                    .fill(AppColors.gold.opacity(0.18))
-                    .frame(width: 74, height: 74)
-                    .blur(radius: 12)
-
-                // Flat medallion face, a shade above the bar it rises from
-                Circle()
-                    .fill(AppColors.cardBackground)
-                    .frame(width: 62, height: 62)
-
-                // A single struck rim
-                Circle()
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [AppColors.goldLight, AppColors.gold.opacity(0.6)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-                    .frame(width: 62, height: 62)
-
-                VStack(spacing: 4) {
-                    // The cross gives way to the spinner and back by a
-                    // crossfade, never a swap: this is the app's first
-                    // button, mid-press
-                    ZStack {
-                        if isLoading {
-                            ProgressView()
-                                .tint(AppColors.gold)
-                                .transition(.opacity.combined(with: .scale(scale: 0.7)))
-                        } else {
-                            LatinCross()
-                                .fill(AppColors.goldGradient)
-                                .transition(.opacity.combined(with: .scale(scale: 0.7)))
-                        }
-                    }
-                    .frame(width: 14, height: 20)
-                    .animation(Motion.crossfade, value: isLoading)
-
-                    Text("PRAY")
-                        .font(AppFonts.labelFont(8.5))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold)
-                }
-            }
-            .shadow(color: Color.black.opacity(0.35), radius: 10, y: 4)
-        }
-        .buttonStyle(GoldCTAButtonStyle())
-        .disabled(isLoading)
-        .simultaneousGesture(
-            LongPressGesture(minimumDuration: 0.4)
-                .onEnded { _ in
-                    guard !isLoading else { return }
-                    lastHoldAt = Date()
-                    holdCount += 1
-                    onHold()
-                }
-        )
-        .sensoryFeedback(.impact(weight: .medium), trigger: holdCount)
-        .accessibilityLabel(isLoading ? Text("Preparing prayer") : Text("Pray"))
-        .accessibilityHint("Double-tap to begin. Touch and hold for more devotions.")
-        .accessibilityAction(named: "Open your devotions menu") { onHold() }
     }
 }
 
