@@ -63,12 +63,12 @@ struct ConsecrationTabView: View {
     /// coming back to the app after it, without leaving the tab
     @State private var today = Date()
 
-    /// Callback to notify parent when the tab bar should hide: a page
-    /// pushed
     /// Room at the root page's foot for what stands over it: the pill
     /// above the tab bar, or the chant player
     var footRoom: CGFloat = 0
 
+    /// Callback to notify parent when the tab bar should hide: a page
+    /// pushed
     var onNavigationChange: ((Bool) -> Void)?
 
     private var hidesTabBar: Bool {

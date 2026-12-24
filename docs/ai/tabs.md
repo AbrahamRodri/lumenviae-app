@@ -22,7 +22,7 @@ it is brought back.
 `AppTab` (in `Components/CustomTabBar.swift`) has eight cases, but the bar shows
 five — Progress is reached from the Chapel's flame tile and Library tile,
 Settings and Explore's search instead, to keep the bar from
-crowding the raised Pray button, and the Journal, which gave its place to
+crowding, and the Journal, which gave its place to
 Prayers, from the Chapel's Journal and Library tiles, Explore's search,
 and the completion screen's Write a Reflection. **Neither is turned to as a
 tab any more:** both are pushed (`AppRoute.prayerRecord`, `.journal`) over
@@ -322,16 +322,17 @@ owes a way out from **every** branch it can draw, not just the loaded
 one. A spinner or an "unavailable" message with no Back is a screen
 only a force-quit leaves; both readers had one, and both now carry the
 capsule in those branches too. Sheets are for tasks, trays and short
-asides — the Pray tray, the editors, pickers, the journal editor, How
+asides — the editors, pickers, the journal editor, How
 you'll pray, the calendars, reading options, a chant's score, and
 About's three short texts; a destination with onward doors of its own
 is pushed.
-The tab bar lays its four labels out content-sized with even gaps (not
-equal cells), padded clear of the raised Pray medallion.
+The tab bar lays its five labels out content-sized with even gaps (not
+equal cells), the Routine tab on the centre line; there is no raised
+button.
 The bar, and the chant player standing on it, ignore the keyboard's safe
 area (`ContentView`): with a keyboard up they stay at the foot of the
 glass, under it, and the pages keep no room for the player while it is
-up. Riding up with the keyboard, the bar and the Pray button covered
+up. Riding up with the keyboard, the bar covered
 whatever stood above it on every page with a field. Don't take the modifiers off.
 
 > Journal is **not** blocked on the API. Entries are a local SwiftData model
