@@ -1945,7 +1945,9 @@ final class AudioService {
     private func observeTransportState(for playerItem: AVPlayerItem) {
         timeControlObservation = player?.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
             Task { @MainActor [weak self] in
-                guard let self, self.player === player else { return }
+                // The player is kept from one recording to the next: a
+                // change told for the item before is not this one's
+                guard let self, self.player === player, player.currentItem === playerItem else { return }
 
                 // A scrub drives the transport on purpose; reconciling
                 // against it would let the gesture rewrite play state.
