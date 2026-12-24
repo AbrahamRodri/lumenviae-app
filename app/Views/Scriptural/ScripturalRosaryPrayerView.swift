@@ -723,7 +723,8 @@ extension ScripturalRosaryPrayerView {
                 current: viewModel.currentStop,
                 isChaplet: viewModel.category == .sevenSorrows,
                 title: viewModel.novenaPillTitle,
-                days: viewModel.novenaDays
+                days: viewModel.novenaDays,
+                opens: !viewModel.isFollowing
             ) {
                 if !viewModel.isFollowing { activeSheet = .stops }
             }
@@ -975,7 +976,7 @@ extension ScripturalRosaryPrayerView {
                 }
             }
 
-            if viewModel.isLeading, let together = viewModel.together {
+            if viewModel.isLeading, let together = viewModel.together, TogetherLine.hasNews(together) {
                 TogetherLine(session: together)
                     .keepsChromeSize()
                     .padding(.horizontal, 22)

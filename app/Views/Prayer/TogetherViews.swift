@@ -25,16 +25,15 @@ enum TogetherWords {
         case ...0:
             String(localized: "Waiting for others to join", comment: "Praying together, the host's waiting page and the player: nobody has opened the link yet")
         case 1:
-            String(localized: "1 person has joined.", comment: "Praying together, the host's waiting page: how many have opened the link")
+            String(localized: "1 person has joined", comment: "Praying together, the host's waiting page: how many have opened the link")
         default:
-            String(localized: "\(people) people have joined.", comment: "Praying together, the host's waiting page: how many have opened the link, two or more")
+            String(localized: "\(people) people have joined", comment: "Praying together, the host's waiting page: how many have opened the link, two or more")
         }
     }
 
     static func praying(_ people: Int) -> String {
         switch people {
-        case ...0: joined(0)
-        case 1:
+        case ...1:
             String(localized: "1 person is praying with you", comment: "Praying together, the host's player: how many follow")
         default:
             String(localized: "\(people) people are praying with you", comment: "Praying together, the host's player: how many follow, two or more")
@@ -149,9 +148,9 @@ struct TogetherWaitingView: View {
     private var status: String? {
         switch closed {
         case .ended:
-            return String(localized: "This Rosary has ended.", comment: "Praying together, a guest's page: the host has ended it, or it was prayed to its end")
+            return String(localized: "This Rosary has ended", comment: "Praying together, a guest's page: the host has ended it, or it was prayed to its end")
         case .full:
-            return String(localized: "This Rosary is full.", comment: "Praying together, a guest's page: as many as can are already praying it")
+            return String(localized: "This Rosary is full", comment: "Praying together, a guest's page: as many as can are already praying it")
         case nil: break
         }
         if session?.isConnected != true {
@@ -159,8 +158,8 @@ struct TogetherWaitingView: View {
         }
         if isHost { return TogetherWords.joined(session?.people ?? 0) }
         return hostIsPraying
-            ? String(localized: "Your host is already praying.", comment: "Praying together, a guest's page: the Rosary began before this phone came; the button under it joins")
-            : String(localized: "The Rosary will begin when your host does.", comment: "Praying together, a guest's waiting page: it opens by itself")
+            ? String(localized: "Your host is already praying", comment: "Praying together, a guest's page: the Rosary began before this phone came; the button under it joins")
+            : String(localized: "The Rosary will begin when your host does", comment: "Praying together, a guest's waiting page: it opens by itself")
     }
 
     /// The gold button's word; nil while there is nothing to press
@@ -182,9 +181,18 @@ struct TogetherWaitingView: View {
         if let own = TogetherSession.current, own.code == code {
             session = own
             // The link is sent first: nobody can join before it is
-            if own.role == .host, !own.hasBegun { sends = true }
+            if own.role == .host, !own.hasBegun { sendFirst() }
         } else {
             session = .follow(category: category, form: form, code: code)
+        }
+    }
+
+    /// Once the page and its painting have been seen, not with them: a
+    /// sheet that comes up as the page opens covers what it belongs to
+    private func sendFirst() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(900))
+            if isOnScreen, !isGivingWay, !sends { sends = true }
         }
     }
 
@@ -457,10 +465,18 @@ struct SystemShareSheet: UIViewControllerRepresentable {
 struct TogetherLine: View {
     let session: TogetherSession
 
+    /// Whether a host has anything to be told: a Rosary nobody has joined
+    /// yet is prayed as any other, with no line about it
+    static func hasNews(_ session: TogetherSession) -> Bool {
+        !session.isConnected || session.people > 0
+    }
+
     private var words: String {
         if !session.isConnected { return TogetherWords.reconnecting }
         if session.role == .host { return TogetherWords.praying(session.people) }
-        if !session.hostIsHere, session.place?.finished != true { return TogetherWords.reconnecting }
+        if !session.hostIsHere, session.place?.finished != true {
+            return String(localized: "Waiting for your host", comment: "Praying together, a guest's player: the host's phone has lost its connection; the prayers go on meanwhile")
+        }
         return session.place?.playing == false && session.place?.finished != true
             ? String(localized: "Your host has paused", comment: "Praying together, a guest's player: the host paused the Rosary for everyone")
             : String(localized: "Your host is leading", comment: "Praying together, a guest's player: the host moves the Rosary")
@@ -528,7 +544,7 @@ private struct TogetherLeaving: ViewModifier {
                 Button(String(localized: "Keep Praying", comment: "Praying together: an alert's button that goes on with the Rosary"), role: .cancel) {}
             }
             .alert(
-                Text("Your host has left.", comment: "Praying together, a guest's alert: the host ended the Rosary"),
+                Text("Your host has left", comment: "Praying together, a guest's alert: the host ended the Rosary"),
                 isPresented: $hostHasLeft
             ) {
                 Button(String(localized: "Keep Praying", comment: "Praying together: an alert's button that goes on with the Rosary"), action: onKeepPraying)

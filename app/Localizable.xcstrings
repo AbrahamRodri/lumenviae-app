@@ -89,13 +89,13 @@
         }
       }
     },
-    "1 person has joined." : {
+    "1 person has joined" : {
       "comment" : "Praying together, the host's waiting page: how many have opened the link",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ha unido 1 persona."
+            "value" : "Se ha unido 1 persona"
           }
         }
       }
@@ -605,13 +605,13 @@
         }
       }
     },
-    "The Rosary will begin when your host does." : {
+    "The Rosary will begin when your host does" : {
       "comment" : "Praying together, a guest's waiting page: it opens by itself",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Rosario empezará cuando empiece quien lo dirige."
+            "value" : "El Rosario empezará cuando empiece quien lo dirige"
           }
         }
       }
@@ -627,24 +627,24 @@
         }
       }
     },
-    "This Rosary has ended." : {
+    "This Rosary has ended" : {
       "comment" : "Praying together, a guest's page: the host has ended it, or it was prayed to its end",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este Rosario ha terminado."
+            "value" : "Este Rosario ha terminado"
           }
         }
       }
     },
-    "This Rosary is full." : {
+    "This Rosary is full" : {
       "comment" : "Praying together, a guest's page: as many as can are already praying it",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este Rosario está completo."
+            "value" : "Este Rosario está completo"
           }
         }
       }
@@ -964,6 +964,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esperando a que otros se unan"
+          }
+        }
+      }
+    },
+    "Waiting for your host" : {
+      "comment" : "Praying together, a guest's player: the host's phone has lost its connection; the prayers go on meanwhile",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a quien dirige"
           }
         }
       }
@@ -1465,13 +1476,13 @@
         }
       }
     },
-    "%lld people have joined." : {
+    "%lld people have joined" : {
       "comment" : "Praying together, the host's waiting page: how many have opened the link, two or more",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se han unido %lld personas."
+            "value" : "Se han unido %lld personas"
           }
         }
       }
@@ -28785,13 +28796,13 @@
         }
       }
     },
-    "Your host has left." : {
+    "Your host has left" : {
       "comment" : "Praying together, a guest's alert: the host ended the Rosary",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quien dirigía se ha ido."
+            "value" : "Quien dirigía se ha ido"
           }
         }
       }
@@ -28807,13 +28818,13 @@
         }
       }
     },
-    "Your host is already praying." : {
+    "Your host is already praying" : {
       "comment" : "Praying together, a guest's page: the Rosary began before this phone came; the button under it joins",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quien dirige ya está rezando."
+            "value" : "Quien dirige ya está rezando"
           }
         }
       }

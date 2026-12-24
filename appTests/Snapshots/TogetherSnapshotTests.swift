@@ -51,13 +51,13 @@ struct TogetherSnapshotTests {
 
     @Test func guestWaiting() {
         ScreenSnapshot.assertScreen(
-            page(host: false, category: .sorrowful, status: "The Rosary will begin when your host does.", act: nil),
+            page(host: false, category: .sorrowful, status: "The Rosary will begin when your host does", act: nil),
             named: "guest-waiting")
     }
 
     @Test func smallPhoneAtLargeType() {
         ScreenSnapshot.assertScreen(
-            page(host: false, category: .sevenSorrows, status: "The Rosary will begin when your host does.", act: "Pray It on My Own")
+            page(host: false, category: .sevenSorrows, status: "The Rosary will begin when your host does", act: "Pray It on My Own")
                 .dynamicTypeSize(DynamicTypeSize.appMaximum),
             named: "small-phone", on: ScreenSnapshot.iPhoneSE)
     }

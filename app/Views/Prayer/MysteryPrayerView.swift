@@ -951,7 +951,8 @@ extension MysteryPrayerView {
                     RosaryStopsPill(
                         stops: viewModel.stops,
                         current: viewModel.currentStop,
-                        isChaplet: meditationSet.mysteryCategory == .sevenSorrows
+                        isChaplet: meditationSet.mysteryCategory == .sevenSorrows,
+                        opens: !viewModel.isFollowing
                     ) {
                         if !viewModel.isFollowing { activeSheet = .stops }
                     }
@@ -1155,7 +1156,7 @@ extension MysteryPrayerView {
 
             // The voice's play and pause stands between Back and Next,
             // in one place on every step
-            if viewModel.isLeading, let together = viewModel.together {
+            if viewModel.isLeading, let together = viewModel.together, TogetherLine.hasNews(together) {
                 TogetherLine(session: together)
                     .keepsChromeSize()
                     .padding(.horizontal, 22)

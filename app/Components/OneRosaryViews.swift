@@ -1865,6 +1865,9 @@ struct RosaryStopsPill: View {
     /// A novena day's nine dashes, which stand under the pill on every
     /// step in place of the Rosary's own
     var days: NovenaDays? = nil
+    /// False for a guest of a Rosary prayed together: the pill says where
+    /// it stands and opens nothing, so it wears no caret
+    var opens = true
     let action: () -> Void
 
     var body: some View {
@@ -1880,8 +1883,10 @@ struct RosaryStopsPill: View {
                         // A long part's name (MEDITACIÓN DE HOY at AX1)
                         // shrinks rather than end on an ellipsis
                         .minimumScaleFactor(0.75)
-                    AppIcon("ph-caret-down", size: 9)
-                        .foregroundColor(AppColors.gold)
+                    if opens {
+                        AppIcon("ph-caret-down", size: 9)
+                            .foregroundColor(AppColors.gold)
+                    }
                 }
                 .padding(.horizontal, 13)
                 .padding(.vertical, 6)

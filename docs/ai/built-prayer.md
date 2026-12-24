@@ -257,7 +257,7 @@
     host's voice, speed and prayers after the Rosary, never their own
     settings, and those are not changed.
   - *On the player* the host sees how many are praying over Back, play and
-    Next; a guest has the line in their place, no Go to and no bead to tap,
+    Next, and no line while nobody is; a guest has the line in their place, no Go to and no bead to tap,
     and Music alone under Voice. A guest who pauses from the headphones gets
     play, which comes back in where the host is. The host's close asks
     before ending it for everyone; when the host has left, a guest is asked
