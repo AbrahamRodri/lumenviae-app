@@ -1849,16 +1849,6 @@
         }
       }
     },
-    "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Oren sin cesar. Den gracias en toda ocasión, porque esta es la voluntad de Dios en Cristo Jesús respecto de ustedes.”"
-          }
-        }
-      }
-    },
     "%@ %@" : {
       "comment" : "VoiceOver: a narration position or length, minutes then seconds, like 3 minutes 20 seconds",
       "localizations" : {
@@ -3189,7 +3179,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it\nVoiceOver, milestones ahead: a milestone's title then its blessing",
+      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10839,17 +10829,6 @@
         }
       }
     },
-    "FRI" : {
-      "comment" : "Prayer Record calendar: column head for Friday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VIE"
-          }
-        }
-      }
-    },
     "FULL" : {
       "localizations" : {
         "es" : {
@@ -14468,17 +14447,6 @@
         }
       }
     },
-    "MON" : {
-      "comment" : "Prayer Record calendar: column head for Monday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LUN"
-          }
-        }
-      }
-    },
     "MOVING" : {
       "localizations" : {
         "es" : {
@@ -14954,16 +14922,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medianoche"
-          }
-        }
-      }
-    },
-    "Milestones Ahead" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próximas metas"
           }
         }
       }
@@ -15873,23 +15831,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Next: %@. %@" : {
-      "comment" : "VoiceOver, milestones ahead: the nearest milestone, its title then its blessing",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Next: %1$@. %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próxima: %1$@. %2$@"
           }
         }
       }
@@ -20433,17 +20374,6 @@
         }
       }
     },
-    "SAT" : {
-      "comment" : "Prayer Record calendar: column head for Saturday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SÁB"
-          }
-        }
-      }
-    },
     "SAVE FOR OFFLINE" : {
       "localizations" : {
         "es" : {
@@ -20542,17 +20472,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LA MÁS PRÓXIMA"
-          }
-        }
-      }
-    },
-    "SUN" : {
-      "comment" : "Prayer Record calendar: column head for Sunday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DOM"
           }
         }
       }
@@ -22910,16 +22829,6 @@
         }
       }
     },
-    "THE DAYS YOU HAVE PRAYED" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LOS DÍAS QUE HAS REZADO"
-          }
-        }
-      }
-    },
     "THE MYSTERIES YOU WILL PRAY" : {
       "localizations" : {
         "es" : {
@@ -23003,17 +22912,6 @@
         }
       }
     },
-    "THU" : {
-      "comment" : "Prayer Record calendar: column head for Thursday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JUE"
-          }
-        }
-      }
-    },
     "TO BEGIN, ON TODAY'S MYSTERIES" : {
       "localizations" : {
         "es" : {
@@ -23063,17 +22961,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MAÑANA"
-          }
-        }
-      }
-    },
-    "TUE" : {
-      "comment" : "Prayer Record calendar: column head for Tuesday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MAR"
           }
         }
       }
@@ -27453,17 +27340,6 @@
         }
       }
     },
-    "WED" : {
-      "comment" : "Prayer Record calendar: column head for Wednesday, three-letter small capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MIÉ"
-          }
-        }
-      }
-    },
     "Whom you pray for" : {
       "comment" : "Prayers tab, My Prayers shelf: the note under My Intentions while the list is empty",
       "localizations" : {
@@ -30577,16 +30453,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "×%lld"
-          }
-        }
-      }
-    },
-    "– 1 THESSALONIANS 5:17–18" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "– 1 TESALONICENSES 5:17–18"
           }
         }
       }

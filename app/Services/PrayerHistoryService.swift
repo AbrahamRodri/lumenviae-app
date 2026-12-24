@@ -119,16 +119,9 @@ final class PrayerHistoryService {
         return (try? modelContext.fetchCount(descriptor)) ?? 0
     }
 
-    /// Number of Rosaries completed for each category.
-    func rosariesByCategory() -> [MysteryCategory: Int] {
-        let sessions = allSessions()
-        var counts: [MysteryCategory: Int] = [:]
-
-        for category in MysteryCategory.allCases {
-            counts[category] = sessions.filter { $0.categoryRaw == category.rawValue }.count
-        }
-
-        return counts
+    /// How many of these Rosaries were of each category, the ones prayed only
+    static func rosariesByCategory(in sessions: [PrayerSession]) -> [MysteryCategory: Int] {
+        Dictionary(grouping: sessions.compactMap(\.category)) { $0 }.mapValues(\.count)
     }
 
     /// Whether at least one Rosary was completed today (the prayer day).
