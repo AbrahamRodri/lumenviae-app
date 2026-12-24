@@ -20,6 +20,8 @@ import Testing
 )
 struct JournalSnapshotTests {
 
+    /// 22 December 2026, noon in UTC: the editor names the day
+    private let day = Date(timeIntervalSince1970: 1_797_940_800)
     private let questions = JournalPrompts.prompts(for: .joyful)
 
     init() async {
@@ -42,14 +44,14 @@ struct JournalSnapshotTests {
     }
 
     @Test func writingUnderAQuestion() {
-        ScreenSnapshot.assertScreen(JournalEntryEditorView(initialSubject: questions[1]), named: "journal-editor-question")
+        ScreenSnapshot.assertScreen(JournalEntryEditorView(initialSubject: questions[1], today: day), named: "journal-editor-question")
     }
 
     @Test func writingWithNoTitle() {
-        ScreenSnapshot.assertScreen(JournalEntryEditorView(), named: "journal-editor-blank")
+        ScreenSnapshot.assertScreen(JournalEntryEditorView(today: day), named: "journal-editor-blank")
     }
 
     @Test func writingAfterARosary() {
-        ScreenSnapshot.assertScreen(JournalEntryEditorView(category: .joyful), named: "journal-editor-rosary")
+        ScreenSnapshot.assertScreen(JournalEntryEditorView(category: .joyful, today: day), named: "journal-editor-rosary")
     }
 }

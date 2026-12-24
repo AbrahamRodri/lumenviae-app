@@ -40,6 +40,9 @@ struct JournalEntryEditorView: View {
     /// Optional existing entry to edit
     let existingEntry: JournalEntry?
 
+    /// The day over a new reflection
+    let today: Date
+
     // MARK: - State
 
     @State private var text: String = ""
@@ -85,7 +88,8 @@ struct JournalEntryEditorView: View {
         mysteryIndex: Int? = nil,
         isMidPrayer: Bool = false,
         existingEntry: JournalEntry? = nil,
-        initialSubject: String? = nil
+        initialSubject: String? = nil,
+        today: Date = Date()
     ) {
         self.lockedCategory = category
         self.lockedMysteryTitle = mysteryTitle
@@ -93,6 +97,7 @@ struct JournalEntryEditorView: View {
         self.isMidPrayer = isMidPrayer
         self.existingEntry = existingEntry
         self.initialSubject = initialSubject
+        self.today = today
     }
 
     // MARK: - Body
@@ -108,10 +113,10 @@ struct JournalEntryEditorView: View {
                 Rectangle()
                     .fill(AppColors.gold.opacity(0.18))
                     .frame(height: AppLine.hairline)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 24)
 
                 subject
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 24)
                     .padding(.top, 16)
 
                 // Text editor
@@ -120,7 +125,7 @@ struct JournalEntryEditorView: View {
                         Text(placeholderText)
                             .font(AppFonts.italicFont(18))
                             .foregroundColor(AppColors.textSecondary.opacity(0.5))
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, 24)
                             .padding(.top, 14)
                             .allowsHitTesting(false)
                             .transition(.opacity)
@@ -133,7 +138,7 @@ struct JournalEntryEditorView: View {
                         .background(Color.clear)
                         // The editor sets its words 5 points in; here they
                         // begin under the title
-                        .padding(.horizontal, 15)
+                        .padding(.horizontal, 19)
                         // The caret in the theme's gold, as the title's
                         // and every other field's is; it was system blue
                         .tint(AppColors.gold)
@@ -192,7 +197,7 @@ struct JournalEntryEditorView: View {
 
                 SheetHeaderAction(title: String(localized: "Save", comment: "Journal editor: header act saving the reflection"), action: saveEntry)
                     .disabled(hasNoText)
-                    .opacity(hasNoText ? 0.35 : 1)
+                    .opacity(hasNoText ? 0.5 : 1)
                     .animation(Motion.crossfade, value: hasNoText)
             }
         }
@@ -204,7 +209,7 @@ struct JournalEntryEditorView: View {
         if existingEntry == nil, isMidPrayer {
             return String(localized: "During prayer", comment: "Journal editor: kicker over the title when a reflection is written in the middle of praying")
         }
-        let date = existingEntry?.createdAt ?? Date()
+        let date = existingEntry?.createdAt ?? today
         // "Thursday, 27 August", in the language's own order outside English
         return Self.kickerDate.string(from: date)
     }
