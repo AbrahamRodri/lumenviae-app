@@ -449,9 +449,11 @@
   `AppRoute.intentions`) opens from the first cover on the Prayers tab's
   My Prayers shelf, with how many are prayed for and never their words,
   since others may glance at the tab (Abraham, Dec 2026: "I want D but not
-  the intentions there"). Under Murillo's Christ healing the sick man: the ones
-  prayed for now, newest first with the day each was written, then
-  Answered. A tap on one offers Mark as Answered (or Pray for It Again),
+  the intentions there"). Under Millet's Angelus: the ones prayed for now, a line
+  each with the day it was written at its end, newest first, then Answered
+  with its count, which folds open in place (Abraham, Dec 2026: "Just a
+  list, but beautiful", then one line each). One marked answered turns gold
+  where it stands, then goes down. A tap on one offers Mark as Answered (or Pray for It Again),
   Edit and Remove. A Rosary and a novena carry the words, never a link to
   the list, so removing one changes nothing already prayed; an edit is
   carried into the novenas under way (`NovenaStore.reword`). In a prayer,

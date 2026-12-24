@@ -3,11 +3,12 @@
 //  Lumen Viae
 //
 //  My Intentions (`IntentionStore`): whom and what the reader prays for,
-//  under Murillo's Christ healing the sick man who asked. The ones prayed
-//  for now, the newest first, and under them the ones answered. A tap on
-//  one marks it answered, changes its words or takes it away; the + writes
-//  one. A Rosary, a novena and a prayer choose from this list
-//  (`PrayForSheet`), so nothing is begun here.
+//  under Millet's Angelus, two people stopped in a field to pray. The ones
+//  prayed for now, a line each with the day it was written, the newest
+//  first; the ones answered fold open under them. A tap on one marks it
+//  answered, changes its words or takes it away; the + writes one. A
+//  Rosary, a novena and a prayer choose from this list (`PrayForSheet`),
+//  so nothing is begun here.
 //
 
 import SwiftUI
@@ -21,7 +22,13 @@ struct IntentionsView: View {
     private let store: IntentionStore
     private let now: Date
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @State private var paintingGone = false
+    @State private var showsAnswered: Bool
+    /// Just marked answered: it turns gold where it stands before it goes
+    /// down into Answered. The store has it as answered from the tap
+    @State private var held: Intention?
     @State private var adding = false
     @State private var isEditing = false
     /// Left as it is when the alert closes: Save reads it
@@ -29,14 +36,15 @@ struct IntentionsView: View {
     @State private var removing: Intention?
 
     /// The painting stands this share of the glass
-    private static let heroShare: CGFloat = 0.36
+    private static let heroShare: CGFloat = 0.46
 
     /// How far below the safe area the Back ends
     private static let backFoot: CGFloat = 52
 
-    init(store: IntentionStore = .shared, now: Date = Date()) {
+    init(store: IntentionStore = .shared, now: Date = Date(), showsAnswered: Bool = false) {
         self.store = store
         self.now = now
+        _showsAnswered = State(initialValue: showsAnswered)
     }
 
     var body: some View {
@@ -115,8 +123,8 @@ struct IntentionsView: View {
 
     @ViewBuilder
     private var listRows: some View {
-        let open = store.open
-        let answered = store.answered
+        let answered = store.answered.filter { $0.id != held?.id }
+        let open = held.map { (store.open + [$0]).sorted { $0.addedAt > $1.addedAt } } ?? store.open
 
         if open.isEmpty {
             VStack(alignment: .leading, spacing: 22) {
@@ -130,34 +138,46 @@ struct IntentionsView: View {
             }
             .padding(.top, 10)
         } else {
-            ForEach(open) { intention in
-                row(intention, note: String(
-                    localized: "Since \(day(intention.addedAt))",
-                    comment: "My Intentions page: under an intention, the day it was written, like December 3"))
-            }
+            ForEach(open) { row($0) }
         }
 
         if !answered.isEmpty {
-            Text("Answered", comment: "My Intentions page: the heading over the intentions the reader marked answered")
-                .font(AppFonts.titleFont(17))
-                .foregroundColor(AppColors.cream)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 34)
-                .padding(.bottom, 2)
-            ForEach(answered) { intention in
-                row(intention, note: String(
-                    localized: "Answered \(day(intention.answeredAt ?? intention.addedAt))",
-                    comment: "My Intentions page: under an answered intention, the day it was marked, like December 20"))
+            Button {
+                withAnimation(reduceMotion ? nil : Motion.settle) { showsAnswered.toggle() }
+            } label: {
+                HStack(spacing: 7) {
+                    Text("Answered", comment: "My Intentions page: the heading over the intentions the reader marked answered")
+                    Text(verbatim: "\(answered.count)")
+                        .contentTransition(.numericText())
+                    AppIcon("ph-caret-right", size: 11)
+                        .foregroundColor(AppColors.gold)
+                        .rotationEffect(.degrees(showsAnswered ? 90 : 0))
+                }
+                .font(AppFonts.bodyFont(16))
+                .foregroundColor(AppColors.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(showsAnswered
+                ? String(localized: "Expanded", comment: "VoiceOver: a part of the page that is folded open")
+                : String(localized: "Collapsed", comment: "VoiceOver: a part of the page that is folded shut"))
+            .padding(.top, 12)
+            if showsAnswered {
+                ForEach(answered) { row($0) }
             }
         }
     }
 
     /// The whole row is the menu's door
-    private func row(_ intention: Intention, note: String) -> some View {
-        Menu {
-            if intention.answeredAt == nil {
+    private func row(_ intention: Intention) -> some View {
+        let isAnswered = intention.answeredAt != nil
+        let isHeld = intention.id == held?.id
+        return Menu {
+            if !isAnswered {
                 Button {
-                    store.markAnswered(intention.id)
+                    answer(intention)
                 } label: {
                     Label(String(localized: "Mark as Answered", comment: "My Intentions page, an intention's menu: moves it under Answered"), image: "ph-check")
                 }
@@ -180,18 +200,20 @@ struct IntentionsView: View {
                 Label("Remove", image: "ph-trash")
             }
         } label: {
-            VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
                 // The reader's own words: never a key to look up, never markdown
                 Text(verbatim: intention.words)
-                    .font(AppFonts.readingItalicFont(19.5))
-                    .foregroundColor(AppColors.cream.opacity(intention.answeredAt == nil ? 1 : 0.8))
+                    .font(AppFonts.bodyFont(19.5))
+                    .foregroundColor(isHeld ? AppColors.gold : AppColors.cream.opacity(isAnswered ? 0.8 : 1))
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(note)
-                    .font(AppFonts.bodyFont(14))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: day(intention.answeredAt ?? intention.addedAt, month: .abbreviated))
+                    .font(AppFonts.bodyFont(14.5))
                     .foregroundColor(AppColors.textSecondary)
+                    .fixedSize()
             }
-            .multilineTextAlignment(.leading)
-            .padding(.vertical, 13)
+            .padding(.vertical, 15)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .bottom) {
                 Rectangle()
@@ -200,16 +222,45 @@ struct IntentionsView: View {
             }
             .contentShape(Rectangle())
         }
-        .accessibilityElement(children: .combine)
+        .disabled(isHeld)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: "\(intention.words), \(spokenDay(intention))"))
         .accessibilityHint(String(localized: "Mark it answered, edit it or remove it", comment: "VoiceOver hint: an intention on the My Intentions page"))
-        .transition(.opacity)
+        .transition(isAnswered || reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
-    /// "December 3", with the year once it is another
-    private func day(_ date: Date) -> String {
-        Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
-            ? date.formatted(.dateTime.month(.wide).day())
-            : date.formatted(.dateTime.month(.wide).day().year())
+    /// Kept as answered at once; what follows is only how it leaves the list
+    private func answer(_ intention: Intention) {
+        guard !reduceMotion else { return store.markAnswered(intention.id) }
+        withAnimation(Motion.ease(0.45)) { held = intention }
+        store.markAnswered(intention.id)
+        Task {
+            try? await Task.sleep(for: .milliseconds(850))
+            // Another marked meanwhile has already sent this one down
+            guard held?.id == intention.id else { return }
+            withAnimation(Motion.panel) { held = nil }
+        }
+    }
+
+    /// The day as it is read aloud, saying what it is the day of
+    private func spokenDay(_ intention: Intention) -> String {
+        if let answeredAt = intention.answeredAt {
+            return String(
+                localized: "Answered \(day(answeredAt, month: .wide))",
+                comment: "My Intentions page: under an answered intention, the day it was marked, like December 20")
+        }
+        return String(
+            localized: "Since \(day(intention.addedAt, month: .wide))",
+            comment: "My Intentions page: under an intention, the day it was written, like December 3")
+    }
+
+    /// "Dec 3", with the year once it is another
+    private func day(_ date: Date, month: Date.FormatStyle.Symbol.Month) -> String {
+        let format = Date.FormatStyle.dateTime.month(month).day()
+        return Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+            ? date.formatted(format)
+            : date.formatted(format.year())
     }
 
     private func reword(_ words: String) {
@@ -225,7 +276,7 @@ struct IntentionsView: View {
     /// behind the title, as a topic's does (`PrayerBookChapterView`)
     private func hero(height: CGFloat, safeTop: CGFloat) -> some View {
         Text(Self.title)
-            .font(AppFonts.titleFont(28))
+            .font(AppFonts.titleFont(30))
             .foregroundColor(AppColors.cream)
             .shadow(color: .black.opacity(0.55), radius: 12, y: 2)
             .accessibilityAddTraits(.isHeader)
@@ -241,6 +292,9 @@ struct IntentionsView: View {
         return CachedAssetImage(painting.resolvedAsset, focal: painting.focal)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
+            // Millet's dusk is very dark on glass: every tone up by a fifth
+            .overlay { Color(white: 0.18).blendMode(.colorDodge) }
+            .compositingGroup()
             .overlay(alignment: .top) {
                 LinearGradient(
                     colors: [AppColors.backgroundDeep.opacity(0.6), AppColors.backgroundDeep.opacity(0)],
@@ -252,7 +306,7 @@ struct IntentionsView: View {
                 LinearGradient(
                     stops: [
                         .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.5),
+                        .init(color: .black, location: 0.58),
                         .init(color: .black.opacity(0.35), location: 0.8),
                         .init(color: .clear, location: 1),
                     ],
