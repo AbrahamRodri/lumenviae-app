@@ -494,7 +494,9 @@
   read from `AppRouter.topRoute`): painting, chant, where it stands ("Hail, Holy
   Queen · 0:21 of 3:05", the time kept whole however long the English
   runs, "Adoration and Blessing · 2 of 4", "Silence · 9:12 left", "Next: Tantum
-  Ergo"), its pause, and a gold hairline of progress; a tap opens the
+  Ergo"), its pause, and a gold hairline of progress (its squared card is
+  shared with the routine's pill, `FootCard`, which takes its place
+  when no chant plays); a tap opens the
   chant — waiting between chants, the next one, whose page's play goes
   on with the set rather than sing the last again. A chant that would
   not play is said there too, wherever it was started ("The chant

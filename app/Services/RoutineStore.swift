@@ -1,0 +1,213 @@
+//
+//  RoutineStore.swift
+//  Lumen Viae
+//
+//  Keeps the reader's routine on the device, and reads a day of it
+//  against what the app knows was prayed. Nothing here is sent anywhere.
+//
+
+import SwiftData
+import SwiftUI
+
+// MARK: - RoutineStore
+
+@Observable
+final class RoutineStore {
+
+    static let shared = RoutineStore()
+
+    private static let key = "routine.v1"
+
+    private let defaults: UserDefaults
+
+    /// The routine, kept as it changes
+    var routine: Routine {
+        didSet {
+            guard routine != oldValue, let data = try? JSONEncoder().encode(routine) else { return }
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let data = defaults.data(forKey: Self.key),
+           let kept = try? JSONDecoder().decode(Routine.self, from: data), !kept.times.isEmpty {
+            routine = kept
+        } else {
+            routine = .starter
+        }
+    }
+}
+
+// MARK: - RoutinePrayer
+
+/// One prayer of a time of day as the page draws it: its painting, its
+/// name, the small capitals under it, and whether the app knows it prayed.
+struct RoutinePrayer: Identifiable, Equatable {
+    let act: PrayerShortcut
+    let title: String
+    let painting: String
+    let focal: UnitPoint
+    /// "DAY 4 OF 33", or where an unfinished Rosary stopped
+    var fact: String?
+    /// Nil where the app cannot see the prayer prayed (the Mass, the Hours)
+    var isPrayed: Bool?
+    /// A Rosary of this act left off today
+    var stoppedAt: String?
+
+    var id: String { act.rawValue }
+}
+
+// MARK: - RoutineFacts
+
+/// What the app knows of today, read once for a drawing of the routine.
+struct RoutineFacts {
+
+    var now: Date = PrayerDay.now
+    /// The mysteries of each Rosary that reached its Amen this prayer
+    /// day, as `PrayerSession.categoryRaw` keeps them
+    var rosariesToday: [String] = []
+    /// The preparation under way, or one made today
+    var consecration: ConsecrationProgress?
+    var book: PrayerBookStore = .shared
+    var resume: PrayerResumeService = .shared
+    /// Today's mysteries; the schedule's own unless a snapshot names them
+    var mysteries: MysteryCategory?
+
+    // MARK: A time's prayers
+
+    /// A time's prayers as they stand today. A Consecration under way
+    /// stands first in the day's first time of its own accord.
+    func prayers(of time: RoutineTime, in routine: Routine) -> [RoutinePrayer] {
+        var acts = PrayerShortcut.decode(time.items)
+        if time.id == routine.ordered.first?.id, consecrationIsUnderWay, !acts.contains(.consecration) {
+            acts.insert(.consecration, at: 0)
+        }
+        return acts.map(prayer)
+    }
+
+    private var consecrationIsUnderWay: Bool {
+        guard let consecration else { return false }
+        return !consecration.isCompleted && consecration.hasBegun(asOf: now)
+    }
+
+    private func prayer(_ act: PrayerShortcut) -> RoutinePrayer {
+        switch act {
+        case .todaysRosary, .chooseMeditation, .scripturalRosary, .rosaryAloud, .sevenSorrows:
+            let mysteries: MysteryCategory = act == .sevenSorrows ? .sevenSorrows : (self.mysteries ?? ScheduleService.categoryForToday())
+            let session = resume.continuation(for: act, now: now)
+            return RoutinePrayer(
+                act: act,
+                title: act.actName,
+                painting: mysteries.cardImageName,
+                focal: UnitPoint(x: 0.5, y: 0.3),
+                fact: nil,
+                isPrayed: act == .chooseMeditation ? nil : Self.rosaryIsPrayed(act, among: rosariesToday),
+                stoppedAt: session?.placeLabel
+            )
+
+        case .morningPrayers, .angelus, .nightPrayers:
+            guard let id = act.prayerOrderID, let order = PrayerBook.order(id) else {
+                return RoutinePrayer(act: act, title: act.actName, painting: "", focal: .center)
+            }
+            let painting = PrayerBookPainting.order(order, on: now)
+            return RoutinePrayer(
+                act: act,
+                title: order.title(on: now),
+                painting: painting.resolvedAsset,
+                focal: painting.focal,
+                isPrayed: book.wasOffered(order.id, on: now)
+            )
+
+        case .mass:
+            let painting = PrayerBookPainting.topic(id: "mass")
+            return RoutinePrayer(
+                act: act,
+                title: String(localized: "Today's Mass", comment: "Home, Today's Prayer: name of the row opening the day's Mass"),
+                painting: painting.asset,
+                focal: painting.focal
+            )
+
+        case .office:
+            let painting = PrayerBookPainting.topic(id: "day")
+            return RoutinePrayer(act: act, title: act.actName, painting: painting.asset, focal: painting.focal)
+
+        case .consecration:
+            let row = TodaysPrayerRow.consecration(consecration, now: now)
+            return RoutinePrayer(
+                act: act,
+                title: act.actName,
+                painting: row.painting,
+                focal: row.focal,
+                fact: row.fact,
+                isPrayed: row.isPrayed
+            )
+        }
+    }
+
+    /// Whether a Rosary act was prayed today, by the mysteries of the
+    /// Rosaries finished: the Seven Sorrows only by the chaplet, every
+    /// other Rosary by any Rosary of the mysteries. A chaplet is not a
+    /// Rosary, and a Rosary is not the chaplet.
+    static func rosaryIsPrayed(_ act: PrayerShortcut, among categories: [String]) -> Bool {
+        let chaplet = MysteryCategory.sevenSorrows.rawValue
+        return act == .sevenSorrows
+            ? categories.contains(chaplet)
+            : categories.contains { $0 != chaplet }
+    }
+
+    // MARK: The day
+
+    /// Where the day stands. A time is prayed when every prayer of it the
+    /// app can see was prayed, and it holds at least one such prayer.
+    func day(of routine: Routine) -> RoutineDay {
+        RoutineDay(routine: routine, minutes: RoutineClock.prayerMinutes(of: now)) { time in
+            let known = prayers(of: time, in: routine).compactMap(\.isPrayed)
+            return !known.isEmpty && known.allSatisfy { $0 }
+        }
+    }
+
+    /// The prayer BEGIN opens: the first of the time not known prayed
+    func next(in time: RoutineTime, of routine: Routine) -> RoutinePrayer? {
+        let prayers = prayers(of: time, in: routine)
+        return prayers.first { $0.isPrayed != true } ?? prayers.first
+    }
+}
+
+// MARK: - RoutineFactsQuery
+
+/// Reads the facts a view needs from the store: the Rosaries finished
+/// this prayer day and the Consecration under way.
+struct RoutineFactsQuery: DynamicProperty {
+
+    @Query(RoutineFactsQuery.lastRosaries) private var sessions: [PrayerSession]
+
+    @Query(sort: \ConsecrationProgress.createdAt, order: .reverse)
+    private var consecrations: [ConsecrationProgress]
+
+    /// The last few finished, newest first: more than a day holds, and
+    /// the prayer day is chosen from them below (a query's predicate
+    /// cannot follow the clock)
+    private static var lastRosaries: FetchDescriptor<PrayerSession> {
+        var descriptor = FetchDescriptor<PrayerSession>(sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
+        descriptor.fetchLimit = 24
+        return descriptor
+    }
+
+    func facts(
+        at now: Date = PrayerDay.now,
+        book: PrayerBookStore = .shared,
+        resume: PrayerResumeService = .shared,
+        mysteries: MysteryCategory? = nil
+    ) -> RoutineFacts {
+        let today = PrayerDay.interval(of: PrayerDay.today(now: now))
+        return RoutineFacts(
+            now: now,
+            rosariesToday: sessions.filter { today.contains($0.completedAt) && $0.completedAt < today.end }.map(\.categoryRaw),
+            consecration: TodaysPrayerRow.shownConsecration(among: consecrations, at: now),
+            book: book,
+            resume: resume,
+            mysteries: mysteries
+        )
+    }
+}
