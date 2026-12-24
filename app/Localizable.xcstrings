@@ -3058,7 +3058,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it\nVoiceOver, milestones ahead: a milestone's title then its blessing",
+      "comment" : "Guided Rosary, VoiceOver announcement as a step arrives: where on the rosary, then what to do\nVoiceOver, an Explore painted tile: its name, then the note under it",
       "localizations" : {
         "en" : {
           "stringUnit" : {

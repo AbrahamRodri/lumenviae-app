@@ -35,7 +35,10 @@ struct PrayerRecordSnapshotTests {
     }
 
     @Test func fiveDays() {
-        ScreenSnapshot.assertScreen(PrayerRecordPage(sessions: sessions, today: today), named: "five-days")
+        // Tall enough for the whole page, down to what was prayed for
+        var phone = ScreenSnapshot.iPhone17Pro
+        phone.size?.height = 1300
+        ScreenSnapshot.assertScreen(PrayerRecordPage(sessions: sessions, today: today), named: "five-days", on: phone)
     }
 
     @Test func firstVisit() {

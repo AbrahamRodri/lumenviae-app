@@ -53,7 +53,8 @@ struct PrayerRecordPage: View {
     /// Today's prayer day
     let today: Date
 
-    /// The month shown, by its first day
+    /// The month shown, by a moment in its middle, so a new time zone while
+    /// the page is open cannot carry it into the month either side
     @State private var month: Date
 
     private let calendar = Calendar.current
@@ -63,7 +64,8 @@ struct PrayerRecordPage: View {
         self.today = today
         // Opens on the month of today's prayer day: at 12:30 AM on the
         // first, the month that closed last night
-        _month = State(initialValue: Calendar.current.dateInterval(of: .month, for: today)?.start ?? today)
+        let first = LiturgicalCalendarFormat.firstOfMonth(containing: today, calendar: .current)
+        _month = State(initialValue: Calendar.current.date(byAdding: .day, value: 14, to: first) ?? today)
     }
 
     var body: some View {
@@ -165,7 +167,7 @@ struct PrayerRecordPage: View {
             ZStack(alignment: .top) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 4) {
                     ForEach(
-                        Array(LiturgicalCalendarFormat.gridDates(of: month, calendar: calendar).enumerated()),
+                        Array(LiturgicalCalendarFormat.gridDates(of: firstOfMonth, calendar: calendar).enumerated()),
                         id: \.offset
                     ) { _, date in
                         if let date {
@@ -183,6 +185,11 @@ struct PrayerRecordPage: View {
                 .transition(.opacity)
             }
         }
+    }
+
+    /// The first day of the month shown, by the clock as it is now
+    private var firstOfMonth: Date {
+        LiturgicalCalendarFormat.firstOfMonth(containing: month, calendar: calendar)
     }
 
     /// Weekday letters in the reader's own week order
@@ -227,7 +234,7 @@ struct PrayerRecordPage: View {
     }
 
     private var countsByMysteries: [(name: String, count: Int)] {
-        let counts = Dictionary(grouping: sessions, by: \.categoryRaw).mapValues(\.count)
+        let counts = PrayerHistoryService.rosariesByCategory(in: sessions)
         let names: [(MysteryCategory, String)] = [
             (.joyful, MysteryCategory.joyful.devotionTitle),
             (.sorrowful, MysteryCategory.sorrowful.devotionTitle),
@@ -236,7 +243,7 @@ struct PrayerRecordPage: View {
             (.sevenSorrows, MysteryCategory.sevenSorrows.displayName),
         ]
         return names.compactMap { category, name in
-            counts[category.rawValue].map { (name: name, count: $0) }
+            counts[category].map { (name: name, count: $0) }
         }
     }
 }
