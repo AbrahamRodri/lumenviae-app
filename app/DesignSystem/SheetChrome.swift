@@ -44,14 +44,12 @@ enum SheetMetrics {
     /// stands on the ground itself
     static let gutter: CGFloat = 24
 
-    /// A card's own margin from the sheet's edge
-    static let cardMargin: CGFloat = 16
+    /// A card's own margin from the sheet's edge: the gutter, so the
+    /// title, the cards, a field and the gold act share one edge
+    static let cardMargin: CGFloat = gutter
 
     /// A row's margin inside its card
     static let cardGutter: CGFloat = 16
-
-    /// Where the words of a card's rows begin, and so of the label over it
-    static var cardTextInset: CGFloat { cardMargin + cardGutter }
 
     /// Beneath a card or a track, before whatever comes next
     static let cardSpacing: CGFloat = 14
@@ -382,8 +380,8 @@ struct SheetRule: View {
     }
 }
 
-/// A group's name, over it. Over a card or a track its words begin where
-/// the rows' do; over rows on the ground, at the gutter.
+/// A group's name, over it, at the gutter. Over a card or a track it
+/// stands closer than over rows on the ground.
 struct SheetSectionLabel: View {
     let text: String
     let overCard: Bool
@@ -399,7 +397,7 @@ struct SheetSectionLabel: View {
             .foregroundColor(AppColors.gold.opacity(0.85))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, overCard ? SheetMetrics.cardTextInset : SheetMetrics.gutter)
+            .padding(.horizontal, SheetMetrics.gutter)
             .padding(.top, overCard ? 6 : 20)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
@@ -425,7 +423,7 @@ struct SheetNote: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, underCard ? SheetMetrics.cardTextInset : SheetMetrics.gutter)
+            .padding(.horizontal, SheetMetrics.gutter)
             .padding(.top, underCard ? -6 : 14)
             .padding(.bottom, 14)
     }
@@ -498,8 +496,9 @@ struct SheetSegments<Value: Hashable>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
         .sensoryFeedback(.selection, trigger: selection)
-        // Past this size a step like "0.8×" is cut to nothing
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Past these sizes the words run into the track's ends, sooner
+        // where there are more of them
+        .dynamicTypeSize(...(options.count > 4 ? DynamicTypeSize.xxLarge : .accessibility1))
     }
 }
 

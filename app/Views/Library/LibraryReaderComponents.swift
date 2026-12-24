@@ -381,7 +381,7 @@ struct ReadingGoalSheet: View {
 
     var body: some View {
         OptionsSheet(
-            title: String(localized: "Daily reading goal", comment: "Reading goal sheet: kicker over the title"),
+            title: String(localized: "How Much to Read", comment: "Reading goal sheet: title"),
             estimate: 380
         ) {
             SheetGroup {

@@ -12580,6 +12580,17 @@
         }
       }
     },
+    "How Much to Read" : {
+      "comment" : "Reading goal sheet: title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto leer"
+          }
+        }
+      }
+    },
     "How Will You Keep Count?" : {
       "comment" : "Onboarding: title of the slide choosing to count the Hail Marys on the screen's beads or on one's own rosary",
       "localizations" : {

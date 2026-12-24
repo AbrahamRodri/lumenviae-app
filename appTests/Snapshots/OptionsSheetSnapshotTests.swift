@@ -69,8 +69,8 @@ struct OptionsSheetSnapshotTests {
         assertSheet(
             RosaryStopsSheet(
                 title: MysteryCategory.joyful.devotionTitle,
-                stops: [.opening, .mystery(1), .mystery(2), .mystery(3), .mystery(4), .mystery(5), .closing],
-                current: .mystery(2),
+                stops: [.opening, .mystery(0), .mystery(1), .mystery(2), .mystery(3), .mystery(4), .closing],
+                current: .mystery(1),
                 mysteryNames: MysteryData.mysteries(for: .joyful).map(\.name),
                 isChaplet: false,
                 category: .joyful,
