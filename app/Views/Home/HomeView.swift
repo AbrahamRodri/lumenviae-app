@@ -191,13 +191,12 @@ struct HomeView: View {
 
     // MARK: - Subviews
 
-    /// The wordmark, framed by the app's two chrome doors on the left and
+    /// The wordmark, framed by the gear on the left and
     /// the glass on the right. The flame stays in the Chapel.
     private var header: some View {
         HeaderView(
             onSearchTap: { router.navigateToExplore() },
-            onSettingsTap: { router.navigateToSettings() },
-            onAboutTap: { router.push(.about) }
+            onSettingsTap: { router.navigateToSettings() }
         )
     }
 

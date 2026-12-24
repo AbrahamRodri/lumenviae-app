@@ -962,43 +962,15 @@ struct PrayAlongLaunch: Hashable {
 
 // MARK: - PrayerBookAudio
 
-/// The Prayer Book's one choice as Settings sets it, under the Rosary's
-/// Audio and in the same pill: whether the book speaks at all
-/// (`PrayerBookStore.praysAloud`). The two are kept apart on purpose.
-/// The Rosary's decides whether its voice leads every prayer or reads
-/// the meditation alone; this one whether the book makes a sound, for
-/// prayers said in the pew, before the tabernacle and beside someone
-/// asleep.
+/// The Prayer Book's one choice: whether the book speaks at all
+/// (`PrayerBookStore.praysAloud`), for prayers said in the pew, before the
+/// tabernacle and beside someone asleep. The pray-along page's
+/// Silent | Audio sets it, and Settings' Say Prayers Aloud.
 enum PrayerBookAudio {
 
-    /// The book's own name, as its tab says it, with the word tab, so the
-    /// row is never read as a second Audio, or as every prayer in the app
+    /// What VoiceOver calls the pray-along page's switch
     static let title = String(
         localized: "Prayers Tab Audio",
-        comment: "Settings: whether the Prayers tab reads its prayers aloud"
+        comment: "VoiceOver, pray-along page: the switch for whether the Prayers tab reads its prayers aloud"
     )
-
-    /// The Prayer Book's door glyph
-    static let icon = "lv-prayer-book"
-
-    /// The quieter way first, as the setting's `false`, as the Rosary's
-    /// pills set theirs, in the pray-along switch's own words
-    static let options: [RosaryChoice.Option] = [
-        RosaryChoice.Option(value: false, name: PrayAlongView.silentWord),
-        RosaryChoice.Option(value: true, name: PrayAlongView.audioWord),
-    ]
-
-    /// What the chosen option does. The book is silent until Audio is
-    /// tapped, here or on the pray-along page's switch.
-    static func note(for aloud: Bool) -> String {
-        aloud
-            ? String(
-                localized: "A voice reads each prayer to you.",
-                comment: "Settings, Prayers Tab Audio: the line under the chosen option"
-            )
-            : String(
-                localized: "No sound. The words are on screen for you to say.",
-                comment: "Settings, Prayers Tab Audio: the line under the chosen option"
-            )
-    }
 }

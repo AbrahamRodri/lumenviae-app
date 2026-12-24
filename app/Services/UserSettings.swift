@@ -210,7 +210,7 @@ final class UserSettings {
     /// voice says them whatever this says. On by default: a newcomer was
     /// never shown the prayers that open the Rosary, nor their words.
     /// Wherever it is offered it is called Opening and Closing Prayers,
-    /// Show or Skip (`RosaryChoice.openingPrayers`).
+    /// Shown or left out (`OpeningPrayersChoice`).
     var showsOpeningPrayers: Bool = true {
         didSet { UserDefaults.standard.set(showsOpeningPrayers, forKey: "userSettings.showsOpeningPrayers") }
     }
@@ -353,13 +353,6 @@ final class UserSettings {
             }
         }
     }
-
-    /// What the voice setting is called wherever it is offered - Settings
-    /// and the player's playback sheet.
-    static let narrationVoiceTitle = String(
-        localized: "Narration voice",
-        comment: "Heading over the choice of recorded voice that reads the meditations, in Settings and the player"
-    )
 
     /// Said under every choice of voice: the voice reads the spoken
     /// prayers and the meditations, and a chant has one recording, so

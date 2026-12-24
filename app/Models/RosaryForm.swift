@@ -40,20 +40,6 @@ enum RosaryForm: Hashable {
     }
 }
 
-// MARK: - RosaryChoice
-
-/// A choice set as a pill of two named options (Opening and Closing
-/// Prayers, the Prayers tab's Audio). The Rosary's own two choices, Audio
-/// and Counting, went with the switch (Abraham, Nov 2026: "Yes, only
-/// Rosary"): every Rosary is said aloud and the beads always hang.
-enum RosaryChoice {
-    /// One of a choice's two options: the setting's value, and its name
-    struct Option: Hashable {
-        let value: Bool
-        let name: String
-    }
-}
-
 // MARK: - RosaryInfoRow
 
 /// A ruled row beneath the choices: what is set, and a way to change it

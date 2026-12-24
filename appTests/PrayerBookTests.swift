@@ -116,14 +116,4 @@ struct PrayerBookTests {
         #expect(next.praysAloud == aloud)
         #expect(next.hasChosenAloud)
     }
-
-    @Test func settingsNamesTheBooksChoiceAsItsOwn() {
-        #expect(PrayerBookAudio.title != RosaryInfoRow.audio.title)
-        #expect(PrayerBookAudio.options.map(\.name) == ["Silent", "Audio"])
-        #expect(PrayerBookAudio.options.map(\.value) == [false, true])
-        let notes = [
-            PrayerBookAudio.note(for: false), PrayerBookAudio.note(for: true),
-        ]
-        #expect(Set(notes).count == notes.count)
-    }
 }

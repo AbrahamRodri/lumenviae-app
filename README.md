@@ -128,7 +128,7 @@ Angelus and Night Prayers, and an order is prayed along one prayer at a time,
 in silence or aloud in your narration voice. A prayer can be saved, heard in
 chant where it has one, or learned by heart in four steps: Read, Some hidden,
 First letters, By heart. The Angelus gives way to the Regina Caeli in
-Eastertide, and the Angelus bell (Settings → Devotion) rings at six, noon and
+Eastertide, and the Angelus bell (Settings → Reminders) rings at six, noon and
 six.
 
 ### The Chant Library
@@ -164,7 +164,7 @@ The journal keeps reflections written at a prayer's Amen or after a consecration
 day, notes from a book, and free-standing entries: searchable, editable, and on
 device only. It opens from the Chapel's Reflections tile and from Explore's
 search. The Prayer Record keeps streaks, history and milestones, reached from the
-Chapel's Prayer Streak tile and from Settings → Devotion. Everything prayed
+Chapel's Prayer Streak tile and from Settings. Everything prayed
 counts on one prayer day, which turns at 4 AM. Milestones follow the Church's
 devotional structures rather than scores — 3 days, a triduum; 7, a faithful
 week; 9, a novena; 33; 54, a Rosary novena; 100; and 365, a year of grace — and

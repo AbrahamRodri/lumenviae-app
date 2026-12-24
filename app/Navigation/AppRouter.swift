@@ -30,11 +30,13 @@ enum AppRoute: Hashable {
     case completion
 
     /// Settings — every toggle and preference — pushed from the home
-    /// masthead's faders
+    /// masthead's gear
     case settings
 
-    /// The app's colophon: about, introduction, privacy, help, feedback.
-    /// Pushed from the home masthead's ⓘ.
+    /// One of Settings' short pages, or a page behind Help & About
+    case settingsPage(SettingsDoor)
+
+    /// Help & About, Settings' last row
     case about
 
     /// Explore: search and browse everything, from the home masthead's
@@ -444,7 +446,7 @@ final class AppRouter {
     /// screenshots (`Tools/AppStore/screenshots`): `missal`, `office`,
     /// `howToPray`, `explore`, `search[:prayers|chant]` (the one search,
     /// with the words of `LUMEN_VIAE_SEARCH` typed in), `spiritualReading`, `allMysteries`,
-    /// `settings`, `about`, `myPrayers`, `myPlaylist` (the first playlist's page), `intentions` (with
+    /// `settings`, `settings:<page>` (a `SettingsDoor`, like `appearance`), `about`, `myPrayers`, `myPlaylist` (the first playlist's page), `intentions` (with
     /// `:seeded`, a few written first, for the page's shots),
     /// `mysteries:<category>`, `scripturalRosary:<category>`,
     /// `rosaryAloud:<category>`, `scripturalRosaryPrayer:<category>[:<mystery>[:<bead>]]`,
@@ -478,7 +480,10 @@ final class AppRouter {
             }
         case ("spiritualReading", _): return (.spiritualReading, nil)
         case ("allMysteries", _): return (.allMysteries, nil)
-        case ("settings", _): return (.settings, nil)
+        case ("settings", _):
+            guard parts.count > 1 else { return (.settings, nil) }
+            guard let page = SettingsDoor(rawValue: parts[1]) else { return nil }
+            return (.settingsPage(page), nil)
         case ("about", _): return (.about, nil)
         case ("myPrayers", _): return (.myPrayers, nil)
         case ("intentions", _):

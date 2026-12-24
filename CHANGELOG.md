@@ -88,6 +88,9 @@ screen.
 
 ### Changed
 
+- Settle Settings on one screen, the Prayer Record and the Journal as
+  paintings over a door to each short page, and move help, feedback,
+  privacy and credits behind its last row, so Home keeps one gear
 - Redraw the page after a finished Rosary: its painting, the logo drawing
   itself, the mysteries, the streak and the quote (#246)
 - Make My Prayers simpler: one shelf of covers, a playlist named in one

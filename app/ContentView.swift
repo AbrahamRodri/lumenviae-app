@@ -618,6 +618,9 @@ struct ContentView: View {
         case .settings:
             AccountView()
 
+        case .settingsPage(let door):
+            SettingsDoorPage(door: door)
+
         case .about:
             AboutView()
 

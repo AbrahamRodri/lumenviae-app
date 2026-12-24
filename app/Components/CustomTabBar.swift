@@ -14,8 +14,7 @@
 //  tab bar is for going somewhere, so the one act that begins a prayer
 //  left it. Chant stands where the Chapel stood while the Chapel is
 //  archived (`ArchivedPages.chapel`). Progress has no tab; it opens from
-//  Settings, Devotion, Prayer Record and Explore's search. Nor has the
-//  Journal.
+//  Settings and Explore's search. Nor has the Journal.
 //
 //  The bar is the page's foot, not a slab laid over it, nor a capsule
 //  floating over it (Abraham, 24 Dec 2026: "i like the old nav not being

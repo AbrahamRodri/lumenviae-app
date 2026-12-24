@@ -922,7 +922,7 @@ struct ExploreView: View {
     /// sections above; the Prayer Record is the user's own book, not a
     /// thing to discover, so it stays off the browse page — typed
     /// search still finds its door, and the Chapel's Prayer Streak tile
-    /// and Settings → Devotion keep the real ones.
+    /// and Settings keep the real ones.
     /// How to Pray is found by search alone, and not while archived; the
     /// Rosary's other two forms stand on every mysteries' page.
     private var studyEntries: [LibraryEntry] {

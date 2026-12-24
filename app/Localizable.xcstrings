@@ -177,6 +177,17 @@
         }
       }
     },
+    "Closed" : {
+      "comment" : "VoiceOver, Help and Sources & Credits: a row's answer is folded away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plegado"
+          }
+        }
+      }
+    },
     "Closing" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the closing verses",
       "localizations" : {
@@ -210,6 +221,28 @@
         }
       }
     },
+    "For a Rosary you read. Said aloud, it always has them." : {
+      "comment" : "Settings, The Rosary: the line under the Opening and Closing Prayers switch",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un Rosario que lees. En voz alta, siempre las lleva."
+          }
+        }
+      }
+    },
+    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or No Meditation, where every prayer is said aloud and nothing is read between. The next page shows how you'll pray, the voice and its speed, just above Pray." : {
+      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o Sin meditación, donde cada oración se dice en voz alta y no se lee nada entre ellas. La siguiente página muestra cómo vas a rezar, la voz y su velocidad, justo encima de Rezar."
+          }
+        }
+      }
+    },
     "Hear %@ sung" : {
       "comment" : "The Mass's and the Hours of Prayer's list of parts, VoiceOver: the note at the end of a part's row (like The Creed or Magnificat) that opens its chant in the Chant Library",
       "localizations" : {
@@ -232,6 +265,61 @@
         }
       }
     },
+    "Help" : {
+      "comment" : "Help & About: the row that opens the questions and answers, and that page's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda"
+          }
+        }
+      }
+    },
+    "Help & About" : {
+      "comment" : "Settings: the row that opens the page of help, feedback, the privacy policy and the credits",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda e información"
+          }
+        }
+      }
+    },
+    "How do I pray the Rosary?" : {
+      "comment" : "Help & Support: a question, or a button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo se reza el Rosario?"
+          }
+        }
+      }
+    },
+    "iCloud & Offline" : {
+      "comment" : "Settings: the page that keeps prayer the same on two iPhones and saves the app's content for use without a connection",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud y uso sin conexión"
+          }
+        }
+      }
+    },
+    "If a credit is wrong or missing, tell us through Send Feedback and we will put it right." : {
+      "comment" : "Sources & Credits: the line at the page's foot",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un crédito está mal o falta, avísanos en Enviar comentarios y lo corregiremos."
+          }
+        }
+      }
+    },
     "Invitatory" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: the psalm that opens Matins",
       "localizations" : {
@@ -250,6 +338,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se guarda solo hasta que cierres esta página."
+          }
+        }
+      }
+    },
+    "Make sure notifications are on for Lumen Viae in your iPhone's Settings, under Notifications. Then, in Lumen Viae's Settings, open Reminders and turn Daily Reminders off and on again." : {
+      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asegúrate de que las notificaciones de Lumen Viae estén activadas en la Configuración de tu iPhone, en Notificaciones. Luego, en la Configuración de Lumen Viae, abre Recordatorios y desactiva y vuelve a activar Recordatorios diarios."
+          }
+        }
+      }
+    },
+    "Music under the Rosary" : {
+      "comment" : "Settings, Voice & Music: over the choices of quiet music played beneath the Rosary said aloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música durante el Rosario"
           }
         }
       }
@@ -319,6 +429,28 @@
         }
       }
     },
+    "Not answered here? Write to us. We read every note." : {
+      "comment" : "Help: the line under Send Feedback",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No está aquí tu respuesta? Escríbenos. Leemos cada mensaje."
+          }
+        }
+      }
+    },
+    "On the home screen, tap the gear at the top left, then Appearance. Under Text Size, drag the slider toward the larger \"A\"." : {
+      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla de inicio, toca el engrane de arriba a la izquierda y luego Apariencia. En Tamaño del texto, arrastra el control hacia la \"A\" más grande."
+          }
+        }
+      }
+    },
     "One day of %@ is saved" : {
       "comment" : "The Mass's and the Hours of Prayer's calendar sheets: one day of the month (its name) is on this device for offline",
       "localizations" : {
@@ -348,6 +480,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oración colecta, conmemoración"
+          }
+        }
+      }
+    },
+    "Paintings" : {
+      "comment" : "Sources & Credits: one of the page's three parts, on a switch",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinturas"
           }
         }
       }
@@ -418,6 +561,39 @@
         }
       }
     },
+    "Rings at 6 AM, noon and 6 PM." : {
+      "comment" : "Settings, Reminders: the line under The Angelus Bell",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suena a las 6 a. m., al mediodía y a las 6 p. m."
+          }
+        }
+      }
+    },
+    "Say Prayers Aloud" : {
+      "comment" : "Settings, Voice & Music: the switch for whether the Prayers tab reads its prayers aloud",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decir las oraciones en voz alta"
+          }
+        }
+      }
+    },
+    "Sent as an email from you to %@, with your app version, iPhone model and iOS version added." : {
+      "comment" : "Send Feedback: the line under the message field; the placeholder is our email address",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se envía como un correo tuyo a %@, con la versión de la app, el modelo de tu iPhone y la versión de iOS."
+          }
+        }
+      }
+    },
     "Short Reading" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts",
       "localizations" : {
@@ -447,6 +623,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde el %@"
+          }
+        }
+      }
+    },
+    "Texts" : {
+      "comment" : "Sources & Credits: one of the page's three parts, the texts, recordings and type, on a switch",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textos"
           }
         }
       }
@@ -495,6 +682,17 @@
         }
       }
     },
+    "The mysteries are scenes from the lives of Jesus and Mary, five to a Rosary. There are four sets of them. On the traditional schedule: Joyful (Monday, Thursday), Sorrowful (Tuesday, Friday), and Glorious (Wednesday, Saturday). Sunday takes Joyful in Advent, Sorrowful in Lent, and Glorious otherwise. The Luminous Mysteries, added by St. John Paul II in 2002, can be prayed any day from View All beside the home grid. The modern schedule (Settings, The Rosary) gives them Thursday and moves the Joyful to Saturday. The Seven Sorrows of Mary can be prayed on any day too." : {
+      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los misterios son escenas de la vida de Jesús y de María, cinco en cada Rosario. Hay cuatro series. En el calendario tradicional: Gozosos (lunes, jueves), Dolorosos (martes, viernes) y Gloriosos (miércoles, sábado). El domingo toma los Gozosos en Adviento, los Dolorosos en Cuaresma y los Gloriosos el resto del año. Los Misterios Luminosos, agregados por san Juan Pablo II en 2002, se pueden rezar cualquier día desde Ver todo, junto a la cuadrícula de inicio. El calendario moderno (Configuración, El Rosario) les da el jueves y pasa los Gozosos al sábado. Los Siete Dolores de María también se pueden rezar cualquier día."
+          }
+        }
+      }
+    },
     "The next line" : {
       "comment" : "Share a Line sheet, VoiceOver: button to the next line",
       "localizations" : {
@@ -513,6 +711,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las oraciones que se dicen en toda Misa tradicional en latín"
+          }
+        }
+      }
+    },
+    "The Rosary each day, with a short reading for every mystery, and the Church's other prayers close at hand." : {
+      "comment" : "Help & About: the one sentence under the app's name, saying what the app is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Rosario de cada día, con una lectura breve para cada misterio, y las demás oraciones de la Iglesia siempre a la mano."
           }
         }
       }
@@ -814,6 +1023,17 @@
         }
       }
     },
+    "Unfolded" : {
+      "comment" : "VoiceOver, Help and Sources & Credits: a row's answer is shown under it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
+          }
+        }
+      }
+    },
     "Verse" : {
       "comment" : "Hours of Prayer: a part of an hour, as a heading and in the list of parts: a verse in place of the reading",
       "localizations" : {
@@ -821,6 +1041,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verso"
+          }
+        }
+      }
+    },
+    "Voice & Music" : {
+      "comment" : "Settings: the page that sets the voice that reads and the music under it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz y música"
           }
         }
       }
@@ -1311,6 +1542,16 @@
     },
     " · %@" : {},
     " ↗" : {},
+    "We couldn't reach the meditations. Try again in a few seconds. To pray without a connection, open Settings, then iCloud & Offline, and choose Save for Offline." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos acceder a las meditaciones. Inténtalo de nuevo en unos segundos. Para rezar sin conexión, abre Configuración, luego iCloud y uso sin conexión, y elige Guardar sin conexión."
+          }
+        }
+      }
+    },
     "“Pray without ceasing. In all things give thanks; for this is the will of God in Christ Jesus concerning you.”" : {
       "localizations" : {
         "es" : {
@@ -4726,17 +4967,6 @@
         }
       }
     },
-    "A dark chapel lit by warm gold" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una capilla oscura iluminada por un oro cálido"
-          }
-        }
-      }
-    },
     "A day with a Rosary in it" : {
       "comment" : "Daily prayer reminder notification for readers building a daily habit: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters",
       "localizations" : {
@@ -4875,17 +5105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un año completo de oración diaria, para mayor gloria de Dios."
-          }
-        }
-      }
-    },
-    "A gentle, warm voice" : {
-      "comment" : "Settings, narration voice: the line under the woman's voice describing it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz suave y cálida"
           }
         }
       }
@@ -5316,28 +5535,6 @@
         }
       }
     },
-    "A voice reads each prayer to you." : {
-      "comment" : "Settings, Prayers Tab Audio: the line under the chosen option",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz te lee cada oración."
-          }
-        }
-      }
-    },
-    "A warm, reverent voice" : {
-      "comment" : "Settings, narration voice: the line under the man's voice describing it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una voz cálida y reverente"
-          }
-        }
-      }
-    },
     "A week" : {
       "comment" : "Consecration, scheduled page: how long one of the three weeks of the preparation is, under its name",
       "localizations" : {
@@ -5448,17 +5645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acerca de %@"
-          }
-        }
-      }
-    },
-    "About Lumen Viae" : {
-      "comment" : "About: a row's name, a heading, or the line under it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acerca de Lumen Viae"
           }
         }
       }
@@ -5987,16 +6173,6 @@
         }
       }
     },
-    "All chants saved" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los cantos guardados"
-          }
-        }
-      }
-    },
     "All prayed today" : {
       "comment" : "Chapel focus block: small kicker (shown in capitals) when every daily prayer has been prayed today",
       "localizations" : {
@@ -6047,17 +6223,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya está en ella · %@"
-          }
-        }
-      }
-    },
-    "Already-downloaded files are kept" : {
-      "comment" : "Settings, Offline: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los archivos ya descargados se conservan"
           }
         }
       }
@@ -7759,22 +7924,6 @@
         }
       }
     },
-    "Chants: %lld of %lld saved" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Chants: %1$lld of %2$lld saved"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cantos: %1$lld de %2$lld guardados"
-          }
-        }
-      }
-    },
     "Chapter %lld of %lld" : {
       "comment" : "Consecration day overview, the book card: the chapter of True Devotion the reader left off at\nVoiceOver, a book's contents sheet: which chapter the reader is on",
       "localizations" : {
@@ -7820,16 +7969,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidad de los niños"
-          }
-        }
-      }
-    },
-    "Choose %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir %@"
           }
         }
       }
@@ -7991,16 +8130,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegir de Fotos"
-          }
-        }
-      }
-    },
-    "Choose how the app looks, sounds and reminds you." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige cómo se ve y se oye la app, y cómo te recuerda."
           }
         }
       }
@@ -8592,17 +8721,6 @@
         }
       }
     },
-    "Contact Us" : {
-      "comment" : "Help & Support: a question, or a button",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contáctanos"
-          }
-        }
-      }
-    },
     "Contents" : {
       "comment" : "A book's contents sheet: title, under the book's name\nThe Devotion in Summary: section heading over its contents\nThe Mass's text options sheet (the Aa button): heading over which texts the page shows",
       "localizations" : {
@@ -9046,17 +9164,6 @@
         }
       }
     },
-    "Daily Schedule" : {
-      "comment" : "About Lumen Viae: a section heading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calendario diario"
-          }
-        }
-      }
-    },
     "Daily prayers" : {
       "comment" : "Chapel focus block: small kicker (shown in capitals) when no daily prayers are chosen yet",
       "localizations" : {
@@ -9119,17 +9226,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los recordatorios diarios no funcionan"
-          }
-        }
-      }
-    },
-    "Dark navy, quiet and plain" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azul marino oscuro, sereno y sencillo"
           }
         }
       }
@@ -9365,17 +9461,6 @@
         }
       }
     },
-    "Deep blue, the color of Mary" : {
-      "comment" : "Settings, Appearance: the line under a color theme",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azul profundo, el color de María"
-          }
-        }
-      }
-    },
     "Delete" : {
       "localizations" : {
         "es" : {
@@ -9452,28 +9537,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar esta serie?"
-          }
-        }
-      }
-    },
-    "Devotion" : {
-      "comment" : "Settings, Daily Mysteries sheet: the small label over its title\nSettings: a section heading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devoción"
-          }
-        }
-      }
-    },
-    "Didn't find it here? Write to us in the app — we read every note." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿No lo encontraste aquí? Escríbenos desde la app: leemos cada mensaje."
           }
         }
       }
@@ -10469,17 +10532,6 @@
         }
       }
     },
-    "Everything in the app that is not our own writing, and the people and places it comes from. Every painting is by a painter dead more than a hundred years, and every text is in the public domain or used under an open license, but for one short quotation, credited below." : {
-      "comment" : "About, Sources & Credits: the line under the heading, or a section label",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo que en la app no escribimos nosotros, y las personas y lugares de donde viene. Cada pintura es de un pintor que murió hace más de cien años, y cada texto es de dominio público o se usa bajo una licencia abierta, salvo una breve cita, que se reconoce abajo."
-          }
-        }
-      }
-    },
     "Everything you need to begin is here." : {
       "comment" : "Onboarding, What the app holds slide: the line under its title for a reader who came to learn the Rosary",
       "localizations" : {
@@ -11225,17 +11277,6 @@
         }
       }
     },
-    "Frees storage; streaming still works online" : {
-      "comment" : "Settings, Offline: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Libera espacio; con conexión, el audio se sigue escuchando"
-          }
-        }
-      }
-    },
     "Friday" : {
       "comment" : "A day a set of mysteries is prayed, in a comma-separated list under its name, like Monday, Thursday; capitalized as a day name in English",
       "localizations" : {
@@ -11303,17 +11344,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De la Pascua a Pentecostés"
-          }
-        }
-      }
-    },
-    "From the home screen, tap \"Pray the Rosary\" under today's mysteries, or tap any mystery in the grid below. On the page that opens, choose a meditation (a short reading on each mystery), or another way to pray: the Scriptural Rosary, with a Bible verse for every Hail Mary, or the Audio Rosary, where you listen and pray along. The next page shows how you'll pray, the voice and its speed, just above Pray." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En la pantalla de inicio, toca \"Rezar el Rosario\" bajo los misterios de hoy, o toca cualquier misterio de la cuadrícula. En la página que se abre, elige una meditación (una breve lectura sobre cada misterio) u otra forma de rezar: el Rosario bíblico, con un versículo de la Biblia para cada Ave María, o el Rosario en audio, donde escuchas y rezas a la par. La siguiente página muestra cómo vas a rezar, la voz y su velocidad, justo encima de Rezar."
           }
         }
       }
@@ -11389,17 +11419,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reúne las oraciones que rezas seguidas, en tu orden, y rézalas una tras otra."
-          }
-        }
-      }
-    },
-    "Gets the latest meditations; saved audio stays" : {
-      "comment" : "Settings, Offline: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trae las meditaciones más recientes; el audio guardado se conserva"
           }
         }
       }
@@ -12064,17 +12083,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
-          }
-        }
-      }
-    },
-    "Help & Support" : {
-      "comment" : "About: a row's name, a heading, or the line under it\nThe Help & Support sheet's title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayuda y soporte"
           }
         }
       }
@@ -14153,17 +14161,6 @@
         }
       }
     },
-    "Lumen Viae helps you pray the Rosary each day, with a short reading for every mystery, and keeps the Church's other prayers close at hand. The mysteries are scenes from the lives of Jesus and Mary: the Joyful, Sorrowful, Glorious and Luminous, and the Seven Sorrows of Mary." : {
-      "comment" : "About Lumen Viae: a section's text",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lumen Viae te ayuda a rezar el Rosario cada día, con una breve lectura para cada misterio, y tiene a la mano las demás oraciones de la Iglesia. Los misterios son escenas de la vida de Jesús y de María: los Gozosos, Dolorosos, Gloriosos y Luminosos, y los Siete Dolores de María."
-          }
-        }
-      }
-    },
     "Lumen Viae in Spanish" : {
       "localizations" : {
         "es" : {
@@ -14181,26 +14178,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lumen Viae en español (beta)"
-          }
-        }
-      }
-    },
-    "Lumen Viae is made by one person, for the greater glory of God. If a credit here is wrong or missing, write through Send Feedback and it will be put right." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lumen Viae lo hace una sola persona, para mayor gloria de Dios. Si algún crédito aquí está mal o falta, escribe desde Enviar comentarios y se corregirá."
-          }
-        }
-      }
-    },
-    "Lumen Viae v%@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lumen Viae v%@"
           }
         }
       }
@@ -14361,17 +14338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hazle lugar en la posada"
-          }
-        }
-      }
-    },
-    "Make sure notifications are enabled for Lumen Viae in your iPhone's Settings → Notifications. Then toggle Daily Reminders off and back on in the app to reschedule." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asegúrate de que las notificaciones de Lumen Viae estén activadas en Configuración → Notificaciones de tu iPhone. Luego desactiva y vuelve a activar Recordatorios diarios en la app para reprogramarlos."
           }
         }
       }
@@ -15277,17 +15243,6 @@
         }
       }
     },
-    "Narration voice" : {
-      "comment" : "Heading over the choice of recorded voice that reads the meditations, in Settings and the player",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voz de la narración"
-          }
-        }
-      }
-    },
     "Nativity of the Blessed Virgin Mary" : {
       "comment" : "Consecration feast chooser: name of a feast of Our Lady the 33-day preparation can end on",
       "localizations" : {
@@ -15890,17 +15845,6 @@
         }
       }
     },
-    "No prayers chosen yet" : {
-      "comment" : "Settings: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no has elegido oraciones"
-          }
-        }
-      }
-    },
     "No reflections yet" : {
       "localizations" : {
         "es" : {
@@ -15929,17 +15873,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin silencio"
-          }
-        }
-      }
-    },
-    "No sound. The words are on screen for you to say." : {
-      "comment" : "Settings, Prayers Tab Audio: the line under the chosen option",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin sonido. Las palabras están en la pantalla para que tú las digas."
           }
         }
       }
@@ -15973,17 +15906,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguna"
-          }
-        }
-      }
-    },
-    "None chosen" : {
-      "comment" : "Settings, The Rosary: the line under After the Rosary when no prayer is chosen",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ninguna elegida"
           }
         }
       }
@@ -16080,17 +16002,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No está listo"
-          }
-        }
-      }
-    },
-    "Not set" : {
-      "comment" : "Settings: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin definir"
           }
         }
       }
@@ -16220,16 +16131,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada guardado aún · unos %@"
-          }
-        }
-      }
-    },
-    "Notifications are off for Lumen Viae. Turn them on in your iPhone's Settings app, then choose a time in Lumen Viae's Settings, under Devotion." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones de Lumen Viae están desactivadas. Actívalas en la app Configuración de tu iPhone y luego elige una hora en la Configuración de Lumen Viae, en Devoción."
           }
         }
       }
@@ -16403,17 +16304,6 @@
         }
       }
     },
-    "Offline" : {
-      "comment" : "A meditation set's page, ledger label of the row that saves the set for praying without a connection\nSettings: a section heading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin conexión"
-          }
-        }
-      }
-    },
     "On" : {
       "comment" : "Chant practice settings, Repeat the chant: repeated\nVoiceOver: a switch is on",
       "localizations" : {
@@ -16542,17 +16432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En el crucifijo: haz la Señal de la Cruz y luego canta el Credo."
-          }
-        }
-      }
-    },
-    "On the home screen, tap the sliders at the top left, then Prayer Experience → Text Size. Drag the slider toward the larger \"A\" to increase the meditation text size." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En la pantalla de inicio, toca los controles de arriba a la izquierda y luego Experiencia de oración → Tamaño del texto. Arrastra el control hacia la \"A\" más grande para agrandar el texto de las meditaciones."
           }
         }
       }
@@ -17337,17 +17216,6 @@
         }
       }
     },
-    "Our Lady with the Marian monogram" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuestra Señora con el monograma mariano"
-          }
-        }
-      }
-    },
     "Our Lady's Psalter" : {
       "comment" : "How to Pray, Going Deeper: line under How the Rosary Began, the Rosary's old name\nStreak milestone: what the Church calls a run of this many days of prayer, lower case, shown after the count, like 9 days · a novena",
       "localizations" : {
@@ -17378,17 +17246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuestro Señor"
-          }
-        }
-      }
-    },
-    "Our Mission" : {
-      "comment" : "About Lumen Viae: a section heading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuestra misión"
           }
         }
       }
@@ -18697,17 +18554,6 @@
         }
       }
     },
-    "Prayer Experience" : {
-      "comment" : "Settings: a section heading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experiencia de oración"
-          }
-        }
-      }
-    },
     "Prayer Language" : {
       "localizations" : {
         "es" : {
@@ -19323,17 +19169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PREGUNTAS"
-          }
-        }
-      }
-    },
-    "Quiet music beneath the Rosary said aloud." : {
-      "comment" : "Background music: the line under the choice",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Música suave bajo el Rosario rezado en voz alta."
           }
         }
       }
@@ -20238,17 +20073,6 @@
         }
       }
     },
-    "Report a problem or share an idea" : {
-      "comment" : "About: a row's name, a heading, or the line under it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reporta un problema o comparte una idea"
-          }
-        }
-      }
-    },
     "Restart consecration" : {
       "comment" : "Consecration day overview: quiet button at the foot that asks before starting the 33 days over",
       "localizations" : {
@@ -20330,17 +20154,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a ver"
-          }
-        }
-      }
-    },
-    "Rings at 6 AM, noon and 6 PM for the Angelus, a short prayer to Mary" : {
-      "comment" : "Settings: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suena a las 6 a. m., al mediodía y a las 6 p. m. para el Ángelus, una breve oración a María"
           }
         }
       }
@@ -21507,17 +21320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Canto breve"
-          }
-        }
-      }
-    },
-    "Show" : {
-      "comment" : "Opening and Closing Prayers option: show them with their words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar"
           }
         }
       }
@@ -23473,17 +23275,6 @@
         }
       }
     },
-    "Texts, Recordings and Type" : {
-      "comment" : "About, Sources & Credits: the line under the heading, or a section label",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Textos, grabaciones y tipografía"
-          }
-        }
-      }
-    },
     "Thank you" : {
       "localizations" : {
         "es" : {
@@ -24340,17 +24131,6 @@
         }
       }
     },
-    "The Paintings" : {
-      "comment" : "About, Sources & Credits: the line under the heading, or a section label",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las pinturas"
-          }
-        }
-      }
-    },
     "The Pope" : {
       "comment" : "Short name of a prayer said after the Rosary, for a summary line",
       "localizations" : {
@@ -24424,28 +24204,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El Rosario pide poco y da mucho."
-          }
-        }
-      }
-    },
-    "The Rosary begins at the first mystery and ends at the last Glory Be." : {
-      "comment" : "Settings, Opening and Closing Prayers: the line under the chosen option",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Rosario comienza en el primer misterio y termina en el último Gloria."
-          }
-        }
-      }
-    },
-    "The Rosary begins with the Sign of the Cross and the Creed and ends with the Hail, Holy Queen, each with its words." : {
-      "comment" : "Settings, Opening and Closing Prayers: the line under the chosen option",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Rosario comienza con la Señal de la Cruz y el Credo y termina con la Salve, cada una con sus palabras."
           }
         }
       }
@@ -25374,17 +25132,6 @@
         }
       }
     },
-    "The modern schedule is St. John Paul II's, from his letter on the Rosary, Rosarium Virginis Mariae (2002). Both keep Sunday by the season: Joyful in Advent, Sorrowful in Lent, Glorious the rest of the year." : {
-      "comment" : "Settings, Daily Mysteries sheet: a note at its foot; Rosarium Virginis Mariae is the Latin title of the letter",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El calendario moderno es el de san Juan Pablo II, de su carta sobre el Rosario, Rosarium Virginis Mariae (2002). Ambos guardan el domingo según el tiempo litúrgico: Gozosos en Adviento, Dolorosos en Cuaresma, Gloriosos el resto del año."
-          }
-        }
-      }
-    },
     "The month of Mary" : {
       "comment" : "Daily prayer reminder notification in May, the month of Mary: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters",
       "localizations" : {
@@ -25414,17 +25161,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los misterios están abiertos cuando el día se vuelve ruidoso."
-          }
-        }
-      }
-    },
-    "The mysteries are scenes from the lives of Jesus and Mary, five to a Rosary. There are four sets of them. On the traditional schedule: Joyful (Monday, Thursday), Sorrowful (Tuesday, Friday), and Glorious (Wednesday, Saturday). Sunday takes Joyful in Advent, Sorrowful in Lent, and Glorious otherwise. The Luminous Mysteries, added by St. John Paul II in 2002, can be prayed any day from View All beside the home grid. The modern schedule (Settings, under Devotion) gives them Thursday and moves the Joyful to Saturday. The Seven Sorrows of Mary can be prayed on any day too." : {
-      "comment" : "Help & Support: the answer to the question above it; names of buttons and settings must match the app's own words",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los misterios son escenas de la vida de Jesús y de María, cinco en cada Rosario. Hay cuatro series. En el calendario tradicional: Gozosos (lunes, jueves), Dolorosos (martes, viernes) y Gloriosos (miércoles, sábado). El domingo toma los Gozosos en Adviento, los Dolorosos en Cuaresma y los Gloriosos el resto del año. Los Misterios Luminosos, agregados por san Juan Pablo II en 2002, se pueden rezar cualquier día desde Ver todo, junto a la cuadrícula de inicio. El calendario moderno (Configuración, en Devoción) les da el jueves y pasa los Gozosos al sábado. Los Siete Dolores de María también se pueden rezar cualquier día."
           }
         }
       }
@@ -25588,17 +25324,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La página avanza al ritmo de la voz"
-          }
-        }
-      }
-    },
-    "The paintings, books and recordings, and where they come from" : {
-      "comment" : "About: a row's name, a heading, or the line under it",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las pinturas, los libros y las grabaciones, y de dónde vienen"
           }
         }
       }
@@ -25983,17 +25708,6 @@
         }
       }
     },
-    "The traditional schedule assigns a set of mysteries to each day of the week: Joyful on Monday and Thursday; Sorrowful on Tuesday and Friday; Glorious on Wednesday and Saturday. Sunday follows the season — Joyful in Advent, Sorrowful in Lent, and Glorious the rest of the year. The modern schedule, St. John Paul II's, gives Thursday to the Luminous and Saturday to the Joyful; choose it in Settings, under Devotion." : {
-      "comment" : "About Lumen Viae: a section's text",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El calendario tradicional asigna una serie de misterios a cada día de la semana: Gozosos el lunes y el jueves; Dolorosos el martes y el viernes; Gloriosos el miércoles y el sábado. El domingo sigue el tiempo litúrgico: Gozosos en Adviento, Dolorosos en Cuaresma y Gloriosos el resto del año. El calendario moderno, el de san Juan Pablo II, da el jueves a los Luminosos y el sábado a los Gozosos; elígelo en Configuración, en Devoción."
-          }
-        }
-      }
-    },
     "The voice fades out rather than stopping suddenly. LibriVox readers are volunteers, and they read at their own pace." : {
       "comment" : "The reading's speed and sleep timer sheet: note at its foot",
       "localizations" : {
@@ -26078,16 +25792,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La letra tal como aparece en Oraciones. El canto puede agregar un breve versículo y respuesta, o una oración final."
-          }
-        }
-      }
-    },
-    "The words of prayers and meditations" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las palabras de las oraciones y las meditaciones"
           }
         }
       }
@@ -27723,16 +27427,6 @@
         }
       }
     },
-    "We couldn't reach the meditations. Try again in a few seconds. To pray without a connection, open Settings and choose Save for Offline." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pudimos acceder a las meditaciones. Inténtalo de nuevo en unos segundos. Para rezar sin conexión, abre Configuración y elige Descargar."
-          }
-        }
-      }
-    },
     "Wednesday" : {
       "comment" : "A day a set of mysteries is prayed, in a comma-separated list under its name, like Monday, Thursday; capitalized as a day name in English",
       "localizations" : {
@@ -28261,17 +27955,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donde te quedaste: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Which mysteries each day brings. The two schedules differ only on Thursday and Saturday." : {
-      "comment" : "Settings, Daily Mysteries sheet: the line under its title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué misterios trae cada día. Los dos calendarios solo difieren el jueves y el sábado."
           }
         }
       }
@@ -29056,16 +28739,6 @@
         }
       }
     },
-    "Your app version and device are added at the bottom so we can find the problem. Sent as an email from your own account, straight to %@ — nothing goes to our server." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La versión de la app y el dispositivo se agregan al final para que podamos encontrar el problema. Se envía como correo desde tu propia cuenta, directo a %@; nada pasa por nuestro servidor."
-          }
-        }
-      }
-    },
     "Your bookmarks · %lld" : {
       "comment" : "A book's contents sheet: section heading over the bookmarks, then how many there are",
       "localizations" : {
@@ -29359,17 +29032,6 @@
         }
       }
     },
-    "Your reflections, kept on this device" : {
-      "comment" : "Settings: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus reflexiones, guardadas en este dispositivo"
-          }
-        }
-      }
-    },
     "Your sets" : {
       "localizations" : {
         "es" : {
@@ -29397,17 +29059,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu racha y la oración de esta semana"
-          }
-        }
-      }
-    },
-    "Your streaks, history, and milestones" : {
-      "comment" : "Settings: the line under a row",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus rachas, historial y metas"
           }
         }
       }
@@ -31528,17 +31179,6 @@
         }
       }
     },
-    "The arch and star over the Nativity" : {
-      "comment" : "Settings, App Icon: what the icon looks like",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El arco y la estrella sobre la Natividad"
-          }
-        }
-      }
-    },
     "Verbum Gloriae's Free License" : {
       "comment" : "Chant page, the more menu: opens the copyleft licence the chant recordings and scores are shared under",
       "localizations" : {
@@ -31933,17 +31573,6 @@
         }
       }
     },
-    "A New or Second iPhone" : {
-      "comment" : "Settings: a section heading, over keeping the reader's prayer in iCloud",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un iPhone nuevo o un segundo iPhone"
-          }
-        }
-      }
-    },
     "Your iPhone adds this Rosary to your Prayer Record when it is near." : {
       "comment" : "Apple Watch: after a finished Rosary; Prayer Record is the iPhone page that lists them",
       "localizations" : {
@@ -31962,28 +31591,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cuenta de Apple de este iPhone cambió, así que esto se desactivó. Actívalo para guardar tu oración en la nueva."
-          }
-        }
-      }
-    },
-    "Your reflections, kept on your iPhones" : {
-      "comment" : "Settings: the line under Journal while Keep in iCloud is on",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus reflexiones, guardadas en tus iPhone"
-          }
-        }
-      }
-    },
-    "Off: all of it stays on this iPhone, and in your iPhone's own backup." : {
-      "comment" : "Settings, Keep in iCloud: off",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivado: todo se queda en este iPhone y en su propia copia de seguridad."
           }
         }
       }

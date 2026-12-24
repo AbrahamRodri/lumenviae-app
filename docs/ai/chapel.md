@@ -292,7 +292,7 @@ is the focus block's, as the Prayers tile's PRAY is outlined. Halves
 lead with a figure or a headline, left-aligned — but the streak's,
 centred under its ember as drawn. The foot of the page is ARRANGE THIS
 PAGE in an outlined capsule — the 2×2 arrange mark, not the board's
-faders, which are Settings' door — over "Or press and hold anywhere."
+faders, then Settings' door — over "Or press and hold anywhere."
 and the imprint, which the board leaves off and the page keeps. The
 default order is Today, Streak, Consecration, Prayers, Reading,
 Journal, Chant, Library, Today in the Church: the live sections lead,
@@ -359,12 +359,12 @@ Consecration tile while the act is on the rule would mean its road was
 never seen, and merging Today in the Church into Library at half width is a
 different page from the one drawn.
 
-The rule's *membership* is edited in `RuleEditorSheet` (Settings →
-Devotion → Daily Prayers, and the EDIT on the Today tile's title line);
+The rule's *membership* is edited in `RuleEditorSheet` (Settings → The
+Rosary → Daily Prayers, and the EDIT on the Today tile's title line);
 `PrayButtonEditorSheet` (quick tap + hold menu) still opens from the
 Pray tray's "Edit this menu" row. The one-motion acts remain
 `PrayerShortcut`. Prayer Record's standing doors are the flame tile, the
-Library tile's YOUR PAGES and Settings → Devotion (Explore's search also
+Library tile's YOUR PAGES and Settings (Explore's search also
 finds it). The old Me page
 (`MeView`, `MeWidgets`, `MePageEditorSheet`) and `Components/MenuView.swift`
 were retired in `9be67c6`, with the Me-only API they kept alive
