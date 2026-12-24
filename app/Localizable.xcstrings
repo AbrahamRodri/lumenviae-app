@@ -133,6 +133,39 @@
         }
       }
     },
+    "ADD A PRAYER" : {
+      "comment" : "Routine editor: the row under a time of day's prayers that adds another; small capitals",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGREGAR UNA ORACIÓN"
+          }
+        }
+      }
+    },
+    "ADD A TIME OF DAY" : {
+      "comment" : "Routine editor: the row at the foot of the list that adds a time of day; small capitals",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGREGAR UN MOMENTO DEL DÍA"
+          }
+        }
+      }
+    },
+    "Add to %@" : {
+      "comment" : "Routine editor, the sheet that adds prayers to a time of day: its title; the name is the time's, like Evening",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar a %@"
+          }
+        }
+      }
+    },
     "All of %@ is saved" : {
       "comment" : "The Mass's and the Hours of Prayer's calendar sheets: every day of the month (its name) is on this device for offline",
       "localizations" : {
@@ -210,6 +243,17 @@
         }
       }
     },
+    "Changes its name, hour and days" : {
+      "comment" : "VoiceOver hint, Routine editor: a time of day's row",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia su nombre, su hora y sus días"
+          }
+        }
+      }
+    },
     "Choose from your intentions" : {
       "comment" : "VoiceOver hint: the pause in a prayer where the reader names a request; a tap opens the Pray for sheet",
       "localizations" : {
@@ -254,6 +298,39 @@
         }
       }
     },
+    "Days" : {
+      "comment" : "Routine editor, a time of day's sheet: heading over the days of the week it is prayed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días"
+          }
+        }
+      }
+    },
+    "Drag a prayer to change its place, or to move it to another time." : {
+      "comment" : "Routine editor sheet: note under the list of times and prayers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra una oración para cambiarla de lugar o pasarla a otro momento."
+          }
+        }
+      }
+    },
+    "Edit Routine" : {
+      "comment" : "Routine editor sheet: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar rutina"
+          }
+        }
+      }
+    },
     "End for Everyone" : {
       "comment" : "Praying together, the host's alert: ends the Rosary on every phone",
       "localizations" : {
@@ -283,6 +360,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contraído"
+          }
+        }
+      }
+    },
+    "Every day" : {
+      "comment" : "Routine editor, the sheet that adds prayers: heading over the day's own prayers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día"
           }
         }
       }
@@ -360,6 +448,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayuda e información"
+          }
+        }
+      }
+    },
+    "Hour" : {
+      "comment" : "Routine editor, a time of day's sheet: heading over the hour it begins",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
           }
         }
       }
@@ -561,6 +660,17 @@
         }
       }
     },
+    "Nothing in your routine today." : {
+      "comment" : "Routine tab: the line on a day of the week none of the routine's times of day is kept on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no hay nada en tu rutina."
+          }
+        }
+      }
+    },
     "Now, %@: %@" : {
       "comment" : "VoiceOver: the pill above the tab bar; a time of day whose hour has come, then the prayer, like Now, Evening: The Rosary",
       "localizations" : {
@@ -612,6 +722,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oración colecta, conmemoración"
+          }
+        }
+      }
+    },
+    "Or a name of your own" : {
+      "comment" : "Routine editor, a time of day's sheet: the empty field for the reader's own name for the time",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O un nombre tuyo"
           }
         }
       }
@@ -715,6 +836,17 @@
         }
       }
     },
+    "Remove %@" : {
+      "comment" : "Routine editor, a time of day's sheet: the quiet act that removes the time; the name is the time's, like Evening\nVoiceOver, Routine editor: button taking a prayer out of a time of day; the name is the prayer's",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
+          }
+        }
+      }
+    },
     "Rings at 6 AM, noon and 6 PM." : {
       "comment" : "Settings, Reminders: the line under The Angelus Bell",
       "localizations" : {
@@ -788,6 +920,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde el %@"
+          }
+        }
+      }
+    },
+    "Tap a prayer to add it. Tap it again to take it out." : {
+      "comment" : "Routine editor, the sheet that adds prayers to a time of day: the line under its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una oración para agregarla. Tócala otra vez para quitarla."
           }
         }
       }
@@ -898,6 +1041,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El Rosario de cada día, con una lectura breve para cada misterio, y las demás oraciones de la Iglesia siempre a la mano."
+          }
+        }
+      }
+    },
+    "The times you pray, and what you pray at each." : {
+      "comment" : "Routine editor sheet: the line under its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los momentos en que rezas y lo que rezas en cada uno."
           }
         }
       }
@@ -5943,7 +6097,8 @@
             "value" : "Agregar"
           }
         }
-      }
+      },
+      "comment" : "Routine tab: under the empty tile after a time of day's prayers, which adds another prayer to it"
     },
     "Add %@ to the menu" : {
       "comment" : "VoiceOver, Pray button editor: row adding a devotion to the hold menu",
@@ -6001,7 +6156,7 @@
       }
     },
     "Add a prayer" : {
-      "comment" : "Daily prayers editor: section heading over prayers that can be added to the daily list",
+      "comment" : "Daily prayers editor: section heading over prayers that can be added to the daily list\nVoiceOver: the empty tile after a time of day's prayers on the Routine tab",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10110,7 +10265,8 @@
             "value" : "EDITAR"
           }
         }
-      }
+      },
+      "comment" : "Routine tab: the quiet act at the head of the page that opens the routine's editor; small capitals"
     },
     "EDIT THIS MENU" : {
       "localizations" : {
@@ -15477,7 +15633,7 @@
       }
     },
     "Name" : {
-      "comment" : "Prayer editor: the label over the prayer's name field",
+      "comment" : "Prayer editor: the label over the prayer's name field\nRoutine editor, a time of day's sheet: heading over its name",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -24452,7 +24608,7 @@
       }
     },
     "The Rosary" : {
-      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nSettings: a section heading\nThe page after a finished Rosary: its title when the mysteries prayed are not known",
+      "comment" : "A meditation set's page: small capitals over the set's name when its mysteries are not known\nDaily prayers list (the rule of prayer): the short name of a devotional act, as a ledger row sets it\nRoutine editor, the sheet that adds prayers: heading over the forms of the Rosary\nSettings: a section heading\nThe page after a finished Rosary: its title when the mysteries prayed are not known",
       "localizations" : {
         "es" : {
           "stringUnit" : {

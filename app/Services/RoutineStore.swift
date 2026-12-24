@@ -80,7 +80,7 @@ struct RoutineFacts {
     /// stands first in the day's first time of its own accord.
     func prayers(of time: RoutineTime, in routine: Routine) -> [RoutinePrayer] {
         var acts = PrayerShortcut.decode(time.items)
-        if time.id == routine.ordered.first?.id, consecrationIsUnderWay, !acts.contains(.consecration) {
+        if time.id == routine.ordered(on: RoutineClock.weekday(of: now)).first?.id, consecrationIsUnderWay, !acts.contains(.consecration) {
             acts.insert(.consecration, at: 0)
         }
         return acts.map(prayer)
@@ -161,7 +161,7 @@ struct RoutineFacts {
     /// Where the day stands. A time is prayed when every prayer of it the
     /// app can see was prayed, and it holds at least one such prayer.
     func day(of routine: Routine) -> RoutineDay {
-        RoutineDay(routine: routine, minutes: RoutineClock.prayerMinutes(of: now)) { time in
+        RoutineDay(routine: routine, minutes: RoutineClock.prayerMinutes(of: now), weekday: RoutineClock.weekday(of: now)) { time in
             let known = prayers(of: time, in: routine).compactMap(\.isPrayed)
             return !known.isEmpty && known.allSatisfy { $0 }
         }
