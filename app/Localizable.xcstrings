@@ -221,6 +221,17 @@
         }
       }
     },
+    "Close search" : {
+      "comment" : "Journal: VoiceOver name of the glyph that puts the search field away",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la búsqueda"
+          }
+        }
+      }
+    },
     "Closed" : {
       "comment" : "VoiceOver, Help and Sources & Credits: a row's answer is folded away",
       "localizations" : {
@@ -426,6 +437,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir rezando"
+          }
+        }
+      }
+    },
+    "Keep Writing" : {
+      "comment" : "Journal editor: goes back to the words not yet saved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir escribiendo"
           }
         }
       }
@@ -6257,16 +6279,6 @@
         }
       }
     },
-    "After prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de rezar"
-          }
-        }
-      }
-    },
     "After the Hail Marys, swipe left" : {
       "localizations" : {
         "es" : {
@@ -9813,6 +9825,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar esta serie?"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "comment" : "Journal editor: closes without saving what was written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
+    },
+    "Discard this reflection?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped over a new reflection with words in it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar esta reflexión?"
+          }
+        }
+      }
+    },
+    "Discard your changes?" : {
+      "comment" : "Journal editor: asked when Cancel is tapped after a reflection was changed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar los cambios?"
           }
         }
       }
@@ -15272,16 +15317,6 @@
         }
       }
     },
-    "Mystery, topic, or leave blank" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misterio, tema o déjalo en blanco"
-          }
-        }
-      }
-    },
     "NEW PLAYLIST" : {
       "comment" : "My Prayers page: the button that makes a new playlist, in small capitals",
       "localizations" : {
@@ -16068,16 +16103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguna meditación coincide con todos esos tipos"
-          }
-        }
-      }
-    },
-    "No reflections yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay reflexiones"
           }
         }
       }
@@ -21072,6 +21097,7 @@
       }
     },
     "Search reflections" : {
+      "comment" : "Journal: VoiceOver name of the search glass",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -23031,16 +23057,6 @@
         }
       }
     },
-    "TO BEGIN, ON TODAY'S MYSTERIES" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PARA EMPEZAR, CON LOS MISTERIOS DE HOY"
-          }
-        }
-      }
-    },
     "TODAY" : {
       "comment" : "Journal: small capitals over a reflection written today",
       "localizations" : {
@@ -23228,16 +23244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca el marcador en cualquier oración para guardarla aquí."
-          }
-        }
-      }
-    },
-    "Tap to add a title" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca para agregar un título"
           }
         }
       }
@@ -28334,16 +28340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe una oración propia, o una que tu familia dice con sus propias palabras."
-          }
-        }
-      }
-    },
-    "Write down what comes to you\nwhile you pray, or after." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe lo que te venga\nmientras rezas, o después."
           }
         }
       }
