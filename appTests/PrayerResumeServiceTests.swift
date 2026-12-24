@@ -44,6 +44,20 @@ struct PrayerResumeServiceTests {
         SpokenStep(index: 40, mystery: mystery, bead: bead, caption: "Hail Mary")
     }
 
+    // MARK: - Its intention
+
+    @Test func anIntentionCorrectedIsCorrectedInTheUnfinishedRosary() {
+        let resume = service()
+        let begun = clock.now
+        resume.save(setId: 12, setName: "Montfort", category: "joyful", mysteryIndex: 2,
+                    startedAt: begun, accumulatedSeconds: 300, intention: "For Jon\nDad's surgery")
+        clock.now = begun.addingTimeInterval(60)
+        resume.reword("Not there", to: "Anything")
+        resume.reword("For Jon", to: "For John")
+        #expect(service().inProgress?.intention == "For John\nDad's surgery")
+        #expect(service().inProgress?.savedAt == begun)
+    }
+
     // MARK: - Kept and let go
 
     @Test func thePlaceOutlivesTheLaunch() {

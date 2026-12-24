@@ -104,129 +104,42 @@ struct PrayersShortcutTile: View {
     }
 }
 
-// MARK: - This hour
+// MARK: - The hour's prayers
 
-/// The order for the hour it is as one wide card: its painting, NOW and
-/// the hour's name, the order's title and its line, and PRAY on an
-/// outlined disc. The card is one door, opening the order's page; PRAY
-/// stands over its foot as a control of its own, in room the door keeps
-/// for it, as on the search's best card. The card opened on a tap
-/// gesture once, which VoiceOver could not see as a button.
-struct PrayersNowCard: View {
+/// NOW and the order for this hour, over its painting's foot at the head of
+/// the page: one door to the order, set as today's chant is
+/// (`TabHero`; Abraham, 21 Dec 2026: "prayers top needs to be like the
+/// chant one"). Once offered it says PRAYED.
+struct PrayersHourHero: View {
     let order: PrayerOrder
     let now: Date
     let offered: Bool
     let open: () -> Void
-    let pray: () -> Void
-
-    private static let paintingWidth: CGFloat = 136
 
     var body: some View {
         let title = order.title(on: now)
 
-        ZStack(alignment: .bottomLeading) {
-            Button(action: open) { face(title: title) }
-                // PRAY lies over the face from outside it, so the face
-                // dims when pressed but does not shrink out from under it
-                .buttonStyle(SacredCardButtonStyle(scales: false))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    offered
-                        ? Text("\(title), prayed. \(PrayerBook.daySummary(of: order, on: now))")
-                        : Text("\(title), the prayer for this hour. \(PrayerBook.daySummary(of: order, on: now))")
-                )
-                .accessibilityHint("Shows its prayers")
-                .accessibilityAddTraits(.isButton)
-
-            prayButton(title: title)
-                .padding(.leading, Self.paintingWidth + 16)
-                .padding(.bottom, 6)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(AppColors.gold.opacity(0.28), lineWidth: AppLine.hairline)
-                .allowsHitTesting(false)
+        TabHero(
+            label: offered
+                ? Text("PRAYED")
+                : Text("NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals"),
+            name: title, reason: PrayerBook.daySummary(of: order, on: now), reasonLines: 2, open: open
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            offered
+                ? Text("\(title), prayed. \(PrayerBook.daySummary(of: order, on: now))")
+                : Text("\(title), the prayer for this hour. \(PrayerBook.daySummary(of: order, on: now))")
+        )
+        .accessibilityHint("Shows its prayers")
+        .accessibilityAddTraits(.isButton)
         .animation(Motion.crossfade, value: order.id)
-    }
-
-    private func face(title: String) -> some View {
-        let hour = PrayerBook.hourName(of: order, at: now).uppercased()
-        let painting = PrayerBookPainting.hour(order, on: now)
-
-        return HStack(spacing: 0) {
-            // The painting runs the card's height, which is the words'
-            // where they need more than the card's 180 points
-            GeometryReader { proxy in
-                ZStack {
-                    PrayersPaintingThumb(
-                        painting: painting,
-                        width: Self.paintingWidth,
-                        height: max(proxy.size.height, 180)
-                    )
-                    .id(painting.resolvedAsset)
-                    .transition(.opacity)
-                }
-                .animation(Motion.crossfade, value: order.id)
-            }
-            .frame(width: Self.paintingWidth)
-
-            VStack(alignment: .leading, spacing: 4) {
-                (offered ? Text("\(hour) · PRAYED") : Text("NOW · \(hour)"))
-                    .font(AppFonts.labelFont(12))
-                    .tracking(1.7)
-                    .foregroundColor(AppColors.gold)
-                    .contentTransition(.opacity)
-                Text(title)
-                    .font(AppFonts.titleFont(19))
-                    .foregroundColor(AppColors.cream)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .contentTransition(.opacity)
-                Text(PrayerBook.daySummary(of: order, on: now))
-                    .font(AppFonts.readingItalicFont(13.5))
-                    .foregroundColor(AppColors.textSecondary)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.9)
-                    .contentTransition(.opacity)
-
-                Spacer(minLength: 6)
-
-                // PRAY's room: it stands over this, outside the door
-                Color.clear.frame(height: 44)
-            }
-            // At least the card's 180 points with its padding, and taller
-            // where the words need it — a fixed height cut them short
-            .frame(minHeight: 160, alignment: .top)
-            .padding(.leading, 16)
-            .padding(.trailing, 12)
-            .padding(.top, 14)
-            .padding(.bottom, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(AppColors.cardBackground)
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-    }
-
-    private func prayButton(title: String) -> some View {
-        PrayersPrayButton(
-            title: offered
-                ? String(localized: "PRAY AGAIN", comment: "Prayers tab, the Now card: the act on the hour's order once it has been prayed; in capitals")
-                : String(localized: "PRAY", comment: "Prayers tab, the Now card: the act that prays the hour's order; in capitals"),
-            spoken: offered
-                ? String(localized: "Pray \(title) again", comment: "VoiceOver, Prayers tab's Now card: the act once prayed; the name is an order of prayer, like Night Prayers")
-                : String(localized: "Pray \(title)", comment: "VoiceOver, Prayers tab's Now card: the act; the name is an order of prayer, like Night Prayers"),
-            action: pray
-        )
     }
 }
 
 // MARK: - PRAY
 
-/// PRAY on an outlined disc: the Now card's, and a playlist's of the
-/// reader's
+/// PRAY on an outlined disc: a playlist's of the reader's
 struct PrayersPrayButton: View {
     let title: String
     let spoken: String

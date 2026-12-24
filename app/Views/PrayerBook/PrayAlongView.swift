@@ -766,6 +766,7 @@ struct PrayAlongView: View {
                             ForEach(Array(page.sections.enumerated()), id: \.offset) { _, section in
                                 PrayerPageSectionView(
                                     section: section,
+                                    prayerID: prayer.id,
                                     size: textSize,
                                     opacity: { stanzaOpacity($0, following: following) },
                                     open: { saidPrayer = $0 },

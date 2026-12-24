@@ -19,6 +19,8 @@ import SwiftUI
 /// voice.
 struct PrayerPageSectionView: View {
     let section: PrayerPage.Section
+    /// The prayer on the page, whose request the reader may choose
+    let prayerID: String
     let size: CGFloat
     let opacity: (Int) -> Double
     let open: (PrayerPage.SaidPrayer) -> Void
@@ -65,7 +67,8 @@ struct PrayerPageSectionView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             VStack(alignment: .leading, spacing: (size * 0.5).rounded()) {
                 ForEach(Array(stanza.parts.enumerated()), id: \.offset) { _, part in
-                    PrayerPagePartView(part: part, size: size, showsDropCap: stanza.index == 0, open: open)
+                    PrayerPagePartView(
+                        part: part, prayerID: prayerID, size: size, showsDropCap: stanza.index == 0, open: open)
                 }
             }
             if stanza.index == today {
@@ -89,6 +92,7 @@ struct PrayerPageSectionView: View {
 
 struct PrayerPagePartView: View {
     let part: PrayerPage.Part
+    let prayerID: String
     let size: CGFloat
     let showsDropCap: Bool
     let open: (PrayerPage.SaidPrayer) -> Void
@@ -134,7 +138,7 @@ struct PrayerPagePartView: View {
             PrayerSaidMarks(prayers: prayers, open: open)
 
         case .intention:
-            PrayerIntentionPause(size: size)
+            PrayerRequest(prayerID: prayerID, size: size)
 
         case .litanyGroup(let invocations, let response):
             PrayerLitanyGroup(invocations: invocations, response: response, size: size)
@@ -320,6 +324,8 @@ struct PrayerIntentionPause: View {
                     .font(AppFonts.italicFont(max(15, size - 2)))
                     .foregroundColor(AppColors.goldLight)
                     .fixedSize(horizontal: false, vertical: true)
+                    // One intention a line: VoiceOver says the break as a pause
+                    .accessibilityLabel(Text(verbatim: intention.split(separator: "\n").joined(separator: ", ")))
             } else {
                 Text(
                     String(
@@ -339,6 +345,35 @@ struct PrayerIntentionPause: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The pause on a prayer's own page: a tap chooses from My Intentions, and
+/// what is chosen stands there each time this prayer is opened
+private struct PrayerRequest: View {
+    let prayerID: String
+    let size: CGFloat
+
+    @State private var choosing = false
+
+    private let store = IntentionStore.shared
+
+    var body: some View {
+        Button { choosing = true } label: {
+            PrayerIntentionPause(size: size, intention: store.chosen(for: prayerID))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(QuietGlyphButtonStyle())
+        .accessibilityHint(String(localized: "Choose from your intentions", comment: "VoiceOver hint: the pause in a prayer where the reader names a request; a tap opens the Pray for sheet"))
+        .prayForSheet(
+            isPresented: $choosing,
+            intention: Binding {
+                store.chosen(for: prayerID)
+            } set: {
+                store.choose($0, for: prayerID)
+            })
     }
 }
 

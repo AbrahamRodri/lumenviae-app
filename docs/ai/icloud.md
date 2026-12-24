@@ -56,6 +56,7 @@ readers and the editors hold what would change under them.
 is one day. Two consecrations begun for the same first day are joined.
 
 **Not kept:** novenas (their intentions and reminders are the phone's),
+which of My Intentions a prayer stands with (the list itself is kept),
 daily reminders, the Angelus bell, sung sets and chants being learned, the
 Rosary left off, recents and the day's reading measure.
 

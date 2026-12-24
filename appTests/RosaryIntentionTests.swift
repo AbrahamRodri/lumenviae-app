@@ -46,18 +46,22 @@ struct RosaryIntentionTests {
         #expect(RosaryIntention.cut(text) == String(repeating: "a", count: RosaryIntention.limit - 1))
     }
 
-    // MARK: - Offered again
+    // MARK: - Several together
 
-    @Test func theLastOnesAreOfferedNewestFirst() {
-        let recents = RecentIntentions(defaults: defaults)
-        for word in ["one", "two", "three", "four", "five", "six"] { recents.note(word) }
-        #expect(recents.list == ["six", "five", "four", "three", "two"])
-        recents.note("FOUR")
-        #expect(recents.list == ["FOUR", "six", "five", "three", "two"])
-        recents.note(nil)
-        recents.note("  ")
-        recents.remove("five")
-        #expect(RecentIntentions(defaults: defaults).list == ["FOUR", "six", "three", "two"])
+    @Test func severalAreCarriedALineEach() {
+        #expect(RosaryIntention.joined([]) == nil)
+        let both = RosaryIntention.joined(["For Anna", "Dad's surgery"])
+        #expect(both == "For Anna\nDad's surgery")
+        #expect(both.map(RosaryIntention.lines) == ["For Anna", "Dad's surgery"])
+        #expect(both.map(RosaryIntention.onOneLine) == "For Anna, Dad's surgery")
+        #expect(PrayForRow.value(both) == "For Anna, Dad's surgery")
+    }
+
+    @Test func aLinkCarriesOnlyWholeOnes() {
+        let long = String(repeating: "a", count: 150)
+        #expect(RosaryIntention.forLink(nil) == nil)
+        #expect(RosaryIntention.forLink("For Anna\nDad's surgery") == "For Anna, Dad's surgery")
+        #expect(RosaryIntention.forLink("For Anna\n\(long)\n\(long)") == "For Anna, \(long)")
     }
 
     // MARK: - A Rosary taken up later
