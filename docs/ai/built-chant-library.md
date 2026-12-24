@@ -245,9 +245,9 @@
   chant with its painting and length; a search gives one flat list, the
   bands and strip hidden. Its ring (`ChantAddRing`) says how many times
   the chant is in the set ("×2"), never a check, since a tap always adds
-  it again; the foot counts the set and holds the one DONE. Add a pause
+  it again; the foot counts the set and holds the one Done. Add a pause
   (`ChantPauseSheet`) writes the note in red, sets the six lengths
-  (None, 1, 2, 5, 10, 15) as beads on one line, and shows the pause as
+  (None, 1, 2, 5, 10, 15) on one track, and shows the pause as
   it will read under the set's last chant, only once the set holds a
   chant (in an empty set it would repeat the red line above it); until a
   note or a silence is chosen, Add the pause waits as a hairline capsule

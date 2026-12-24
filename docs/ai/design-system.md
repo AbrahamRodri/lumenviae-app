@@ -73,7 +73,7 @@ default to Candlelit**:
   player makes room (`playerIsLarge`): the painting folds at 48 percent,
   the words begin at 38 percent, the rail is three
   beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral,
-  and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`).
+  and the Text sheet opens as tall as its rows measure (`OptionsSheet`).
   **Only the words grow there.** The player's furniture keeps the app's
   ceiling through `keepsChromeSize()` (`Typography.swift`): the pill and
   the header's buttons, the title, the place and the step over the words,

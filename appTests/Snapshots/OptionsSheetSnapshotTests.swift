@@ -33,7 +33,7 @@ struct OptionsSheetSnapshotTests {
 
     @Test func mysteries() {
         assertSheet(
-            MysteriesChoiceSheet(form: .scriptural, selection: .constant(.joyful), today: .glorious),
+            MysteriesChoiceSheet(selection: .constant(.joyful), today: .glorious),
             height: 520, named: "mysteries")
     }
 

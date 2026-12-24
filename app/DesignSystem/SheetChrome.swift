@@ -531,9 +531,11 @@ struct SheetChoiceRow: View {
     let isChosen: Bool
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button {
-            withAnimation(Motion.settle) { action() }
+            withAnimation(reduceMotion ? nil : Motion.settle) { action() }
         } label: {
             SheetRow(title, detail: detail, accessory: isChosen ? .check : .none, isLit: isChosen, detailLineLimit: 2)
         }
@@ -558,9 +560,11 @@ struct SheetToggleRow: View {
     var showsDivider: Bool = true
     var detailLineLimit: Int? = nil
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button {
-            withAnimation(Motion.settle) { isOn.toggle() }
+            withAnimation(reduceMotion ? nil : Motion.settle) { isOn.toggle() }
         } label: {
             SheetRow(
                 title,

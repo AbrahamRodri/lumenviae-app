@@ -631,7 +631,7 @@ struct RosaryChoicesSection: View {
             case .mysteries:
                 if let mysteries {
                     // As tall as its six rows
-                    MysteriesChoiceSheet(form: form, selection: mysteries, today: today)
+                    MysteriesChoiceSheet(selection: mysteries, today: today)
                         .fittedSheetDetent(estimate: 520)
                         .sheetGround()
                         .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -811,7 +811,6 @@ struct VoiceAndSpeedSheet: View {
 /// remembered, and tomorrow's page opens on tomorrow's mysteries.
 struct MysteriesChoiceSheet: View {
 
-    let form: RosaryForm
     @Binding var selection: MysteryCategory
     let today: MysteryCategory
 
