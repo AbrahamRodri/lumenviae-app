@@ -138,7 +138,7 @@ struct ScripturalRosaryPrayerView: View {
             // as the place to resume. Value copies and a weak model: the
             // View's @State box holds the model that holds this closure.
             viewModel.onMysteryChanged = { [weak viewModel, sessionStartedAt, intention] index in
-                guard let viewModel, viewModel.novena == nil, !viewModel.isFollowing else { return }
+                guard let viewModel, viewModel.novena == nil, !viewModel.isAnothers else { return }
                 PrayerResumeService.shared.save(
                     kind: viewModel.resumeKind,
                     setId: 0,
@@ -474,7 +474,7 @@ struct ScripturalRosaryPrayerView: View {
         guard viewModel.novena == nil else { return }
         guard mystery > 0 || bead > 0 || evenAtTheStart else { return }
         // The host's Rosary leaves this phone's own unfinished one alone
-        guard !viewModel.isFollowing else { return }
+        guard !viewModel.isAnothers else { return }
         PrayerResumeService.shared.save(
             kind: viewModel.resumeKind,
             setId: 0,
@@ -493,12 +493,11 @@ struct ScripturalRosaryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
-        let followed = viewModel.isFollowing
         viewModel.together?.prayed()
         PrayerReporter.shared.finished(viewModel.completion)
         if let day = viewModel.novena {
             NovenaStore.shared.forgetKept(novenaID: day.novenaID)
-        } else if !followed {
+        } else if !viewModel.isAnothers {
             PrayerResumeService.shared.clear()
         }
         // A novena day prayed in this Rosary is marked at its AMEN

@@ -232,7 +232,7 @@ struct MysteryPrayerView: View {
             // View: capturing `self` here would retain the struct, whose
             // @State box holds the view model that owns this closure.
             viewModel.onMysteryChanged = { [weak viewModel, meditationSet, sessionStartedAt, intention] index in
-                guard index > 0, let viewModel, !viewModel.isFollowing else { return }
+                guard index > 0, let viewModel, !viewModel.isAnothers else { return }
                 PrayerResumeService.shared.save(
                     setId: meditationSet.id,
                     setName: meditationSet.name,
@@ -752,7 +752,7 @@ struct MysteryPrayerView: View {
         // it would come back as the whole Rosary
         guard viewModel.decadeLimit == nil else { return }
         // The host's Rosary leaves this phone's own unfinished one alone
-        guard !viewModel.isFollowing else { return }
+        guard !viewModel.isAnothers else { return }
         PrayerResumeService.shared.save(
             setId: meditationSet.id,
             setName: meditationSet.name,
@@ -770,12 +770,11 @@ struct MysteryPrayerView: View {
     private func finishRosary() {
         guard !hasFinished else { return }
         hasFinished = true
-        let followed = viewModel.isFollowing
         viewModel.together?.prayed()
         let oneDecade = viewModel.decadeLimit != nil
         // A single decade, or a host's Rosary, leaves an unfinished one's
         // place alone
-        if !oneDecade, !followed { PrayerResumeService.shared.clear() }
+        if !oneDecade, !viewModel.isAnothers { PrayerResumeService.shared.clear() }
         viewModel.reportCompletion()
         // A learner's first steps (`HomeLead`): the decade counted, and
         // the whole Rosary ending them

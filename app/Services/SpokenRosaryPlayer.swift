@@ -493,7 +493,9 @@ final class SpokenRosaryPlayer {
             vigil = try? AVAudioPlayer(contentsOf: silence)
             vigil?.numberOfLoops = -1
         }
-        if vigil?.isPlaying == false { vigil?.play() }
+        // Stopped by a call, or by something else the reader has put on: left
+        // to it
+        if vigil?.isPlaying == false, !AVAudioSession.sharedInstance().isOtherAudioPlaying { vigil?.play() }
     }
 
     @MainActor
@@ -534,6 +536,16 @@ final class SpokenRosaryPlayer {
         } else if follows, let place = together.place, let mine {
             take(TogetherRules.drift(to: place, now: together.serverNow, rate: together.rosary?.rate ?? 1, mine: mine))
         }
+    }
+
+    /// With no voice here there is nothing to be in step with: the guests
+    /// are asked to go on alone, where they would wait on a host who cannot
+    /// play
+    @MainActor
+    private func endLeading() {
+        guard together?.isLeading == true else { return }
+        together?.leave()
+        together = nil
     }
 
     /// Tells the guests where this Rosary stands, as `playing` when the
@@ -781,6 +793,7 @@ final class SpokenRosaryPlayer {
         } catch {
             guard generation == started else { return }
             phase = .failed(.offline)
+            endLeading()
             audio.clearTrackNavigation(owner: owner)
             // Could not begin: the music goes now, not after the wait kept
             // for a recording handing over to the next
@@ -792,6 +805,7 @@ final class SpokenRosaryPlayer {
         // or the server has not recorded this voice yet
         guard files[.prayer("hail_mary")] != nil else {
             phase = .failed(offline ? .offline : .notRecorded)
+            endLeading()
             audio.clearTrackNavigation(owner: owner)
             syncMusicNow()
             return

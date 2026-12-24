@@ -162,7 +162,8 @@ struct TogetherRosaryTests {
         #expect(start(host(5), after: 0.2) == 0)
         // Its last words, never the whole of it again
         #expect(start(host(5), after: 11.5) == 11.5)
-        #expect(start(host(5), after: 14) == 11.9)
+        #expect(start(host(5), after: 13) == 11.9)
+        #expect(start(host(5), after: 60) == 0)
         #expect(start(host(4), after: 4) == 0)
         #expect(start(host(5, playing: false), after: 4) == 0)
         #expect(start(nil, after: 4) == 0)

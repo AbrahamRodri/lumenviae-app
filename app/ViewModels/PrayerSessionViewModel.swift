@@ -1027,6 +1027,10 @@ final class PrayerSessionViewModel {
     var isFollowing: Bool { together?.isFollowing == true && spokenFailure == nil }
     var isLeading: Bool { together?.isLeading == true }
 
+    /// Another's Rosary, until this phone chooses to go on alone: it leaves
+    /// this phone's own unfinished one as it was
+    var isAnothers: Bool { together?.role == .guest }
+
     /// A guest paused here, by the headphones or the Lock Screen
     var isHeldHere: Bool { spoken?.isHeldHere == true }
 
@@ -1535,7 +1539,7 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
         spoken?.pause()
         // Said to its end, and only its page has yet to close: nothing is
         // left of it to continue
-        if decadeLimit == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
+        if decadeLimit == nil, !isAnothers, isSpokenFinished { PrayerResumeService.shared.clear() }
     }
 
     func spokenRosaryNeedsNewScript() {
@@ -1547,7 +1551,7 @@ extension PrayerSessionViewModel: SpokenRosaryHost {
     func spokenRosaryReached(_ step: SpokenStep) {
         // A single decade keeps no place, and leaves an unfinished
         // Rosary's place as it was
-        guard decadeLimit == nil, !isFollowing else { return }
+        guard decadeLimit == nil, !isAnothers else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: .meditationSet,

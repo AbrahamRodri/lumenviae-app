@@ -216,6 +216,8 @@ enum TogetherRules {
     static func start(of step: Int, host: TogetherPlace?, now: Int, rate: Double, length: Double) -> Double {
         guard let host, host.step == step, host.playing, !host.finished, length > 0 else { return 0 }
         let reached = host.reached(at: now, rate: rate)
+        // Well past its end: the host has not been heard from since
+        guard reached < length + lead else { return 0 }
         return reached > tolerance ? min(reached, max(0, length - 0.1)) : 0
     }
 }

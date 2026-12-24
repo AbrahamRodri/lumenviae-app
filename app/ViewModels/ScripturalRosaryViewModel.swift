@@ -791,6 +791,10 @@ extension ScripturalRosaryViewModel {
     var isFollowing: Bool { together?.isFollowing == true && spokenFailure == nil }
     var isLeading: Bool { together?.isLeading == true }
 
+    /// Another's Rosary, until this phone chooses to go on alone: it leaves
+    /// this phone's own unfinished one as it was
+    var isAnothers: Bool { together?.role == .guest }
+
     /// A guest paused here, by the headphones or the Lock Screen
     var isHeldHere: Bool { spoken?.isHeldHere == true }
 
@@ -1114,7 +1118,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
         spoken?.pause()
         // Said to its end, and only its page has yet to close: nothing is
         // left of it to continue
-        if novena == nil, isSpokenFinished { PrayerResumeService.shared.clear() }
+        if novena == nil, !isAnothers, isSpokenFinished { PrayerResumeService.shared.clear() }
     }
 
     func spokenRosaryNeedsNewScript() {
@@ -1127,7 +1131,7 @@ extension ScripturalRosaryViewModel: SpokenRosaryHost {
             NovenaStore.shared.keep(step, novenaID: novena.novenaID, day: novena.dayNumber)
             return
         }
-        guard !isFollowing else { return }
+        guard !isAnothers else { return }
         PrayerResumeService.shared.updateSpokenStep(
             step,
             kind: resumeKind,
