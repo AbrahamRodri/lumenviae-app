@@ -21,6 +21,12 @@ struct JournalWritingTests {
         #expect(JournalWriting.title(before: "", typed: "\n").goesOn)
     }
 
+    @Test func returnOverWordsSelectedTakesThemOutAndGoesOn() {
+        let result = JournalWriting.title(before: "Cana", typed: "Ca\n")
+        #expect(result.title == "Ca")
+        #expect(result.goesOn)
+    }
+
     @Test func aPastedTitleIsJoinedAndTheFieldKept() {
         let result = JournalWriting.title(before: "", typed: "The wedding\nat Cana\n")
         #expect(result.title == "The wedding at Cana")

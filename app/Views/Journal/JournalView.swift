@@ -504,7 +504,7 @@ struct JournalView: View {
                         }
                     }
                     .modifier(EntryArrival(delay: arrivalDelay(entry)))
-                    .transition(.asymmetric(insertion: .identity, removal: .opacity.combined(with: .scale(scale: 0.96))))
+                    .transition(.asymmetric(insertion: .identity, removal: reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96))))
                 }
             }
         }

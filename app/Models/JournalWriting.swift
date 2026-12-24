@@ -19,7 +19,9 @@ enum JournalWriting {
         if typed.count == before.count + 1, typed.filter({ !$0.isNewline }) == before {
             return (before, true)
         }
-        return (typed.split(whereSeparator: \.isNewline).joined(separator: " "), false)
+        // Return over words selected, or with a correction, ends the title
+        let ended = typed.last?.isNewline == true && typed.filter(\.isNewline).count == 1
+        return (typed.split(whereSeparator: \.isNewline).joined(separator: " "), ended)
     }
 
     /// Whether closing now would lose something the reader wrote. `title` is
