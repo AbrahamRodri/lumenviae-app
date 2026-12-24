@@ -26,6 +26,13 @@ nonisolated struct RoutineTime: Codable, Equatable, Identifiable, Sendable {
     /// is `own`, and wears its own name.
     enum Kind: String, Codable, Sendable {
         case morning, noon, evening, night, own
+
+        /// A kind a later build made is kept as the reader's own, not
+        /// lost with the whole routine
+        init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = Kind(rawValue: raw) ?? .own
+        }
     }
 
     var id: String
@@ -66,9 +73,12 @@ nonisolated struct Routine: Codable, Equatable, Sendable {
         RoutineTime(id: "night", kind: .night, name: nil, minutes: 21 * 60 + 30, items: ["night_prayers"]),
     ])
 
-    /// The times in the order of the clock, whatever order they were kept in
+    /// The times in the order of the clock, whatever order they were
+    /// kept in; two at the same minute keep the order they were kept in
     var ordered: [RoutineTime] {
-        times.sorted { $0.minutes < $1.minutes }
+        times.enumerated()
+            .sorted { ($0.element.minutes, $0.offset) < ($1.element.minutes, $1.offset) }
+            .map(\.element)
     }
 }
 
@@ -102,18 +112,22 @@ nonisolated struct RoutineDay: Equatable, Sendable {
     /// - Parameters:
     ///   - isPrayed: whether a time is wholly prayed, as far as the app
     ///     can know; a time of prayers it cannot see is never prayed
-    ///   - minutes: the clock, in minutes after midnight
+    ///   - minutes: the clock, in minutes after the prayer day's
+    ///     midnight (`RoutineClock.prayerMinutes`): past midnight and
+    ///     before the day turns at four, more than a day's 1440
     init(routine: Routine, minutes: Int, isPrayed: (RoutineTime) -> Bool) {
         let times = routine.ordered
         let prayed = Set(times.filter(isPrayed).map(\.id))
         self.times = times
         self.prayed = prayed
 
-        // The time whose hour it is: the last one begun. Before the
-        // first, the first, which is then still to come
-        let current = times.last { $0.minutes <= minutes } ?? times.first
+        // The hour that has come: the last one begun. Before the first,
+        // the first, which is then still to come. Of two times at that
+        // hour, the first not prayed, in the order they were kept
+        let begun = times.last { $0.minutes <= minutes }?.minutes ?? times.first?.minutes
+        let current = times.first { $0.minutes == begun && !prayed.contains($0.id) }
 
-        if let current, !prayed.contains(current.id) {
+        if let current {
             openID = current.id
             moment = current.minutes <= minutes ? .now : .next
         } else if let later = times.first(where: { $0.minutes > minutes && !prayed.contains($0.id) }) {
@@ -126,11 +140,6 @@ nonisolated struct RoutineDay: Equatable, Sendable {
             moment = .now
         }
     }
-
-    /// The first prayer of a time the app does not know was prayed
-    static func firstOpen(in time: RoutineTime, isPrayed: (String) -> Bool) -> String? {
-        time.items.first { !isPrayed($0) } ?? time.items.first
-    }
 }
 
 // MARK: - Clock words
@@ -141,6 +150,21 @@ nonisolated enum RoutineClock {
     static func minutes(of date: Date, calendar: Calendar = .current) -> Int {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+
+    /// Minutes after the prayer day's own midnight. Past midnight and
+    /// before the day turns at four the evening is not over: half past
+    /// twelve is 1470, so an unprayed Night stays open, as every fact of
+    /// what was prayed is read by the prayer day (`PrayerDay`)
+    static func prayerMinutes(of date: Date, calendar: Calendar = .current) -> Int {
+        let clock = minutes(of: date, calendar: calendar)
+        return calendar.component(.hour, from: date) < PrayerDay.beginsAtHour ? 24 * 60 + clock : clock
+    }
+
+    /// The prayer day after this instant's, named by its calendar
+    /// midnight: at half past twelve on Friday, Friday
+    static func tomorrow(after date: Date, calendar: Calendar = .current) -> Date {
+        PrayerDay.adding(days: 1, to: PrayerDay.day(of: date, calendar: calendar), calendar: calendar)
     }
 
     /// "7:00 PM", in the reader's own way of writing the hour

@@ -19,8 +19,11 @@ struct ContentView: View {
     @State private var router = AppRouter()
     @State private var isConsecrationNavigating: Bool = false
 
-    /// Guards a Rosary's beginning against double-taps while a set loads
-    @State private var isStartingPrayer = false
+    /// Guards a Rosary's beginning against double-taps while a set loads;
+    /// told to the router, so the Routine page's gold act can wait too
+    @State private var isStartingPrayer = false {
+        didSet { router.isPreparingPrayer = isStartingPrayer }
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -205,7 +208,12 @@ struct ContentView: View {
                 } else if showsRoutinePill {
                     // What the routine holds next, in the place a chant
                     // playing takes: begun from any tab but its own
-                    RoutinePill(isLoading: isStartingPrayer) { perform($0) }
+                    // The Consecration's own tab already offers its day, and
+                    // its act would only choose the tab it stands on
+                    RoutinePill(
+                        isLoading: isStartingPrayer,
+                        hides: { $0 == .consecration && router.selectedTab == .consecration }
+                    ) { perform($0) }
                         .padding(.horizontal, 14)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { routinePillHeight = $0 }
                         .padding(.bottom, max(0, tabBarHeight - 52) + 34)
@@ -401,19 +409,19 @@ struct ContentView: View {
 
     // MARK: - Shortcuts
 
-    /// Performs a devotional act — from the Pray button's tap, its tray,
-    /// or anything that asks the router (`AppRouter.run`): the Chapel's
-    /// focus and Today rows, a library reading's Pray door.
+    /// Performs a devotional act: from the pill above the tab bar, or
+    /// anything that asks the router (`AppRouter.run`): the Routine page,
+    /// the Chapel's focus and Today rows, a library reading's Pray door.
     private func perform(_ shortcut: PrayerShortcut) {
-        // The pages that keep the tab bar (the Prayer Record, the Journal)
-        // keep the Pray button over them too; its act is begun from the
-        // tab's root, as from anywhere else the bar stands
+        // A page that keeps the tab bar (the Prayer Record, the Journal)
+        // is left for the tab's root, and the act begun from there, as
+        // from anywhere else the bar stands
         if router.topRoute?.keepsTabBar == true {
             router.popToRoot()
         }
         // The Consecration tab stands above this stack with a stack of its
-        // own, so an act pushed here while it was chosen — the Pray
-        // button there, the Angelus bell tapped — went on beneath it,
+        // own, so an act pushed here while it was chosen — the pill
+        // there, the Angelus bell tapped — went on beneath it,
         // unseen, and took the tab bar with it
         if shortcut != .consecration, router.selectedTab == .consecration {
             router.selectedTab = .home
@@ -460,7 +468,7 @@ struct ContentView: View {
         case .scripturalRosary:
             // Straight to the day's mysteries, as Today's Rosary goes —
             // its own page, where the mysteries are chosen, is the
-            // mysteries' page's door, not the Pray button's
+            // mysteries' page's door, not the routine's
             guard router.path.isEmpty else { return }
             router.push(.scripturalRosaryPrayer(
                 ScripturalRosaryLaunch(category: ScheduleService.categoryForToday())
@@ -818,7 +826,9 @@ struct ContentView: View {
     /// inset on the NavigationStack itself reaches the root alone
     private var chantPlayerRoom: CGFloat {
         if showsRoutinePill && !showsChantPlayer {
-            return Self.chantPlayerRoom(showsPlayer: true, keyboardIsUp: keyboardIsUp, playerHeight: routinePillHeight)
+            // Once the day is prayed the pill draws nothing and measures
+            // nothing: then no room is kept for it
+            return Self.chantPlayerRoom(showsPlayer: routinePillHeight > 0, keyboardIsUp: keyboardIsUp, playerHeight: routinePillHeight)
         }
         return Self.chantPlayerRoom(showsPlayer: showsChantPlayer, keyboardIsUp: keyboardIsUp, playerHeight: chantPlayerHeight)
     }

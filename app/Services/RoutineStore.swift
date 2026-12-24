@@ -64,12 +64,15 @@ struct RoutinePrayer: Identifiable, Equatable {
 struct RoutineFacts {
 
     var now: Date = PrayerDay.now
-    /// A Rosary reached its Amen this prayer day
-    var rosaryPrayedToday = false
+    /// The mysteries of each Rosary that reached its Amen this prayer
+    /// day, as `PrayerSession.categoryRaw` keeps them
+    var rosariesToday: [String] = []
     /// The preparation under way, or one made today
     var consecration: ConsecrationProgress?
     var book: PrayerBookStore = .shared
     var resume: PrayerResumeService = .shared
+    /// Today's mysteries; the schedule's own unless a snapshot names them
+    var mysteries: MysteryCategory?
 
     // MARK: A time's prayers
 
@@ -91,7 +94,7 @@ struct RoutineFacts {
     private func prayer(_ act: PrayerShortcut) -> RoutinePrayer {
         switch act {
         case .todaysRosary, .chooseMeditation, .scripturalRosary, .rosaryAloud, .sevenSorrows:
-            let mysteries: MysteryCategory = act == .sevenSorrows ? .sevenSorrows : ScheduleService.categoryForToday()
+            let mysteries: MysteryCategory = act == .sevenSorrows ? .sevenSorrows : (self.mysteries ?? ScheduleService.categoryForToday())
             let session = resume.continuation(for: act, now: now)
             return RoutinePrayer(
                 act: act,
@@ -99,7 +102,7 @@ struct RoutineFacts {
                 painting: mysteries.cardImageName,
                 focal: UnitPoint(x: 0.5, y: 0.3),
                 fact: nil,
-                isPrayed: act == .chooseMeditation ? nil : rosaryPrayedToday,
+                isPrayed: act == .chooseMeditation ? nil : Self.rosaryIsPrayed(act, among: rosariesToday),
                 stoppedAt: session?.placeLabel
             )
 
@@ -142,12 +145,23 @@ struct RoutineFacts {
         }
     }
 
+    /// Whether a Rosary act was prayed today, by the mysteries of the
+    /// Rosaries finished: the Seven Sorrows only by the chaplet, every
+    /// other Rosary by any Rosary of the mysteries. A chaplet is not a
+    /// Rosary, and a Rosary is not the chaplet.
+    static func rosaryIsPrayed(_ act: PrayerShortcut, among categories: [String]) -> Bool {
+        let chaplet = MysteryCategory.sevenSorrows.rawValue
+        return act == .sevenSorrows
+            ? categories.contains(chaplet)
+            : categories.contains { $0 != chaplet }
+    }
+
     // MARK: The day
 
     /// Where the day stands. A time is prayed when every prayer of it the
     /// app can see was prayed, and it holds at least one such prayer.
     func day(of routine: Routine) -> RoutineDay {
-        RoutineDay(routine: routine, minutes: RoutineClock.minutes(of: now)) { time in
+        RoutineDay(routine: routine, minutes: RoutineClock.prayerMinutes(of: now)) { time in
             let known = prayers(of: time, in: routine).compactMap(\.isPrayed)
             return !known.isEmpty && known.allSatisfy { $0 }
         }
@@ -162,26 +176,38 @@ struct RoutineFacts {
 
 // MARK: - RoutineFactsQuery
 
-/// Reads the facts a view needs from the store: the last Rosary finished
-/// and the Consecration under way.
+/// Reads the facts a view needs from the store: the Rosaries finished
+/// this prayer day and the Consecration under way.
 struct RoutineFactsQuery: DynamicProperty {
 
-    @Query(RoutineFactsQuery.lastRosary) private var sessions: [PrayerSession]
+    @Query(RoutineFactsQuery.lastRosaries) private var sessions: [PrayerSession]
 
     @Query(sort: \ConsecrationProgress.createdAt, order: .reverse)
     private var consecrations: [ConsecrationProgress]
 
-    private static var lastRosary: FetchDescriptor<PrayerSession> {
+    /// The last few finished, newest first: more than a day holds, and
+    /// the prayer day is chosen from them below (a query's predicate
+    /// cannot follow the clock)
+    private static var lastRosaries: FetchDescriptor<PrayerSession> {
         var descriptor = FetchDescriptor<PrayerSession>(sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
-        descriptor.fetchLimit = 1
+        descriptor.fetchLimit = 24
         return descriptor
     }
 
-    func facts(at now: Date = PrayerDay.now) -> RoutineFacts {
-        RoutineFacts(
+    func facts(
+        at now: Date = PrayerDay.now,
+        book: PrayerBookStore = .shared,
+        resume: PrayerResumeService = .shared,
+        mysteries: MysteryCategory? = nil
+    ) -> RoutineFacts {
+        let today = PrayerDay.interval(of: PrayerDay.today(now: now))
+        return RoutineFacts(
             now: now,
-            rosaryPrayedToday: sessions.first.map { PrayerDay.day(of: $0.completedAt) == PrayerDay.today(now: now) } ?? false,
-            consecration: TodaysPrayerRow.shownConsecration(among: consecrations, at: now)
+            rosariesToday: sessions.filter { today.contains($0.completedAt) && $0.completedAt < today.end }.map(\.categoryRaw),
+            consecration: TodaysPrayerRow.shownConsecration(among: consecrations, at: now),
+            book: book,
+            resume: resume,
+            mysteries: mysteries
         )
     }
 }

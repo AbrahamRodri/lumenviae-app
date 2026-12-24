@@ -61,11 +61,18 @@ the Routine page and the pill.
   which time stands open at a minute and whether its hour has come
   (`.now`) or is ahead (`.next`). A time gone by unprayed is never
   brought back or marked; once every time is prayed none is open.
+  Minutes are counted on the prayer day (`RoutineClock.prayerMinutes`):
+  before 4 a.m. they run past 1440, so an unprayed Night stays open after
+  midnight, and the head's date, the ringed day and "tomorrow" are the
+  prayer day's. Two times at one minute keep the order they were kept in.
+  A kind a later build made decodes as `.own`.
 - **Kept** by `RoutineStore` in UserDefaults (`routine.v1`), never sent.
   Everyone begins on `Routine.starter`: Morning Prayers and Today's Mass,
   the Angelus, the Rosary, Night Prayers.
 - **What was prayed** is read by `RoutineFacts` (`Services/RoutineStore.swift`):
-  a Rosary by the last `PrayerSession` of the prayer day, an order by
+  a Rosary by the prayer day's `PrayerSession`s, by kind
+  (`RoutineFacts.rosaryIsPrayed`: the Seven Sorrows only by the chaplet,
+  any other Rosary act by any Rosary of the mysteries), an order by
   `PrayerBookStore.wasOffered`, the Consecration's day by its progress.
   The Mass and the Hours are never marked. A Consecration under way
   stands first in the day's first time of its own accord.
@@ -77,19 +84,27 @@ the Routine page and the pill.
   stopped), its prayers as painted tiles in a row, and the one gold act
   (BEGIN, BEGIN EARLY, CONTINUE), which opens the first prayer not known
   prayed. A strip tapped opens in its place; the time whose hour has
-  come then says NOW in gold on its strip. Scrolled, the page lays the
+  come then says NOW in gold on its strip. The time opened by hand lets
+  go when the clock's open time moves on, when it is prayed and when the
+  prayer day turns. While a Rosary's set is fetched (`AppRouter.isPreparingPrayer`)
+  the gold act holds a spinner and takes no tap. Scrolled, the page lays the
   Consecration's clock ground under the status bar. A debug build shows
   the page at another hour with
   `SIMCTL_CHILD_LUMEN_VIAE_ROUTINE_HOUR=19:30` (`RoutineClock.debugNow`). Once the day is prayed,
-  tomorrow's first time waits below. Never a duration, a tally or a
+  tomorrow's first time waits below, a plain strip, not a button. Never a duration, a tally or a
   missed day.
 - **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
   `ContentView` in the chant player's place above the bar on every tab's
   own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
   prayer's name, and a play disc (an arrow for the Mass and the Hours, a
   spinner while a Rosary's set is fetched). A chant playing takes the
-  place; a keyboard, the tour and a pushed page hide it; once the day is
-  prayed there is none.
+  place; a keyboard, the tour and a pushed page hide it; on the
+  Consecration's own tab a next act that is the Consecration is not
+  drawn (it shows an arrow elsewhere); once the day is prayed there is
+  none, and no room is kept for it. The Consecration tab, a sibling
+  stack, takes the same foot room inside its own stack
+  (`ConsecrationTabView.footRoom`). `RoutineView` and the pill take a
+  fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
 - **Home's Today's Prayer left** with it (the card's "Yes, Routine
   replaces it"). `TodaysPrayerSection` is no longer drawn; its
   `TodaysPrayerRow.consecration` still words the Consecration's tile.

@@ -27,7 +27,10 @@ struct RoutineView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var store = RoutineStore.shared
+    private let store: RoutineStore
+    private let book: PrayerBookStore
+    private let resume: PrayerResumeService
+    private let mysteries: MysteryCategory?
     private var query = RoutineFactsQuery()
 
     /// A strip the reader opened by hand, in place of the clock's own
@@ -42,21 +45,33 @@ struct RoutineView: View {
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
 
-    init(now: Date? = nil) {
+    /// The stores and the mysteries are the app's own; a snapshot hands
+    /// in its own so nothing the simulator prayed shows through
+    init(
+        now: Date? = nil,
+        store: RoutineStore = .shared,
+        book: PrayerBookStore = .shared,
+        resume: PrayerResumeService = .shared,
+        mysteries: MysteryCategory? = nil
+    ) {
         fixedNow = now
+        self.store = store
+        self.book = book
+        self.resume = resume
+        self.mysteries = mysteries
     }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let facts = query.facts(at: fixedNow ?? RoutineClock.debugNow ?? context.date)
+            let facts = query.facts(at: fixedNow ?? RoutineClock.debugNow ?? context.date, book: book, resume: resume, mysteries: mysteries)
             let day = facts.day(of: store.routine)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    head(facts.now)
+                    head(PrayerDay.today(now: facts.now))
                         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -4 } action: { isScrolled = $0 }
 
-                    RoutineWeek(today: facts.now)
+                    RoutineWeek(today: PrayerDay.today(now: facts.now))
                         .padding(.top, 18)
 
                     VStack(spacing: 8) {
@@ -84,6 +99,13 @@ struct RoutineView: View {
             }
             .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: openID(day))
             .animation(Motion.crossfade, value: day.prayed)
+            // A time opened by hand lets go when the clock's own moves on,
+            // when it is prayed, and when the prayer day turns
+            .onChange(of: day.openID) { chosenID = nil }
+            .onChange(of: day.prayed) { _, prayed in
+                if let chosenID, prayed.contains(chosenID) { self.chosenID = nil }
+            }
+            .onChange(of: PrayerDay.today(now: facts.now)) { chosenID = nil }
         }
     }
 
@@ -122,6 +144,7 @@ struct RoutineView: View {
                 next: facts.next(in: time, of: store.routine),
                 kicker: kicker(time, day: day, facts: facts, prayers: prayers),
                 act: act(time, day: day, prayers: prayers),
+                isLoading: router.isPreparingPrayer,
                 begin: { router.run($0) }
             )
             .transition(.opacity)
@@ -156,7 +179,7 @@ struct RoutineView: View {
         if time.id == day.openID, day.moment == .now {
             return String(localized: "NOW · \(clock)", comment: "Routine tab, small capitals over the open time of day whose hour has come; the clock time is like 7:00 PM")
         }
-        return time.minutes > RoutineClock.minutes(of: facts.now)
+        return time.minutes > RoutineClock.prayerMinutes(of: facts.now)
             ? String(localized: "NEXT · \(clock)", comment: "Routine tab, small capitals over the open time of day that begins later; the clock time is like 7:00 PM")
             : clock
     }
@@ -176,7 +199,9 @@ struct RoutineView: View {
 
     /// Once the day is prayed: tomorrow's first time, waiting
     private func tomorrow(_ first: RoutineTime, facts: RoutineFacts) -> some View {
-        let next = Calendar.current.date(byAdding: .day, value: 1, to: facts.now) ?? facts.now
+        // The prayer day after this one: at half past twelve, the morning
+        // coming, not the day after it
+        let next = RoutineClock.tomorrow(after: facts.now)
         let weekday = next.formatted(.dateTime.weekday(.wide)).uppercased()
 
         return VStack(alignment: .leading, spacing: 8) {
@@ -273,7 +298,19 @@ struct RoutineStrip: View {
     private static let height: CGFloat = 64
 
     var body: some View {
-        Button(action: { action?() }) {
+        if let action {
+            Button(action: action) { content }
+                .buttonStyle(SacredCardButtonStyle())
+                .accessibilityLabel(spoken)
+        } else {
+            // Tomorrow's only waits: a plain view, not a button dimmed
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
+        }
+    }
+
+    private var content: some View {
             HStack(spacing: 12) {
                 RoutineGlyph(name: time.glyph, isLit: isPrayed)
 
@@ -308,10 +345,6 @@ struct RoutineStrip: View {
                     .strokeBorder(AppColors.gold.opacity(0.18), lineWidth: AppLine.hairline)
             )
             .contentShape(Rectangle())
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .disabled(action == nil)
-        .accessibilityLabel(spoken)
     }
 
     /// The painting under a veil of the card's own ground, heavier on the
@@ -381,6 +414,8 @@ struct RoutineOpenTime: View {
     let next: RoutinePrayer?
     let kicker: String
     let act: String
+    /// A Rosary's set is being fetched after a tap: the gold act waits
+    var isLoading = false
     let begin: (PrayerShortcut) -> Void
 
     private static let paintingHeight: CGFloat = 132
@@ -405,9 +440,23 @@ struct RoutineOpenTime: View {
             .padding(.top, 12)
 
             if let next {
-                GoldCTAButton(title: act, glyph: .play) {
+                // While a set is fetched the act holds still, its word
+                // giving way to the spinner, as Home's resume card's does
+                GoldCTAButton(title: isLoading ? " " : act, glyph: isLoading ? .none : .play) {
                     begin(next.act)
                 }
+                .overlay {
+                    if isLoading {
+                        ProgressView()
+                            .tint(AppColors.backgroundDeep)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(Motion.crossfade, value: isLoading)
+                .disabled(isLoading)
+                .accessibilityLabel(isLoading
+                    ? String(localized: "Preparing prayer", comment: "VoiceOver: the pill above the tab bar while a Rosary is being fetched")
+                    : act)
                 .padding(.horizontal, 14)
                 .padding(.top, 16)
             }

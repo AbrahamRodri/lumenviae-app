@@ -24,22 +24,47 @@ struct RoutinePill: View {
     /// A Rosary's set is being fetched after a tap
     var isLoading = false
 
+    /// A prayer its host already offers where the pill would stand (the
+    /// Consecration on its own tab): then the pill is not drawn
+    var hides: (PrayerShortcut) -> Bool = { _ in false }
+
     let begin: (PrayerShortcut) -> Void
 
-    private var store = RoutineStore.shared
+    private let store: RoutineStore
+    private let book: PrayerBookStore
+    private let resume: PrayerResumeService
+    private let mysteries: MysteryCategory?
     private var query = RoutineFactsQuery()
 
-    init(isLoading: Bool = false, begin: @escaping (PrayerShortcut) -> Void) {
+    /// A fixed moment for snapshots; the clock otherwise
+    private let fixedNow: Date?
+
+    init(
+        now: Date? = nil,
+        store: RoutineStore = .shared,
+        book: PrayerBookStore = .shared,
+        resume: PrayerResumeService = .shared,
+        mysteries: MysteryCategory? = nil,
+        isLoading: Bool = false,
+        hides: @escaping (PrayerShortcut) -> Bool = { _ in false },
+        begin: @escaping (PrayerShortcut) -> Void
+    ) {
+        fixedNow = now
+        self.store = store
+        self.book = book
+        self.resume = resume
+        self.mysteries = mysteries
         self.isLoading = isLoading
+        self.hides = hides
         self.begin = begin
     }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let facts = query.facts(at: RoutineClock.debugNow ?? context.date)
+            let facts = query.facts(at: fixedNow ?? RoutineClock.debugNow ?? context.date, book: book, resume: resume, mysteries: mysteries)
             let day = facts.day(of: store.routine)
 
-            if let time = day.open, let next = facts.next(in: time, of: store.routine) {
+            if let time = day.open, let next = facts.next(in: time, of: store.routine), !hides(next.act) {
                 pill(time: time, next: next, isNow: day.moment == .now, facts: facts)
             }
         }
@@ -70,7 +95,9 @@ struct RoutinePill: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                disc(reads: next.isPrayed == nil && next.act != .chooseMeditation)
+                // An arrow for what is opened, not begun: the Mass, the
+                // Hours, the Consecration's day
+                disc(reads: next.act == .consecration || (next.isPrayed == nil && next.act != .chooseMeditation))
             }
             .padding(.leading, 10)
             .padding(.trailing, 8)
@@ -89,7 +116,7 @@ struct RoutinePill: View {
         .animation(Motion.crossfade, value: isNow)
         .accessibilityLabel(isLoading
             ? String(localized: "Preparing prayer", comment: "VoiceOver: the pill above the tab bar while a Rosary is being fetched")
-            : "\(kicker.capitalized), \(next.title)")
+            : spoken(time: time, next: next, isNow: isNow, facts: facts))
         .accessibilityHint(Text("Begins it", comment: "VoiceOver hint: the pill above the tab bar begins the routine's next prayer"))
     }
 
@@ -102,6 +129,19 @@ struct RoutinePill: View {
         }
         let clock = RoutineClock.words(minutes: time.minutes, on: facts.now)
         return String(localized: "NEXT · \(clock)", comment: "Routine tab, small capitals over the open time of day that begins later; the clock time is like 7:00 PM")
+    }
+
+    /// What VoiceOver says: words, not the small capitals (`capitalized`
+    /// once read a clock time as "7:00 Pm")
+    private func spoken(time: RoutineTime, next: RoutinePrayer, isNow: Bool, facts: RoutineFacts) -> String {
+        if next.stoppedAt != nil {
+            return String(localized: "Continue \(next.title)", comment: "VoiceOver: the pill above the tab bar for a Rosary left unfinished; the name is the prayer's, like Today's Rosary")
+        }
+        if isNow {
+            return String(localized: "Now, \(time.title): \(next.title)", comment: "VoiceOver: the pill above the tab bar; a time of day whose hour has come, then the prayer, like Now, Evening: The Rosary")
+        }
+        let clock = RoutineClock.words(minutes: time.minutes, on: facts.now)
+        return String(localized: "Next at \(clock): \(next.title)", comment: "VoiceOver: the pill above the tab bar; when the next time of day begins, like 7:00 PM, then the prayer")
     }
 
     /// The play disc; an arrow for what is read, not prayed along; the

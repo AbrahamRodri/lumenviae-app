@@ -19,7 +19,6 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = HomeViewModel()
 
-
     /// Resume-card state while the interrupted session's set reloads
     @State private var isResuming = false
     @State private var resumeError: String?

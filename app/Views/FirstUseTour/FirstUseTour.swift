@@ -84,7 +84,7 @@ enum FirstUseTourStop: Int, CaseIterable {
             )
         case .pray:
             return String(
-                localized: "Your day of prayer: morning, noon, evening and night, each with its prayers. What comes next waits above this bar on every page.",
+                localized: "Your day of prayer: morning, noon, evening and night, each with its prayers, and the one to begin now.",
                 comment: "First-use tour: a coach mark's words beside the Routine tab, saying what it is and what it does"
             )
         case .prayers:
