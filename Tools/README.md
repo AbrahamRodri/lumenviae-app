@@ -21,7 +21,7 @@ otherwise. Run everything from the repository root.
 | `build` | Builds the app for the tools' own simulator, one architecture, without booting it. |
 | `test [-only appTests/Suite]` | Runs `appTests` on the tools' own simulator. |
 | `run [--show]` | Builds, installs and launches the app on that simulator; `--show` brings Simulator.app forward. |
-| `sim [udid\|boot\|shutdown\|erase\|delete\|prune]` | The checkout's own simulator; `prune` deletes the simulators of worktrees that are gone. |
+| `sim [udid\|boot\|shutdown\|erase\|delete\|release\|prune]` | The checkout's simulator, borrowed from a fixed set in a worktree; `release` gives it back, `prune` deletes old per-folder ones. |
 | `before [REF]` | Builds and launches main (or `REF`) for "before" pictures in `~/Developer/.worktrees/before`, the one detached worktree every session shares: moved to the commit each time and built incrementally, one session at a time. |
 | `clean` | Removes `.build/`. |
 | `lint …` | The CLAUDE.md rules over `app/` (below). |
@@ -33,13 +33,19 @@ otherwise. Run everything from the repository root.
 
 **The tools' own simulator.** `test` and `run` use a simulator of the
 checkout's own, created on first use (an iPhone 17 Pro on the newest iOS
-runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either):
-"LumenViae Dev" for the main checkout, "LumenViae Dev (<folder>)" for a
-worktree, so sessions working side by side never wait for each other's
-device. Every one is the same device type on the same runtime, so the
-snapshots agree. They never use the booted simulator, because the live
-Simulator panel drives that one. `Tools/dev sim prune` deletes the shut-down ones
-of removed worktrees.
+runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either). The
+main checkout's is "LumenViae Dev". A worktree borrows one of a fixed set,
+"LumenViae Dev 2" to "LumenViae Dev 5" (`LUMEN_VIAE_SIM_POOL`, default 4), and
+keeps it: sessions side by side never share a device, and the Claude app's
+simulator panel is allowed each of the five once rather than a new one for
+every feature. A lease (`~/Library/Caches/LumenViaeDev/sim-leases`) passes on
+when its worktree is gone, or after two hours unused if that worktree holds no
+build slot; `Tools/dev sim release` gives one back early. All are the same
+device type on the same runtime, so the snapshots agree. They never use the
+booted simulator, because the live Simulator panel drives that one. The
+before build has its own, "LumenViae Dev (before)". `Tools/dev sim prune`
+deletes the shut-down "LumenViae Dev (<folder>)" simulators of removed
+worktrees, left from before the pool.
 
 **Build slots.** `build`, `test`, `run` and `check` take one of
 `LUMEN_VIAE_BUILD_SLOTS` (default 2) slots on this Mac before they start,

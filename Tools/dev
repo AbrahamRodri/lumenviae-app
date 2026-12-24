@@ -5,7 +5,8 @@
 #
 # Every command prints what it runs. Builds and tests use the checkout's
 # own simulator ("LumenViae Dev", or "LumenViae Dev (<folder>)" in a
-# worktree), never the booted one, which the live Simulator panel drives,
+# worktree, borrowed from a fixed set), never the booted one, which the live
+# Simulator panel drives,
 # and wait for one of the Mac's build slots. Build products and logs go under
 # .build/ in this checkout, so two worktrees never share DerivedData.
 set -euo pipefail
@@ -16,15 +17,15 @@ cd "$ROOT"
 PROJECT="app.xcodeproj"
 SCHEME="app"
 BUNDLE_ID="com.lumenviae.app"
-# One simulator per checkout: the main checkout's is "LumenViae Dev", a
-# worktree's is "LumenViae Dev (<folder>)", so parallel sessions never test on
-# the same device. Same device type and runtime, so snapshots agree.
-if [[ "$(git rev-parse --git-dir 2>/dev/null)" != "$(git rev-parse --git-common-dir 2>/dev/null)" ]]; then
-  SIM_DEFAULT="LumenViae Dev ($(basename "$ROOT"))"
-else
-  SIM_DEFAULT="LumenViae Dev"
-fi
-SIM_NAME="${LUMEN_VIAE_SIM_NAME:-$SIM_DEFAULT}"
+# Simulators: the main checkout's is "LumenViae Dev". A worktree borrows one
+# of a fixed set, "LumenViae Dev 2" to "LumenViae Dev <1 + pool>"
+# (LUMEN_VIAE_SIM_POOL, default 4), and keeps it while it is in use, so
+# parallel sessions never test on the same device and the Claude app's
+# simulator panel is allowed each one once, not once per feature. All are the
+# same device type and runtime, so snapshots agree. LUMEN_VIAE_SIM_NAME names
+# one outright. resolve_sim_name sets SIM_NAME when a command needs it.
+SIM_NAME="${LUMEN_VIAE_SIM_NAME:-}"
+SIM_LEASES="${LUMEN_VIAE_SIM_LEASES:-$HOME/Library/Caches/LumenViaeDev/sim-leases}"
 SIM_DEVICE_TYPE="${LUMEN_VIAE_SIM_DEVICE:-iPhone 17 Pro}"
 DERIVED="$ROOT/.build/DerivedData"
 LOGS="$ROOT/.build/logs"
@@ -59,8 +60,71 @@ xcb() {
   fi
 }
 
+is_worktree() {
+  [[ "$(git rev-parse --git-dir 2>/dev/null)" != "$(git rev-parse --git-common-dir 2>/dev/null)" ]]
+}
+
+# Sets SIM_NAME. A worktree's lease is a file per pool simulator holding the
+# checkout's path; its time is the last use. A worktree keeps its own lease,
+# else takes a free one (none yet, or its checkout is gone), else the one
+# longest unused (over 2 hours) whose checkout holds no build slot, else waits.
+resolve_sim_name() {
+  [[ -n "$SIM_NAME" ]] && return 0
+  if ! is_worktree; then SIM_NAME="LumenViae Dev"; return 0; fi
+  local pool="${LUMEN_VIAE_SIM_POOL:-4}" n f owner lock="$SIM_LEASES.lock" waited=0 oldest="" busy
+  [[ "$pool" =~ ^[0-9]+$ ]] && (( 10#$pool > 0 )) || fail "LUMEN_VIAE_SIM_POOL must be a number above 0"
+  pool=$((10#$pool))
+  mkdir -p "$SIM_LEASES"
+  while :; do
+    # A short lock while choosing, so two sessions never take the same one
+    until mkdir "$lock" 2>/dev/null; do
+      [[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]] && rm -rf "$lock"
+      sleep 1
+    done
+    SIM_NAME=""
+    for (( n = 2; n <= pool + 1; n++ )); do
+      f="$SIM_LEASES/$n"
+      if [[ -f "$f" ]] && [[ "$(cat "$f")" == "$ROOT" ]]; then SIM_NAME="LumenViae Dev $n"; touch "$f"; break; fi
+    done
+    if [[ -z "$SIM_NAME" ]]; then
+      for (( n = 2; n <= pool + 1; n++ )); do
+        f="$SIM_LEASES/$n"; owner="$(cat "$f" 2>/dev/null || true)"
+        if [[ -z "$owner" || ! -d "$owner" ]]; then printf '%s\n' "$ROOT" >"$f"; SIM_NAME="LumenViae Dev $n"; break; fi
+      done
+    fi
+    if [[ -z "$SIM_NAME" ]]; then
+      busy="$(cat "$SLOTS_DIR"/*/owner 2>/dev/null | cut -d' ' -f2- || true)"
+      oldest=""
+      for f in $(ls -tr "$SIM_LEASES" 2>/dev/null); do
+        f="$SIM_LEASES/$f"; owner="$(cat "$f")"
+        [[ -n "$(find "$f" -mmin +120 2>/dev/null)" ]] || continue
+        grep -qxF "$owner" <<<"$busy" && continue
+        oldest="$f"; break
+      done
+      if [[ -n "$oldest" ]]; then
+        note "borrowing \"LumenViae Dev $(basename "$oldest")\" from $(cat "$oldest") (unused for over 2 hours)" >&2
+        printf '%s\n' "$ROOT" >"$oldest"; SIM_NAME="LumenViae Dev $(basename "$oldest")"
+      fi
+    fi
+    rm -rf "$lock"
+    [[ -n "$SIM_NAME" ]] && return 0
+    (( waited )) || note "every pool simulator is in use (LUMEN_VIAE_SIM_POOL=$pool); waiting" >&2
+    waited=1; sleep 30
+  done
+}
+
+# Frees this worktree's lease (the simulator stays, for the next worktree)
+release_sim_lease() {
+  local f
+  for f in "$SIM_LEASES"/*; do
+    [[ -f "$f" ]] && [[ "$(cat "$f")" == "$ROOT" ]] && rm -f "$f"
+  done
+  return 0
+}
+
 # The UDID of the checkout's simulator, or nothing if it is not made yet
 sim_find() {
+  resolve_sim_name
   xcrun simctl list devices -j | python3 -c '
 import json, sys
 name = sys.argv[1]
@@ -155,15 +219,16 @@ Everyday
                     check Xcode, the simulator runtime, python3 and the repo;
                     --backend also probes the server's /healthz (report only)
   build             build the app for the tools' simulator (without booting it)
-  test [-only X]    run appTests on the tools' own simulator ("$SIM_NAME");
+  test [-only X]    run appTests on the checkout's own simulator;
                     -only takes an xcodebuild -only-testing value, e.g.
                     appTests/ChantCatalogTests
   run [--show]      build, install and launch on that simulator; --show
                     brings Simulator.app forward
-  sim [udid|boot|shutdown|erase|delete|prune]
-                    the tools' own simulator (prints its UDID by default);
-                    each worktree has its own; prune deletes those of
-                    worktrees that are gone
+  sim [udid|boot|shutdown|erase|delete|release|prune]
+                    the checkout's simulator (prints its UDID by default): the
+                    main checkout's "LumenViae Dev", a worktree's borrowed
+                    from "LumenViae Dev 2" to "LumenViae Dev 5"; release gives
+                    a worktree's back; prune deletes old per-folder ones
   before [REF]      build and launch main (or REF) for "before" pictures, in
                     the one before worktree every session shares
 
@@ -220,6 +285,7 @@ cmd_doctor() {
   else note "  --    ffmpeg                 not installed (only a new chant recording needs it)"; fi
   bold "Simulator"
   check "iOS runtime" bash -c 'xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | grep . || { echo "no iOS runtime"; exit 1; }'
+  resolve_sim_name
   local own; own="$(sim_find 2>/dev/null || true)"
   if [[ -n "$own" ]]; then note "  ok    tools' simulator       $SIM_NAME ($own)";
   else note "  --    tools' simulator       \"$SIM_NAME\" not created yet; Tools/dev sim makes it"; fi
@@ -257,6 +323,7 @@ doctor_backend() {
 }
 
 cmd_build() {
+  resolve_sim_name
   # For the tools' own simulator (one architecture, and the products test
   # and run reuse); building for a simulator does not boot it
   local udid; udid="$(sim_udid)"
@@ -265,6 +332,7 @@ cmd_build() {
 }
 
 cmd_test() {
+  resolve_sim_name
   local extra=()
   while (( $# )); do
     case "$1" in
@@ -279,6 +347,7 @@ cmd_test() {
 }
 
 cmd_run() {
+  resolve_sim_name
   local show=0
   [[ "${1:-}" == "--show" ]] && show=1
   local udid; udid="$(sim_udid)"
@@ -293,7 +362,8 @@ cmd_run() {
   note "running on \"$SIM_NAME\" ($udid)"
 }
 
-# Deletes the shut-down "LumenViae Dev (<folder>)" simulators whose folder is
+# Deletes the shut-down "LumenViae Dev (<folder>)" simulators (each worktree
+# had its own before the pool) whose folder is
 # not one of this repository's worktrees. Simulators carry no owner, so run it
 # from the checkout whose worktrees made them (the iOS repo's main checkout)
 sim_prune() {
@@ -367,6 +437,8 @@ cmd_before() {
 
 cmd_sim() {
   if [[ "${1:-}" == prune ]]; then sim_prune; return; fi
+  if [[ "${1:-}" == release ]]; then release_sim_lease; note "lease released"; return; fi
+  resolve_sim_name
   local udid; udid="$(sim_udid)"
   case "${1:-udid}" in
     udid) printf '%s\n' "$udid" ;;
