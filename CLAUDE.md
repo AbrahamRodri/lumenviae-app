@@ -79,7 +79,7 @@ there, not here: this file loads into every session, so keep it near 15 KB.
 | File | Read it when you touch |
 |---|---|
 | `docs/ai/rosary.md` | Which mysteries are today's, the 4 a.m. prayer day, mystery names, kinds of meditation set |
-| `docs/ai/tabs.md` | Home, the tab bar, the Pray button, Explore, or how a page is reached |
+| `docs/ai/tabs.md` | Home, the tab bar, the Routine tab and its pill, Explore, or how a page is reached |
 | `docs/ai/chapel.md` | The Chapel (archived, but its code is kept) |
 | `docs/ai/settings.md` | Settings, About, feedback |
 | `docs/ai/watch.md` | The Apple Watch app (built, not shipped), and any file it shares with the phone |
@@ -247,7 +247,7 @@ streams and the shelf's background downloads are not reached.
 `Tools/dev` is the door to everyday tasks: `Tools/dev check` runs lint,
 the generated-file check, the build and the tests. Run tests with
 `Tools/dev test`, which uses the checkout's own simulator ("LumenViae Dev",
-or "LumenViae Dev (<folder>)" in a worktree), never the booted one, and
+or one a worktree borrows from "LumenViae Dev 2" to "5"), never the booted one, and
 waits for one of two build slots on the Mac. Run the full suite once per
 change; `Tools/README.md`, "How much to test", says when. Fix a new `Tools/dev lint` error rather than baselining
 it. Every tool is listed in `Tools/README.md`.
