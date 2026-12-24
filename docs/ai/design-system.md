@@ -216,6 +216,14 @@ bar's Pray medallion alone. The `OrnamentDivider`'s centre cross is an
 ornament, not a control, and stays; `lv-lozenge` is its diamond stud,
 for a flourish set beside a word, and means nothing (nothing wears it now).
 
+Settings and the pages behind it keep to the glyphs other apps use
+(`ph-gear-six`, `ph-palette`, `ph-hands-praying`, `ph-bell`, `ph-globe`,
+`ph-cloud`, `ph-info`, `ph-question`, `ph-envelope-simple`,
+`ph-lock-simple`, `ph-book-open`; Abraham, 24 Dec 2026: "some are custom
+and weird keep standards where possible"), so The Rosary's row there wears
+joined hands, not `lv-rosary`. The voice keeps `lv-voice` ("the voice one
+is fine").
+
 One glyph per door. The same door wears the same icon everywhere it
 appears:
 
@@ -227,7 +235,7 @@ appears:
   Rosary keeps `ch-bible`); the Prayer Book `lv-prayer-book`, a closed
   book with a cross on its cover and its ribbon (the Prayers tab, lit in
   gold alone since no fill weight is drawn, Explore's door, an order
-  page's door back to the book, Settings' Prayers Tab row, What's New);
+  page's door back to the book, What's New);
   it replaced the joined hands (`ch-praying-hands`), which read as the
   emoji, and which still mark a single prayer's door and Pray aloud;
   the Consecration `ch-consecration` (the Marian monogram, a cross over

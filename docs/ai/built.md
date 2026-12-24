@@ -13,7 +13,7 @@
   settings, favorites, the resume snapshot and small per-page marks
   (lessons opened, St. Carlo's candle).
 - **Progress** — streaks, history, and milestones, reached from the
-  Chapel's Prayer Streak and Library tiles, Settings → Devotion, and
+  Chapel's Prayer Streak and Library tiles, Settings, and
   Explore's search, and pushed with the gold Back over the tab it was
   opened from. Under the streak, MILESTONES AHEAD lists the next five of
   `StreakMilestone.all` (`StreakMilestone.ahead(of:)`) — each its sign,

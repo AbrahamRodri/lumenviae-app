@@ -3,75 +3,73 @@
 > Part of the AI reference. `CLAUDE.md` at the repo root says when to read each file;
 > "above" and "below" may point to a section in another one.
 
-### Settings & About Screens
+### Settings
 
-Split in two, each behind its own glyph in the home masthead, so the
-informational pages are never the settings page's attic:
+One gear on Home (`ph-gear-six`) opens everything the app has to say or
+ask about itself. Settings had been one long page of nine sections, each
+row with a line of explanation, beside a second glyph for About; Abraham,
+24 Dec 2026: "remove clutter", "especially the icons they are some are
+custom and weird keep standards where possible", and he chose "C. Your
+prayer first" and "One gear".
 
-**`AccountView`** (`AppRoute.settings`, the home masthead's **ph-faders**) — the
-app-wide toggles and choices (the readers keep their own — the Missal's
-and the Office's Aa sheets, the reading goal on a book's page), set in
-the Chapel's own voice: a Cinzel plate
-("Settings / Choose how the app looks, sounds and reminds you."), then
-outlined sections with
-glyph-led kickers (`AccountSection` — no filled card surfaces, same as
-the page they serve):
+**`AccountView`** (`AppRoute.settings`) fits one screen: the Prayer Record
+and the Journal as two paintings, then a door to each short page, with
+what is chosen there only where it is worth knowing at a glance (the
+reminder's time, the app's language).
 
-- **Appearance** — theme (re-themes live). An **App Icon** section follows it
-  (`AppIconPickerRows`): two icons, Our Lady (the primary, the painted
-  Madonna) and Nativity (`AppIconNativity`, the arch and star over the
-  Nativity). The four alternates in the logo on other grounds (Marian
-  Blue, Midnight, Sorrowful, Vellum) stay in the binary and are not
-  offered; `appApp` puts a device left on one back to the primary at
-  launch.
-- **Prayer Experience** — text size (a new install starts it from the
-  phone's own text size, `UserSettings.startTextSizeFromPhone`, as the introduction opens; an
-  install read in before keeps its own), prayer language (English by
-  default; the app's first face is the one most users read), and the
-  narration voice (`NarrationVoiceRow`, the server's list; the same
-  choice stands in the player's playback sheet): how every page that
-  prays looks and who reads it
-- **The Rosary** — two rows, since every Rosary is said aloud and the
-  beads always hang (the Audio and Counting pills went with the One
-  Rosary switch, Nov 2026). **Opening and Closing Prayers**, Skip | Show
-  (`OpeningPrayersChoice`, `userSettings.showsOpeningPrayers`, Show by
-  default, a pill over a line saying what the chosen one does,
-  `RosaryChoiceSettingsRow`): whether a set read as text begins and ends
-  on the pendant; said aloud, the voice says them whatever is chosen.
-  Then **After the Rosary**, one row ("None chosen", or the chosen
-  names) opening the prayers said after the closing prayer (For the
-  Pope's intentions, Memorare, Saint Michael), never in the chaplet
-- **Prayers Tab** — the Prayer Book's one choice, its **Audio**,
-  Silent | Audio, the pray-along switch's own words, in the same row and
-  pill (`PrayerBookAudio`), which sets `PrayerBookStore.praysAloud`. It is kept apart from the
-  Rosary's Audio on purpose: the Rosary's choice decides whether the
-  voice leads every prayer or reads the meditation alone, the book's
-  whether it speaks at all. Until the reader chooses, the pill shows
-  Silent, as the book is. Drawing the row chooses nothing; a tap on
-  either segment does, the lit one too
-- **Devotion** — Daily Prayers (→ `RuleEditorSheet`; hidden while the
-  Chapel is archived), Prayer Record, Journal,
-  Daily Mysteries (Traditional | Modern → `MysteryScheduleSheet`, the row
-  under Daily Prayers), Daily Reminders (toggle, time, sound), The Angelus Bell, What Brings
-  You to the Rosary (decides the reminder copy pool)
-- **A New or Second iPhone** — Keep in iCloud (`CloudKeepingRows`,
-  `icloud.md`): off until turned on, with a line on where it all is
-- **Offline** — download every meditation set and audio file
+**The pages** (`AppRoute.settingsPage(SettingsDoor)`, drawn by
+`SettingsDoorPage`; in `SettingsPages.swift` unless named):
 
-**`AboutView`** (`AppRoute.about`, the home masthead's **ph-info**) — the app's
-colophon: the wordmark as masthead, then About Lumen Viae, Sources &
-Credits (`SourcesCreditsSheet`: every painting in the order the Rosary
-prays them, then the texts, recordings and type, each with its maker,
-edition and licence, read from `Data/SourcesAndCredits.swift`, which
-`Tools/ContentSourcing/build_credits.py` GENERATES from `sources.py` —
-edit the record there and rerun, never the Swift), Privacy
-Policy, Help & Support, Send Feedback, and the footer (version, "For
-the greater glory of God", the Ad Majorem Dei Gloriam in English). **App Introduction** — which re-runs onboarding —
-stands above Privacy Policy behind `#if DEBUG`: it is for development,
-since a reader has seen the introduction and needs no door back to it.
-It runs in a **`fullScreenCover`**, never a sheet; onboarding is the
-app's first face, and a sheet's inset top, rounded rim and drag-away
-made the re-run a panel over the settings instead of the screen a new
-reader meets. The sheets
-it presents still live in AccountView.swift (the feedback form in FeedbackView.swift) alongside the shared row
-components (`ActionRow`, `ToggleRow`, `AccountFooter`…).
+- **Appearance** (`appearance`): the three themes as small pages in their
+  own colours, text size with a line of the Hail Mary at that size, and
+  the app icon (`AppIconPickerRows`: Our Lady, the primary, and Nativity,
+  `AppIconNativity`; the four other alternates stay in the binary
+  unoffered, and `appApp` puts a device left on one back at launch). A new
+  install starts its text size from the phone's
+  (`UserSettings.startTextSizeFromPhone`).
+- **Voice & Music** (`sound`): the narration voice (the server's list; the
+  player's Voice sheet sets the same), the music under the Rosary, and
+  Say Prayers Aloud, whether the Prayers tab speaks at all
+  (`PrayerBookStore.chooseAloud`, off until chosen, the pray-along page's
+  Silent | Audio).
+- **The Rosary** (`rosary`): Daily Mysteries (Traditional, Modern),
+  Opening and Closing Prayers (`showsOpeningPrayers`: a set read as text
+  begins and ends on the pendant; said aloud, the voice says them whatever
+  is chosen), and After the Rosary's three prayers (`RosaryClosingExtra`,
+  never in the chaplet). Daily Prayers stands here only if the Chapel
+  comes back.
+- **Reminders** (`reminders`): the daily reminder with its time and sound,
+  What Brings You to the Rosary (which words the reminders, and stands
+  whether they are on or off), the Angelus bell, and, only while the phone
+  refuses them, the row that opens the iPhone's Settings.
+- **Language** (`language`): the app's (the iPhone's own page for it; in
+  Spanish the AI and beta notice always stands beneath) and the prayers'.
+- **iCloud & Offline** (`keeping`): Keep in iCloud (`CloudKeepingRows`,
+  `icloud.md`) and Save for Offline (`OfflineContentRows`).
+- **Help & About** (`AppRoute.about`, `AboutView`): the logo's mark, one
+  sentence, Help, Send Feedback, Privacy Policy, Sources & Credits, the
+  version. **App Introduction**, which runs onboarding again, stands there
+  behind `#if DEBUG`, in a `fullScreenCover` and never a sheet, since it is
+  the app's first face.
+  - **Help** (`help`, `HelpPage`): the questions folded, one open at a
+    time. Their answers name buttons and settings, so change them with the
+    app's words.
+  - **Privacy Policy** (`privacy`, `PrivacyPolicyPage`).
+  - **Sources & Credits** (`credits`, `SourcesCreditsPage`): Paintings,
+    Texts or Licenses; a row says what a thing is and who made it and
+    unfolds to where it is from and its terms. Read from
+    `Data/SourcesAndCredits.swift`, which
+    `Tools/ContentSourcing/build_credits.py` GENERATES from `sources.py`:
+    edit the record there and rerun, never the Swift.
+  - **Send Feedback** is a sheet (`FeedbackView.swift`).
+
+**How the pages are set** (`SettingsKit.swift`): `SettingsPage` (Back in
+the bar, the title in Cinzel, no line under it), `SettingsGroup` (a filled
+card, `SettingsRule` between rows), and the rows `SettingsDoorRow`,
+`SettingsToggleRow`, `SettingsChoiceRow`, `SettingsActRow`,
+`SettingsFoldRow`. A row is one line: its name and what is chosen. A
+`SettingsNote` stands under a group only for what its rows cannot say.
+Glyphs stand on the doors alone, and are the ones other apps use, all
+Phosphor but the voice's (`lv-voice`; Abraham: "the voice one is fine").
+
+Debug builds open a page with `LUMEN_VIAE_ROUTE=settings:<page>`.

@@ -210,7 +210,7 @@ final class UserSettings {
     /// voice says them whatever this says. On by default: a newcomer was
     /// never shown the prayers that open the Rosary, nor their words.
     /// Wherever it is offered it is called Opening and Closing Prayers,
-    /// Show or Skip (`RosaryChoice.openingPrayers`).
+    /// Shown or left out (`OpeningPrayersChoice`).
     var showsOpeningPrayers: Bool = true {
         didSet { UserDefaults.standard.set(showsOpeningPrayers, forKey: "userSettings.showsOpeningPrayers") }
     }

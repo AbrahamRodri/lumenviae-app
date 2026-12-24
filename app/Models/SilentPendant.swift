@@ -175,24 +175,10 @@ struct SilentPendant: Equatable {
 // MARK: - OpeningPrayersChoice
 
 /// The third of the Rosary's settings: whether a Rosary prayed in silence
-/// shows its opening and closing prayers. Kept apart from `RosaryChoice`,
-/// whose two choices stand on every Rosary's own page; this one lives in
-/// Settings alone.
+/// shows its opening and closing prayers. A switch, in Settings alone.
 enum OpeningPrayersChoice {
     static let title = String(
         localized: "Opening and Closing Prayers",
         comment: "Settings, The Rosary: whether a Rosary prayed in silence shows the prayers on the cross and first beads"
     )
-    static let icon = "lv-procession-cross"
-
-    static let options = [
-        RosaryChoice.Option(value: false, name: String(localized: "Skip", comment: "Opening and Closing Prayers option: leave them out")),
-        RosaryChoice.Option(value: true, name: String(localized: "Show", comment: "Opening and Closing Prayers option: show them with their words")),
-    ]
-
-    static func note(for value: Bool) -> String {
-        value
-            ? String(localized: "The Rosary begins with the Sign of the Cross and the Creed and ends with the Hail, Holy Queen, each with its words.", comment: "Settings, Opening and Closing Prayers: the line under the chosen option")
-            : String(localized: "The Rosary begins at the first mystery and ends at the last Glory Be.", comment: "Settings, Opening and Closing Prayers: the line under the chosen option")
-    }
 }

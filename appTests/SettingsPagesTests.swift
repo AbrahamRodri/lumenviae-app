@@ -1,0 +1,48 @@
+//
+//  SettingsPagesTests.swift
+//  appTests
+//
+//  Settings' doors: every page is reached by name, stands without the tab
+//  bar, and credits only paintings the app can draw.
+//
+
+import Testing
+import UIKit
+
+@testable import app
+
+@MainActor
+struct SettingsPagesTests {
+
+    @Test(arguments: SettingsDoor.allCases)
+    func aPageOpensByName(_ door: SettingsDoor) throws {
+        let (route, prayer) = try #require(AppRouter.launchRoute("settings:\(door.rawValue)"))
+        #expect(route == .settingsPage(door))
+        #expect(prayer == nil)
+        #expect(!route.keepsTabBar)
+    }
+
+    @Test func settingsAloneOpensSettingsAndAnUnknownPageNothing() {
+        #expect(AppRouter.launchRoute("settings")?.0 == .settings)
+        #expect(AppRouter.launchRoute("settings:nothing") == nil)
+    }
+
+    @Test func whatsNewOpensThePageItNames() {
+        let routes = WhatsNewRelease.all.flatMap(\.items).map(\.route)
+        #expect(routes.contains(.settingsPage(.keeping)))
+        #expect(routes.contains(.settingsPage(.language)))
+        #expect(!routes.contains(.settings))
+    }
+
+    @Test func everyCreditedPaintingIsOneTheAppCarries() {
+        for work in SourcesAndCredits.paintings {
+            #expect(work.painting.flatMap { UIImage(named: $0) } != nil, "\(work.title) has no painting")
+        }
+    }
+
+    /// A row unfolds by its id, so two of one id would open together
+    @Test func everyCreditHasAnIDOfItsOwn() {
+        let works = SourcesAndCredits.paintings + SourcesAndCredits.texts
+        #expect(Set(works.map(\.id)).count == works.count)
+    }
+}

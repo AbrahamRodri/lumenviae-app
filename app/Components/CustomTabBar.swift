@@ -13,7 +13,7 @@
 //  where the Chapel stood while the Chapel is archived
 //  (`ArchivedPages.chapel`). Progress has no tab; it opens from Settings
 //  → Devotion → Prayer Record and Explore's search. Nor has the Journal,
-//  since Prayers took its place: it opens from Settings → Devotion and
+//  since Prayers took its place: it opens from Settings and
 //  Explore's search, and is written in after a prayer, at its Amen.
 //
 //  The bar is the page's foot, not a slab laid over it: content dissolves

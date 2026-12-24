@@ -4,13 +4,11 @@
 //
 //  Created by Abraham Rodriguez on 2/10/26.
 //
-//  Home header: the wordmark, framed by the app's own chrome. The faders
-//  (Settings) and the colophon (About) sit together on the left; the
-//  glass that opens Explore stands alone on the right. The two doors on
-//  the left used to ride in the Chapel's day strip, which is a
-//  reading of the liturgical day and had no business also being the only
-//  door to the app's settings — a page-level strip carrying app-level
-//  chrome, findable only by whoever thought to look there.
+//  Home header: the wordmark, framed by the app's own chrome. The gear
+//  that opens Settings stands on the left, and the glass that opens
+//  Explore on the right. Help, feedback and the credits had a second
+//  glyph beside it until Abraham chose one gear (24 Dec 2026); they are
+//  Settings' last row, Help & About.
 //
 //  The streak flame is not here: it lives in the Chapel, on the page the
 //  user arranges.
@@ -25,9 +23,6 @@ struct HeaderView: View {
 
     /// Opens Settings.
     var onSettingsTap: (() -> Void)?
-
-    /// Opens About — the app's colophon.
-    var onAboutTap: (() -> Void)?
 
     var body: some View {
         ZStack {
@@ -44,22 +39,14 @@ struct HeaderView: View {
             }
             // The name is the app's mark, not words to read: it holds its
             // size. One step larger on a narrow phone and its L stood
-            // against the About glyph.
+            // against the glyph beside it.
             .dynamicTypeSize(...DynamicTypeSize.large)
             .frame(maxWidth: .infinity)
 
-            // Settings and About keep the left, together, as the two
-            // doors to the app's own pages; the glass stands alone on
-            // the right, under the thumb, as the page's one act. Two
-            // and one, so the wordmark stays framed rather than crowded
-            // into a corner by three glyphs.
+            // One glyph to a side, so the wordmark stays framed
             HStack(spacing: 0) {
                 if let onSettingsTap {
-                    glyph("ph-faders", "Settings", action: onSettingsTap)
-                }
-
-                if let onAboutTap {
-                    glyph("ph-info", "About Lumen Viae", action: onAboutTap)
+                    glyph("ph-gear-six", "Settings", action: onSettingsTap)
                 }
 
                 Spacer(minLength: 0)

@@ -359,12 +359,12 @@ Consecration tile while the act is on the rule would mean its road was
 never seen, and merging Today in the Church into Library at half width is a
 different page from the one drawn.
 
-The rule's *membership* is edited in `RuleEditorSheet` (Settings →
-Devotion → Daily Prayers, and the EDIT on the Today tile's title line);
+The rule's *membership* is edited in `RuleEditorSheet` (Settings → The
+Rosary → Daily Prayers, and the EDIT on the Today tile's title line);
 `PrayButtonEditorSheet` (quick tap + hold menu) still opens from the
 Pray tray's "Edit this menu" row. The one-motion acts remain
 `PrayerShortcut`. Prayer Record's standing doors are the flame tile, the
-Library tile's YOUR PAGES and Settings → Devotion (Explore's search also
+Library tile's YOUR PAGES and Settings (Explore's search also
 finds it). The old Me page
 (`MeView`, `MeWidgets`, `MePageEditorSheet`) and `Components/MenuView.swift`
 were retired in `9be67c6`, with the Me-only API they kept alive

@@ -358,8 +358,8 @@
   (`howToPrayQuestion`, two answers, In silence and With a voice), and a
   sheet over the first prayer before that; Abraham found both cluttered
   ("id rather it just say silent , audio"), and neither should come
-  back. The same choice stands in Settings → Prayers Tab as its Audio
-  row, in the same two words;
+  back. The same choice stands in Settings → Voice & Music as Say
+  Prayers Aloud;
   it never follows the Rosary's Audio. Aloud,
   each prayer is the server's ElevenLabs
   recording in the chosen narration voice (below), the stanza being said
@@ -402,7 +402,7 @@
   little. It once opened on a sentence of instructions per step, a bar
   of four 7.5-point labels and the language chips, three rows of chrome
   before the prayer's first word; don't bring them back.
-  **The Angelus bell** (Settings → Devotion) rings at 6, noon and 6
+  **The Angelus bell** (Settings → Reminders) rings at 6, noon and 6
   (`PrayerBookStore.setAngelusBell`), its notice saying what the
   Angelus is ("The noon bell: time for the Angelus, a short prayer to
   Mary. Tap to pray it."), and a tap on it opens the Angelus

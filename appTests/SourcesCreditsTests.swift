@@ -20,14 +20,14 @@ struct SourcesCreditsTests {
 
     @Test func everyLicenceIsSaidInSpanishOrIsAName() {
         let licences = Set((SourcesAndCredits.paintings + SourcesAndCredits.texts).map(\.licence))
-        for licence in licences where !SourcesCreditsSheet.licenceNames.contains(licence) {
-            let said = SourcesCreditsSheet.licenceName(licence, bundle: spanish)
+        for licence in licences where !SourcesCreditsPage.licenceNames.contains(licence) {
+            let said = SourcesCreditsPage.licenceName(licence, bundle: spanish)
             #expect(said != licence, "\(licence) has no Spanish")
         }
     }
 
     @Test func publicDomainReadsInSpanish() {
-        #expect(SourcesCreditsSheet.licenceName("Public domain", bundle: spanish) == "Dominio público")
-        #expect(SourcesCreditsSheet.licenceName("CC0", bundle: spanish) == "CC0")
+        #expect(SourcesCreditsPage.licenceName("Public domain", bundle: spanish) == "Dominio público")
+        #expect(SourcesCreditsPage.licenceName("CC0", bundle: spanish) == "CC0")
     }
 }
