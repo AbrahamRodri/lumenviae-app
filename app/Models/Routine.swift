@@ -37,13 +37,16 @@ nonisolated struct RoutineTime: Codable, Equatable, Identifiable, Sendable {
     /// Its prayers, each an act's raw value
     var items: [String]
 
-    /// The time's glyph: the rooster, the bell, the beads, the lamp
+    /// The time's glyph: the signs every phone already uses for the
+    /// parts of a day (Abraham, 24 Dec 2026: "copy what peope use
+    /// already and standard"). The rooster, bell, beads and lamp drawn
+    /// first belong to the prayers, not to the hours.
     var glyph: String {
         switch kind {
-        case .morning: return "lv-rooster"
-        case .noon: return "lv-bell"
-        case .evening: return "lv-rosary"
-        case .night: return "lv-lamp"
+        case .morning: return "ph-sun-horizon"
+        case .noon: return "ph-sun"
+        case .evening: return "ph-moon"
+        case .night: return "ph-moon-stars"
         case .own: return "ph-clock-clockwise"
         }
     }
