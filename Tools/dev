@@ -358,7 +358,7 @@ cmd_before() {
   trap before_cleanup EXIT
   trap 'before_cleanup; exit 130' INT
   trap 'before_cleanup; exit 143' TERM
-  (cd "$dir" && LUMEN_VIAE_SIM_NAME="LumenViae Dev (before)" LUMEN_VIAE_BUILD_SLOTS=0 Tools/dev run) &
+  (cd "$dir" && exec env LUMEN_VIAE_SIM_NAME="LumenViae Dev (before)" LUMEN_VIAE_BUILD_SLOTS=0 Tools/dev run) &
   BEFORE_CHILD=$!
   wait "$BEFORE_CHILD" || fail "the before build failed"
   BEFORE_CHILD=""
