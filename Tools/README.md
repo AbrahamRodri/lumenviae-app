@@ -35,12 +35,12 @@ otherwise. Run everything from the repository root.
 checkout's own, created on first use (an iPhone 17 Pro on the newest iOS
 runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either). The
 main checkout's is "LumenViae Dev". A worktree borrows one of a fixed set,
-"LumenViae Dev 2" to "LumenViae Dev 5" (`LUMEN_VIAE_SIM_POOL`, default 4), and
+"LumenViae Dev 2" to "LumenViae Dev 7" (`LUMEN_VIAE_SIM_POOL`, default 6), and
 keeps it: sessions side by side never share a device, and the Claude app's
-simulator panel is allowed each of the five once rather than a new one for
+simulator panel is allowed each of the seven once rather than a new one for
 every feature. A lease (`~/Library/Caches/LumenViaeDev/sim-leases`) passes on
-when its worktree is gone, or after two hours unused if that worktree holds no
-build slot; `Tools/dev sim release` gives one back early. All are the same
+when its worktree is gone (wt-env down releases it), or after a day unused
+if that worktree holds no build slot; `Tools/dev sim release` gives one back early. All are the same
 device type on the same runtime, so the snapshots agree. They never use the
 booted simulator, because the live Simulator panel drives that one. The
 before build has its own, "LumenViae Dev (before)". `Tools/dev sim prune`

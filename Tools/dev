@@ -5,7 +5,7 @@
 #
 # Every command prints what it runs. Builds and tests use the checkout's
 # own simulator ("LumenViae Dev", or in a worktree one borrowed from
-# "LumenViae Dev 2" to "LumenViae Dev 5"), never the booted one, which the
+# "LumenViae Dev 2" to "LumenViae Dev 7"), never the booted one, which the
 # live Simulator panel drives, and wait for one of the Mac's build slots. Build products and logs go under
 # .build/ in this checkout, so two worktrees never share DerivedData.
 set -euo pipefail
@@ -18,7 +18,7 @@ SCHEME="app"
 BUNDLE_ID="com.lumenviae.app"
 # Simulators: the main checkout's is "LumenViae Dev". A worktree borrows one
 # of a fixed set, "LumenViae Dev 2" to "LumenViae Dev <1 + pool>"
-# (LUMEN_VIAE_SIM_POOL, default 4), and keeps it while it is in use, so
+# (LUMEN_VIAE_SIM_POOL, default 6), and keeps it while it is in use, so
 # parallel sessions never test on the same device and the Claude app's
 # simulator panel is allowed each one once, not once per feature. All are the
 # same device type and runtime, so snapshots agree. LUMEN_VIAE_SIM_NAME names
@@ -66,11 +66,13 @@ is_worktree() {
 # Sets SIM_NAME. A worktree's lease is a file per pool simulator holding the
 # checkout's path; its time is the last use. A worktree keeps its own lease,
 # else takes a free one (none yet, or its checkout is gone), else the one
-# longest unused (over 2 hours) whose checkout holds no build slot, else waits.
+# longest unused (over a day: a session that is still at work keeps its own,
+# and wt-env's SIM_UDID stays true) whose checkout holds no build slot, else
+# waits.
 resolve_sim_name() {
   [[ -n "$SIM_NAME" ]] && return 0
   if ! is_worktree; then SIM_NAME="LumenViae Dev"; return 0; fi
-  local pool="${LUMEN_VIAE_SIM_POOL:-4}" n f owner waited=0 oldest="" busy
+  local pool="${LUMEN_VIAE_SIM_POOL:-6}" n f owner waited=0 oldest="" busy
   [[ "$pool" =~ ^[0-9]+$ ]] && (( 10#$pool > 0 )) || fail "LUMEN_VIAE_SIM_POOL must be a number above 0"
   pool=$((10#$pool))
   mkdir -p "$SIM_LEASES"
@@ -94,12 +96,12 @@ resolve_sim_name() {
       for f in $(cd "$SIM_LEASES" && ls -tr 2>/dev/null); do
         [[ "$f" =~ ^[0-9]+$ ]] && (( f >= 2 && f <= pool + 1 )) || continue
         f="$SIM_LEASES/$f"; owner="$(cat "$f" 2>/dev/null)" || continue
-        [[ -n "$(find "$f" -mmin +120 2>/dev/null)" ]] || continue
+        [[ -n "$(find "$f" -mmin +1440 2>/dev/null)" ]] || continue
         grep -qxF "$owner" <<<"$busy" && continue
         oldest="$f"; break
       done
       if [[ -n "$oldest" ]]; then
-        note "borrowing \"LumenViae Dev $(basename "$oldest")\" from $(cat "$oldest") (unused for over 2 hours)" >&2
+        note "borrowing \"LumenViae Dev $(basename "$oldest")\" from $(cat "$oldest") (unused for over a day)" >&2
         printf '%s\n' "$ROOT" >"$oldest"; SIM_NAME="LumenViae Dev $(basename "$oldest")"
       fi
     fi
@@ -240,7 +242,7 @@ Everyday
   sim [udid|boot|shutdown|erase|delete|release|prune]
                     the checkout's simulator (prints its UDID by default): the
                     main checkout's "LumenViae Dev", a worktree's borrowed
-                    from "LumenViae Dev 2" to "LumenViae Dev 5"; release gives
+                    from "LumenViae Dev 2" to "LumenViae Dev 7"; release gives
                     a worktree's back; prune deletes old per-folder ones
   before [REF]      build and launch main (or REF) for "before" pictures, in
                     the one before worktree every session shares
