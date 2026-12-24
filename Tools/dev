@@ -3,9 +3,10 @@
 #
 #   Tools/dev help
 #
-# Every command prints what it runs. Builds and tests use a simulator of
-# their own ("LumenViae Dev"), never the booted one, which other sessions
-# and the live Simulator panel drive. Build products and logs go under
+# Every command prints what it runs. Builds and tests use the checkout's
+# own simulator ("LumenViae Dev", or "LumenViae Dev (<folder>)" in a
+# worktree), never the booted one, which the live Simulator panel drives,
+# and wait for one of the Mac's build slots. Build products and logs go under
 # .build/ in this checkout, so two worktrees never share DerivedData.
 set -euo pipefail
 
@@ -58,17 +59,22 @@ xcb() {
   fi
 }
 
-# The UDID of the tools' own simulator, created on first use
-sim_udid() {
-  local udid
-  udid="$(xcrun simctl list devices -j | python3 -c '
+# The UDID of the checkout's simulator, or nothing if it is not made yet
+sim_find() {
+  xcrun simctl list devices -j | python3 -c '
 import json, sys
 name = sys.argv[1]
 for runtime, devices in json.load(sys.stdin)["devices"].items():
     for d in devices:
         if d["name"] == name and d.get("isAvailable", True):
             print(d["udid"]); raise SystemExit
-' "$SIM_NAME")"
+' "$SIM_NAME"
+}
+
+# The UDID of the checkout's simulator, created on first use
+sim_udid() {
+  local udid
+  udid="$(sim_find)"
   if [[ -z "$udid" ]]; then
     local runtime
     runtime="$(xcrun simctl list runtimes -j | python3 -c '
@@ -96,7 +102,9 @@ release_slot() {
 
 acquire_slot() {
   local max="${LUMEN_VIAE_BUILD_SLOTS:-2}" waited=0 started=$SECONDS i dir pid
-  [[ "$max" =~ ^[0-9]+$ ]] && (( max > 0 )) || return 0 # 0 turns the limit off
+  [[ "$max" =~ ^[0-9]+$ ]] || fail "LUMEN_VIAE_BUILD_SLOTS must be a number (0 turns the limit off)"
+  max=$((10#$max))
+  (( max > 0 )) || return 0
   mkdir -p "$SLOTS_DIR"
   while :; do
     for (( i = 1; i <= max; i++ )); do
@@ -105,7 +113,8 @@ acquire_slot() {
         printf '%s %s\n' "$$" "$ROOT" >"$dir/owner"
         SLOT_HELD="$dir"
         trap release_slot EXIT
-        trap 'release_slot; exit 130' INT TERM
+        trap 'release_slot; exit 130' INT
+        trap 'release_slot; exit 143' TERM
         (( waited )) && note "build slot $i free after $((SECONDS - started))s"
         return 0
       fi
@@ -113,9 +122,9 @@ acquire_slot() {
       # still be being written, so leave a fresh slot alone)
       pid="$(cut -d' ' -f1 "$dir/owner" 2>/dev/null || true)"
       if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
-        rm -rf "$dir"; continue
+        rm -rf "$dir"; (( i-- )) || true; continue # try this slot again now
       elif [[ -z "$pid" ]] && [[ -n "$(find "$dir" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
-        rm -rf "$dir"; continue
+        rm -rf "$dir"; (( i-- )) || true; continue
       fi
     done
     if (( ! waited )); then
@@ -155,10 +164,11 @@ Everyday
                     the tools' own simulator (prints its UDID by default);
                     each worktree has its own; prune deletes those of
                     worktrees that are gone
-  before [REF]      build and launch main (or REF) for "before" pictures, in a
-                    worktree per commit that every session shares
-                    Builds, tests and runs wait for one of LUMEN_VIAE_BUILD_SLOTS
-                    (default 2) slots on this Mac; 0 turns the limit off
+  before [REF]      build and launch main (or REF) for "before" pictures, in
+                    the one before worktree every session shares
+
+build, test, run and check wait for one of LUMEN_VIAE_BUILD_SLOTS (default 2)
+slots on this Mac; 0 turns the limit off.
   clean             remove .build/ (this checkout's DerivedData and logs)
 
 Checks
@@ -209,7 +219,9 @@ cmd_doctor() {
   else note "  --    ffmpeg                 not installed (only a new chant recording needs it)"; fi
   bold "Simulator"
   check "iOS runtime" bash -c 'xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | grep . || { echo "no iOS runtime"; exit 1; }'
-  check "tools' simulator" bash -c "xcrun simctl list devices | grep -F \"$SIM_NAME (\" | head -1 | sed 's/^ *//' | grep . || echo 'not created yet; Tools/dev sim makes it'"
+  local own; own="$(sim_find 2>/dev/null || true)"
+  if [[ -n "$own" ]]; then note "  ok    tools' simulator       $SIM_NAME ($own)";
+  else note "  --    tools' simulator       \"$SIM_NAME\" not created yet; Tools/dev sim makes it"; fi
   bold "Repository"
   check "scheme" bash -c "xcodebuild -list -project $PROJECT 2>/dev/null | grep -qE '^ +$SCHEME\$' && echo '$SCHEME in $PROJECT'"
   check "lint self-test" bash -c 'python3 Tools/Lint/lint.py --self-test | tail -1 | grep " 0 failure"'
@@ -280,17 +292,20 @@ cmd_run() {
   note "running on \"$SIM_NAME\" ($udid)"
 }
 
-# Deletes the "LumenViae Dev (<folder>)" simulators whose worktree is gone
+# Deletes the shut-down "LumenViae Dev (<folder>)" simulators whose worktree
+# folder is gone
 sim_prune() {
   local live
-  live="$(git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r p; do basename "$p"; done)"
+  live="$(git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r p; do [[ -d "$p" ]] && basename "$p"; done || true)"
   xcrun simctl list devices -j | LIVE="$live" python3 -c '
 import json, os, sys
 live = set(os.environ["LIVE"].split("\n"))
 for devices in json.load(sys.stdin)["devices"].values():
     for d in devices:
         n = d["name"]
-        if n.startswith("LumenViae Dev (") and n.endswith(")") and n[15:-1] not in live:
+        # A booted one may belong to another clone, mid-run: leave it be
+        if (n.startswith("LumenViae Dev (") and n.endswith(")") and n[15:-1] not in live
+                and d.get("state") == "Shutdown"):
             print(d["udid"], n)
 ' | while read -r udid name; do
     run xcrun simctl shutdown "$udid" 2>/dev/null || true
@@ -298,24 +313,37 @@ for devices in json.load(sys.stdin)["devices"].values():
   done
 }
 
-# The "before" build for before-and-after pictures: one detached worktree per
-# main commit, ~/Developer/.worktrees/before-<sha>, shared by every session, so
-# main is built once for its pictures rather than once per feature
+# The "before" build for before-and-after pictures: one detached worktree,
+# ~/Developer/.worktrees/before, shared by every session and moved to main (or
+# REF) each time, so main is built once, incrementally, rather than from cold
+# in a worktree per feature. A lock beside it keeps two sessions from moving
+# or building it at once.
 cmd_before() {
   local ref="${1:-origin/main}"
-  run git fetch -q origin main
-  local sha; sha="$(git rev-parse --short=8 "$ref")"
-  local dir="${LUMEN_VIAE_BEFORE_DIR:-$HOME/Developer/.worktrees}/before-$sha"
-  if [[ ! -d "$dir" ]]; then
-    run git worktree add --detach "$dir" "$sha"
+  local base="${LUMEN_VIAE_BEFORE_DIR:-$HOME/Developer/.worktrees}"
+  local dir="$base/before" lock="$base/before.lock" waited=0 pid
+  mkdir -p "$base"
+  until mkdir "$lock" 2>/dev/null; do
+    pid="$(cat "$lock/pid" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$lock"; continue; fi
+    (( waited )) || note "waiting for the before build (pid ${pid:-?} has it)"
+    waited=1; sleep 5
+  done
+  printf '%s\n' "$$" >"$lock/pid"
+  trap "rm -rf $(printf '%q' "$lock")" EXIT
+  [[ "$ref" == origin/* ]] && { run git fetch -q origin "${ref#origin/}" || note "fetch failed; using the local $ref"; }
+  local sha; sha="$(git rev-parse --verify "$ref^{commit}")"
+  if [[ -d "$dir" ]]; then
+    run git -C "$dir" checkout -q --detach "$sha"
   else
-    note "reusing $dir"
+    run git worktree add --detach "$dir" "$sha"
   fi
   (cd "$dir" && Tools/dev run)
-  note "before is $sha in $dir; its simulator's UDID: (cd $dir && Tools/dev sim)"
+  note "before is ${sha:0:8} in \"$dir\"; its simulator: (cd \"$dir\" && Tools/dev sim)"
 }
 
 cmd_sim() {
+  if [[ "${1:-}" == prune ]]; then sim_prune; return; fi
   local udid; udid="$(sim_udid)"
   case "${1:-udid}" in
     udid) printf '%s\n' "$udid" ;;
@@ -323,7 +351,6 @@ cmd_sim() {
     shutdown) run xcrun simctl shutdown "$udid" || true ;;
     erase) run xcrun simctl shutdown "$udid" 2>/dev/null || true; run xcrun simctl erase "$udid" ;;
     delete) run xcrun simctl delete "$udid" ;;
-    prune) sim_prune ;;
     *) fail "sim: unknown action $1" ;;
   esac
 }

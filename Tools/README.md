@@ -22,7 +22,7 @@ otherwise. Run everything from the repository root.
 | `test [-only appTests/Suite]` | Runs `appTests` on the tools' own simulator. |
 | `run [--show]` | Builds, installs and launches the app on that simulator; `--show` brings Simulator.app forward. |
 | `sim [udid\|boot\|shutdown\|erase\|delete\|prune]` | The checkout's own simulator; `prune` deletes the simulators of worktrees that are gone. |
-| `before [REF]` | Builds and launches main (or `REF`) for "before" pictures, in `~/Developer/.worktrees/before-<sha>`, one worktree per commit that every session reuses. |
+| `before [REF]` | Builds and launches main (or `REF`) for "before" pictures in `~/Developer/.worktrees/before`, the one detached worktree every session shares: moved to the commit each time and built incrementally, one session at a time. |
 | `clean` | Removes `.build/`. |
 | `lint …` | The CLAUDE.md rules over `app/` (below). |
 | `gen-check …` | Generated files against their generators (below). |
@@ -38,8 +38,8 @@ runtime; `LUMEN_VIAE_SIM_NAME` and `LUMEN_VIAE_SIM_DEVICE` change either):
 worktree, so sessions working side by side never wait for each other's
 device. Every one is the same device type on the same runtime, so the
 snapshots agree. They never use the booted simulator, because the live
-Simulator panel drives that one. `Tools/dev sim prune` deletes those of
-removed worktrees.
+Simulator panel drives that one. `Tools/dev sim prune` deletes the shut-down ones
+of removed worktrees.
 
 **Build slots.** `build`, `test`, `run` and `check` take one of
 `LUMEN_VIAE_BUILD_SLOTS` (default 2) slots on this Mac before they start,
