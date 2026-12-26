@@ -42,6 +42,11 @@ struct RoutineView: View {
     /// it would dim the date beneath it
     @State private var isScrolled = false
 
+    /// The routine's editor is open
+    @State private var isEditing = false
+    /// The time a prayer is being added to, from its Add tile
+    @State private var addingTo: RoutineTime?
+
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
 
@@ -81,7 +86,14 @@ struct RoutineView: View {
                     }
                     .padding(.top, 20)
 
-                    if day.isPrayed, let first = day.times.first {
+                    if day.times.isEmpty {
+                        Text("Nothing in your routine today.", comment: "Routine tab: the line on a day of the week none of the routine's times of day is kept on")
+                            .font(AppFonts.italicFont(16))
+                            .foregroundColor(AppColors.textSecondary)
+                            .padding(.top, 4)
+                    }
+
+                    if day.isPrayed, let first = store.routine.ordered(on: RoutineClock.weekdayTomorrow(after: facts.now)).first {
                         tomorrow(first, facts: facts)
                     }
                 }
@@ -107,26 +119,58 @@ struct RoutineView: View {
             }
             .onChange(of: PrayerDay.today(now: facts.now)) { chosenID = nil }
         }
+        .sheet(item: $addingTo) { time in
+            RoutineAddSheet(timeID: time.id, store: store)
+                .presentationBackground(AppColors.backgroundDeep)
+                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
+        .sheet(isPresented: $isEditing) {
+            RoutineEditSheet(store: store)
+                .presentationBackground(AppColors.backgroundDeep)
+                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+        }
     }
 
     /// The time standing open: the one tapped, else the clock's
     private func openID(_ day: RoutineDay) -> String? {
-        chosenID ?? day.openID
+        // A time opened by hand and then removed, or taken off today, in
+        // the editor is no longer one to stand open
+        if let chosenID, day.times.contains(where: { $0.id == chosenID }) { return chosenID }
+        return day.openID
     }
 
     // MARK: - Head
 
     private func head(_ now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(now.formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
-                .font(AppFonts.labelFont(11))
-                .tracking(2.2)
-                .foregroundColor(AppColors.gold)
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(now.formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
+                    .font(AppFonts.labelFont(11))
+                    .tracking(2.2)
+                    .foregroundColor(AppColors.gold)
 
-            Text("Your Routine", comment: "Routine tab: the page's title")
-                .font(AppFonts.headlineFont(26))
-                .foregroundColor(AppColors.cream)
-                .accessibilityAddTraits(.isHeader)
+                Text("Your Routine", comment: "Routine tab: the page's title")
+                    .font(AppFonts.headlineFont(26))
+                    .foregroundColor(AppColors.cream)
+                    .accessibilityAddTraits(.isHeader)
+            }
+
+            Spacer(minLength: 8)
+
+            // Quiet, on the title's line: the page's one gold act is BEGIN
+            Button {
+                isEditing = true
+            } label: {
+                Text("EDIT", comment: "Routine tab: the quiet act at the head of the page that opens the routine's editor; small capitals")
+                    .font(AppFonts.labelFont(11))
+                    .tracking(2)
+                    .foregroundColor(AppColors.textSecondary)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .bottomTrailing)
+                    .padding(.bottom, 4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Edit Routine", comment: "Routine editor sheet: its title"))
         }
     }
 
@@ -145,7 +189,8 @@ struct RoutineView: View {
                 kicker: kicker(time, day: day, facts: facts, prayers: prayers),
                 act: act(time, day: day, prayers: prayers),
                 isLoading: router.isPreparingPrayer,
-                begin: { router.run($0) }
+                begin: { router.run($0) },
+                add: { addingTo = time }
             )
             .transition(.opacity)
         } else {
@@ -417,6 +462,8 @@ struct RoutineOpenTime: View {
     /// A Rosary's set is being fetched after a tap: the gold act waits
     var isLoading = false
     let begin: (PrayerShortcut) -> Void
+    /// Opens the sheet that adds a prayer to this time; nil draws no tile
+    var add: (() -> Void)?
 
     private static let paintingHeight: CGFloat = 132
 
@@ -432,6 +479,10 @@ struct RoutineOpenTime: View {
                         RoutineTile(prayer: prayer, isNext: prayer.id == next?.id) {
                             begin(prayer.act)
                         }
+                    }
+
+                    if let add {
+                        RoutineAddTile(action: add)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -576,6 +627,37 @@ struct RoutineTile: View {
         prayer.isPrayed == true
             ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed")
             : prayer.fact
+    }
+}
+
+// MARK: - RoutineAddTile
+
+/// The empty tile after a time's prayers: adds another. Outlined and
+/// quiet, in a tile's own shape.
+struct RoutineAddTile: View {
+
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(AppColors.textSecondary.opacity(0.35), lineWidth: AppLine.hairline)
+                    .frame(width: 98, height: 112)
+                    .overlay {
+                        AppIcon("ph-plus", size: 20)
+                            .foregroundColor(AppColors.textSecondary)
+                    }
+
+                Text("Add", comment: "Routine tab: under the empty tile after a time of day's prayers, which adds another prayer to it")
+                    .font(AppFonts.bodyFont(14.5))
+                    .foregroundColor(AppColors.textSecondary)
+            }
+            .frame(width: 98, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityLabel(Text("Add a prayer", comment: "VoiceOver: the empty tile after a time of day's prayers on the Routine tab"))
     }
 }
 
