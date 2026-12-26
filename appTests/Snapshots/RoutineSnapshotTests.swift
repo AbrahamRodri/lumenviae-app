@@ -63,6 +63,24 @@ struct RoutineSnapshotTests {
         )
     }
 
+    /// The editor as EDIT opens it, on the routine everyone begins with
+    @Test func routineEditor() throws {
+        let stores = try stores("editor")
+        ScreenSnapshot.assertScreen(
+            RoutineEditSheet(store: stores.routine),
+            named: "routine-editor"
+        )
+    }
+
+    /// A time of day's own sheet: its name, hour and days
+    @Test func routineTime() throws {
+        let stores = try stores("time")
+        ScreenSnapshot.assertScreen(
+            RoutineTimeSheet(timeID: "evening", store: stores.routine),
+            named: "routine-time"
+        )
+    }
+
     @Test func pillAtEvening() throws {
         let stores = try stores("pill")
         let screen = ZStack(alignment: .bottom) {

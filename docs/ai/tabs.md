@@ -98,6 +98,30 @@ the Routine page and the pill.
   `SIMCTL_CHILD_LUMEN_VIAE_ROUTINE_HOUR=19:30` (`RoutineClock.debugNow`). Once the day is prayed,
   tomorrow's first time waits below, a plain strip, not a button. Never a duration, a tally or a
   missed day.
+- **Editing** (Abraham, 24 Dec 2026, chose "B: Edit as a list"): EDIT at
+  the head of the page opens `RoutineEditSheet`
+  (`Views/Routine/RoutineEditSheet.swift`), one list in the editors' own
+  rows: each time's name row (its sign, name and hour; a tap opens
+  `RoutineTimeSheet`), its prayers (dragged by the list's grabber, taken
+  out by their own control), and ADD A PRAYER (`RoutineAddSheet`: the
+  acts in two groups, a tap adds one and a second takes it out); ADD A
+  TIME OF DAY at the foot. The open time's last tile on the page, Add,
+  opens the same add sheet. Every change is kept as it is made. The
+  rules are pure, in `Models/RoutineEdit.swift`: the list is flat
+  (`Routine.editRows`) so a prayer dragged past a time's name joins that
+  time (`Routine.moving(rows:to:)`: it belongs to the name last above
+  it, one dropped above the first name joins the first time, and a time
+  keeps one of a prayer); times are never dragged, they stand by the
+  clock. A time's sheet sets its name (the four kinds, or the reader's
+  own, 24 letters), its hour and its days of the week
+  (`RoutineTime.days`, the calendar's numbers, nil for every day; the
+  last day cannot be turned off). `RoutineDay` and the pill show only
+  the times of the prayer day's weekday (`RoutineClock.weekday`); a day
+  with none says "Nothing in your routine today." The last time is never
+  removed: a routine of no times reads as one never made, and the
+  starter comes back. A routine still holds only the acts of
+  `PrayerShortcut`; any prayer, a novena, a chant and a reading are not
+  yet things it can hold.
 - **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
   `ContentView` in the chant player's place above the bar on every tab's
   own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
@@ -115,7 +139,7 @@ the Routine page and the pill.
   `ContentView.routinePillStands`) hide it; on the
   Consecration's own tab a next act that is the Consecration is not
   drawn (it shows an arrow elsewhere); once the day is prayed there is
-  none, and no room is kept for it. The Consecration tab, a sibling
+  none, and no room is kept for it (the pill then draws a view of no size, so the height its host measures is zero). The Consecration tab, a sibling
   stack, takes the same foot room inside its own stack
   (`ConsecrationTabView.footRoom`). `RoutineView` and the pill take a
   fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
