@@ -119,11 +119,8 @@ struct ReminderSound: Identifiable, Equatable {
     /// Name shown in the picker
     let displayName: String
 
-    /// One-line description of the sound's character
+    /// The sound's character in one line, said by VoiceOver in the picker
     let detail: String
-
-    /// SF Symbol shown next to the sound in the picker
-    let icon: String
 
     var id: String { fileName }
 
@@ -131,14 +128,12 @@ struct ReminderSound: Identifiable, Equatable {
         ReminderSound(
             fileName: "candle_chime.caf",
             displayName: String(localized: "Candle Chime", comment: "Settings, Reminder Sound: the name of a notification sound"),
-            detail: String(localized: "One warm tone with a soft shimmer", comment: "Settings, Reminder Sound: what the sound is like"),
-            icon: "ph-flame"
+            detail: String(localized: "One warm tone with a soft shimmer", comment: "Settings, Reminder Sound: what the sound is like")
         ),
         ReminderSound(
             fileName: "altar_bell.caf",
             displayName: String(localized: "Altar Bell", comment: "Settings, Reminder Sound: the name of a notification sound"),
-            detail: String(localized: "A single strike of a small bronze bell", comment: "Settings, Reminder Sound: what the sound is like"),
-            icon: "ph-bell"
+            detail: String(localized: "A single strike of a small bronze bell", comment: "Settings, Reminder Sound: what the sound is like")
         )
     ]
 
@@ -353,14 +348,6 @@ final class UserSettings {
             }
         }
     }
-
-    /// Said under every choice of voice: the voice reads the spoken
-    /// prayers and the meditations, and a chant has one recording, so
-    /// choosing another voice during a chant changes nothing
-    static let narrationVoiceCaption = String(
-        localized: "For spoken prayers and meditations. Chants have one singer.",
-        comment: "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice & speed): the voice does not change chants, which each have one recording"
-    )
 
     // MARK: - Reader
 

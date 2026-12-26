@@ -8621,17 +8621,6 @@
         }
       }
     },
-    "Choose none and your reminders use a general set of words." : {
-      "comment" : "Settings, What Brings You to the Rosary sheet: the note at its foot",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si no eliges ninguno, tus recordatorios usarán palabras generales."
-          }
-        }
-      }
-    },
     "Choose the Mysteries" : {
       "comment" : "Choose the Mysteries sheet from a Rosary's own page: its title",
       "localizations" : {
@@ -10356,17 +10345,6 @@
         }
       }
     },
-    "END" : {
-      "comment" : "The reading's player, speed and sleep row: small capitals, the sleep timer stops at the end of this reading",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FIN"
-          }
-        }
-      }
-    },
     "Every book here is in the public domain. Recordings by LibriVox volunteers." : {
       "localizations" : {
         "es" : {
@@ -11624,17 +11602,6 @@
         }
       }
     },
-    "For spoken prayers and meditations. Chants have one singer." : {
-      "comment" : "Caption under every choice of narration voice (Settings, the player's sheet, a Rosary's Voice & speed): the voice does not change chants, which each have one recording",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para las oraciones en voz alta y las meditaciones. Los cantos tienen un solo cantor."
-          }
-        }
-      }
-    },
     "For the Dead" : {
       "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; the Mass for the Dead",
       "localizations" : {
@@ -12071,17 +12038,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gloria a Dios"
-          }
-        }
-      }
-    },
-    "Go to" : {
-      "comment" : "Simple Rosary: kicker over the sheet listing the parts of the Rosary to go to",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ir a"
           }
         }
       }
@@ -14433,17 +14389,6 @@
         }
       }
     },
-    "Listening to this chapter" : {
-      "comment" : "The reading's player sheet: kicker over the recording's title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escuchando este capítulo"
-          }
-        }
-      }
-    },
     "Litanies" : {
       "comment" : "Add a chant sheet: short name of a section of the chant book in the jump strip; litanies",
       "localizations" : {
@@ -14714,12 +14659,13 @@
         }
       }
     },
-    "MINUTES OF SILENCE" : {
+    "Minutes of silence" : {
+      "comment" : "Add a pause sheet: heading over the lengths of silence, in minutes, from None to 15",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MINUTOS DE SILENCIO"
+            "value" : "Minutos de silencio"
           }
         }
       }
@@ -16855,17 +16801,6 @@
         }
       }
     },
-    "On the Screen" : {
-      "comment" : "A Rosary choice's option, short, set in a two-part pill: Audio is Meditation Only, Read in Silence or Whole Rosary; Counting is On My Rosary or On the Screen\nOnboarding, How Will You Keep Count slide: a choice card's name; counting on beads drawn on the screen",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En la pantalla"
-          }
-        }
-      }
-    },
     "On the crucifix: make the Sign of the Cross, then sing the Creed." : {
       "comment" : "Chant library, a set of chants for an occasion: a red note between chants saying what happens or what to do; A Sung Rosary, at its start",
       "localizations" : {
@@ -18336,17 +18271,6 @@
         }
       }
     },
-    "Playback" : {
-      "comment" : "Playback settings sheet on the prayer screen: its title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducción"
-          }
-        }
-      }
-    },
     "Playback settings" : {
       "comment" : "Prayer screen: VoiceOver name of the button that opens the voice, speed and Rosary choices",
       "localizations" : {
@@ -18376,17 +18300,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se dicen después de la oración final, con el Rosario completo. El audio está al inicio de esta sección."
-          }
-        }
-      }
-    },
-    "Played after the closing prayer." : {
-      "comment" : "Settings: the line under a row\nVoice & speed sheet, Audio Rosary: note under the prayers after the Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se dicen después de la oración final."
           }
         }
       }
@@ -20766,16 +20679,6 @@
         }
       }
     },
-    "SPEED AND SLEEP TIMER" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VELOCIDAD Y TEMPORIZADOR"
-          }
-        }
-      }
-    },
     "Said in place of the Angelus until Pentecost." : {
       "comment" : "Order of prayer page for the Angelus, in the Easter season: a note under its list saying Queen of Heaven (Regina Caeli) takes the Angelus's place",
       "localizations" : {
@@ -22119,17 +22022,6 @@
         }
       }
     },
-    "Size" : {
-      "comment" : "Meditation reader, text options sheet: the text size slider's name\nText options sheet: the text size slider's name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamaño"
-          }
-        }
-      }
-    },
     "Skip" : {
       "comment" : "Opening and Closing Prayers option: leave them out",
       "localizations" : {
@@ -22620,17 +22512,6 @@
         }
       }
     },
-    "Spiritual reading asks for a little every day rather than an evening every month." : {
-      "comment" : "Reading goal sheet: one line under the title",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La lectura espiritual pide un poco cada día, más que una tarde cada mes."
-          }
-        }
-      }
-    },
     "Sprinkling with Holy Water" : {
       "comment" : "The Mass: a part of the Mass named plainly in English, as a heading in the reader and its index; the Latin name stands beside it",
       "localizations" : {
@@ -22725,17 +22606,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De pie"
-          }
-        }
-      }
-    },
-    "Stand, kneel and sit, marked in the text" : {
-      "comment" : "The Mass's text options sheet (the Aa button): line under the postures switch",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De pie, de rodillas y sentados, marcado en el texto"
           }
         }
       }
@@ -25078,17 +24948,6 @@
         }
       }
     },
-    "The chime was made for Lumen Viae; the bell is a public domain recording." : {
-      "comment" : "Settings, Reminder Sound sheet: the note at its foot",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La campanilla se hizo para Lumen Viae; la campana es una grabación de dominio público."
-          }
-        }
-      }
-    },
     "The closing prayer asks that what the mysteries hold may become ours." : {
       "comment" : "Guided Rosary: what to do before the closing prayer",
       "localizations" : {
@@ -25915,17 +25774,6 @@
         }
       }
     },
-    "The scenes from the lives of Jesus and Mary that you will pray on." : {
-      "comment" : "Choose the Mysteries sheet: the line under the title saying what the mysteries are",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las escenas de la vida de Jesús y María sobre las que vas a meditar."
-          }
-        }
-      }
-    },
     "The set's name" : {
       "localizations" : {
         "es" : {
@@ -26062,17 +25910,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La Misa tradicional en latín y las Horas de oración de la Iglesia, para cada día"
-          }
-        }
-      }
-    },
-    "The voice fades out rather than stopping suddenly. LibriVox readers are volunteers, and they read at their own pace." : {
-      "comment" : "The reading's speed and sleep timer sheet: note at its foot",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La voz se apaga poco a poco en lugar de detenerse de golpe. Los lectores de LibriVox son voluntarios y leen a su propio ritmo."
           }
         }
       }
@@ -27165,17 +27002,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traducido con IA. Puede tener errores."
-          }
-        }
-      }
-    },
-    "Translation" : {
-      "comment" : "The Order of Mass text options: heading over the layout of the Latin and its English translation",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traducción"
           }
         }
       }
@@ -28302,17 +28128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donde te quedaste: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "While listening" : {
-      "comment" : "Meditation reader, text options sheet: section label over the choices that apply while the narration plays",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras escuchas"
           }
         }
       }

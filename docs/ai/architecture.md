@@ -75,8 +75,7 @@ app/
 │   │                         # PrayButtonEditorSheet, PrayShortcutTray
 │   ├── Meditation/           # SelectMeditationView (the mysteries' page), MeditationSetDetailView,
 │   │                         # RosaryConfirmPage (the Rosary's own page:
-│   │                         # its rows), BeadSwitch,
-│   │                         # BeginnerRosaryView (the beginner's path)
+│   │                         # its rows), BeginnerRosaryView (the beginner's path)
 │   ├── Consecration/         # 33-day preparation (own NavigationStack)
 │   ├── TrueDevotionView      # True Devotion's title page (at the Views/ root)
 │   ├── TrueDevotion/         # Its contents page and chapter reader

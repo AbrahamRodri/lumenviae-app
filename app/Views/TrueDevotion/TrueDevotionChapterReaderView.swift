@@ -188,9 +188,6 @@ struct TrueDevotionChapterReaderView: View {
 
             case .textOptions:
                 LibraryTextOptionsSheet()
-                    .presentationDetents([.height(400)])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
 
             case .keep(let passage):

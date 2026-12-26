@@ -223,11 +223,7 @@ struct DailyMissalView: View {
             switch presented {
             case .reading:
                 MissalReadingSheet(preferredBilingual: $preferredBilingual)
-                    .presentationDetents([.height(690)])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                    .presentationCornerRadius(22)
 
             case .index:
                 ReaderIndexSheet(
@@ -249,11 +245,10 @@ struct DailyMissalView: View {
                 ) { target in
                     pendingJump = target
                 }
-                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count + (sungMass == nil ? 0 : 1)))])
+                .presentationDetents([.height(ReaderIndexSheet.height(rows: readerSections.count, singsMass: sungMass != nil))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                .presentationCornerRadius(22)
 
             case .calendar:
                 MissalCalendarSheet(openDay: viewModel.date) { chosen in
@@ -263,7 +258,6 @@ struct DailyMissalView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                .presentationCornerRadius(22)
             }
         }
         // The first-open question: how should the translation read?

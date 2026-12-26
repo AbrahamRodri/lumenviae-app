@@ -258,32 +258,28 @@ struct LibrarySpeedSleepRow: View {
     var body: some View {
         Button(action: { isRaised = true }) {
             HStack {
-                Text("SPEED AND SLEEP TIMER")
-                    .font(AppFonts.labelFont(9))
-                    .tracking(2)
-                    .foregroundColor(AppColors.gold.opacity(0.6))
+                Text("Speed and Sleep", comment: "The reading's speed and sleep timer sheet: title")
+                    .font(AppFonts.bodyFont(17))
+                    .foregroundColor(AppColors.cream)
 
                 Spacer()
 
-                Text(Self.rateLabel(session.playbackRate))
-                    .font(AppFonts.labelFont(10))
-                    .tracking(1.2)
-                    .foregroundColor(AppColors.gold.opacity(0.8))
+                Group {
+                    Text(Self.rateLabel(session.playbackRate))
 
-                AppIcon("ph-moon-stars", size: 14)
-                    .foregroundColor(
-                        session.sleepTimer == nil
-                            ? AppColors.gold.opacity(0.6)
-                            : AppColors.goldLight
-                    )
+                    // Lit while a timer runs, with the minutes it has left
+                    if session.sleepTimer != nil {
+                        AppIcon("ph-moon-stars", size: 16)
+                    }
 
-                if let label = sleepLabel {
-                    Text(label)
-                        .font(AppFonts.labelFont(9))
-                        .tracking(1)
-                        .foregroundColor(AppColors.goldLight)
-                        .monospacedDigit()
+                    if let label = sleepLabel {
+                        Text(label).monospacedDigit()
+                    }
                 }
+                .font(AppFonts.bodyFont(15))
+                .foregroundColor(AppColors.gold)
+
+                SheetRowAccessoryView(accessory: .caret)
             }
             .padding(.vertical, 12)
             .frame(minHeight: 44)
@@ -298,19 +294,15 @@ struct LibrarySpeedSleepRow: View {
         )
         .sheet(isPresented: $isRaised) {
             LibrarySpeedSleepSheet(session: session)
-                .presentationDetents([.height(590)])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
     }
 
-    /// What the armed timer is waiting for, short enough for a header.
+    /// The minutes left, short enough for the row; a timer that waits for
+    /// the end of the reading shows its moon alone.
     private var sleepLabel: String? {
         switch session.sleepTimer {
-        case .none: return nil
-        case .endOfTrack:
-            return String(localized: "END", comment: "The reading's player, speed and sleep row: small capitals, the sleep timer stops at the end of this reading")
+        case .none, .endOfTrack: return nil
         case .after:
             guard let left = session.sleepRemaining else { return nil }
             let minutes = (left + 59) / 60
@@ -344,9 +336,8 @@ struct LibrarySpeedSleepRow: View {
     }
 }
 
-/// How fast the voice reads and when it should stop, in one tray whose
-/// first line names its purpose. The rates are pills; the sleep ledger
-/// keeps the line a person praying at night actually wants at its head.
+/// How fast the voice reads and when it should stop. The sleep choices
+/// keep the one a person praying at night actually wants at their head.
 struct LibrarySpeedSleepSheet: View {
 
     let session: LibraryListeningSession
@@ -354,128 +345,51 @@ struct LibrarySpeedSleepSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        LibraryTraySheet(
+        let speed = String(localized: "Speed", comment: "The reading's speed and sleep timer sheet: section heading over the speeds")
+
+        OptionsSheet(
             title: String(localized: "Speed and Sleep", comment: "The reading's speed and sleep timer sheet: title"),
-            note: String(
-                localized: "The voice fades out rather than stopping suddenly. LibriVox readers are volunteers, and they read at their own pace.",
-                comment: "The reading's speed and sleep timer sheet: note at its foot"
-            )
+            estimate: 480
         ) {
-            SheetSectionLabel(String(localized: "Speed", comment: "The reading's speed and sleep timer sheet: section heading over the speeds"))
-
-            HStack(spacing: 10) {
-                ForEach(AudioService.supportedRates, id: \.self) { rate in
-                    ratePill(rate)
-                }
-            }
-            .padding(.horizontal, SheetMetrics.gutter)
-
-            SheetSectionLabel(String(localized: "Sleep timer", comment: "The reading's speed and sleep timer sheet: section heading over the timer choices"))
-
-            LibraryTrayRow(
-                title: String(localized: "At the end of this reading", comment: "The reading's sleep timer: stops at the end of the recording"),
-                isOn: session.sleepTimer == .endOfTrack
-            ) { session.setSleepTimer(.endOfTrack); dismiss() }
-
-            ForEach([15, 30, 60], id: \.self) { minutes in
-                LibraryTrayRow(
-                    title: minutes == 60
-                        ? String(localized: "In an hour", comment: "The reading's sleep timer: stops in an hour")
-                        : String(localized: "In \(minutes) minutes", comment: "The reading's sleep timer: stops in a number of minutes (15 or 30)"),
-                    isOn: session.sleepTimer == .after(minutes: minutes)
-                ) { session.setSleepTimer(.after(minutes: minutes)); dismiss() }
-            }
-
-            if session.sleepTimer != nil {
-                LibraryTrayRow(
-                    title: String(localized: "No timer", comment: "The reading's sleep timer: turns the timer off"),
-                    isOn: false
-                ) {
-                    session.setSleepTimer(nil)
-                    dismiss()
-                }
-            }
-        }
-    }
-
-    private func ratePill(_ rate: Double) -> some View {
-        let isOn = session.playbackRate == rate
-
-        return Button {
-            session.setRate(rate)
-        } label: {
-            Text(LibrarySpeedSleepRow.rateLabel(rate))
-                .font(AppFonts.labelFont(11))
-                .tracking(1)
-                .foregroundColor(isOn ? AppColors.background : AppColors.cream.opacity(0.85))
-                .frame(maxWidth: .infinity)
-                // 44, not 40: the shelf's tap targets stay at or above
-                // the floor the design system sets.
-                .frame(minHeight: 44)
-                .background(
-                    Capsule().fill(isOn ? AnyShapeStyle(AppColors.goldCTAGradient)
-                                        : AnyShapeStyle(Color.clear))
-                )
-                .overlay(
-                    Capsule().strokeBorder(
-                        AppColors.gold.opacity(isOn ? 0 : 0.35),
-                        lineWidth: AppLine.hairline
+            SheetSectionLabel(speed, overCard: true)
+            SheetSegments(
+                name: speed,
+                options: AudioService.supportedRates.map { rate in
+                    let label = LibrarySpeedSleepRow.rateLabel(rate)
+                    return .init(
+                        value: rate,
+                        title: label,
+                        spoken: String(localized: "Reading speed \(label)", comment: "VoiceOver, the reading's speed pills: a speed, like 1.5×")
                     )
-                )
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Reading speed \(LibrarySpeedSleepRow.rateLabel(rate))", comment: "VoiceOver, the reading's speed pills: a speed, like 1.5×"))
-        .accessibilityAddTraits(isOn ? [.isSelected] : [])
-    }
-}
+                },
+                selection: session.playbackRate
+            ) { session.setRate($0) }
+                .onSheetCardMargins()
 
-// MARK: - Tray furniture
+            SheetSectionLabel(String(localized: "Sleep timer", comment: "The reading's speed and sleep timer sheet: section heading over the timer choices"), overCard: true)
 
-/// The shared shape of the shelf's small trays, in the app's one sheet
-/// grammar (`SheetChrome`): a header, the tray's rows or its one control,
-/// and one quiet line of explanation at the foot.
-///
-/// The content stands full width: a `SheetRow` carries its own gutter,
-/// and a control that is not a row sets itself on `SheetMetrics.gutter`.
-struct LibraryTraySheet<Content: View>: View {
+            SheetGroup {
+                // First, and checked until a timer is set
+                SheetChoiceRow(
+                    title: String(localized: "No timer", comment: "The reading's sleep timer: turns the timer off"),
+                    isChosen: session.sleepTimer == nil
+                ) { session.setSleepTimer(nil); dismiss() }
 
-    var kicker: String? = nil
-    let title: String
-    var lead: String? = nil
-    var note: String? = nil
-    @ViewBuilder let content: Content
+                SheetChoiceRow(
+                    title: String(localized: "At the end of this reading", comment: "The reading's sleep timer: stops at the end of the recording"),
+                    isChosen: session.sleepTimer == .endOfTrack
+                ) { session.setSleepTimer(.endOfTrack); dismiss() }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHeader(kicker: kicker, title: title, lead: lead)
-
-            content
-
-            if let note {
-                SheetNote(note)
+                ForEach([15, 30, 60], id: \.self) { minutes in
+                    SheetChoiceRow(
+                        title: minutes == 60
+                            ? String(localized: "In an hour", comment: "The reading's sleep timer: stops in an hour")
+                            : String(localized: "In \(minutes) minutes", comment: "The reading's sleep timer: stops in a number of minutes (15 or 30)"),
+                        isChosen: session.sleepTimer == .after(minutes: minutes)
+                    ) { session.setSleepTimer(.after(minutes: minutes)); dismiss() }
+                }
             }
-
-            Spacer(minLength: 0)
         }
-        .sheetGround()
-    }
-}
-
-/// One choice in a tray: a ruled `SheetRow`, lit and checked where it is
-/// the one set.
-struct LibraryTrayRow: View {
-
-    let title: String
-    let isOn: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            SheetRow(title, accessory: isOn ? .check : .none, isLit: isOn)
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 
@@ -584,7 +498,6 @@ struct LibraryPlayerSheet: View {
             // The reading sounding is the sheet's title; the book stands
             // beside its cover beneath, so neither name is set twice.
             SheetHeader(
-                kicker: String(localized: "Listening to this chapter", comment: "The reading's player sheet: kicker over the recording's title"),
                 title: section?.title ?? session.info?.title
                     ?? String(localized: "The reading", comment: "The reading's player sheet: title of a recording that has no title of its own")
             )

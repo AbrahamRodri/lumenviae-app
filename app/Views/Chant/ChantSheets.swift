@@ -11,7 +11,7 @@ import SwiftUI
 
 // MARK: - ChantPickerSheet
 
-/// Chants added to a set, one tap each, until DONE: the book's sections
+/// Chants added to a set, one tap each, until Done: the book's sections
 /// under their paintings, a strip to jump between them, and a search that
 /// gives one plain list. Every chant already in the set is marked with how
 /// many times it stands there, and the foot counts the set as it grows.
@@ -236,15 +236,13 @@ struct ChantPickerSheet: View {
             Button {
                 dismiss()
             } label: {
-                Text("DONE")
-                    .font(AppFonts.labelFont(10))
-                    .tracking(2)
+                Text("Done", comment: "Sheet header action that closes the sheet")
+                    .font(AppFonts.bodyFont(17))
                     .foregroundColor(AppColors.gold)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(QuietGlyphButtonStyle())
-            .accessibilityLabel("Done")
         }
         .padding(.horizontal, SheetMetrics.gutter)
         .padding(.top, 6)
@@ -299,7 +297,7 @@ struct ChantPauseSheet: View {
                 .accessibilityLabel("The note, read in red between chants")
 
             silence
-                .padding(.top, 22)
+                .padding(.top, 16)
 
             // Only after a chant: in an empty set the preview would only
             // say the red line above it again
@@ -329,60 +327,27 @@ struct ChantPauseSheet: View {
             .padding(.bottom, 20)
         }
         .sheetGround()
-        .sensoryFeedback(.selection, trigger: minutes)
     }
 
-    /// The lengths as beads on one ruled line, the chosen one lit
     private var silence: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 0) {
-                ForEach(Self.lengths, id: \.self) { length in
-                    let lit = length == minutes
-                    Button {
-                        minutes = length
-                    } label: {
-                        VStack(spacing: 8) {
-                            ZStack {
-                                Circle()
-                                    .fill(lit ? AppColors.gold : AppColors.background)
-                                    .frame(width: lit ? 15 : 9, height: lit ? 15 : 9)
-                                    .overlay(
-                                        Circle().strokeBorder(
-                                            lit ? AppColors.goldLight : AppColors.gold.opacity(0.32),
-                                            lineWidth: AppLine.hairline
-                                        )
-                                    )
-                                    .shadow(color: AppColors.gold.opacity(lit ? 0.55 : 0), radius: 6)
-                            }
-                            .frame(height: 16)
-                            Text(length == 0 ? "None" : "\(length)")
-                                .font(AppFonts.readingFont(length == 0 ? 15 : 19))
-                                .foregroundColor(lit ? AppColors.goldLight : AppColors.textSecondary)
-                                .monospacedDigit()
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(QuietGlyphButtonStyle())
-                    .accessibilityLabel(length == 0 ? Text("No silence") : Text("\(length) minutes of silence"))
-                    .accessibilityAddTraits(lit ? [.isSelected] : [])
-                }
-            }
-            .background(alignment: .top) {
-                // The line the beads are strung on, through their middles
-                ChantRule(opacity: 0.32)
-                    .padding(.horizontal, 30)
-                    .padding(.top, 8)
-            }
-            .animation(Motion.settle, value: minutes)
-
-            Text("MINUTES OF SILENCE")
-                .font(AppFonts.labelFont(9))
-                .tracking(2.5)
-                .foregroundColor(AppColors.textSecondary)
-                .accessibilityHidden(true)
+        let name = String(localized: "Minutes of silence", comment: "Add a pause sheet: heading over the lengths of silence, in minutes, from None to 15")
+        return VStack(spacing: 0) {
+            SheetSectionLabel(name, overCard: true)
+            SheetSegments(
+                name: name,
+                options: Self.lengths.map { length in
+                    .init(
+                        value: length,
+                        title: length == 0 ? String(localized: "None") : "\(length)",
+                        spoken: length == 0
+                            ? String(localized: "No silence")
+                            : String(localized: "\(length) minutes of silence")
+                    )
+                },
+                selection: minutes
+            ) { minutes = $0 }
+                .padding(.horizontal, SheetMetrics.cardMargin)
         }
-        .padding(.horizontal, SheetMetrics.gutter - 8)
     }
 
     private func add() {
@@ -525,11 +490,10 @@ struct ChantAddToSetSheet: View {
         HStack(alignment: .top, spacing: 12) {
             ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 44, radius: 8)
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text(chant.englishTitle.uppercased())
-                    .font(AppFonts.labelFont(9))
-                    .tracking(2.5)
-                    .foregroundColor(AppColors.gold)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(chant.englishTitle)
+                    .font(AppFonts.bodyFont(15))
+                    .foregroundColor(AppColors.gold.opacity(0.85))
                     .lineLimit(1)
                 Text("Add to a set")
                     .font(AppFonts.headlineFont(22))

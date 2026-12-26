@@ -101,14 +101,16 @@ struct PrayForSheet: View {
                     }
                 }
 
-                ForEach(rows, id: \.self) { row($0) }
+                if !(rows.isEmpty && writing) {
+                    SheetGroup {
+                        ForEach(rows, id: \.self) { row($0) }
+                        if !writing { writeRow }
+                    }
+                }
 
                 if writing {
                     field
-                        .padding(.horizontal, SheetMetrics.gutter)
-                        .padding(.top, rows.isEmpty ? 0 : 16)
-                } else {
-                    writeRow
+                        .padding(.horizontal, SheetMetrics.cardMargin)
                 }
 
                 GoldCTAButton(title: String(localized: "Done", comment: "Sheet header action that closes the sheet")) {
@@ -150,13 +152,14 @@ struct PrayForSheet: View {
             focused = true
         } label: {
             HStack(spacing: 12) {
-                AppIcon("ph-plus", size: 14)
+                AppIcon("ph-plus", size: 16)
                 Text("Write another", comment: "Pray for sheet: the row under the reader's intentions that writes a new one")
-                    .font(AppFonts.bodyFont(16))
+                    .font(AppFonts.bodyFont(17))
             }
             .foregroundColor(AppColors.gold)
-            .padding(.horizontal, SheetMetrics.gutter)
+            .padding(.horizontal, SheetMetrics.cardGutter)
             .frame(maxWidth: .infinity, minHeight: SheetMetrics.rowMinHeight, alignment: .leading)
+            .sheetRowRule()
             .contentShape(Rectangle())
         }
         .buttonStyle(QuietGlyphButtonStyle())

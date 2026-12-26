@@ -1988,10 +1988,6 @@ struct RosaryStopsSheet: View {
     /// What is moved through: the mysteries ("Joyful Mysteries"), or a
     /// novena's day
     let title: String
-    /// The small line over it: who is read (the set's author, the form),
-    /// or "Go to" where the title already says it all. The set's author
-    /// as the title read as "go to St. Alphonsus Liguori".
-    var kicker: String? = nil
     let stops: [RosaryStop]
     let current: RosaryStop
     let mysteryNames: [String]
@@ -2011,15 +2007,10 @@ struct RosaryStopsSheet: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(
-                    kicker: kicker
-                        ?? String(localized: "Go to", comment: "Simple Rosary: kicker over the sheet listing the parts of the Rosary to go to"),
-                    title: title
-                )
-                ForEach(stops, id: \.self) { stop in
-                    row(stop)
+                SheetHeader(title: title)
+                SheetGroup {
+                    ForEach(stops, id: \.self) { row($0) }
                 }
-                Spacer(minLength: 8)
             }
             .sheetContentMeasure()
         }
@@ -2077,13 +2068,13 @@ struct RosaryStopsSheet: View {
                 SheetRowAccessoryView(
                     accessory: isCurrent
                         ? .label(String(localized: "Here", comment: "Consecration day index sheet: small capitals at the end of the row the reader is on now"))
-                        : .caret)
+                        : .none)
             }
-            .padding(.horizontal, SheetMetrics.gutter)
+            .padding(.horizontal, SheetMetrics.cardGutter)
             .padding(.vertical, 6)
             .frame(minHeight: 56)
             .background(isCurrent ? AppColors.gold.opacity(0.07) : Color.clear)
-            .overlay(alignment: .bottom) { SheetRule() }
+            .sheetRowRule()
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())

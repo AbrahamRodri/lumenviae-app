@@ -49,40 +49,28 @@ struct ConsecrationDayIndexSheet: View {
         ConsecrationData.day(dayNumber)
     }
 
-    private var phase: ConsecrationPhase? {
-        day?.phase
-    }
-
-    private var dayLabel: String {
-        phase == .consecrationDay
-            ? String(localized: "CONSECRATION DAY", comment: "Consecration day index sheet: kicker in small capitals on day 34, when the act of consecration is made")
-            : String(localized: "DAY \(dayNumber) OF 33", comment: "Consecration day index sheet: kicker in small capitals naming the day of the 33-day preparation")
-    }
-
     // MARK: - Body
 
     var body: some View {
-        ZStack {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    // The app's sheets are all set after this one; the
-                    // header and rows now live in `SheetChrome` for them
-                    SheetHeader(kicker: dayLabel, title: day?.title ?? "")
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                SheetHeader(title: day?.title ?? "")
 
+                SheetGroup {
                     ForEach(Array(prayers.enumerated()), id: \.element.id) { index, prayer in
                         row(
                             title: prayer.title,
                             detail: prayer.latinTitle.flatMap {
                                 $0.caseInsensitiveCompare(prayer.title) == .orderedSame ? nil : $0
                             },
-                            icon: "ch-praying-hands",
                             destination: .prayer(index)
                         )
                     }
+                }
 
+                SheetGroup {
                     row(
                         title: String(localized: "The reading", comment: "Consecration day index sheet: row opening the day's reading"),
-                        detail: day?.title,
                         icon: "ph-book-open",
                         destination: .reading
                     )
@@ -91,25 +79,24 @@ struct ConsecrationDayIndexSheet: View {
                         title: String(localized: "The reflection", comment: "Consecration day index sheet: row opening the day's written reflection"),
                         detail: isComplete
                             ? String(localized: "Completed", comment: "Consecration day index sheet: line under The reflection once the day is complete")
-                            : day?.journalPrompt,
+                            : nil,
                         icon: "ph-note-pencil",
                         destination: .reflection
                     )
-
-                    Spacer(minLength: 30)
                 }
             }
+            .sheetContentMeasure()
         }
+        .fittedScrollingSheet(fallback: [.medium, .large])
         .sheetGround()
-        .presentationDetents([.medium, .large])
     }
 
     // MARK: - Row
 
     private func row(
         title: String,
-        detail: String?,
-        icon: String,
+        detail: String? = nil,
+        icon: String? = nil,
         destination: ConsecrationDayDestination
     ) -> some View {
         let isCurrent = destination == current
@@ -126,7 +113,7 @@ struct ConsecrationDayIndexSheet: View {
                 icon: icon,
                 accessory: isCurrent
                     ? .label(String(localized: "Here", comment: "Consecration day index sheet: small capitals at the end of the row the reader is on now"))
-                    : .caret,
+                    : .none,
                 isLit: isCurrent
             )
         }

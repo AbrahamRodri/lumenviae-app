@@ -372,33 +372,28 @@ struct DailyReadingGoalCard: View {
 
 // MARK: - Goal sheet
 
-/// The measures themselves. The purpose line names what the sheet is
-/// for, and the foot says the one thing that matters most: a missed
-/// day is never counted against you.
+/// The measures themselves. The foot says the one thing that matters most:
+/// a missed day is never counted against you.
 struct ReadingGoalSheet: View {
 
     @Environment(UserSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        LibraryTraySheet(
-            kicker: String(localized: "Daily reading goal", comment: "Reading goal sheet: kicker over the title"),
+        OptionsSheet(
             title: String(localized: "How Much to Read", comment: "Reading goal sheet: title"),
-            lead: String(
-                localized: "Spiritual reading asks for a little every day rather than an evening every month.",
-                comment: "Reading goal sheet: one line under the title"
-            ),
-            note: String(localized: "A day without reading is never counted against you.", comment: "Reading goal sheet: note at its foot")
+            estimate: 380
         ) {
-            ForEach(ReadingGoal.allCases) { goal in
-                LibraryTrayRow(
-                    title: goal.title,
-                    isOn: settings.readingGoal == goal
-                ) {
-                    settings.readingGoalRaw = goal.rawValue
-                    dismiss()
+            SheetGroup {
+                ForEach(ReadingGoal.allCases) { goal in
+                    SheetChoiceRow(title: goal.title, isChosen: settings.readingGoal == goal) {
+                        settings.readingGoalRaw = goal.rawValue
+                        dismiss()
+                    }
                 }
             }
+
+            SheetNote(String(localized: "A day without reading is never counted against you.", comment: "Reading goal sheet: note at its foot"), underCard: true)
         }
     }
 }

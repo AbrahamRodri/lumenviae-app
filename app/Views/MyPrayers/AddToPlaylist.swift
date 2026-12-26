@@ -34,6 +34,7 @@ struct AddToPlaylistSheet: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
+                    // What the sheet does; the title is only the prayer's name
                     kicker: String(
                         localized: "Add to a playlist",
                         comment: "Add to a Playlist sheet: the small kicker over the prayer's name"

@@ -268,8 +268,8 @@
   end and spring back.
 
   Its sheets are the missal's, minus what the breviary has no data
-  for: `OfficeReadingSheet` (language, stacked/side-by-side, size) on
-  `MissalSheetShell`/`MissalSheetChip` — no posture cues, no Ordinary
+  for: `OfficeReadingSheet` (size, then `LiturgyLanguageChoices`, the
+  language and stacked/side-by-side both books share) — no posture cues, no Ordinary
   scope, no High Mass — and `ReaderIndexSheet`, whose detent is
   computed from its own row count. The reading size is
   `missalTextScale`: the two are the same kind of page, and the sheet

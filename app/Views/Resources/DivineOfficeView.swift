@@ -75,7 +75,6 @@ struct DivineOfficeView: View {
             .presentationDragIndicator(.visible)
             .presentationBackground(AppColors.background)
             .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-            .presentationCornerRadius(22)
         }
         .task {
             await viewModel.load()

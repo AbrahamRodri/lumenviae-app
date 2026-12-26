@@ -2,22 +2,33 @@
 //  SheetChrome.swift
 //  Lumen Viae
 //
-//  How a sheet is set, once. Every tray, index, and options sheet in the
-//  app follows the consecration day's index, which read well where the
-//  others did not:
+//  How a sheet is set, once. Every slide-up in the app is laid out as
+//  Settings is (`SettingsKit`; Abraham, 24 Dec 2026: "polish and improve
+//  all the menus and slide ups for settings all over to be nicer more
+//  professional"), in the sheets' own colours and not Settings' grey
+//  cards ("closer to older colors"): gold labels and lines on the dark
+//  ground, and what is chosen in solid gold or a warm wash.
 //
-//    - the system's drag indicator, never a hand-drawn grabber, over the
-//      app's own gradient (`sheetGround()`)
-//    - a header: a small gold kicker over the title in the display face,
-//      with room above it for the indicator (`SheetHeader`)
-//    - full-width ruled rows: glyph, name, an italic line, and at the
-//      trailing edge a caret, a small tracked state (HERE, QUICK TAP), a
-//      check, or the row's own control (`SheetRow`)
-//    - the row that is current or chosen lit in gold light on a faint
-//      wash of gold, and no filled card around the rows
+//    - the system's drag indicator over the app's own gradient
+//      (`sheetGround()`)
+//    - a header: the title in Cinzel and Done level with it
+//      (`SheetHeader`). A line over the title only where it says what the
+//      title cannot, like the name of the set a chant is added to
+//    - rows standing together in a gold hairline (`SheetGroup`), one line to
+//      a row: its name, then a check, a switch or a caret (`SheetRow`)
+//    - a choice of two or three words, or of short steps, on one track
+//      with the chosen one lit (`SheetSegments`)
+//    - words in sentence case at a size that can be read, never small
+//      tracked capitals; a note under a group only for what its rows
+//      cannot say (`SheetNote`)
 //
-//  A sheet that is something other than a list — a calendar, a writing
-//  form, a page of reading — keeps its own body and takes the ground and
+//  A sheet that sets options is an `OptionsSheet`: it opens as tall as what
+//  it holds, and scrolls when that is taller than the glass. A long index
+//  (a book's contents) may stand on the ground without a card; its rows
+//  then rule themselves to the gutter.
+//
+//  A sheet that is something other than a list (a calendar, a writing
+//  form, a page of reading) keeps its own body and takes the ground and
 //  the header only.
 //
 //  Tappable rows are wrapped by their caller:
@@ -29,13 +40,23 @@ import SwiftUI
 // MARK: - Metrics
 
 enum SheetMetrics {
-    /// The sheet's side margin, for header and rows alike
+    /// The sheet's side margin, for the header and for anything that
+    /// stands on the ground itself
     static let gutter: CGFloat = 24
 
-    /// From the sheet's rim to the kicker, clear of the drag indicator.
-    /// The trays once opened with their first line twelve points under
-    /// the rim, pressed against a grabber drawn by hand.
-    static let headerTop: CGFloat = 34
+    /// A card's own margin from the sheet's edge: the gutter, so the
+    /// title, the cards, a field and the gold act share one edge
+    static let cardMargin: CGFloat = gutter
+
+    /// A row's margin inside its card
+    static let cardGutter: CGFloat = 16
+
+    /// Beneath a card or a track, before whatever comes next
+    static let cardSpacing: CGFloat = 14
+
+    /// From the sheet's rim to the header's first line, clear of the drag
+    /// indicator
+    static let headerTop: CGFloat = 32
 
     static let headerBottom: CGFloat = 16
 
@@ -62,7 +83,8 @@ extension View {
 
 // MARK: - Header
 
-/// A sheet's heading: the kicker says where or when, the title says what.
+/// A sheet's heading: its title, and over it a quiet line only where the
+/// title needs one.
 struct SheetHeader<Trailing: View>: View {
     let kicker: String?
     let title: String
@@ -84,12 +106,11 @@ struct SheetHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 3) {
                     if let kicker {
-                        Text(kicker.uppercased())
-                            .font(AppFonts.labelFont(9))
-                            .tracking(2.5)
-                            .foregroundColor(AppColors.gold)
+                        Text(kicker)
+                            .font(AppFonts.bodyFont(15))
+                            .foregroundColor(AppColors.gold.opacity(0.85))
                     }
 
                     Text(title)
@@ -106,11 +127,10 @@ struct SheetHeader<Trailing: View>: View {
                 // whole paragraph as its heading
                 if let lead {
                     Text(lead)
-                        .font(AppFonts.italicFont(14))
+                        .font(AppFonts.bodyFont(15))
                         .foregroundColor(AppColors.textSecondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,7 +138,7 @@ struct SheetHeader<Trailing: View>: View {
             trailing
                 // `SheetHeaderAction` centres itself on the kicker's line;
                 // with no kicker the first line is the title's, lower down
-                .padding(.top, kicker == nil ? 7 : 0)
+                .padding(.top, kicker == nil ? 6 : 0)
         }
         .padding(.horizontal, SheetMetrics.gutter)
         .padding(.top, SheetMetrics.headerTop)
@@ -132,25 +152,84 @@ extension SheetHeader where Trailing == EmptyView {
     }
 }
 
-/// A header's quiet act (DONE, CLOSE): small tracked gold type, level
-/// with the kicker, answering to 44.
+/// A header's act (Done, Cancel), in gold, level with the header's first
+/// line and answering to 44.
 struct SheetHeaderAction: View {
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title.uppercased())
-                .font(AppFonts.labelFont(10))
-                .tracking(2)
+            Text(title)
+                .font(AppFonts.bodyFont(17))
                 .foregroundColor(AppColors.gold)
-                .frame(minWidth: 44, minHeight: 44)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(QuietGlyphButtonStyle())
-        // Centred on the kicker's line rather than hanging below it
-        .offset(y: -15)
-        .accessibilityLabel(title)
+        // Centred on the header's first line rather than hanging below it
+        .offset(y: -12)
+        // The offset draws it higher; the room it leaves is not the row's
+        .padding(.bottom, -24)
+    }
+}
+
+// MARK: - Groups
+
+extension EnvironmentValues {
+    /// Whether a row stands on a card (`SheetGroup`) or on the sheet's
+    /// own ground
+    @Entry var isInSheetGroup = false
+}
+
+/// Rows standing together on one card: a gold hairline on the sheet's own
+/// ground, with no fill. The rows rule themselves apart.
+struct SheetGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) { content }
+            .environment(\.isInSheetGroup, true)
+            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline)
+                    .allowsHitTesting(false)
+            )
+            .padding(.horizontal, SheetMetrics.cardMargin)
+            .padding(.bottom, SheetMetrics.cardSpacing)
+    }
+}
+
+extension View {
+    /// The hairline that parts one row from the next. On a card it is
+    /// drawn over a row's top edge, outside its own bounds, so the card's
+    /// clip takes the first row's away and none hangs under the last; on
+    /// the ground it closes the row, inset to the gutter.
+    func sheetRowRule(_ isShown: Bool = true) -> some View {
+        modifier(SheetRowRule(isShown: isShown))
+    }
+}
+
+private struct SheetRowRule: ViewModifier {
+    let isShown: Bool
+    @Environment(\.isInSheetGroup) private var isInGroup
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if isInGroup {
+                    SheetRule.line
+                        .padding(.leading, SheetMetrics.cardGutter)
+                        .offset(y: -AppLine.hairline)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if isShown, !isInGroup { SheetRule() }
+            }
     }
 }
 
@@ -163,11 +242,12 @@ enum SheetRowAccessory: Equatable {
     case caret
     /// Chosen
     case check
-    /// A small tracked state: HERE, QUICK TAP, PLAYING
+    /// A word on where things stand: Here, Today
     case label(String)
 }
 
-/// One ruled row of a sheet.
+/// One row of a sheet. `showsDivider` is for a row on the ground; a card
+/// rules its rows itself.
 struct SheetRow<Trailing: View>: View {
     let title: String
     let detail: String?
@@ -176,6 +256,8 @@ struct SheetRow<Trailing: View>: View {
     let showsDivider: Bool
     let detailLineLimit: Int?
     let trailing: Trailing
+
+    @Environment(\.isInSheetGroup) private var isInGroup
 
     init(
         _ title: String,
@@ -198,22 +280,22 @@ struct SheetRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 14) {
             if let icon {
-                AppIcon(icon, size: 16)
-                    .foregroundColor(isLit ? AppColors.goldLight : AppColors.gold.opacity(0.6))
-                    .frame(width: 22)
+                AppIcon(icon, size: 21)
+                    .foregroundColor(AppColors.gold)
+                    .frame(width: 24)
                     .accessibilityHidden(true)
             }
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(AppFonts.bodyFont(16))
+                    .font(AppFonts.bodyFont(17))
                     .foregroundColor(isLit ? AppColors.goldLight : AppColors.cream)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let detail, !detail.isEmpty {
                     Text(detail)
-                        .font(AppFonts.italicFont(13))
+                        .font(AppFonts.bodyFont(14))
                         .foregroundColor(AppColors.textSecondary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(detailLineLimit)
@@ -223,15 +305,11 @@ struct SheetRow<Trailing: View>: View {
 
             trailing
         }
-        .padding(.horizontal, SheetMetrics.gutter)
-        .padding(.vertical, 11)
+        .padding(.horizontal, isInGroup ? SheetMetrics.cardGutter : SheetMetrics.gutter)
+        .padding(.vertical, 10)
         .frame(minHeight: SheetMetrics.rowMinHeight)
         .background(isLit ? AppColors.gold.opacity(0.07) : Color.clear)
-        .overlay(alignment: .bottom) {
-            if showsDivider {
-                SheetRule()
-            }
-        }
+        .sheetRowRule(showsDivider)
         .contentShape(Rectangle())
     }
 }
@@ -269,17 +347,16 @@ struct SheetRowAccessoryView: View {
         case .none:
             EmptyView()
         case .caret:
-            AppIcon("ph-caret-right", size: 10)
-                .foregroundColor(AppColors.gold.opacity(0.4))
+            AppIcon("ph-caret-right", size: 13)
+                .foregroundColor(AppColors.textSecondary.opacity(0.7))
                 .accessibilityHidden(true)
         case .check:
-            AppIcon("ph-check", size: 13)
-                .foregroundColor(AppColors.goldLight)
+            AppIcon("ph-check", size: 17)
+                .foregroundColor(AppColors.gold)
         case .label(let text):
-            Text(text.uppercased())
-                .font(AppFonts.labelFont(8))
-                .tracking(1.5)
-                .foregroundColor(AppColors.goldLight)
+            Text(text)
+                .font(AppFonts.bodyFont(15))
+                .foregroundColor(AppColors.gold)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -288,57 +365,186 @@ struct SheetRowAccessoryView: View {
 
 // MARK: - Furniture
 
-/// The hairline between rows, inset to the gutter
+/// The hairline between rows on the ground, inset to the gutter
 struct SheetRule: View {
     var body: some View {
+        Self.line.padding(.horizontal, SheetMetrics.gutter)
+    }
+
+    /// The line itself
+    static var line: some View {
         Rectangle()
-            .fill(AppColors.gold.opacity(0.1))
+            .fill(AppColors.gold.opacity(0.15))
             .frame(height: AppLine.hairline)
-            .padding(.horizontal, SheetMetrics.gutter)
+            .accessibilityHidden(true)
     }
 }
 
-/// A group's name inside a sheet: SPEED, TEXT SIZE, YOUR MARKS
+/// A group's name, over it, at the gutter. Over a card or a track it
+/// stands closer than over rows on the ground.
 struct SheetSectionLabel: View {
     let text: String
+    let overCard: Bool
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, overCard: Bool = false) {
+        self.text = text
+        self.overCard = overCard
+    }
 
     var body: some View {
-        Text(text.uppercased())
-            .font(AppFonts.labelFont(9))
-            .tracking(2.5)
-            .foregroundColor(AppColors.gold.opacity(0.75))
+        Text(text)
+            .font(AppFonts.bodyFont(15))
+            .foregroundColor(AppColors.gold.opacity(0.85))
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, SheetMetrics.gutter)
-            .padding(.top, 20)
+            .padding(.top, overCard ? 6 : 20)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// An italic line at a sheet's foot, or under a group, saying what the
-/// choices above it do
+/// The line at a sheet's foot, or close under a card, for what the
+/// choices themselves cannot say
 struct SheetNote: View {
     let text: String
+    let underCard: Bool
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, underCard: Bool = false) {
+        self.text = text
+        self.underCard = underCard
+    }
 
     var body: some View {
         Text(text)
-            .font(AppFonts.italicFont(13))
+            .font(AppFonts.bodyFont(14))
             .foregroundColor(AppColors.textSecondary)
+            .lineSpacing(2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, SheetMetrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.top, underCard ? -6 : 14)
+            .padding(.bottom, 14)
     }
 }
 
 // MARK: - Controls
 
-/// A switch as a sheet's ruled row. The whole row is the control: a tap
+/// One of a few short choices on a single track, the chosen one lit and
+/// the light sliding to the next: two or three words, or the steps of a
+/// speed. Longer names, or more than one line of them, are rows with a
+/// check instead.
+struct SheetSegments<Value: Hashable>: View {
+
+    struct Option: Identifiable {
+        let value: Value
+        let title: String
+        /// What VoiceOver says where the title alone would not do ("1×")
+        var spoken: String?
+
+        var id: Value { value }
+    }
+
+    /// What is being chosen, said by VoiceOver before each choice
+    let name: String
+    let options: [Option]
+    /// Nil, or a value not among the options, lights none
+    let selection: Value?
+    var height: CGFloat = 48
+    let choose: (Value) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var track
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options) { option in
+                let isChosen = option.value == selection
+                Button {
+                    withAnimation(reduceMotion ? nil : Motion.settle) { choose(option.value) }
+                } label: {
+                    Text(option.title)
+                        .font(AppFonts.bodyFont(16))
+                        .monospacedDigit()
+                        .foregroundColor(isChosen ? AppColors.background : AppColors.cream.opacity(0.78))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: height)
+                        .background {
+                            if isChosen {
+                                RoundedRectangle(cornerRadius: 11)
+                                    .fill(AppColors.goldLight)
+                                    .padding(3)
+                                    .matchedGeometryEffect(id: "lit", in: track)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.spoken ?? option.title)
+                .accessibilityAddTraits(isChosen ? [.isSelected] : [])
+            }
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.gold.opacity(0.22), lineWidth: AppLine.hairline)
+                .allowsHitTesting(false)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(name)
+        .sensoryFeedback(.selection, trigger: selection)
+        // Past these sizes the words run into the track's ends, sooner
+        // where there are more of them
+        .dynamicTypeSize(...(options.count > 4 ? DynamicTypeSize.xxLarge : .accessibility1))
+    }
+}
+
+extension View {
+    /// Sets a track on the sheet where a card would stand
+    func onSheetCardMargins() -> some View {
+        padding(.horizontal, SheetMetrics.cardMargin)
+            .padding(.bottom, SheetMetrics.cardSpacing)
+    }
+}
+
+/// The app's one switch, drawn as a row's state. It takes no touches: the
+/// row that holds it is the control.
+struct SheetSwitch: View {
+    let isOn: Bool
+
+    var body: some View {
+        Toggle("", isOn: .constant(isOn))
+            .labelsHidden()
+            .tint(AppColors.gold)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A row that is one of several choices, the chosen one checked
+struct SheetChoiceRow: View {
+    let title: String
+    var detail: String? = nil
+    let isChosen: Bool
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : Motion.settle) { action() }
+        } label: {
+            SheetRow(title, detail: detail, accessory: isChosen ? .check : .none, isLit: isChosen, detailLineLimit: 2)
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+}
+
+/// A switch as a sheet's row. The whole row is the control: a tap
 /// anywhere on it, the words or the switch, flips the setting once.
 ///
 /// The switch is drawn but takes no touches of its own. Left live inside
@@ -348,14 +554,17 @@ struct SheetToggleRow: View {
     let title: String
     var detail: String? = nil
     var icon: String? = nil
+    /// Said by VoiceOver after the row, where there is no line under it
+    var hint: String? = nil
     @Binding var isOn: Bool
-    var tint: Color = AppColors.gold
     var showsDivider: Bool = true
     var detailLineLimit: Int? = nil
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button {
-            withAnimation(Motion.settle) { isOn.toggle() }
+            withAnimation(reduceMotion ? nil : Motion.settle) { isOn.toggle() }
         } label: {
             SheetRow(
                 title,
@@ -364,48 +573,79 @@ struct SheetToggleRow: View {
                 showsDivider: showsDivider,
                 detailLineLimit: detailLineLimit
             ) {
-                Toggle(title, isOn: $isOn)
-                    .labelsHidden()
-                    .tint(tint)
-                    .allowsHitTesting(false)
+                SheetSwitch(isOn: isOn)
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(isOn ? Text("On") : Text("Off"))
-        .accessibilityHint(detail ?? "")
+        .accessibilityHint(hint ?? detail ?? "")
         .accessibilityAddTraits(.isToggle)
     }
 }
 
-/// A reading surface's size slider under its name: the same control on
-/// every page that can be read larger, bound to whichever scale the sheet
-/// owns.
+/// A reading surface's size slider, on a card: the same control on every
+/// page that can be read larger, bound to whichever scale the sheet owns.
+/// The two letters say what it is, so it carries no label.
 struct SheetSizeSlider: View {
 
-    var label: String = String(localized: "Text size", comment: "Reading options sheets: heading over the text size slider")
     @Binding var scale: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetSectionLabel(label)
+        HStack(spacing: 14) {
+            Text("A")
+                .font(AppFonts.readingFont(14))
+                .foregroundColor(AppColors.textSecondary)
+                .accessibilityHidden(true)
 
-            HStack(spacing: 14) {
-                Text("A")
-                    .font(AppFonts.readingFont(13))
-                    .foregroundColor(AppColors.textSecondary)
+            Slider(value: $scale, in: 0...1)
+                .tint(AppColors.gold)
+                .accessibilityLabel("Text size")
 
-                Slider(value: $scale, in: 0...1)
-                    .tint(AppColors.gold)
-                    .accessibilityLabel("Text size")
-
-                Text("A")
-                    .font(AppFonts.readingFont(24))
-                    .foregroundColor(AppColors.cream)
-            }
-            .padding(.horizontal, SheetMetrics.gutter)
+            Text("A")
+                .font(AppFonts.readingFont(24))
+                .foregroundColor(AppColors.cream)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, SheetMetrics.cardGutter)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+    }
+}
+
+// MARK: - Options sheet
+
+/// The one shape of a sheet that sets options: its title, Done, and the
+/// cards beneath. It opens as tall as what it holds and scrolls when that
+/// is taller than the glass, so its host sets no detent of its own.
+struct OptionsSheet<Content: View>: View {
+    let title: String
+    /// The height it opens at for the one frame before it is measured
+    var estimate: CGFloat = 420
+    @ViewBuilder let content: Content
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                SheetHeader(title: title) {
+                    SheetHeaderAction(title: String(
+                        localized: "Done",
+                        comment: "Sheet header button that closes the sheet"
+                    )) { dismiss() }
+                }
+
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .padding(.bottom, 10)
+            .sheetContentMeasure()
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .fittedScrollingSheet(fallback: [.height(estimate)])
+        .sheetGround()
     }
 }
 

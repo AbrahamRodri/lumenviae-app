@@ -73,27 +73,23 @@ struct MissalReaderSectionView: View {
 
 // MARK: - MissalSheetShell
 
-/// The shared shell of the missal's and the breviary's bottom sheets,
-/// set in the app's one sheet grammar (`SheetChrome`): the system's
-/// indicator over the page gradient, a kicker and title, then whatever
-/// the sheet holds. An empty title leaves the head to the sheet itself —
+/// The shared shell of the missal's and the breviary's lists and
+/// calendars, set in the app's one sheet grammar (`SheetChrome`): the
+/// system's indicator over the page gradient, a title, then whatever the
+/// sheet holds. An empty title leaves the head to the sheet itself —
 /// the calendars set a month stepper there instead.
 ///
-/// The shell draws no side margin. Ruled rows run edge to edge so the
-/// lit row's wash does, and carry the gutter themselves; anything else
-/// the sheet holds pads itself to `SheetMetrics.gutter`.
+/// The shell draws no side margin: a card brings its own, and anything
+/// else the sheet holds pads itself to `SheetMetrics.gutter`.
 struct MissalSheetShell<Content: View>: View {
 
-    let kicker: String?
     let title: String
     let content: () -> Content
 
     init(
-        kicker: String? = nil,
         title: String,
         @ViewBuilder content: @escaping () -> Content
     ) {
-        self.kicker = kicker
         self.title = title
         self.content = content
     }
@@ -108,7 +104,7 @@ struct MissalSheetShell<Content: View>: View {
                 Color.clear
                     .frame(height: Self.bareHeadTop)
             } else {
-                SheetHeader(kicker: kicker, title: title)
+                SheetHeader(title: title)
             }
 
             content()
@@ -128,190 +124,136 @@ struct MissalSheetShell<Content: View>: View {
     }
 }
 
-// MARK: - MissalSheetChip
+// MARK: - LiturgyLanguageChoices
 
-/// One option in a sheet's chip row — equal-width pills, the selected
-/// one lit in gold.
-struct MissalSheetChip: View {
+/// Which tongue the text is in, and how the two sit together: the choice
+/// the Mass and the Hours share, set once for both books
+struct LiturgyLanguageChoices: View {
 
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
+    @Environment(UserSettings.self) private var settings
+
+    /// The bilingual order restored when "Both" is re-chosen, owned by
+    /// the reader's screen so a Latin detour never loses it.
+    @Binding var preferredBilingual: PrayerLanguage
+
+    /// Latin, English, or the two together in whichever order
+    private enum Tongue { case latin, english, both }
+
+    private var tongue: Tongue {
+        settings.prayerLanguage.isBilingual ? .both : (settings.prayerLanguage == .latin ? .latin : .english)
+    }
 
     var body: some View {
-        Button(action: action) {
-            Text(title.uppercased())
-                .font(AppFonts.labelFont(10))
-                .tracking(2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundColor(isSelected ? AppColors.gold : AppColors.textSecondary)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity)
-                .background(Capsule().fill(isSelected ? AppColors.gold.opacity(0.1) : Color.clear))
-                .overlay(Capsule().strokeBorder(
-                    AppColors.gold.opacity(isSelected ? 0.5 : 0.16),
-                    lineWidth: AppLine.hairline
-                ))
-                .contentShape(Capsule())
-                .animation(.timingCurve(0, 0, 0.58, 1, duration: 0.18), value: isSelected)
+        let language = String(localized: "Language", comment: "The Mass's text options sheet (the Aa button): heading over the language choice")
+
+        SheetSectionLabel(language, overCard: true)
+        SheetSegments(
+            name: language,
+            options: [
+                .init(value: .latin, title: String(localized: "Latin", comment: "The Mass's text options sheet (the Aa button): language choice: the Mass in Latin only")),
+                .init(value: .english, title: String(localized: "English", comment: "The Mass's text options sheet (the Aa button): language choice: the Mass in English only")),
+                .init(value: Tongue.both, title: String(localized: "Both", comment: "The Mass's text options sheet (the Aa button): language choice: Latin and English together"))
+            ],
+            selection: tongue
+        ) { choose($0) }
+            .onSheetCardMargins()
+
+        SheetSectionLabel(MissalLayoutSegments.name, overCard: true)
+        MissalLayoutSegments(selection: settings.missalLayout) { layout in
+            settings.missalLayoutPreference = layout.rawValue
+            // Two columns need two languages: side by side forces Both
+            if layout == .sideBySide, !settings.prayerLanguage.isBilingual { choose(.both) }
         }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .onSheetCardMargins()
+    }
+
+    private func choose(_ tongue: Tongue) {
+        if settings.prayerLanguage.isBilingual {
+            preferredBilingual = settings.prayerLanguage
+        }
+        let language: PrayerLanguage = switch tongue {
+        case .latin: .latin
+        case .english: .english
+        case .both: preferredBilingual
+        }
+        settings.prayerLanguagePreference = language.rawValue
     }
 }
 
-// MARK: - MissalSheetChipGroup
+/// Line by line or side by side, the same track wherever it is asked
+struct MissalLayoutSegments: View {
 
-/// One choice in an Aa sheet: its name, then its chips in a row on the
-/// gutter. The missal's sheet and the breviary's each drew their own
-/// copy of this; a setting both books share is offered one way.
-struct MissalSheetChipGroup<Chips: View>: View {
+    let selection: MissalLayout
+    let choose: (MissalLayout) -> Void
 
-    let label: String
-    let chips: () -> Chips
-
-    init(_ label: String, @ViewBuilder chips: @escaping () -> Chips) {
-        self.label = label
-        self.chips = chips
+    static var name: String {
+        String(localized: "Latin and English", comment: "The Mass's text options sheet (the Aa button): heading over how the Latin and English are laid out")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetSectionLabel(label)
-
-            HStack(spacing: 8) {
-                chips()
-            }
-            .padding(.horizontal, SheetMetrics.gutter)
-        }
+        SheetSegments(
+            name: Self.name,
+            options: [
+                .init(value: .interlinear, title: String(localized: "Line by line", comment: "The Mass layout choice: each Latin line with its English under it")),
+                .init(value: MissalLayout.sideBySide, title: String(localized: "Side by side", comment: "The Mass layout choice: Latin and English in two columns"))
+            ],
+            selection: selection,
+            choose: choose
+        )
     }
 }
 
 // MARK: - MissalReadingSheet
 
-/// The Aa sheet: language, bilingual layout, contents, text size, and
-/// the posture-cue toggle. Every choice writes straight to settings, so
-/// the page behind resets as the chips are struck.
+/// The Aa sheet: text size, language, bilingual layout, contents, and the
+/// two switches. Every choice writes straight to settings, so the page
+/// behind resets as it is made.
 struct MissalReadingSheet: View {
 
     @Environment(UserSettings.self) private var settings
 
-    /// The bilingual order restored when "Both" is re-chosen, owned by
-    /// the missal screen so a Latin detour never loses it.
     @Binding var preferredBilingual: PrayerLanguage
 
     var body: some View {
         @Bindable var settings = settings
+        let contents = String(localized: "Contents", comment: "The Mass's text options sheet (the Aa button): heading over which texts the page shows")
 
-        return MissalSheetShell(kicker: String(localized: "The Mass", comment: "Small kicker over a sheet opened from the Mass"), title: String(localized: "Text Options", comment: "The Mass's text options sheet (the Aa button): title")) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    MissalSheetChipGroup(String(localized: "Language", comment: "The Mass's text options sheet (the Aa button): heading over the language choice")) {
-                        MissalSheetChip(
-                            title: String(localized: "Latin", comment: "The Mass's text options sheet (the Aa button): language choice: the Mass in Latin only"),
-                            isSelected: settings.prayerLanguage == .latin
-                        ) { choose(.latin) }
+        return OptionsSheet(
+            title: String(localized: "Text Options", comment: "The Mass's text options sheet (the Aa button): title"),
+            estimate: 600
+        ) {
+            SheetGroup {
+                SheetSizeSlider(scale: $settings.missalTextScale)
+            }
 
-                        MissalSheetChip(
-                            title: String(localized: "English", comment: "The Mass's text options sheet (the Aa button): language choice: the Mass in English only"),
-                            isSelected: settings.prayerLanguage == .english
-                        ) { choose(.english) }
+            LiturgyLanguageChoices(preferredBilingual: $preferredBilingual)
 
-                        MissalSheetChip(
-                            title: String(localized: "Both", comment: "The Mass's text options sheet (the Aa button): language choice: Latin and English together"),
-                            isSelected: settings.prayerLanguage.isBilingual
-                        ) { chooseBoth() }
-                    }
+            SheetSectionLabel(contents, overCard: true)
+            SheetSegments(
+                name: contents,
+                options: [
+                    .init(value: .propersOnly, title: String(localized: "Today's texts only", comment: "The Mass's text options sheet (the Aa button): contents choice: only the day's own texts (the propers)")),
+                    .init(value: MissalScope.full, title: String(localized: "Whole Mass", comment: "The Mass's text options sheet (the Aa button): contents choice: the whole Mass, every fixed part as well as the day's own"))
+                ],
+                selection: settings.missalScope
+            ) { settings.missalScopeRaw = $0.rawValue }
+                .onSheetCardMargins()
 
-                    MissalSheetChipGroup(String(localized: "Latin and English", comment: "The Mass's text options sheet (the Aa button): heading over how the Latin and English are laid out")) {
-                        MissalSheetChip(
-                            title: String(localized: "Line by line", comment: "The Mass layout choice: each Latin line with its English under it"),
-                            isSelected: settings.missalLayout == .interlinear
-                        ) {
-                            settings.missalLayoutPreference = MissalLayout.interlinear.rawValue
-                        }
+            SheetGroup {
+                SheetToggleRow(
+                    title: String(localized: "When to stand, sit and kneel", comment: "The Mass's text options sheet (the Aa button): switch that marks the congregation's postures in the text"),
+                    isOn: $settings.missalPostureCues
+                )
 
-                        MissalSheetChip(
-                            title: String(localized: "Side by side", comment: "The Mass layout choice: Latin and English in two columns"),
-                            isSelected: settings.missalLayout == .sideBySide
-                        ) { chooseSideBySide() }
-                    }
-
-                    MissalSheetChipGroup(String(localized: "Contents", comment: "The Mass's text options sheet (the Aa button): heading over which texts the page shows")) {
-                        MissalSheetChip(
-                            title: String(localized: "Today's texts only", comment: "The Mass's text options sheet (the Aa button): contents choice: only the day's own texts (the propers)"),
-                            isSelected: settings.missalScope == .propersOnly
-                        ) {
-                            settings.missalScopeRaw = MissalScope.propersOnly.rawValue
-                        }
-
-                        MissalSheetChip(
-                            title: String(localized: "Whole Mass", comment: "The Mass's text options sheet (the Aa button): contents choice: the whole Mass, every fixed part as well as the day's own"),
-                            isSelected: settings.missalScope == .full
-                        ) {
-                            settings.missalScopeRaw = MissalScope.full.rawValue
-                        }
-                    }
-
-                    SheetSizeSlider(scale: $settings.missalTextScale)
-
-                    // The two switches stand as a ruled ledger beneath the
-                    // controls, each saying what it does to the page
-                    SheetRule()
-                        .padding(.top, 22)
-
-                    toggleRow(
-                        title: String(localized: "When to stand, sit and kneel", comment: "The Mass's text options sheet (the Aa button): switch that marks the congregation's postures in the text"),
-                        detail: String(localized: "Stand, kneel and sit, marked in the text", comment: "The Mass's text options sheet (the Aa button): line under the postures switch"),
-                        isOn: $settings.missalPostureCues
-                    )
-
-                    toggleRow(
-                        title: String(localized: "High Mass", comment: "The Mass's text options sheet (the Aa button): switch for the High Mass; off, the page is the Low Mass"),
-                        detail: String(localized: "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to Low Mass", comment: "The Mass's text options sheet (the Aa button): line under the High Mass switch"),
-                        isOn: $settings.missalHighMass
-                    )
-                }
-                .padding(.bottom, 36)
+                // The one switch whose name does not say what it does to
+                // the page, so the only one with a line under it
+                SheetToggleRow(
+                    title: String(localized: "High Mass", comment: "The Mass's text options sheet (the Aa button): switch for the High Mass; off, the page is the Low Mass"),
+                    detail: String(localized: "Adds the sprinkling with holy water and the incense; the prayers after Mass belong to Low Mass", comment: "The Mass's text options sheet (the Aa button): line under the High Mass switch"),
+                    isOn: $settings.missalHighMass
+                )
             }
         }
-    }
-
-    // MARK: - Choices
-
-    private func choose(_ language: PrayerLanguage) {
-        if settings.prayerLanguage.isBilingual {
-            preferredBilingual = settings.prayerLanguage
-        }
-        settings.prayerLanguagePreference = language.rawValue
-    }
-
-    private func chooseBoth() {
-        settings.prayerLanguagePreference = preferredBilingual.rawValue
-    }
-
-    /// Two columns need two languages: side by side forces Both.
-    private func chooseSideBySide() {
-        settings.missalLayoutPreference = MissalLayout.sideBySide.rawValue
-        if !settings.prayerLanguage.isBilingual {
-            settings.prayerLanguagePreference = preferredBilingual.rawValue
-        }
-    }
-
-    // MARK: - Pieces
-
-    /// A switch in the sheet's row grammar: the setting's name, what it
-    /// does to the page in full (never cut to a line), and the switch at
-    /// the trailing edge.
-    private func toggleRow(title: String, detail: String, isOn: Binding<Bool>) -> some View {
-        SheetToggleRow(
-            title: title,
-            detail: detail,
-            isOn: isOn,
-            tint: AppColors.gold.opacity(0.55)
-        )
     }
 }
 
@@ -360,9 +302,11 @@ struct ReaderIndexSheet: View {
 
     static let rowHeight: CGFloat = 52
 
-    /// The sheet stands as tall as its own list, to a ceiling
-    static func height(rows: Int) -> CGFloat {
-        min(690, max(300, CGFloat(rows) * rowHeight + 130))
+    /// The sheet stands as tall as its own list, to a ceiling. "Sing this
+    /// Mass" stands on a card of its own over the parts.
+    static func height(rows: Int, singsMass: Bool = false) -> CGFloat {
+        let singing = singsMass ? rowHeight + SheetMetrics.cardSpacing : 0
+        return min(690, max(300, CGFloat(rows) * rowHeight + singing + 144))
     }
 
     var body: some View {
@@ -371,15 +315,17 @@ struct ReaderIndexSheet: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
                         if let onSingMass {
-                            singMassRow(onSingMass)
+                            SheetGroup { singMassRow(onSingMass) }
                         }
-                        ForEach(items) { item in
-                            HStack(spacing: 0) {
-                                row(item)
-                                if hasChants { chantDoor(item) }
+                        SheetGroup {
+                            ForEach(items) { item in
+                                HStack(spacing: 0) {
+                                    row(item)
+                                    if hasChants { chantDoor(item) }
+                                }
+                                .sheetRowRule()
+                                .id(item.id)
                             }
-                            .overlay(alignment: .bottom) { SheetRule() }
-                            .id(item.id)
                         }
                     }
                     .padding(.top, 8)
@@ -400,20 +346,10 @@ struct ReaderIndexSheet: View {
             dismiss()
             open()
         } label: {
-            HStack(spacing: 12) {
-                AppIcon("ph-music-note", size: 17)
-                    .foregroundColor(AppColors.gold)
-                Text("Sing this Mass", comment: "The Mass's list of parts, its first row: opens the chants this day's Mass is sung to (the Kyrie, the Gloria, the Creed…) in the Chant Library")
-                    .font(AppFonts.bodyFont(17))
-                    .foregroundColor(AppColors.cream)
-                Spacer(minLength: 0)
-                AppIcon("ph-caret-right", size: 12)
-                    .foregroundColor(AppColors.textSecondary)
-            }
-            .padding(.horizontal, SheetMetrics.gutter)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
-            .overlay(alignment: .bottom) { SheetRule() }
-            .contentShape(Rectangle())
+            SheetRow(
+                String(localized: "Sing this Mass", comment: "The Mass's list of parts, its first row: opens the chants this day's Mass is sung to (the Kyrie, the Gloria, the Creed…) in the Chant Library"),
+                icon: "ph-music-note"
+            )
         }
         .buttonStyle(SacredCardButtonStyle())
     }
@@ -467,8 +403,8 @@ struct ReaderIndexSheet: View {
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.leading, SheetMetrics.gutter)
-            .padding(.trailing, hasChants ? 0 : SheetMetrics.gutter)
+            .padding(.leading, SheetMetrics.cardGutter)
+            .padding(.trailing, hasChants ? 0 : SheetMetrics.cardGutter)
             .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
         }

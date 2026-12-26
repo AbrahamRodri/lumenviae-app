@@ -107,6 +107,9 @@ screen.
 - Settle Settings on one screen, the Prayer Record and the Journal as
   paintings over a door to each short page, and move help, feedback,
   privacy and credits behind its last row, so Home keeps one gear
+- Set every slide-up of options one way, from the Rosary's voice and music
+  to the Mass's text and the reminder's sound: rows in a gold outline,
+  short choices on one track, and words large enough to read
 - Redraw the page after a finished Rosary: its painting, the logo drawing
   itself, the mysteries, the streak and the quote (#246)
 - Make My Prayers simpler: one shelf of covers, a playlist named in one

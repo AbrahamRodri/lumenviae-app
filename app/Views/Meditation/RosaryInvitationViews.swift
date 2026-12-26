@@ -48,7 +48,6 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(
-                    kicker: category.devotionTitle,
                     title: String(localized: "Pray with Others", comment: "Invitation sheet: its title"),
                     lead: String(
                         localized: "Send a link to this Rosary. It opens here in the app, or on a page anyone can read.",
@@ -59,36 +58,37 @@ struct InviteSheet: View {
                     }
                 }
 
-                SheetRule()
+                SheetGroup {
+                    if let intention {
+                        SheetToggleRow(
+                            title: String(localized: "Include my intention", comment: "Invitation sheet: the switch that puts the sender's intention in the link"),
+                            detail: RosaryIntention.forLink(intention),
+                            isOn: $sendsIntention,
+                            detailLineLimit: 3)
+                    }
 
-                if let intention {
                     SheetToggleRow(
-                        title: String(localized: "Include my intention", comment: "Invitation sheet: the switch that puts the sender's intention in the link"),
-                        detail: RosaryIntention.forLink(intention),
-                        isOn: $sendsIntention,
-                        detailLineLimit: 3)
-                }
+                        title: String(localized: "Pray at the same hour", comment: "Invitation sheet: the switch that adds a day and a time"),
+                        detail: String(
+                            localized: "Each person sees it in their own time zone.",
+                            comment: "Invitation sheet: the line under Pray at the same hour"),
+                        isOn: $namesTime)
 
-                SheetToggleRow(
-                    title: String(localized: "Pray at the same hour", comment: "Invitation sheet: the switch that adds a day and a time"),
-                    detail: String(
-                        localized: "Each person sees it in their own time zone.",
-                        comment: "Invitation sheet: the line under Pray at the same hour"),
-                    isOn: $namesTime)
-
-                if namesTime {
-                    DatePicker(
-                        String(localized: "Day and time", comment: "Invitation sheet: the name of the day and time picker"),
-                        selection: $time,
-                        in: Date()...Date().addingTimeInterval(RosaryInvitation.furthest - 24 * 3600)
-                    )
-                    .font(AppFonts.bodyFont(16))
-                    .foregroundColor(AppColors.cream)
-                    .tint(AppColors.gold)
-                    .colorScheme(.dark)
-                    .padding(.horizontal, SheetMetrics.gutter)
-                    .padding(.vertical, 12)
-                    .transition(.opacity)
+                    if namesTime {
+                        DatePicker(
+                            String(localized: "Day and time", comment: "Invitation sheet: the name of the day and time picker"),
+                            selection: $time,
+                            in: Date()...Date().addingTimeInterval(RosaryInvitation.furthest - 24 * 3600)
+                        )
+                        .font(AppFonts.bodyFont(16))
+                        .foregroundColor(AppColors.cream)
+                        .tint(AppColors.gold)
+                        .colorScheme(.dark)
+                        .padding(.horizontal, SheetMetrics.cardGutter)
+                        .padding(.vertical, 10)
+                        .sheetRowRule()
+                        .transition(.opacity)
+                    }
                 }
 
                 if let message = invitation.message {
@@ -97,7 +97,7 @@ struct InviteSheet: View {
                     }
                     .buttonStyle(GoldCTAButtonStyle())
                     .padding(.horizontal, SheetMetrics.gutter)
-                    .padding(.top, 22)
+                    .padding(.top, 8)
                 }
             }
             .padding(.bottom, 22)

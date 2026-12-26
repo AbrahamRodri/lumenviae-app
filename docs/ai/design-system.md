@@ -73,7 +73,7 @@ default to Candlelit**:
   player makes room (`playerIsLarge`): the painting folds at 48 percent,
   the words begin at 38 percent, the rail is three
   beads, the words' trailing inset is 80 rather than 104, clear of the decade's numeral,
-  and the Text sheet opens as tall as its rows measure (`fittedSheetDetent`).
+  and the Text sheet opens as tall as its rows measure (`OptionsSheet`).
   **Only the words grow there.** The player's furniture keeps the app's
   ceiling through `keepsChromeSize()` (`Typography.swift`): the pill and
   the header's buttons, the title, the place and the step over the words,
@@ -517,19 +517,33 @@ writes one row a frame (time, target, offset, speed, state) to
   beside its background. A presentation takes its text size from the
   phone rather than from the root, so without it a sheet opened at an
   accessibility size drew at AX5 over a page drawn at `.xLarge`.
-- **Every sheet is set in one grammar** (`DesignSystem/SheetChrome.swift`,
-  taken from the consecration day's index, which read well where the
-  others did not): `.sheetGround()` — the page gradient, the system drag
-  indicator (never a grabber drawn by hand), and the background above —
-  then `SheetHeader`, a gold kicker over the Cinzel title with room under
-  the indicator (the kicker says where or when, the title what), then
-  ruled `SheetRow`s: glyph, name, italic line, and at the trailing edge a
-  caret, a check, a small tracked state (HERE, QUICK TAP, PLAYING) or the
-  row's own control. The current or chosen row is lit on a faint wash of
-  gold; no filled card stands around the rows. Groups take
-  `SheetSectionLabel`, explanations `SheetNote`, header acts
-  `SheetHeaderAction` (DONE, CLOSE, CANCEL — never a ✕ in a disc). A
-  sheet's title capitalises every word, as most titles do ("Voice &
+- **Every sheet is set in one grammar** (`DesignSystem/SheetChrome.swift`;
+  redrawn 24 Dec 2026, Abraham: "polish and improve all the menus and
+  slide ups for settings all over to be nicer more professional", then
+  "closer to older colors"): laid out as Settings is, in the sheets' own
+  gold on dark, never Settings' filled grey cards. `.sheetGround()` (the
+  page gradient, the system drag indicator, never a grabber drawn by
+  hand, and the background above), then `SheetHeader`, the Cinzel title
+  with Done level with it. A kicker over the title only where it says
+  what the title cannot ("Add chants to" over a set's name).
+  - Rows stand on a `SheetGroup`: a gold hairline round them, no fill,
+    gold rules between. A `SheetRow` is one line, its name and a check, a
+    switch, a caret or a state (Here, Today); a second line only where
+    the name does not say what the row does. The chosen or current row is
+    lit on a faint wash of gold. A row that leads somewhere may carry a
+    glyph; a choice or a switch does not. A book's contents, a long
+    index, may stand on the ground without a card.
+  - A choice of two or three words, or of short steps, is one track,
+    `SheetSegments`, the chosen one filled in gold; longer names are
+    `SheetChoiceRow`s.
+  - A sheet that sets options is an `OptionsSheet`: it opens as tall as
+    what it holds and scrolls past the glass, so its host sets no detent.
+  - Words are in plain case at 14 points or more, never small tracked
+    capitals: `SheetSectionLabel` over a group, `SheetNote` under it (only
+    for what the rows cannot say), `SheetHeaderAction` (Done, Close,
+    Cancel; never a ✕ in a disc).
+
+  A sheet's title capitalises every word, as most titles do ("Voice &
   Speed", "Text Options", "Sleep Timer"; Abraham, 21 Dec 2026); the row
   or button that opens it keeps a row's plain case ("Pray for" opens
   "Pray For"). A title that is a question stays a sentence. A sheet

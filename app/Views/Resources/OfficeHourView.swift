@@ -173,11 +173,7 @@ struct OfficeHourView: View {
             switch presented {
             case .reading:
                 OfficeReadingSheet(preferredBilingual: $preferredBilingual)
-                    .presentationDetents([.height(470)])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(AppColors.background)
                     .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                    .presentationCornerRadius(22)
 
             case .index:
                 ReaderIndexSheet(
@@ -194,7 +190,6 @@ struct OfficeHourView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(AppColors.background)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                .presentationCornerRadius(22)
             }
         }
         .onChange(of: reloadKey) { pendingJump = Self.topAnchorID }

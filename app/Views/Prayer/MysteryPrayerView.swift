@@ -354,11 +354,6 @@ struct MysteryPrayerView: View {
                     showsNarrationOptions: false,
                     showsPartsToggle: true
                 )
-                    // As tall as its rows measure, at every text size: opened full
-                    // at the accessibility sizes, it stood over a band of empty ground
-                    .fittedSheetDetent(estimate: ReaderTextOptionsSheet.height(
-                        showsNarrationOptions: false,
-                        showsPartsToggle: true))
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.backgroundDeep)
                     .dynamicTypeSize(...DynamicTypeSize.playerMaximum)
@@ -375,7 +370,6 @@ struct MysteryPrayerView: View {
             case .stops:
                 RosaryStopsSheet(
                     title: (meditationSet.mysteryCategory ?? .joyful).devotionTitle,
-                    kicker: meditationSet.name,
                     stops: viewModel.stops,
                     current: viewModel.currentStop,
                     mysteryNames: (0..<viewModel.totalMysteries).map { index in
