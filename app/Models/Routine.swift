@@ -43,6 +43,15 @@ nonisolated struct RoutineTime: Codable, Equatable, Identifiable, Sendable {
     var minutes: Int
     /// Its prayers, each an act's raw value
     var items: [String]
+    /// The weekdays it is prayed on, as the calendar numbers them (1 is
+    /// Sunday); nil is every day, as every routine kept before the
+    /// reader could choose
+    var days: [Int]? = nil
+
+    /// Whether the time belongs to a day of the week
+    func falls(on weekday: Int) -> Bool {
+        days.map { $0.contains(weekday) } ?? true
+    }
 
     /// The time's glyph: the signs every phone already uses for the
     /// parts of a day (Abraham, 24 Dec 2026: "copy what peope use
@@ -80,6 +89,13 @@ nonisolated struct Routine: Codable, Equatable, Sendable {
             .sorted { ($0.element.minutes, $0.offset) < ($1.element.minutes, $1.offset) }
             .map(\.element)
     }
+
+    /// The times of one day of the week, in the order of the clock; nil
+    /// asks for every time
+    func ordered(on weekday: Int?) -> [RoutineTime] {
+        guard let weekday else { return ordered }
+        return ordered.filter { $0.falls(on: weekday) }
+    }
 }
 
 // MARK: - RoutineDay
@@ -115,8 +131,10 @@ nonisolated struct RoutineDay: Equatable, Sendable {
     ///   - minutes: the clock, in minutes after the prayer day's
     ///     midnight (`RoutineClock.prayerMinutes`): past midnight and
     ///     before the day turns at four, more than a day's 1440
-    init(routine: Routine, minutes: Int, isPrayed: (RoutineTime) -> Bool) {
-        let times = routine.ordered
+    ///   - weekday: the prayer day's day of the week, for the times kept
+    ///     to some days only; nil shows every time
+    init(routine: Routine, minutes: Int, weekday: Int? = nil, isPrayed: (RoutineTime) -> Bool) {
+        let times = routine.ordered(on: weekday)
         let prayed = Set(times.filter(isPrayed).map(\.id))
         self.times = times
         self.prayed = prayed
@@ -124,13 +142,16 @@ nonisolated struct RoutineDay: Equatable, Sendable {
         // The hour that has come: the last one begun. Before the first,
         // the first, which is then still to come. Of two times at that
         // hour, the first not prayed, in the order they were kept
-        let begun = times.last { $0.minutes <= minutes }?.minutes ?? times.first?.minutes
-        let current = times.first { $0.minutes == begun && !prayed.contains($0.id) }
+        // A time with nothing in it yet is never the open one: it has
+        // nothing to begin, and would hold the day and the pill at a stand
+        let held = times.filter { !$0.items.isEmpty }
+        let begun = held.last { $0.minutes <= minutes }?.minutes ?? held.first?.minutes
+        let current = held.first { $0.minutes == begun && !prayed.contains($0.id) }
 
         if let current {
             openID = current.id
             moment = current.minutes <= minutes ? .now : .next
-        } else if let later = times.first(where: { $0.minutes > minutes && !prayed.contains($0.id) }) {
+        } else if let later = held.first(where: { $0.minutes > minutes && !prayed.contains($0.id) }) {
             openID = later.id
             moment = .next
         } else {
@@ -165,6 +186,20 @@ nonisolated enum RoutineClock {
     /// midnight: at half past twelve on Friday, Friday
     static func tomorrow(after date: Date, calendar: Calendar = .current) -> Date {
         PrayerDay.adding(days: 1, to: PrayerDay.day(of: date, calendar: calendar), calendar: calendar)
+    }
+
+    /// The prayer day's day of the week at an instant, as the calendar
+    /// numbers it (1 is Sunday): at half past twelve on Friday morning,
+    /// still Thursday's
+    static func weekday(of date: Date, calendar: Calendar = .current) -> Int {
+        calendar.component(.weekday, from: PrayerDay.day(of: date, calendar: calendar))
+    }
+
+    /// The day of the week of the prayer day after this instant's
+    static func weekdayTomorrow(after date: Date, calendar: Calendar = .current) -> Int {
+        // `tomorrow` is a calendar midnight, which `weekday(of:)` would
+        // read as the night before
+        calendar.component(.weekday, from: tomorrow(after: date, calendar: calendar))
     }
 
     /// "7:00 PM", in the reader's own way of writing the hour
