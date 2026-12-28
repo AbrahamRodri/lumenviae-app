@@ -2,10 +2,10 @@
 //  TodaysPrayerRowTests.swift
 //  appTests
 //
-//  What Home's Today's Prayer rows say in each state: the consecration
-//  before, ahead of, during, on and after its last day, and made; which
-//  record the row shows; the hour's order at each of its hours, prayed
-//  and not; the Office's hour and when it ends; the Mass before and
+//  What the day's prayer rows say in each state: the consecration (which
+//  the Routine words its tile from) before, ahead of, during, on and
+//  after its last day, and made; which record the row shows; and Home's
+//  Mass & Hours: the Office's hour and when it ends; the Mass before and
 //  after its feast is known. Every moment is fixed, so a run across
 //  midnight reads the same.
 //
@@ -30,13 +30,6 @@ struct TodaysPrayerRowTests {
         let now = try moment()
         let start = try #require(Calendar.current.date(byAdding: .day, value: offset, to: now))
         return (ConsecrationProgress(startDate: start), now)
-    }
-
-    private func store(_ name: String) throws -> PrayerBookStore {
-        let suite = "TodaysPrayerRowTests.\(name)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        return PrayerBookStore(defaults: defaults)
     }
 
     // MARK: Consecration to Mary
@@ -122,72 +115,6 @@ struct TodaysPrayerRowTests {
         made.completedAt = now
         let (underWay, _) = try consecration(startingDaysFromNow: -2)
         #expect(TodaysPrayerRow.shownConsecration(among: [made, underWay], at: now) === underWay)
-    }
-
-    // MARK: The hour's prayers
-
-    @Test func hourOrderAtEachHour() throws {
-        let store = try store("hours")
-        let morning = TodaysPrayerRow.hourOrder(at: try moment(hour: 9), store: store)
-        #expect(morning.name == "Morning Prayers")
-        #expect(morning.fact == "ON WAKING")
-
-        let noon = TodaysPrayerRow.hourOrder(at: try moment(hour: 12, minute: 30), store: store)
-        #expect(noon.name == "The Angelus")
-        #expect(noon.fact == "AT NOON")
-        #expect(!noon.isPrayed)
-
-        let night = TodaysPrayerRow.hourOrder(at: try moment(hour: 21), store: store)
-        #expect(night.name == "Night Prayers")
-        #expect(night.fact == "AT BEDTIME")
-        #expect(night.subtitle == PrayerBook.daySummary(of: PrayerBook.dayOrder(at: try moment(hour: 21))))
-    }
-
-    @Test func hourOrderPrayed() throws {
-        let store = try store("prayed")
-        let nine = try moment(hour: 9)
-        store.markOffered(PrayerBook.morningOrderID, on: nine)
-        let row = TodaysPrayerRow.hourOrder(at: nine, store: store)
-        #expect(row.isPrayed)
-        #expect(row.fact == "PRAYED")
-        #expect(row.spoken.hasSuffix("prayed today"))
-    }
-
-    @Test func nightPrayersPrayed() throws {
-        let store = try store("night")
-        let evening = try moment(hour: 21)
-        store.markOffered(PrayerBook.nightOrderID, on: evening)
-        let row = TodaysPrayerRow.hourOrder(at: evening, store: store)
-        #expect(row.isPrayed)
-        #expect(row.fact == "PRAYED")
-    }
-
-    /// Half past midnight still belongs to the evening before: Night
-    /// Prayers said then are that evening's, and stay prayed
-    @Test func halfPastMidnightCountsForTheEveningBefore() throws {
-        let store = try store("midnight")
-        store.markOffered(PrayerBook.nightOrderID, on: try moment(hour: 21))
-        let row = TodaysPrayerRow.hourOrder(at: try moment(day: 14, hour: 0), store: store)
-        #expect(row.name == "Night Prayers")
-        #expect(row.isPrayed)
-    }
-
-    /// The Angelus is the bell's: one said at noon is prayed until the
-    /// evening bell, which then asks for its own
-    @Test func angelusPrayedAtNoonIsNotTheEvenings() throws {
-        let store = try store("angelus")
-        store.markOffered(PrayerBook.angelusOrderID, on: try moment(hour: 12, minute: 5))
-        #expect(TodaysPrayerRow.hourOrder(at: try moment(hour: 12, minute: 30), store: store).isPrayed)
-        let evening = TodaysPrayerRow.hourOrder(at: try moment(hour: 18, minute: 30), store: store)
-        #expect(!evening.isPrayed)
-        #expect(evening.fact == "AT 6 PM")
-    }
-
-    @Test func angelusInEastertideIsQueenOfHeaven() throws {
-        let row = TodaysPrayerRow.hourOrder(
-            at: try moment(month: 4, day: 14, hour: 12, minute: 30), store: try store("easter"))
-        #expect(row.name == "Queen of Heaven")
-        #expect(row.painting == "easter_appears_to_mary")
     }
 
     // MARK: The Hours of Prayer

@@ -5,7 +5,7 @@
 //  Created by Abraham Rodriguez on 2/10/26.
 //
 //  Home screen: header, day label, featured mystery card,
-//  Sacred Mysteries grid, Today's Prayer, the reading shelf, and the
+//  Sacred Mysteries grid, Mass & Hours, the reading shelf, and the
 //  daily quote as its colophon.
 //
 
@@ -100,9 +100,9 @@ struct HomeView: View {
                     .padding(.top, 32)
                     .devotionalEntrance(delay: 0.16)
 
-                    // The day's four rows, between the mysteries and the
-                    // colophon: the preparation, the hour's prayers, then
-                    // the feast's Mass and Office, each on its own live fact.
+                    // The day's Mass and Hours, between the mysteries and
+                    // the books: the two of the day's prayers that have
+                    // no tab of their own.
                     TodaysPrayerSection(today: todayInChurch)
                     .padding(.horizontal, 20)
                     .padding(.top, 44)
