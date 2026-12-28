@@ -143,9 +143,10 @@ the Routine page and the pill.
   stack, takes the same foot room inside its own stack
   (`ConsecrationTabView.footRoom`). `RoutineView` and the pill take a
   fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
-- **Home's Today's Prayer left** with it (the card's "Yes, Routine
-  replaces it"). `TodaysPrayerSection` is no longer drawn; its
-  `TodaysPrayerRow.consecration` still words the Consecration's tile.
+- **Home's Today's Prayer** left with it in PR 325 (the card's "Yes,
+  Routine replaces it") and came back in 4.7 (Abraham, 28 Dec 2026: "home
+  screen lost the mass and hours and the other 2 section"): Home draws
+  `TodaysPrayerSection` again, under the mysteries, beside the Routine.
 - **Not built yet:** editing the routine (EDIT, adding a time or a
   prayer from anywhere in the app, days of the week), a reminder for
   each time, a novena joining its time, iCloud keeping, the widget, Siri
