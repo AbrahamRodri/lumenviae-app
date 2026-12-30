@@ -7,7 +7,7 @@
 //  "instead of the pray button i want to switch it to routine").
 //
 //  Pure rules only. What was prayed is handed in, so the same rules serve
-//  the Routine page, the pill above the tab bar and the tests. A prayer
+//  the Routine page, the Routine tab's dot and the tests. A prayer
 //  is kept by its act's raw value (`PrayerShortcut`), as the Pray button
 //  kept its tray, so a value this build does not know is dropped.
 //
@@ -108,7 +108,7 @@ nonisolated struct Routine: Codable, Equatable, Sendable {
 // MARK: - RoutineDay
 
 /// Where a day of the routine stands at a moment: which time is open,
-/// and what the page and the pill say of it.
+/// and what the page says of it.
 nonisolated struct RoutineDay: Equatable, Sendable {
 
     /// What the open time is to the clock
@@ -150,7 +150,7 @@ nonisolated struct RoutineDay: Equatable, Sendable {
         // the first, which is then still to come. Of two times at that
         // hour, the first not prayed, in the order they were kept
         // A time with nothing in it yet is never the open one: it has
-        // nothing to begin, and would hold the day and the pill at a stand
+        // nothing to begin, and would hold the day at a stand
         let held = times.filter { !$0.items.isEmpty }
         let begun = held.last { $0.minutes <= minutes }?.minutes ?? held.first?.minutes
         let current = held.first { $0.minutes == begun && !prayed.contains($0.id) }
@@ -199,7 +199,9 @@ extension Routine {
     /// prayer, in the clock's order. A time kept every day is one
     /// request; a time kept on some days is one for each. Past the limit
     /// the later times go without, whole: never a time reminded on some
-    /// of its days only.
+    /// of its days only. The weekday is the calendar's: a time set
+    /// between midnight and four on chosen days rings on the calendar
+    /// day, a day after the prayer day the page shows it on.
     func reminderSlots(limit: Int = Routine.reminderLimit) -> [RoutineReminderSlot] {
         var slots: [RoutineReminderSlot] = []
         for time in ordered where time.sendsReminder && !time.items.isEmpty {

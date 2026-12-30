@@ -266,10 +266,14 @@ struct ContentView: View {
             perform(.angelus)
         }
         // A routine reminder, tapped: the Routine tab, where the page
-        // opens that time; never over a prayer under way, where the
-        // time waits for the tab to be opened by hand
+        // opens that time; never over a prayer under way
         .onChange(of: RoutineStore.shared.requested, initial: true) { _, requested in
-            guard requested != nil, AppRouter.angelusTapOpens(over: router.routes) else { return }
+            guard requested != nil else { return }
+            guard AppRouter.angelusTapOpens(over: router.routes) else {
+                // Let go, so the next tap on the same reminder is heard
+                RoutineStore.shared.requested = nil
+                return
+            }
             router.switchTo(.routine)
         }
         // A novena reminder, tapped: straight to that day in the Rosary,
@@ -333,6 +337,11 @@ struct ContentView: View {
                 SpanishBeta.markSheetSeen()
                 showsTranslationNotice = false
             }
+        }
+        // Notifications allowed or refused in the iPhone's Settings while
+        // the app was away: the routine's reminders follow
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { RoutineStore.shared.refreshReminders() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { spanishStripDay = SpanishBeta.dayStamp(Date()) }

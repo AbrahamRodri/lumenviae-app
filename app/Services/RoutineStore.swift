@@ -60,10 +60,25 @@ final class RoutineStore {
         guard laysReminders else { return }
         let routine = routine
         let enabled = remindersEnabled
-        laying?.cancel()
+        // One after another: a laying under way finishes before the
+        // next begins, so an older one never takes down or adds after a
+        // newer one read what stands
+        let earlier = laying
         laying = Task {
+            await earlier?.value
             await RoutineReminder.lay(routine, enabled: enabled)
         }
+    }
+
+    /// The app came forward: notifications may have been allowed or
+    /// refused in the iPhone's Settings meanwhile. Never prompts.
+    func refreshReminders() {
+        guard laysReminders else { return }
+        Task {
+            let refused = await RoutineReminder.isRefused()
+            if remindersDenied != refused { remindersDenied = refused }
+        }
+        layReminders()
     }
 
     /// A time's reminder turned on by the reader: the phone is asked

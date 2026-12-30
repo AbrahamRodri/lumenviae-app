@@ -19289,7 +19289,7 @@
       }
     },
     "Preparing prayer" : {
-      "comment" : "VoiceOver: the pill above the tab bar while a Rosary is being fetched",
+      "comment" : "VoiceOver: the play disc while a Rosary is being fetched",
       "localizations" : {
         "es" : {
           "stringUnit" : {

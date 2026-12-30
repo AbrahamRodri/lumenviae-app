@@ -145,7 +145,11 @@ the Routine page.
   (`Routine.reminderSlots`, at most 36, whole times only), named
   `lumenviae.routine.<time>.<weekday>`, whenever the routine changes
   and at launch, never prompting. It names the time over its prayers
-  and comes whether or not the time was already prayed. Tapped
+  and comes whether or not the time was already prayed; with the app
+  open it shows no banner (the dot says it). Its weekday is the
+  calendar's. Laid again when the app comes forward
+  (`RoutineStore.refreshReminders`), so a change in the iPhone's
+  Settings is followed. Tapped
   (`PrayerNotificationRouter`), it sets `RoutineStore.requested`:
   `ContentView` turns to the Routine tab unless a prayer is under way,
   and the page opens that time. Settings, Reminders has one switch over

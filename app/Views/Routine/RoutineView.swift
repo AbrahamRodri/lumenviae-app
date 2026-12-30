@@ -512,7 +512,7 @@ struct RoutineOpenTime: View {
                 .animation(Motion.crossfade, value: isLoading)
                 .disabled(isLoading)
                 .accessibilityLabel(isLoading
-                    ? String(localized: "Preparing prayer", comment: "VoiceOver: the pill above the tab bar while a Rosary is being fetched")
+                    ? String(localized: "Preparing prayer", comment: "VoiceOver: the play disc while a Rosary is being fetched")
                     : act)
                 .padding(.horizontal, 14)
                 .padding(.top, 16)

@@ -68,8 +68,6 @@ enum RoutineReminder {
         let status = await center.notificationSettings().authorizationStatus
         let allowed = status == .authorized || status == .provisional
         let wanted = enabled && allowed ? requests(for: routine) : []
-        guard !Task.isCancelled else { return }
-
         let names = Set(wanted.map(\.identifier))
         let standing = await center.pendingNotificationRequests()
             .map(\.identifier)
@@ -77,9 +75,13 @@ enum RoutineReminder {
         center.removePendingNotificationRequests(withIdentifiers: standing)
 
         for request in wanted {
-            guard !Task.isCancelled else { return }
             try? await center.add(request)
         }
+    }
+
+    /// Whether the phone refuses notifications outright
+    static func isRefused() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
     }
 
     /// Asks the phone once, when a time's reminder is first turned on.
@@ -87,7 +89,7 @@ enum RoutineReminder {
     static func ask() async -> Bool {
         let center = UNUserNotificationCenter.current()
         switch await center.notificationSettings().authorizationStatus {
-        case .authorized, .provisional, .ephemeral:
+        case .authorized, .provisional:
             return true
         case .notDetermined:
             return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
