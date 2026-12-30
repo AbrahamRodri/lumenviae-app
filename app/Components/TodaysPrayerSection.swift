@@ -2,29 +2,22 @@
 //  TodaysPrayerSection.swift
 //  Lumen Viae
 //
-//  "Today's Prayer" — the day's four rows on the home page: the
-//  Consecration to Mary, the hour's prayers, the Mass, the Hours of
-//  Prayer. A section heading in the home page's own voice, then the
-//  four as a list of routines (the "routine list" design, option B,
-//  Oct 2026): each row a painting, its name, one line saying what today
-//  holds, and the row's own live fact in small capitals beneath.
+//  "Mass & Hours" on the home page: Today's Mass over its feast, and the
+//  Hours of Prayer over the hour it is. Each row is a painting, its
+//  name, one line saying what today holds, and its live fact in small
+//  capitals beneath.
 //
-//  Named for the user's prayer rather than the Church's calendar,
-//  because the consecration is a private devotion and not a liturgical
-//  observance. The consecration and the hour's prayers stand first, as
-//  the user's own; the Mass and the Office follow, and the feast they
-//  keep is named in the Mass row's line rather than over them.
+//  It was "Today's Prayer", with the Consecration and the hour's prayers
+//  above these two, until the Routine tab came (Dec 2026). Those two have
+//  tabs of their own now; the Mass and the Hours have none, so Home is
+//  where the day's own are found.
 //
 //  The fact is where a routine app puts a duration. This app never
-//  estimates one, so the slot says what is true now: DAY 12 OF 33, ON
-//  WAKING, LESSER FEAST · WHITE, NOW · UNTIL NOON. A check rides on the
-//  painting only where the app knows the prayer was prayed — today's
-//  day of the consecration and the hour's order. The Mass and the
-//  Office are never marked: the app cannot see them prayed. No state
-//  here shames anyone: no "0 days", no "missed".
+//  estimates one, so the slot says what is true now: LESSER FEAST ·
+//  WHITE, NOW · UNTIL NOON. Neither row is ever marked prayed: the app
+//  cannot see the Mass or the Office prayed.
 //
 
-import SwiftData
 import SwiftUI
 
 // MARK: - TodaysPrayerSection
@@ -40,18 +33,11 @@ struct TodaysPrayerSection: View {
     /// else on the page happens to redraw.
     private var clock = CanonicalClock.shared
 
-    /// Where the hour's order is marked prayed
-    private let store: PrayerBookStore
-
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
 
-    @Query(sort: \ConsecrationProgress.createdAt, order: .reverse)
-    private var consecrations: [ConsecrationProgress]
-
-    init(today: TodayInChurch, store: PrayerBookStore = .shared, now: Date? = nil) {
+    init(today: TodayInChurch, now: Date? = nil) {
         self.today = today
-        self.store = store
         self.fixedNow = now
     }
 
@@ -62,17 +48,6 @@ struct TodaysPrayerSection: View {
             header
 
             VStack(spacing: 4) {
-                let now = fixedNow ?? .now
-                let shown = TodaysPrayerRow.shownConsecration(among: consecrations, at: now)
-                TodaysPrayerRowView(row: .consecration(shown, now: now)) {
-                    // The tab knows every state: mid-preparation it opens
-                    // the day, chosen ahead the page that waits for Day 1,
-                    // and otherwise the invitation to begin.
-                    router.selectedTab = .consecration
-                }
-
-                hourRow
-
                 TodaysPrayerRowView(row: .mass(today)) {
                     router.push(.missal)
                 }
@@ -92,7 +67,7 @@ struct TodaysPrayerSection: View {
     /// their link.
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("Today's Prayer")
+            Text("Mass & Hours", comment: "Home: heading of the section with Today's Mass and the Hours of Prayer")
                 .font(AppFonts.headlineFont(19))
                 .foregroundColor(AppColors.goldLight)
                 .accessibilityAddTraits(.isHeader)
@@ -122,20 +97,6 @@ struct TodaysPrayerSection: View {
         DateFormatter.designed(english: "EEE d MMM", template: "EEEdMMM")
     }()
 
-    // MARK: - The hour's prayers
-
-    /// The Prayer Book's order for the hour it is — Morning Prayers, the
-    /// Angelus, Night Prayers. Redrawn when the book's hour turns, which
-    /// is never when the Office's does: on the canonical clock alone the
-    /// row kept the Angelus from eight until midnight.
-    private var hourRow: some View {
-        TimelineView(PrayerBookHourSchedule()) { context in
-            TodaysPrayerRowView(row: .hourOrder(at: fixedNow ?? context.date, store: store)) {
-                router.push(.prayerBook)
-            }
-        }
-    }
-
     // MARK: - The Hours of Prayer
 
     private var officeRow: some View {
@@ -153,7 +114,7 @@ struct TodaysPrayerSection: View {
 
 /// What one row says: its painting, name, line and fact, whether it was
 /// prayed, and all of it as VoiceOver hears it. Built from the app's own
-/// state by the four builders below, so each row's words live in one place.
+/// state by the builders below, so each row's words live in one place.
 struct TodaysPrayerRow: Equatable {
 
     /// What stands before the fact
@@ -177,6 +138,9 @@ struct TodaysPrayerRow: Equatable {
     let spoken: String
 
     // MARK: Consecration to Mary
+
+    // Not a row on Home any more: the Routine words its Consecration tile
+    // from this one.
 
     /// The record the row shows: the preparation under way, or one made
     /// today, so completing it on the day of consecration does not turn
@@ -294,41 +258,6 @@ struct TodaysPrayerRow: Equatable {
         )
     }
 
-    // MARK: The hour's prayers
-
-    /// The Prayer Book's order for the hour, said in the Prayers page's
-    /// own sentence, and PRAYED once prayed to its Amen. The Angelus is
-    /// the bell's, not the day's, as on the Prayers page: one said at
-    /// noon leaves the evening's still to pray (`PrayerBook.isOfferedNow`).
-    /// Never "missed": an hour gone by is simply not this row any more.
-    static func hourOrder(at now: Date, store: PrayerBookStore) -> TodaysPrayerRow {
-        let order = PrayerBook.dayOrder(at: now)
-        let prayed = PrayerBook.isOfferedNow(
-            order,
-            at: now,
-            offeredToday: store.wasOffered(order.id, on: now),
-            lastOffered: store.lastOffered(order.id)
-        )
-        let painting = PrayerBookPainting.hour(order, on: now)
-        let title = order.title(on: now)
-        let moment = PrayerBook.dayOrderMoment(at: now)
-        let summary = PrayerBook.daySummary(of: order, on: now)
-
-        return TodaysPrayerRow(
-            painting: painting.resolvedAsset,
-            focal: painting.focal,
-            name: title,
-            subtitle: summary,
-            fact: prayed ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed") : moment.uppercased(),
-            isPrayed: prayed,
-            spoken: [
-                title,
-                summary.trimmingCharacters(in: CharacterSet(charactersIn: ".")),
-                prayed ? String(localized: "prayed today", comment: "VoiceOver, end of a Today's Prayer row prayed today") : moment.lowercased(),
-            ].joined(separator: ", ")
-        )
-    }
-
     // MARK: Today's Mass
 
     /// The feast in the line, its rank and silk in the fact: "St. Edward"
@@ -385,7 +314,7 @@ struct TodaysPrayerRow: Equatable {
 // MARK: - TodaysPrayerRowView
 
 /// One routine: painting, name, line, fact, chevron. The same parts in
-/// the same places on every row, so the four read as one list.
+/// the same places on every row, so they read as one list.
 struct TodaysPrayerRowView: View {
 
     let row: TodaysPrayerRow
@@ -405,7 +334,7 @@ struct TodaysPrayerRowView: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    // Two lines, so the hour's sentence is read whole
+                    // Two lines, so a long feast's name is read whole
                     Text(row.subtitle)
                         .font(AppFonts.bodyFont(14.5))
                         .foregroundColor(AppColors.cream.opacity(0.72))
@@ -428,12 +357,10 @@ struct TodaysPrayerRowView: View {
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityLabel(row.spoken)
-        .animation(Motion.crossfade, value: row.isPrayed)
         .animation(Motion.crossfade, value: row.fact)
     }
 
-    /// The painting, cut square with a gold hairline edge, the check on
-    /// its corner once prayed
+    /// The painting, cut square with a gold hairline edge
     private var painting: some View {
         ThumbnailImage(name: row.painting, focal: row.focal, size: CGSize(width: 64, height: 64))
             .frame(width: 64, height: 64)
@@ -442,13 +369,6 @@ struct TodaysPrayerRowView: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(AppColors.gold.opacity(0.28), lineWidth: AppLine.hairline)
             )
-            .overlay(alignment: .topTrailing) {
-                if row.isPrayed {
-                    PrayedSeal()
-                        .offset(x: 5, y: -5)
-                        .transition(.opacity)
-                }
-            }
             .accessibilityHidden(true)
     }
 
@@ -476,21 +396,6 @@ struct TodaysPrayerRowView: View {
                 .contentTransition(.opacity)
         }
         .accessibilityHidden(true)
-    }
-}
-
-// MARK: - PrayedSeal
-
-/// The check on a prayed row's painting: the seal in gold on the
-/// deepest ground, ringed so it reads over any painting
-private struct PrayedSeal: View {
-
-    var body: some View {
-        AppIcon("ph-seal-check-fill", size: 16)
-            .foregroundColor(AppColors.gold)
-            .frame(width: 20, height: 20)
-            .background(Circle().fill(AppColors.backgroundDeep))
-            .overlay(Circle().strokeBorder(AppColors.gold.opacity(0.4), lineWidth: AppLine.hairline))
     }
 }
 
@@ -530,5 +435,4 @@ struct LitHourDot: View {
             .environment(AppRouter())
             .padding(.horizontal, 20)
     }
-    .modelContainer(for: ConsecrationProgress.self, inMemory: true)
 }
