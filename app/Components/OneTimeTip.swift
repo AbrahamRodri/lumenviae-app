@@ -4,8 +4,8 @@
 //
 //  A word said once, on the spot, about something a reader cannot see is
 //  there: a hold, a swipe. Anything with a button of its own needs none.
-//  One quiet line where the thing is done, there for one opening of the
-//  page and never again. New features are What's New's to name
+//  One quiet line where the thing is done, there until it has been on
+//  the screen once. New features are What's New's to name
 //  (`WhatsNewRelease`), not a tip's.
 //
 
@@ -32,27 +32,20 @@ enum OneTimeTip: String, CaseIterable {
     func markSeen(in defaults: UserDefaults = .standard) { defaults.set(true, forKey: key) }
 }
 
+/// The tip's line. The page that shows it asks `isOwed()` as it opens and
+/// says when the line has come into view; only then is it seen.
 struct OneTimeTipLine: View {
     let tip: OneTimeTip
 
-    /// Settled as the page opens, so the line stays while the page does
-    @State private var isShown: Bool
-
-    init(_ tip: OneTimeTip) {
-        self.tip = tip
-        _isShown = State(initialValue: tip.isOwed())
-    }
+    init(_ tip: OneTimeTip) { self.tip = tip }
 
     var body: some View {
-        if isShown {
-            Text(tip.words)
-                .font(AppFonts.italicFont(15))
-                .foregroundColor(AppColors.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .multilineTextAlignment(.center)
-                .padding(.top, 6)
-                .onDisappear { tip.markSeen() }
-        }
+        Text(tip.words)
+            .font(AppFonts.italicFont(15))
+            .foregroundColor(AppColors.textSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 6)
     }
 }

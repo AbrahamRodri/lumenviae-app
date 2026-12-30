@@ -84,7 +84,7 @@ struct WhatsNewRelease: Identifiable {
         WhatsNewRelease(version: "4.7", items: [
             WhatsNewItem(
                 painting: "glorious_pentecost",
-                focal: UnitPoint(x: 0.5, y: 0.4),
+                focal: UnitPoint(x: 0.5, y: 0.34),
                 title: String(
                     localized: "Pray with Others",
                     comment: "What's New sheet: name of a 4.7 change, sending a link to a Rosary to pray together"
@@ -93,12 +93,13 @@ struct WhatsNewRelease: Identifiable {
                     localized: "One leads, the others follow live",
                     comment: "What's New sheet: the one short line under Pray with Others; 40 characters at most"
                 ),
-                // Today's mysteries: each Rosary's page has the button to pray it with others
+                // Today's mysteries: each Rosary's page has Pray with Others at its
+                // top right
                 door: .page(.meditationSelection(category: ScheduleService.categoryForToday()))
             ),
             WhatsNewItem(
                 painting: "hour_morning",
-                focal: UnitPoint(x: 0.5, y: 0.24),
+                focal: UnitPoint(x: 0.5, y: 0.12),
                 title: String(
                     localized: "Your Routine",
                     comment: "Routine tab: the page's title"
@@ -183,7 +184,7 @@ struct WhatsNewRelease: Identifiable {
         WhatsNewRelease(version: "4.1", items: [
             WhatsNewItem(
                 painting: "saint_gertrude",
-                focal: UnitPoint(x: 0.5, y: 0.28),
+                focal: UnitPoint(x: 0.5, y: 0.22),
                 title: String(
                     localized: "My Prayers",
                     comment: "What's New sheet: name of a new feature, My Prayers, the reader's own prayers and playlists"
@@ -224,7 +225,7 @@ struct WhatsNewRelease: Identifiable {
             ),
             WhatsNewItem(
                 painting: "mary_sistine_madonna",
-                focal: UnitPoint(x: 0.48, y: 0.25),
+                focal: UnitPoint(x: 0.48, y: 0.1),
                 title: String(
                     localized: "The Audio Rosary",
                     comment: "What's New sheet: name of a new feature, the Audio Rosary, every prayer said aloud"

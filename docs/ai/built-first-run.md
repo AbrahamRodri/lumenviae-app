@@ -152,7 +152,7 @@
   (`Tools/AppStore/README.md`, "Two different What's New").
   **A thing a reader cannot see is there** (a hold, a swipe) is said once
   on the spot instead: `OneTimeTipLine` (`Components/OneTimeTip.swift`),
-  one quiet line for one opening of the page. So far: "Hold a paragraph to
+  one quiet line, there until it has been on the screen once. So far: "Hold a paragraph to
   copy it", under a meditation in the reader. Anything with a button of
   its own needs no tip. **The
   first-use tour** (`Views/FirstUseTour/`) is for a new reader: marked

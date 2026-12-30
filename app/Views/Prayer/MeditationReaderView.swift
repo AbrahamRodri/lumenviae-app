@@ -53,6 +53,11 @@ struct MeditationReaderView: View {
 
     @State private var reader = ReaderScrollModel()
 
+    /// Whether the line under the meditation, that its paragraphs copy, is
+    /// still owed. Held here, over the page that is made anew with each
+    /// mystery.
+    @State private var showsCopyTip = OneTimeTip.copyParagraph.isOwed()
+
     /// Moves the page with the voice (`ScrollFollow.reading`) and gives
     /// way to a finger
     @State private var driver = ScrollDriver()
@@ -351,7 +356,16 @@ struct MeditationReaderView: View {
                         .scrollUnit(index)
                     }
                     MeditationLanguageNote(meditation: meditation)
-                    OneTimeTipLine(.copyParagraph)
+                    if showsCopyTip {
+                        OneTimeTipLine(.copyParagraph)
+                            // Seen once it stands clear above the foot,
+                            // not when the page beneath it opens
+                            .onGeometryChange(for: Bool.self) { [footTop = footMetrics.top] line in
+                                footTop > 0 && line.frame(in: .global).maxY < footTop
+                            } action: { isInView in
+                                if isInView { OneTimeTip.copyParagraph.markSeen() }
+                            }
+                    }
                 }
                 .padding(.horizontal, 26)
                 .padding(.top, pageTopInset)
@@ -385,6 +399,8 @@ struct MeditationReaderView: View {
             // reader made on the decade before
             .onChange(of: viewModel.currentMysteryIndex) {
                 reader.reset()
+                // Seen under the last meditation, it is not said again
+                showsCopyTip = OneTimeTip.copyParagraph.isOwed()
                 // The content is the driver's now, so its identity no
                 // longer changes with the decade: the page is set at its
                 // top by name

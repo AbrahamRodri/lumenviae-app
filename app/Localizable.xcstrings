@@ -14517,17 +14517,6 @@
         }
       }
     },
-    "Lumen Viae %@" : {
-      "comment" : "What's New sheet: small kicker over the title, the app's name and the version just installed, like Lumen Viae 4.1",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lumen Viae %@"
-          }
-        }
-      }
-    },
     "Lumen Viae in Spanish" : {
       "localizations" : {
         "es" : {
@@ -31766,7 +31755,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada oración en voz alta, en una pantalla"
+            "value" : "Todo en voz alta, en una sola pantalla"
           }
         }
       }

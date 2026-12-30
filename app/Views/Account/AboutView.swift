@@ -33,7 +33,7 @@ struct AboutView: View {
                     showFeedback = true
                 }
                 SettingsRule()
-                SettingsDoorRow(icon: "ph-sparkle", title: String(localized: "What's New", comment: "What's New sheet: its title")) {
+                SettingsDoorRow(icon: "ph-megaphone-simple", title: String(localized: "What's New", comment: "What's New sheet: its title")) {
                     router.push(.settingsPage(.whatsNew))
                 }
             }
