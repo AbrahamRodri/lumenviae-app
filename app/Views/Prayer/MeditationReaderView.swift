@@ -358,10 +358,12 @@ struct MeditationReaderView: View {
                     MeditationLanguageNote(meditation: meditation)
                     if showsCopyTip {
                         OneTimeTipLine(.copyParagraph)
-                            // Seen once it stands clear above the foot,
-                            // not when the page beneath it opens
+                            // Seen once it stands in the lit part of the
+                            // page, clear of the fade over the foot
+                            // (`focusStops`), not when the page opens. The
+                            // page's end leaves it 90 above the foot.
                             .onGeometryChange(for: Bool.self) { [footTop = footMetrics.top] line in
-                                footTop > 0 && line.frame(in: .global).maxY < footTop
+                                footTop > 0 && line.frame(in: .global).maxY < footTop - 60
                             } action: { isInView in
                                 if isInView { OneTimeTip.copyParagraph.markSeen() }
                             }
