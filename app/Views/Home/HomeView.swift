@@ -19,7 +19,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = HomeViewModel()
 
-    /// Today's celebration, for the band at the head of the page
+    /// Today's celebration, for the Mass & Hours section
     @State private var todayInChurch = TodayInChurch()
 
     /// Resume-card state while the interrupted session's set reloads
@@ -169,6 +169,11 @@ struct HomeView: View {
             // eight times a day, and its own timer may have slept
             // through a suspension.
             CanonicalClock.shared.refresh()
+            Task { await todayInChurch.load() }
+        }
+        // Left open past midnight, the page's date turns with the hour,
+        // and the feast must turn with it
+        .onChange(of: CanonicalClock.shared.hour) {
             Task { await todayInChurch.load() }
         }
     }

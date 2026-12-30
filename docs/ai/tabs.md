@@ -35,7 +35,7 @@ page opens its own page rather than turning beneath them.
 
 | Tab | In the bar | Purpose |
 |-----|-----------|---------|
-| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, the reading shelf, quote |
+| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, Mass & Hours, the reading shelf, quote |
 | Routine | Yes | The day's times of prayer and what is prayed at each (see The Routine below) |
 | Consecration | Yes | The 33-day preparation for Marian consecration |
 | Prayers | Yes | The Prayer Book: the order for this hour at its head, six shortcuts, My Prayers with My Intentions first, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
@@ -145,7 +145,11 @@ the Routine page and the pill.
   fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
 - **Home's Today's Prayer** left with it (the card's "Yes, Routine
   replaces it"); its Mass and Hours came back as **Mass & Hours**, below.
-  `TodaysPrayerRow.consecration` still words the Consecration's tile.
+  `TodaysPrayerRow.consecration` still words the Consecration's tile:
+  BEGIN, BEGINS OCT 19 when chosen ahead, DAY 12 OF 33, THE DAY OF
+  CONSECRATION, READY TO CONSECRATE past its day (never late), and
+  CONSECRATED TODAY for the rest of the day it is made. No state may
+  shame the user: no "0 days", no "missed".
 - **Not built yet:** editing the routine (EDIT, adding a time or a
   prayer from anywhere in the app, days of the week), a reminder for
   each time, a novena joining its time, iCloud keeping, the widget, Siri
@@ -198,7 +202,8 @@ the hour it is and its fact when that ends, with the lit dot (NOW · UNTIL
 NOON); it turns by `CanonicalClock`. Neither is ever marked prayed: the
 app cannot see them prayed. VoiceOver hears each row as one sentence
 (`TodaysPrayerRow.spoken`). `TodayInChurch` supplies the day and is shared
-with the Chapel's day strip.
+with the Chapel's day strip; Home asks it again as the canonical hour
+turns, so the feast changes with the date at midnight.
 
 The search glass (VoiceOver: "Explore", hinted "Search") pushes
 `AppRoute.explore` (`Views/Home/ExploreView.swift`), titled Explore in

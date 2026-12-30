@@ -334,7 +334,7 @@ struct TodaysPrayerRowView: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    // Two lines, so the hour's sentence is read whole
+                    // Two lines, so a long feast's name is read whole
                     Text(row.subtitle)
                         .font(AppFonts.bodyFont(14.5))
                         .foregroundColor(AppColors.cream.opacity(0.72))
