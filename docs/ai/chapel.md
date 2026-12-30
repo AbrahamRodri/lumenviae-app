@@ -297,7 +297,7 @@ and the imprint, which the board leaves off and the page keeps. The
 default order is Today, Streak, Consecration, Prayers, Reading,
 Journal, Chant, Library, Today in the Church: the live sections lead,
 the Library's doors follow, and Today in the Church stands last, since
-Home's Today's Prayer carries the same two rows. Only a fresh page takes
+Home's Mass & Hours carries the same two rows. Only a fresh page takes
 it; a stored layout keeps its own, and a layout saved before Today in the
 Church existed seats it beside the Library, after it. **The
 consecration stands once:** while the Consecration tile is on the page,
