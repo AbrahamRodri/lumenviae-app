@@ -2,11 +2,11 @@
 //  FootCard.swift
 //  Lumen Viae
 //
-//  The one card that stands in the place above the tab bar: the chant
-//  player (`ChantMiniPlayer`) and the routine's pill (`RoutinePill`) take
-//  turns there, both drawn on the chant player's squared card (Abraham,
-//  24 Dec 2026: "i like the square pill for all and have it be where it
-//  was before any of the changes"). Shared here so the two cannot drift.
+//  The card that stands in the place above the tab bar: the chant player
+//  (`ChantMiniPlayer`), on its squared card (Abraham, 24 Dec 2026: "i
+//  like the square pill for all and have it be where it was before any
+//  of the changes"). The routine's pill shared it until reminders and
+//  the Routine tab's dot took the pill's place (30 Dec 2026).
 //
 
 import SwiftUI

@@ -58,7 +58,7 @@ steps the labels down (`ViewThatFits`). The Pray button's tray
 and its editor (`PrayShortcutTray`, `PrayButtonEditorSheet`) are kept in
 the tree but nothing presents them; what follows about the tray describes
 them as they were. `ContentView.perform` still runs every act, now from
-the Routine page and the pill.
+the Routine page.
 
 ### The Routine
 
@@ -117,40 +117,47 @@ the Routine page and the pill.
   clock. A time's sheet sets its name (the four kinds, or the reader's
   own, 24 letters), its hour and its days of the week
   (`RoutineTime.days`, the calendar's numbers, nil for every day; the
-  last day cannot be turned off). `RoutineDay` and the pill show only
+  last day cannot be turned off). `RoutineDay` shows only
   the times of the prayer day's weekday (`RoutineClock.weekday`); a day
   with none says "Nothing in your routine today." The last time is never
   removed: a routine of no times reads as one never made, and the
   starter comes back. A routine still holds only the acts of
   `PrayerShortcut`; any prayer, a novena, a chant and a reading are not
   yet things it can hold.
-- **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
-  `ContentView` in the chant player's place above the bar on every tab's
-  own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
-  prayer's name, and a play disc (an arrow for the Mass and the Hours, a
-  spinner while a Rosary's set is fetched). It is drawn on the chant
-  player's squared card (`Components/FootCard.swift`), laid out as the
-  chant player is: the time's sign in a square the painting's size, the
-  prayer's name over the kicker, and the chant player's disc; and it
-  stands where the chant player always stood (Abraham, 24 Dec 2026: "the
-  pills should be the same style", then "i like the square pill for all
-  and have it be where it was before any of the changes"), so neither
-  jumps when the other comes. A chant playing takes the
-  place; a keyboard, the tour, a pushed page and any prayer under way
-  (a Rosary prayed live with others and its wait among them,
-  `ContentView.routinePillStands`) hide it; on the
-  Consecration's own tab a next act that is the Consecration is not
-  drawn (it shows an arrow elsewhere); once the day is prayed there is
-  none, and no room is kept for it (the pill then draws a view of no size, so the height its host measures is zero). The Consecration tab, a sibling
-  stack, takes the same foot room inside its own stack
-  (`ConsecrationTabView.footRoom`). `RoutineView` and the pill take a
-  fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
+- **No pill above the bar.** The card that named the next prayer over
+  every other tab is gone (Abraham, 30 Dec 2026: "I don't like how the
+  routine currently pops up at the bottom", then on the card "A and B:
+  reminders and a dot"). The chant player alone stands there
+  (`Components/FootCard.swift`).
+- **The dot.** The Routine tab wears a small gold dot at its icon's
+  shoulder while a time is waiting: its hour has come and it holds a
+  prayer the app can see is not yet prayed (`RoutineFacts.isWaiting`; a
+  time of only the Mass or the Hours never waits, since nothing could
+  clear it). Not on the Routine tab itself
+  (`ContentView.routineDotShows`). `ContentView` redraws the bar each
+  minute for it.
+- **Reminders.** A time of day reminds only once the reader turns on
+  Remind Me in its sheet (`RoutineTime.remind`, nil and off for every
+  routine kept before; off from the first so an update sends nothing
+  nobody asked for). The phone is asked for notifications there, the
+  first time. `Services/RoutineReminder.swift` lays one repeating
+  request for a time kept every day, or one for each of its days
+  (`Routine.reminderSlots`, at most 36, whole times only), named
+  `lumenviae.routine.<time>.<weekday>`, whenever the routine changes
+  and at launch, never prompting. It names the time over its prayers
+  and comes whether or not the time was already prayed. Tapped
+  (`PrayerNotificationRouter`), it sets `RoutineStore.requested`:
+  `ContentView` turns to the Routine tab unless a prayer is under way,
+  and the page opens that time. Settings, Reminders has one switch over
+  them all (`RoutineStore.remindersEnabled`, on from the first). The
+  daily reminder and the Angelus bell are apart and unchanged.
+  `RoutineView` takes a fixed moment and its stores for the snapshots
+  (`RoutineSnapshotTests`).
 - **Home's Today's Prayer left** with it (the card's "Yes, Routine
   replaces it"). `TodaysPrayerSection` is no longer drawn; its
   `TodaysPrayerRow.consecration` still words the Consecration's tile.
 - **Not built yet:** editing the routine (EDIT, adding a time or a
-  prayer from anywhere in the app, days of the week), a reminder for
-  each time, a novena joining its time, iCloud keeping, the widget, Siri
+  prayer from anywhere in the app, days of the week), a novena joining its time, iCloud keeping, the widget, Siri
   and the Watch.
 
 **An unfinished Rosary is taken up, never begun again over.** The Pray

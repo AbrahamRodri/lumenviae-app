@@ -114,6 +114,12 @@ struct RoutineEditSheet: View {
 
                 Spacer(minLength: 8)
 
+                if time.sendsReminder {
+                    AppIcon("ph-bell", size: 14)
+                        .foregroundColor(AppColors.gold.opacity(0.75))
+                        .accessibilityHidden(true)
+                }
+
                 Text(clock)
                     .font(AppFonts.labelFont(10))
                     .tracking(1.4)
@@ -138,6 +144,7 @@ struct RoutineEditSheet: View {
         .editorListRow()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(time.title), \(clock)"))
+        .accessibilityValue(time.sendsReminder ? Text("Reminder on", comment: "VoiceOver, Routine editor: said of a time of day whose reminder is on") : Text(verbatim: ""))
         .accessibilityHint(Text("Changes its name, hour and days", comment: "VoiceOver hint, Routine editor: a time of day's row"))
         .accessibilityAddTraits(.isHeader)
     }
@@ -293,6 +300,8 @@ struct RoutineTimeSheet: View {
                     label(String(localized: "Days", comment: "Routine editor, a time of day's sheet: heading over the days of the week it is prayed"))
                     days
 
+                    reminder
+
                     if store.routine.canRemoveATime {
                         remove
                     }
@@ -440,6 +449,68 @@ struct RoutineTimeSheet: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+    }
+
+    // MARK: Reminder
+
+    /// One switch: the phone reminds the reader at this time's hour. The
+    /// phone is asked the first time one is turned on, here, where the
+    /// reader can see what for; refused, the switch goes back and the
+    /// line under it says where to allow it.
+    private var reminder: some View {
+        let isOn = time?.sendsReminder ?? false
+
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                if isOn {
+                    change { $0.remind = nil }
+                } else {
+                    Task {
+                        guard await store.askToRemind() else { return }
+                        change { $0.remind = true }
+                    }
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    AppIcon("ph-bell", size: 18)
+                        .foregroundColor(isOn ? AppColors.gold : AppColors.textSecondary)
+                        .accessibilityHidden(true)
+
+                    Text("Remind Me", comment: "Routine editor, a time of day's sheet: the switch that sends a notification at the time's hour")
+                        .font(AppFonts.bodyFont(17))
+                        .foregroundColor(AppColors.cream)
+
+                    Spacer(minLength: 8)
+
+                    Toggle("", isOn: .constant(isOn))
+                        .labelsHidden()
+                        .tint(AppColors.gold)
+                        .allowsHitTesting(false)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Remind Me", comment: "Routine editor, a time of day's sheet: the switch that sends a notification at the time's hour"))
+            .accessibilityValue(isOn ? Text("On", comment: "VoiceOver: a switch is on") : Text("Off", comment: "VoiceOver: a switch is off"))
+            .accessibilityAddTraits(.isToggle)
+
+            if store.remindersDenied {
+                Text("Notifications are turned off for Lumen Viae", comment: "Settings: the line under a row")
+                    .font(AppFonts.italicFont(14))
+                    .foregroundColor(AppColors.textSecondary)
+                    .padding(.top, 2)
+            } else if isOn && !store.remindersEnabled {
+                Text("Routine reminders are turned off in Settings.", comment: "Routine editor, a time of day's sheet: the line under Remind Me while the one switch for all routine reminders is off")
+                    .font(AppFonts.italicFont(14))
+                    .foregroundColor(AppColors.textSecondary)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(.top, 22)
+        .animation(Motion.crossfade, value: isOn)
+        .animation(Motion.crossfade, value: store.remindersDenied)
     }
 
     // MARK: Remove

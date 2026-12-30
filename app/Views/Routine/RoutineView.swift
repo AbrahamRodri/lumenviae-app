@@ -118,6 +118,12 @@ struct RoutineView: View {
                 if let chosenID, prayed.contains(chosenID) { self.chosenID = nil }
             }
             .onChange(of: PrayerDay.today(now: facts.now)) { chosenID = nil }
+            // A reminder tapped opens its time, whatever the clock's own
+            .onChange(of: store.requested, initial: true) { _, requested in
+                guard let requested else { return }
+                store.requested = nil
+                chosenID = requested
+            }
         }
         .sheet(item: $addingTo) { time in
             RoutineAddSheet(timeID: time.id, store: store)

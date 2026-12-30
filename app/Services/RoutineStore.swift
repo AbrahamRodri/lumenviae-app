@@ -14,9 +14,10 @@ import SwiftUI
 @Observable
 final class RoutineStore {
 
-    static let shared = RoutineStore()
+    static let shared = RoutineStore(laysReminders: true)
 
     private static let key = "routine.v1"
+    private static let remindersKey = "routine.reminders"
 
     private let defaults: UserDefaults
 
@@ -25,11 +26,58 @@ final class RoutineStore {
         didSet {
             guard routine != oldValue, let data = try? JSONEncoder().encode(routine) else { return }
             defaults.set(data, forKey: Self.key)
+            layReminders()
         }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    /// The one switch over every time's reminder (Settings, Reminders).
+    /// On from the first: a time reminds only once the reader turns its
+    /// own switch on, so nothing is sent until then.
+    var remindersEnabled: Bool {
+        didSet {
+            guard remindersEnabled != oldValue else { return }
+            defaults.set(remindersEnabled, forKey: Self.remindersKey)
+            layReminders()
+        }
+    }
+
+    /// The phone refused when a reminder was asked for
+    private(set) var remindersDenied = false
+
+    /// The time whose reminder was tapped: ContentView turns to the
+    /// Routine tab, and the page opens that time and clears this
+    var requested: String?
+
+    /// Whether this store lays the phone's requests: the app's own does,
+    /// a test's or a snapshot's never
+    private let laysReminders: Bool
+
+    @ObservationIgnored private var laying: Task<Void, Never>?
+
+    /// Lays the routine's reminders again, the last asked for winning.
+    /// Never prompts.
+    func layReminders() {
+        guard laysReminders else { return }
+        let routine = routine
+        let enabled = remindersEnabled
+        laying?.cancel()
+        laying = Task {
+            await RoutineReminder.lay(routine, enabled: enabled)
+        }
+    }
+
+    /// A time's reminder turned on by the reader: the phone is asked
+    /// once, where they can see what for. False when it refuses.
+    func askToRemind() async -> Bool {
+        let allowed = await RoutineReminder.ask()
+        remindersDenied = !allowed
+        return allowed
+    }
+
+    init(defaults: UserDefaults = .standard, laysReminders: Bool = false) {
         self.defaults = defaults
+        self.laysReminders = laysReminders
+        remindersEnabled = defaults.object(forKey: Self.remindersKey) as? Bool ?? true
         if let data = defaults.data(forKey: Self.key),
            let kept = try? JSONDecoder().decode(Routine.self, from: data), !kept.times.isEmpty {
             routine = kept
@@ -165,6 +213,16 @@ struct RoutineFacts {
             let known = prayers(of: time, in: routine).compactMap(\.isPrayed)
             return !known.isEmpty && known.allSatisfy { $0 }
         }
+    }
+
+    /// Whether a time is waiting: its hour has come, and it holds a
+    /// prayer the app can see is not yet prayed. The Routine tab wears a
+    /// dot for it. A time of prayers the app cannot see (the Mass, the
+    /// Hours) never waits: nothing the reader did could clear the dot.
+    func isWaiting(in routine: Routine) -> Bool {
+        let day = day(of: routine)
+        guard day.moment == .now, let open = day.open else { return false }
+        return prayers(of: open, in: routine).contains { $0.isPrayed == false }
     }
 
     /// The prayer BEGIN opens: the first of the time not known prayed

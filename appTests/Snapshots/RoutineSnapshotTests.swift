@@ -80,18 +80,4 @@ struct RoutineSnapshotTests {
             named: "routine-time"
         )
     }
-
-    @Test func pillAtEvening() throws {
-        let stores = try stores("pill")
-        let screen = ZStack(alignment: .bottom) {
-            AppColors.appGradient.ignoresSafeArea()
-
-            RoutinePill(now: evening, store: stores.routine, book: stores.book, resume: stores.resume, mysteries: .joyful) { _ in }
-                .padding(.horizontal, FootCard.sideInset)
-                .padding(.bottom, 40)
-        }
-        .modelContainer(try container())
-
-        ScreenSnapshot.assertScreen(screen, named: "routine-pill-evening")
-    }
 }

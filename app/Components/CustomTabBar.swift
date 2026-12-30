@@ -9,10 +9,11 @@
 //
 //  Layout: five tabs (Home, Prayers, Routine, Chant, Consecrate), and no
 //  raised button (Abraham, 24 Dec 2026: "a but 5"). Routine stands in the
-//  middle, where the Pray button's act went: what is next to pray is
-//  named in the pill above the bar (`RoutinePill`) on every other tab. A
-//  tab bar is for going somewhere, so the one act that begins a prayer
-//  left it. Chant stands where the Chapel stood while the Chapel is
+//  middle, where the Pray button's act went. A tab bar is for going
+//  somewhere, so the one act that begins a prayer left it. While a time
+//  of the routine is waiting the Routine tab wears a small gold dot
+//  (Abraham, 30 Dec 2026: "A and B: reminders and a dot"), in place of
+//  the card that stood above the bar. Chant stands where the Chapel stood while the Chapel is
 //  archived (`ArchivedPages.chapel`). Progress has no tab; it opens from
 //  Settings and Explore's search. Nor has the Journal.
 //
@@ -94,6 +95,9 @@ struct CustomTabBar: View {
 
     @Binding var selectedTab: AppTab
 
+    /// The tabs wearing a dot: something waits behind them
+    var dotted: Set<AppTab> = []
+
     /// Tabs shown in the bar
     private let visibleTabs: [AppTab] = AppTab.barTabs
 
@@ -134,6 +138,7 @@ struct CustomTabBar: View {
                 TabBarItem(
                     tab: tab,
                     isSelected: selectedTab == tab,
+                    hasDot: dotted.contains(tab),
                     label: label
                 ) {
                     selectedTab = tab
@@ -269,6 +274,9 @@ struct TabBarItem: View {
 
     let tab: AppTab
     let isSelected: Bool
+    /// Something waits behind the tab: a small gold dot at the icon's
+    /// shoulder, the sign every phone uses for it
+    var hasDot = false
     var label: LabelStyle = .regular
     let action: () -> Void
 
@@ -300,6 +308,15 @@ struct TabBarItem: View {
                         .scaleEffect(isSelected ? 1 : 0.85)
                 }
                 .foregroundColor(foregroundColor)
+                .overlay(alignment: .topTrailing) {
+                    Circle()
+                        .fill(AppColors.gold)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 5, y: -2)
+                        .opacity(hasDot ? 1 : 0)
+                        .scaleEffect(hasDot ? 1 : 0.3)
+                        .animation(Motion.settle, value: hasDot)
+                }
 
                 Text(tab.title)
                     .font(AppFonts.labelFont(label.size))
@@ -322,6 +339,7 @@ struct TabBarItem: View {
         }
         .buttonStyle(QuietGlyphButtonStyle())
         .accessibilityLabel(tab.title)
+        .accessibilityValue(hasDot ? Text("A time of prayer is waiting", comment: "VoiceOver, tab bar: said of the Routine tab while it wears its dot") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
