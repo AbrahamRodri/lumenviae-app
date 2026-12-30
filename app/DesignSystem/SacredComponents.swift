@@ -136,6 +136,11 @@ struct ArchHero<Content: View>: View {
     /// Asset name of the painting the arch frames
     let imageName: String
 
+    /// Where the painting's subject sits (`FocalFill`). The arch narrows
+    /// to a point, so a subject carried high wants its own framing here;
+    /// nil keeps the centred fill.
+    var focal: UnitPoint? = nil
+
     var height: CGFloat = 410
 
     /// Laid over the painting, inside the plate — so it dissolves with
@@ -190,17 +195,23 @@ struct ArchHero<Content: View>: View {
         arch
             .fill(AppColors.cardBackground)
             .frame(height: height)
-            .overlay(
-                CachedAssetImage(imageName)
-                    .aspectRatio(contentMode: .fill)
-                    .overlay(Rectangle().fill(tint))
-            )
+            .overlay(painting.overlay(Rectangle().fill(tint)))
             .clipShape(arch)
             .overlay(arch.strokeBorder(AppColors.gold.opacity(0.4), lineWidth: 1))
             .overlay(
                 arch.inset(by: 5)
                     .strokeBorder(AppColors.gold.opacity(0.15), lineWidth: AppLine.hairline)
             )
+    }
+
+    @ViewBuilder
+    private var painting: some View {
+        if let focal {
+            CachedAssetImage(imageName, focal: focal)
+        } else {
+            CachedAssetImage(imageName)
+                .aspectRatio(contentMode: .fill)
+        }
     }
 
     /// Whole through the arch's upper third, then an eased fade to
@@ -225,26 +236,42 @@ struct ArchHero<Content: View>: View {
 /// and only the glow — is trimmed there. The trim is opaque rather than
 /// a second pass of the plate's own dissolve: masking the same fade
 /// twice would multiply it by itself and steepen a hand-tuned ramp.
+///
+/// The view is padded out by `bleed` before the glow and the trim, then
+/// the padding is taken back, so the layout is unchanged. A mask drawn
+/// past its view's own bounds is not honoured, so a trim on the bare
+/// plate cut the glow in a straight line level with the apex. Padded,
+/// the mask's frame holds the whole glow, and it fades in over the top
+/// of the bleed, so where the light runs out there is no edge either.
 private struct OptionalHalo: ViewModifier {
     let active: Bool
 
     private static let radius: CGFloat = 16
 
-    /// How far the glow may spread past the shape on the apex and sides.
-    /// `haloGlow`'s outer shadow reaches `radius * 2.2`; this leaves it
-    /// room and stays tied to the radius it belongs to.
-    private static var bleed: CGFloat { radius * 5 }
+    /// How far the glow may spread past the shape on the apex and sides:
+    /// well past where `haloGlow`'s outer shadow (`radius * 2.2`) has
+    /// faded to nothing.
+    private static var bleed: CGFloat { radius * 6 }
 
     func body(content: Content) -> some View {
         if active {
             content
+                .padding(.horizontal, Self.bleed)
+                .padding(.top, Self.bleed)
                 .haloGlow(AppColors.gold, radius: Self.radius, intensity: 0.18)
                 .mask(
-                    Rectangle()
-                        .fill(.black)
-                        .padding(.top, -Self.bleed)
-                        .padding(.horizontal, -Self.bleed)
+                    VStack(spacing: 0) {
+                        LinearGradient(
+                            colors: [.clear, .black],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: Self.bleed / 2)
+                        Rectangle().fill(.black)
+                    }
                 )
+                .padding(.horizontal, -Self.bleed)
+                .padding(.top, -Self.bleed)
         } else {
             content
         }

@@ -474,7 +474,7 @@ struct FeaturedMysteryCard: View {
     // MARK: - Body
 
     var body: some View {
-        ArchHero(imageName: category.cardImageName) {
+        ArchHero(imageName: category.cardImageName, focal: category.heroFocalPoint) {
             HeroBadge(String(localized: "TODAY'S MYSTERIES", comment: "Home: badge over the featured card naming today's set of mysteries"))
             devotionTitle
             beginPrayerButton

@@ -190,6 +190,18 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
     /// canvas: the server's framing, else the app's (`ownCardFocalPoint`)
     var cardFocalPoint: UnitPoint { card.focal }
 
+    /// Where the subject sits for Home's arch, which narrows to a point:
+    /// the card's framing, except the Resurrection, whose risen Christ is
+    /// so high on the canvas that the card's crop left his head in the
+    /// point of the arch. Framed from the top, he stands whole under it.
+    /// A painting the console hangs in its place keeps its own framing.
+    var heroFocalPoint: UnitPoint {
+        if self == .glorious, card.name == ownCardImageName {
+            return UnitPoint(x: 0.5, y: 0)
+        }
+        return card.focal
+    }
+
     private var card: PaintingLibrary.Placed {
         PaintingLibrary.current.placed(
             "category:\(rawValue)", own: .init(name: ownCardImageName, focal: ownCardFocalPoint, caption: ""))
