@@ -49,10 +49,12 @@ page opens its own page rather than turning beneath them.
 five tabs, Home, Prayers, Routine, Chant and Consecrate ("a but 5"),
 with no raised button. It keeps the old bar's shape, the page's foot
 under one gold hairline, not a floating capsule (Abraham, 24 Dec 2026:
-"i like the old nav not being a pill"). Routine stands on the bar's
-centre axis (`CentredTabRow`); the tabs either side spread evenly over
-their half, and a row that cannot keep it centred with every label
-whole steps the labels down (`ViewThatFits`). The Pray button's tray
+"i like the old nav not being a pill"). The tabs stand in five equal
+cells, each centred in its own (`EvenTabRow`), so the icons are the same
+distance apart and from either edge (Abraham, 30 Dec 2026: "the spacing
+between each of the sections is not even"); a label wider than its cell
+hangs over it, and a row whose labels would touch or run off the bar
+steps the labels down (`ViewThatFits`). The Pray button's tray
 and its editor (`PrayShortcutTray`, `PrayButtonEditorSheet`) are kept in
 the tree but nothing presents them; what follows about the tray describes
 them as they were. `ContentView.perform` still runs every act, now from
