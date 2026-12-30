@@ -131,7 +131,7 @@ struct InviteSheet: View {
 enum InviteButton {
     static let icon = "ph-export"
     static var label: String {
-        String(localized: "Invite others to pray", comment: "VoiceOver: the share button on a Rosary's own page and on the page after it")
+        String(localized: "Invite others to pray", comment: "VoiceOver: the share button on the page after a Rosary")
     }
 }
 
