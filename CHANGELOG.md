@@ -67,6 +67,8 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - A calmer Journal: its empty page, writing page, search and motion, and
   it asks before unsaved words are lost (#331)
 - My Intentions set one line each, under The Angelus (#324)
+- Home keeps Today's Mass and the Hours of Prayer, as Mass & Hours; the
+  Consecration and the hour's prayers have tabs of their own
 
 ### Fixed
 

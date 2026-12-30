@@ -14865,7 +14865,7 @@
       }
     },
     "Mass & Hours" : {
-      "comment" : "Explore page: heading of a section of the browse page\nThe Chapel: short name of a section at half width, where the full name does not fit (Streak for Prayer Streak, Mass & Hours for Today in the Church)",
+      "comment" : "Explore page: heading of a section of the browse page\nHome: heading of the section with Today's Mass and the Hours of Prayer\nThe Chapel: short name of a section at half width, where the full name does not fit (Streak for Prayer Streak, Mass & Hours for Today in the Church)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -26610,16 +26610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Misterios de hoy"
-          }
-        }
-      }
-    },
-    "Today's Prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de hoy"
           }
         }
       }
