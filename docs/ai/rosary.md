@@ -140,8 +140,8 @@ every Hail Mary, no meditation — or as **the Audio Rosary**, every
 prayer said aloud with no readings between (it was the Rosary Aloud,
 then the Holy Rosary, which a newcomer could not tell from the Rosary,
 then the Rosary Said Aloud, whose "said aloud" a regular reader found
-confusing (Oct 2026); the mysteries' page lists it under OTHER WAYS TO PRAY
-as **No Meditation** · "Every prayer said aloud, nothing read between",
+confusing (Oct 2026); the mysteries' page shows it as a tile,
+**No Meditation**, folded hands,
 since every Rosary is now said aloud and this one only leaves the
 meditation out — Abraham, 5 Nov 2026: "audio rosary should just be say
 no meditation on the select screen"). Every page reads its name from

@@ -8503,28 +8503,6 @@
         }
       }
     },
-    "Choose a meditation: a short reading for each of Mary's seven sorrows, to listen to or read in silence." : {
-      "comment" : "Seven Sorrows page: the line under MEDITATIONS saying what a meditation is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige una meditación: una lectura breve para cada uno de los siete dolores de María, para escuchar o leer en silencio."
-          }
-        }
-      }
-    },
-    "Choose a meditation: a short reading for each of the five mysteries, to listen to or read in silence." : {
-      "comment" : "Mysteries' page: the line under MEDITATIONS saying what a meditation is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige una meditación: una lectura breve para cada uno de los cinco misterios, para escuchar o leer en silencio."
-          }
-        }
-      }
-    },
     "Choose a painting or a photo" : {
       "localizations" : {
         "es" : {
@@ -27585,17 +27563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lavatorio de las manos"
-          }
-        }
-      }
-    },
-    "Other ways to pray" : {
-      "comment" : "Mysteries' page: heading over the Rosary's other two forms, the Scriptural Rosary and the Audio Rosary",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otras formas de rezar"
           }
         }
       }
