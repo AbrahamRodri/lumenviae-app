@@ -428,6 +428,11 @@ class ListingTests(unittest.TestCase):
         self.assertEqual(fake.writes[0][1], "/v1/appScreenshotSets")
         self.assertEqual(fake.writes[0][2]["data"]["attributes"]["screenshotDisplayType"], "APP_IPHONE_67")
 
+    def test_store_notes_are_a_headline_and_four_short_lines(self):
+        self.assertEqual(asc.notes_shape("Pray together.\n\n- One\n- Two\n- Three\n- Four\n"), [])
+        self.assertEqual(len(asc.notes_shape("Head\n1\n2\n3\n4\n5")), 1)
+        self.assertEqual(len(asc.notes_shape("Head\n" + "x" * 81)), 1)
+
     def test_cancel_review_finds_the_versions_submission(self):
         fake = FakeASC(state="WAITING_FOR_REVIEW")
         code, out = self.run_asc(fake, ["cancel-review", "4.0"])

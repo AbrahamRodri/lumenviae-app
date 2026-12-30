@@ -128,29 +128,33 @@
   finish, and owes the notes only to an install that had already
   finished it and whose `whatsNew.lastVersionSeen` differs from the
   bundle's CFBundleShortVersionString — so a new install records its
-  version and never sees them. The sheet is the sheet grammar: the
-  version as kicker ("LUMEN VIAE 4.0") over "What's New", one ruled row
-  per thing added — its own glyph and name, one plain line, a caret —
-  each row a door that closes the sheet and pushes its page, and one
-  gold Continue; it stands only as tall as its notes and Continue (a
-  measured detent), not full height over an empty band. No counts, no
-  durations, no marketing gloss. The version is marked seen the moment
-  the sheet is shown. **To write the next version's notes**, add a
-  `WhatsNewRelease` to `WhatsNewRelease.all` whose `version` is the new
-  MARKETING_VERSION exactly ("4.1"); a version with no entry shows
+  version and never sees them. The sheet is up to three
+  paintings (Abraham, 30 Dec 2026: "Let's do B, the 3 paintings"): the
+  first thing large and the others under it, each its name and one short
+  line over its painting, rising one after another, each card a door that
+  closes the sheet and opens its page or its tab (`WhatsNewItem.Door`,
+  `AppRouter.open`), and one gold Continue; it stands only as tall as its
+  cards and Continue (a measured detent), and on a small phone or with
+  large text the cards scroll over a foot that stays. The version is
+  marked seen the moment the sheet is shown. Every version's notes stay
+  in Help & About, What's New (`WhatsNewPage`), by painting and name.
+  **To write the next version's notes**, add a `WhatsNewRelease` to the
+  head of `WhatsNewRelease.all` whose `version` is the new
+  MARKETING_VERSION exactly ("4.1"): three things at most, each its own
+  name in the app, a painting the app carries and a line of 40 characters
+  at most saying what it is; no counts, no durations, no marketing gloss.
+  `WhatsNewNotesTests` fails when they run longer. What does not make the
+  three is in CHANGELOG.md. A version with no entry shows
   nothing (a point release included) and is still recorded as seen, and
   someone who skips a version sees only the notes of the one they
-  arrive at. The 4.0 notes name what CHANGELOG.md's 4.0 section adds —
-  Prayers (the Prayer Book, in the tab bar where the Journal was, its
-  line saying the Journal now opens from the Chapel and after each
-  Rosary, since every row is a door and the Journal is a tab, not a
-  page; it turns to the Prayers tab), the Chant Library, the Rosary said aloud (with the
-  speed slider; its row is "The Audio Rosary", the form's own name,
-  and opens that form's own
-  page on today's mysteries, `.rosaryAloud(today)`), and How to Pray
-  with Your First Rosary — and not the
-  Scriptural Rosary or the voices, which came in 3.0; if a named
-  devotion is renamed or its route moves, change its row too. **The
+  arrive at. If a named devotion is renamed or its route moves, change
+  its card too. The App Store's text is written beside it
+  (`Tools/AppStore/README.md`, "Two different What's New").
+  **A thing a reader cannot see is there** (a hold, a swipe) is said once
+  on the spot instead: `OneTimeTipLine` (`Components/OneTimeTip.swift`),
+  one quiet line for one opening of the page. So far: "Hold a paragraph to
+  copy it", under a meditation in the reader. Anything with a button of
+  its own needs no tip. **The
   first-use tour** (`Views/FirstUseTour/`) is for a new reader: marked
   due (`firstUseTour.due`) when the introduction is first finished, and
   begun once home is reached — if the introduction's first step opened a

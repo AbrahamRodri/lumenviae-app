@@ -5,36 +5,76 @@
 //  What a version added, shown once to someone who knew the version
 //  before it: after launch, on the home page, never over a prayer. A new
 //  install never sees it — the introduction and the first-use tour meet
-//  it instead — so the notes are only ever news.
+//  it instead — so the notes are only ever news. Every version's stay in
+//  Help & About (`WhatsNewPage`).
 //
-//  To write the next version's notes, add a `WhatsNewRelease` to `all`
-//  whose `version` is the new MARKETING_VERSION exactly ("4.1"). A
-//  version with no entry shows nothing, a point release included, and
+//  To write the next version's notes, add a `WhatsNewRelease` to `all`,
+//  newest first, whose `version` is the new MARKETING_VERSION exactly
+//  ("4.1"). The rules (Abraham, 24 Dec 2026: "our current one is plain and
+//  super wordy"; he chose "B, the 3 paintings"), held by
+//  `WhatsNewNotesTests`:
+//
+//    - three things at most, the one that matters most first. What is
+//      left out is in CHANGELOG.md and on the App Store
+//    - each its own name in the app, a painting the app carries, and one
+//      line of 40 characters at most that says what it is
+//    - each a door straight to it
+//
+//  A version with no entry shows nothing, a point release included, and
 //  its number is still recorded as seen. Someone who skips a version sees
 //  only the notes of the one they arrive at.
 //
 
-import Foundation
+import SwiftUI
 
 // MARK: - WhatsNewItem
 
-/// One thing a version added: its own name, one plain line, and the door
-/// straight to it.
+/// One thing a version added: its painting, its own name, one short line,
+/// and the door straight to it.
 struct WhatsNewItem: Identifiable {
-    let icon: String
+
+    /// Where a card leads: a page, or one of the bar's tabs
+    enum Door: Hashable {
+        case page(AppRoute)
+        case tab(AppTab)
+    }
+
+    let painting: String
+    let focal: UnitPoint
     let title: String
     let detail: String
-    let route: AppRoute
+    let door: Door
 
-    /// Each item opens its own page, so the page names it
-    var id: AppRoute { route }
+    /// Each item opens its own place, so the place names it
+    var id: Door { door }
+
+    /// Whether what it opens is put away (`ArchivedPages`)
+    var isArchived: Bool {
+        guard case .page(let route) = door else { return false }
+        return ArchivedPages.hides(route)
+    }
+}
+
+extension AppRouter {
+    /// Goes where one of What's New's cards leads
+    func open(_ door: WhatsNewItem.Door) {
+        switch door {
+        case .page(let route): push(route)
+        case .tab(let tab): switchTo(tab)
+        }
+    }
 }
 
 // MARK: - WhatsNewRelease
 
-/// A version's notes. Few items, the app's own names, what each is
-/// before anything about it, and no counts or durations.
+/// A version's notes. Few items, the app's own names, and no counts,
+/// durations or praise.
 struct WhatsNewRelease: Identifiable {
+
+    /// The most a version may name, and the longest a line may run
+    static let mostItems = 3
+    static let longestDetail = 40
+
     let version: String
     let items: [WhatsNewItem]
 
@@ -43,167 +83,174 @@ struct WhatsNewRelease: Identifiable {
     static let all: [WhatsNewRelease] = [
         WhatsNewRelease(version: "4.7", items: [
             WhatsNewItem(
-                icon: "ph-export",
+                painting: "glorious_pentecost",
+                focal: UnitPoint(x: 0.5, y: 0.4),
                 title: String(
                     localized: "Pray with Others",
                     comment: "What's New sheet: name of a 4.7 change, sending a link to a Rosary to pray together"
                 ),
                 detail: String(
-                    localized: "One leads and the others follow live, each on their own iPhone, from a link",
-                    comment: "What's New sheet: one plain line under Pray with Others, saying what it is"
+                    localized: "One leads, the others follow live",
+                    comment: "What's New sheet: the one short line under Pray with Others; 40 characters at most"
                 ),
                 // Today's mysteries: each Rosary's page has the button to pray it with others
-                route: .meditationSelection(category: ScheduleService.categoryForToday())
+                door: .page(.meditationSelection(category: ScheduleService.categoryForToday()))
             ),
             WhatsNewItem(
-                icon: "ph-heart",
+                painting: "hour_morning",
+                focal: UnitPoint(x: 0.5, y: 0.24),
+                title: String(
+                    localized: "Your Routine",
+                    comment: "Routine tab: the page's title"
+                ),
+                detail: String(
+                    localized: "Your day’s prayers in one place",
+                    comment: "What's New sheet: the one short line under Your Routine, the tab with the day's times of prayer; 40 characters at most"
+                ),
+                door: .tab(.routine)
+            ),
+            WhatsNewItem(
+                painting: PrayerBookPainting.intentions.resolvedAsset,
+                focal: PrayerBookPainting.intentions.focal,
                 title: String(
                     localized: "My Intentions",
                     comment: "Prayers tab and its page: the reader's private list of whom and what they pray for"
                 ),
                 detail: String(
-                    localized: "One private list of whom and what you pray for",
-                    comment: "What's New sheet: one plain line under My Intentions, saying what it is"
+                    localized: "Whom and what you pray for",
+                    comment: "What's New sheet: the one short line under My Intentions; 40 characters at most"
                 ),
-                route: .intentions
-            ),
+                door: .page(.intentions)
+            )
+        ]),
+        WhatsNewRelease(version: "4.6", items: [
             WhatsNewItem(
-                icon: "lv-rosary",
+                painting: "psalm_king_david",
+                focal: UnitPoint(x: 0.4, y: 0.22),
                 title: String(
-                    localized: "The Rosary on Your Lock Screen",
-                    comment: "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen"
+                    localized: "Music under the Rosary",
+                    comment: "Settings, Voice & Music: over the choices of quiet music played beneath the Rosary said aloud"
                 ),
                 detail: String(
-                    localized: "The mystery and the beads while your iPhone is locked",
-                    comment: "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is"
+                    localized: "Quiet music beneath the prayers",
+                    comment: "What's New sheet: the one short line under Music under the Rosary; 40 characters at most"
                 ),
-                route: .rosaryAloud(ScheduleService.categoryForToday())
+                door: .page(.settingsPage(.sound))
             ),
             WhatsNewItem(
-                icon: "ph-cloud",
+                painting: "joyful_nativity",
+                focal: UnitPoint(x: 0.35, y: 0.66),
                 title: String(
-                    localized: "Keep in iCloud",
-                    comment: "What's New sheet: name of a 4.7 change, the reader's prayer the same on their iPhones; the same words as the switch in Settings"
+                    localized: "The Nativity App Icon",
+                    comment: "What's New in Help & About: name of a 4.6 change, an app icon with the Nativity on it"
                 ),
                 detail: String(
-                    localized: "Your prayer record and journal on each of your iPhones, if you turn it on",
-                    comment: "What's New sheet: one plain line under Keep in iCloud, saying what it is"
+                    localized: "A new icon, chosen in Settings",
+                    comment: "What's New sheet: the one short line under The Nativity App Icon; 40 characters at most"
                 ),
-                route: .settingsPage(.keeping)
+                door: .page(.settingsPage(.appearance))
             )
         ]),
         WhatsNewRelease(version: "4.2", items: [
             WhatsNewItem(
-                icon: "lv-rosary",
+                painting: "feast_our_lady_of_the_rosary",
+                focal: UnitPoint(x: 0.45, y: 0.36),
                 title: String(
                     localized: "A Simpler Rosary",
                     comment: "What's New sheet: name of a 4.2 change, the Rosary prayed on one simple screen"
                 ),
                 detail: String(
-                    localized: "One screen that prays aloud and lights each line; tap a mystery to move, mute the voice to read along, or choose No Meditation",
-                    comment: "What's New sheet: one plain line under A Simpler Rosary, saying what it is; No Meditation is the way to pray named on the mysteries' page"
+                    localized: "Every prayer aloud, on one screen",
+                    comment: "What's New sheet: the one short line under A Simpler Rosary; 40 characters at most"
                 ),
-                // Today's mysteries' page, where the Rosary and No
-                // Meditation stand
-                route: .meditationSelection(category: ScheduleService.categoryForToday())
+                door: .page(.meditationSelection(category: ScheduleService.categoryForToday()))
             ),
             WhatsNewItem(
-                icon: "ph-globe",
+                painting: "luminous_proclamation",
+                focal: UnitPoint(x: 0.7, y: 0.25),
                 title: String(
                     localized: "Lumen Viae in Spanish (beta)",
                     comment: "What's New sheet: name of a 4.2 change, the app in Spanish, as a beta"
                 ),
                 detail: String(
-                    localized: "With your iPhone in Spanish: the screens, the Rosary, the prayers, the meditations, the Consecration and the Divine Office. The voice that reads is still English",
-                    comment: "What's New sheet: one plain line under Lumen Viae in Spanish (beta), saying what is in Spanish and what is not"
+                    localized: "The screens, prayers and meditations",
+                    comment: "What's New sheet: the one short line under Lumen Viae in Spanish (beta), what is in Spanish; 40 characters at most"
                 ),
                 // Settings' page where the App Language row stands
-                route: .settingsPage(.language)
+                door: .page(.settingsPage(.language))
             )
         ]),
         WhatsNewRelease(version: "4.1", items: [
             WhatsNewItem(
-                icon: "ph-note-pencil",
+                painting: "saint_gertrude",
+                focal: UnitPoint(x: 0.5, y: 0.28),
                 title: String(
                     localized: "My Prayers",
                     comment: "What's New sheet: name of a new feature, My Prayers, the reader's own prayers and playlists"
                 ),
                 detail: String(
-                    localized: "Write your own prayers and gather them into playlists, each with a painting or a photo of your own",
-                    comment: "What's New sheet: one plain line under My Prayers, the reader's own prayers and playlists, saying what it is"
+                    localized: "Your own prayers, in playlists",
+                    comment: "What's New sheet: the one short line under My Prayers; 40 characters at most"
                 ),
-                route: .myPrayers
+                door: .page(.myPrayers)
             )
         ]),
         WhatsNewRelease(version: "4.0", items: [
             WhatsNewItem(
-                icon: "lv-prayer-book",
+                painting: "topic_first_prayers",
+                focal: UnitPoint(x: 0.45, y: 0.3),
                 title: String(
                     localized: "Prayers",
                     comment: "What's New sheet: name of a new feature, Prayers, the Prayer Book tab"
                 ),
-                // The Journal gave Prayers its place in the bar. Every row
-                // here is a door, and the Journal is a tab, not a page, so
-                // where it opens now is said in this row's line
                 detail: String(
-                    localized: "The Church's common prayers, in the tab bar where the Journal was; the Journal now opens from Settings and after each Rosary",
-                    comment: "What's New sheet: one plain line under Prayers, the Prayer Book tab, saying what it is"
+                    localized: "The Church’s common prayers",
+                    comment: "What's New sheet: the one short line under Prayers, the Prayer Book tab; 40 characters at most"
                 ),
-                // Turns to the Prayers tab (`AppRouter.push`)
-                route: .prayerBook
+                door: .tab(.prayers)
             ),
             WhatsNewItem(
-                icon: "ph-music-note",
+                painting: "saint_ambrose",
+                focal: UnitPoint(x: 0.5, y: 0.3),
                 title: String(
                     localized: "The Chant Library",
                     comment: "What's New sheet: name of a new feature, the Chant Library"
                 ),
                 detail: String(
-                    localized: "The Church's own songs in Gregorian chant, each with a recording and sheet music",
-                    comment: "What's New sheet: one plain line under the Chant Library, saying what it is"
+                    localized: "Gregorian chant, with its score",
+                    comment: "What's New sheet: the one short line under The Chant Library; 40 characters at most"
                 ),
-                route: .chantLibrary
+                door: .page(.chantLibrary)
             ),
             WhatsNewItem(
-                icon: PrayerShortcut.rosaryAloud.icon,
-                // The form's name as the Rosary's own screens say it
-                // (`ScripturalRosaryViewModel.displayName`)
+                painting: "mary_sistine_madonna",
+                focal: UnitPoint(x: 0.48, y: 0.25),
                 title: String(
                     localized: "The Audio Rosary",
                     comment: "What's New sheet: name of a new feature, the Audio Rosary, every prayer said aloud"
                 ),
                 detail: String(
-                    localized: "Listen to every prayer of the Rosary, in the voice you choose, at the speed you set",
-                    comment: "What's New sheet: one plain line under the Audio Rosary, every prayer said aloud, saying what it is"
+                    localized: "Every prayer said aloud",
+                    comment: "What's New sheet: the one short line under The Audio Rosary; 40 characters at most"
                 ),
-                // Today's mysteries: the notes are decided at launch and
-                // shown the same day
-                route: .rosaryAloud(ScheduleService.categoryForToday())
-            ),
-            WhatsNewItem(
-                icon: "lv-rosary",
-                title: String(
-                    localized: "How to Pray the Rosary",
-                    comment: "What's New sheet: name of a new feature, How to Pray the Rosary, the beginner's course"
-                ),
-                detail: String(
-                    localized: "A short course for someone new to it, then a guided first Rosary, one prayer at a time",
-                    comment: "What's New sheet: one plain line under How to Pray the Rosary, the beginner's course, saying what it is"
-                ),
-                route: .howToPray
+                // The form's name as the Rosary's own screens say it
+                // (`ScripturalRosaryViewModel.displayName`), on today's mysteries
+                door: .page(.rosaryAloud(ScheduleService.categoryForToday()))
             )
-            // The Scriptural Rosary and the narration voices came in 3.0
-            // (CHANGELOG.md), so they are no news to someone arriving
-            // from it
         ])
     ]
 
-    /// A version's notes, without a row whose page is archived
-    /// (`ArchivedPages`); a version left with none shows nothing
+    /// Every version's notes, newest first, without a thing whose page is
+    /// archived; a version left with none is left out
+    static var shown: [WhatsNewRelease] {
+        all.compactMap { release in
+            let items = release.items.filter { !$0.isArchived }
+            return items.isEmpty ? nil : WhatsNewRelease(version: release.version, items: items)
+        }
+    }
+
     static func release(for version: String) -> WhatsNewRelease? {
-        guard let release = all.first(where: { $0.version == version }) else { return nil }
-        let items = release.items.filter { !ArchivedPages.hides($0.route) }
-        return items.isEmpty ? nil : WhatsNewRelease(version: release.version, items: items)
+        shown.first { $0.version == version }
     }
 }
 

@@ -351,6 +351,7 @@ struct MeditationReaderView: View {
                         .scrollUnit(index)
                     }
                     MeditationLanguageNote(meditation: meditation)
+                    OneTimeTipLine(.copyParagraph)
                 }
                 .padding(.horizontal, 26)
                 .padding(.top, pageTopInset)

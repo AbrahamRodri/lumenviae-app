@@ -58,8 +58,8 @@ struct AssetNamesTests {
         #expect(missing(names) == [])
     }
 
-    @Test func everyWhatsNewRowsGlyphIsInTheCatalog() {
-        #expect(missing(WhatsNewRelease.all.flatMap(\.items).map(\.icon)) == [])
+    @Test func everyWhatsNewPaintingIsInTheCatalog() {
+        #expect(missing(WhatsNewRelease.all.flatMap(\.items).map(\.painting)) == [])
     }
 
     @Test func aDevotionsGlyphIsOneOfTheAppsOwn() {

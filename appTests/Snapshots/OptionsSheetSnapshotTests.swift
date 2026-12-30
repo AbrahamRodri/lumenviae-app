@@ -31,6 +31,17 @@ struct OptionsSheetSnapshotTests {
         assertSheet(VoiceAndSpeedSheet(category: .joyful), height: 620, named: "voice-and-speed")
     }
 
+    @Test func whatsNew() throws {
+        let release = try #require(WhatsNewRelease.release(for: "4.7"))
+        assertSheet(WhatsNewSheet(release: release, onOpen: { _ in }), height: 760, named: "whats-new")
+    }
+
+    /// One thing alone, as a small version has
+    @Test func whatsNewOneThing() throws {
+        let release = try #require(WhatsNewRelease.release(for: "4.1"))
+        assertSheet(WhatsNewSheet(release: release, onOpen: { _ in }), height: 440, named: "whats-new-one")
+    }
+
     @Test func mysteries() {
         assertSheet(
             MysteriesChoiceSheet(selection: .constant(.joyful), today: .glorious),

@@ -47,13 +47,15 @@ reminder's time, the app's language).
 - **iCloud & Offline** (`keeping`): Keep in iCloud (`CloudKeepingRows`,
   `icloud.md`) and Save for Offline (`OfflineContentRows`).
 - **Help & About** (`AppRoute.about`, `AboutView`): the logo's mark, one
-  sentence, Help, Send Feedback, Privacy Policy, Sources & Credits, the
+  sentence, Help, Send Feedback, What's New, Privacy Policy, Sources & Credits, the
   version. **App Introduction**, which runs onboarding again, stands there
   behind `#if DEBUG`, in a `fullScreenCover` and never a sheet, since it is
   the app's first face.
   - **Help** (`help`, `HelpPage`): the questions folded, one open at a
     time. Their answers name buttons and settings, so change them with the
     app's words.
+  - **What's New** (`whatsNew`, `WhatsNewPage`): every version's notes, by
+    painting and name, each a door (`built-first-run.md`).
   - **Privacy Policy** (`privacy`, `PrivacyPolicyPage`).
   - **Sources & Credits** (`credits`, `SourcesCreditsPage`): Paintings,
     Texts or Licenses; a row says what a thing is and who made it and

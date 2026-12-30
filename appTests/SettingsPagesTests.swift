@@ -34,10 +34,10 @@ struct SettingsPagesTests {
     }
 
     @Test func whatsNewOpensThePageItNames() {
-        let routes = WhatsNewRelease.all.flatMap(\.items).map(\.route)
-        #expect(routes.contains(.settingsPage(.keeping)))
-        #expect(routes.contains(.settingsPage(.language)))
-        #expect(!routes.contains(.settings))
+        let doors = WhatsNewRelease.all.flatMap(\.items).map(\.door)
+        #expect(doors.contains(.page(.settingsPage(.sound))))
+        #expect(doors.contains(.page(.settingsPage(.language))))
+        #expect(!doors.contains(.page(.settings)))
     }
 
     @Test func everyCreditedPaintingIsOneTheAppCarries() {
