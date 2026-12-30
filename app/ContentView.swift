@@ -42,8 +42,9 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
 
-    /// What was prayed today, for the Routine tab's dot
-    private var routineFacts = RoutineFactsQuery()
+    /// What was prayed today, for the Routine tab's dot. Not private: a
+    /// private stored property makes the memberwise init private too.
+    var routineFacts = RoutineFactsQuery()
     @State private var spanishStripDay = SpanishBeta.dayStamp(Date())
     @State private var pendingWhatsNewRoute: AppRoute?
 
