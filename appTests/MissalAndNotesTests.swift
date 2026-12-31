@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 @testable import app
@@ -99,32 +100,58 @@ struct WhatsNewNotesTests {
 
     @Test func theFourOhNotesNameWhatItAdded() throws {
         let release = try #require(WhatsNewRelease.release(for: "4.0"))
-        // How to Pray the Rosary was the fourth, and stands down while
-        // its page is archived
         #expect(release.items.map(\.title) == [
             "Prayers", "The Chant Library", "The Audio Rosary"
         ])
     }
 
-    @Test func noRowOpensAnArchivedPage() {
+    @Test func noCardOpensAnArchivedPage() {
+        #expect(WhatsNewRelease.shown.flatMap(\.items).allSatisfy { !$0.isArchived })
+    }
+
+    /// The notes are kept short: three things at most, each a few words
+    /// (Abraham, 24 Dec 2026: "plain and super wordy")
+    @Test func theNotesStayShort() {
         for release in WhatsNewRelease.all {
-            let shown = WhatsNewRelease.release(for: release.version)?.items ?? []
-            #expect(shown.allSatisfy { !ArchivedPages.hides($0.route) }, "\(release.version)")
+            #expect((1...WhatsNewRelease.mostItems).contains(release.items.count), "\(release.version)")
+            for item in release.items {
+                #expect(item.title.count <= 28, "\(item.title)")
+                #expect(item.detail.count <= WhatsNewRelease.longestDetail, "\(item.detail)")
+            }
         }
     }
 
-    @Test func everyRowIsADoorWithItsWords() {
+    @Test func everyCardIsADoorWithItsWords() {
         for release in WhatsNewRelease.all {
             let titles = release.items.map(\.title)
             #expect(Set(titles).count == titles.count, "\(release.version) names a thing twice")
+            let doors = Set(release.items.map(\.door))
+            #expect(doors.count == release.items.count, "\(release.version) opens one place twice")
             for item in release.items {
                 #expect(!item.detail.isEmpty)
-                #expect(UIImage(named: item.icon) != nil, "\(item.icon) is not in the app")
                 // No counts, no durations, no marketing gloss
                 #expect(!item.detail.lowercased().contains("minute"), "\(item.title)")
                 #expect(!item.detail.contains("!"), "\(item.title)")
             }
         }
+    }
+
+    @Test func aCardOpensItsTabOrItsPage() {
+        let router = AppRouter()
+        router.open(.page(.intentions))
+        #expect(!router.path.isEmpty)
+        router.open(.tab(.routine))
+        #expect(router.selectedTab == .routine)
+        #expect(router.path.isEmpty)
+    }
+
+    @Test func aTipIsOwedOnce() throws {
+        let name = "OneTimeTipTests"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(OneTimeTip.copyParagraph.isOwed(in: defaults))
+        OneTimeTip.copyParagraph.markSeen(in: defaults)
+        #expect(!OneTimeTip.copyParagraph.isOwed(in: defaults))
     }
 
     @Test func eachVersionHasOneSetOfNotes() {

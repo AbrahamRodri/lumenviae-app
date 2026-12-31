@@ -8,7 +8,7 @@ import SwiftUI
 /// A page behind Settings, by what it sets or says
 enum SettingsDoor: String, Hashable, CaseIterable {
     case appearance, sound, rosary, reminders, language, keeping
-    case help, privacy, credits
+    case help, whatsNew, privacy, credits
 }
 
 /// Settings, reached from the gear in Home's masthead: the reader's own
@@ -99,6 +99,7 @@ struct SettingsDoorPage: View {
         case .language: LanguageSettingsPage()
         case .keeping: KeepingSettingsPage()
         case .help: HelpPage()
+        case .whatsNew: WhatsNewPage()
         case .privacy: PrivacyPolicyPage()
         case .credits: SourcesCreditsPage()
         }

@@ -604,11 +604,29 @@ def read_text_arg(args):
     raise Fail("give --text '...' or --file notes.txt")
 
 
+NOTES_LINES = 4
+NOTES_LINE_LENGTH = 80
+
+
+def notes_shape(text):
+    """What makes App Store notes longer than they should be: one headline,
+    then at most four short lines. Advice, never a refusal."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    warnings = []
+    if len(lines) > NOTES_LINES + 1:
+        warnings.append(f"{len(lines) - 1} lines under the headline; keep it to {NOTES_LINES}")
+    warnings += [f"{len(line)} characters, over {NOTES_LINE_LENGTH}: {line}"
+                 for line in lines if len(line) > NOTES_LINE_LENGTH]
+    return warnings
+
+
 def cmd_whats_new(args):
     client = Client(dry_run=not args.confirm)
     text = read_text_arg(args)
     if len(text) > 4000:
         raise Fail(f"What's New is {len(text)} characters; App Store Connect allows 4000")
+    for warning in notes_shape(text):
+        print(f"note: {warning}")
     app = find_app(client)
     version, _ = find_version(client, app["id"], args.version)
     locs = client.get(f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]

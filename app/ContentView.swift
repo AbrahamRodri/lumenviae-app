@@ -46,7 +46,7 @@ struct ContentView: View {
     /// private stored property makes the memberwise init private too.
     var routineFacts = RoutineFactsQuery()
     @State private var spanishStripDay = SpanishBeta.dayStamp(Date())
-    @State private var pendingWhatsNewRoute: AppRoute?
+    @State private var pendingWhatsNewDoor: WhatsNewItem.Door?
 
     /// A new reader's first look at the home page (`FirstUseTour`).
     /// Computed, so the memberwise init keeps its one argument.
@@ -373,12 +373,12 @@ struct ContentView: View {
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .sheet(item: $whatsNewRelease, onDismiss: {
-            guard let route = pendingWhatsNewRoute else { return }
-            pendingWhatsNewRoute = nil
-            router.push(route)
+            guard let door = pendingWhatsNewDoor else { return }
+            pendingWhatsNewDoor = nil
+            router.open(door)
         }) { release in
-            WhatsNewSheet(release: release) { route in
-                pendingWhatsNewRoute = route
+            WhatsNewSheet(release: release) { door in
+                pendingWhatsNewDoor = door
                 whatsNewRelease = nil
             }
             .dynamicTypeSize(...DynamicTypeSize.appMaximum)

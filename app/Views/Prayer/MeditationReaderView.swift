@@ -53,6 +53,11 @@ struct MeditationReaderView: View {
 
     @State private var reader = ReaderScrollModel()
 
+    /// Whether the line under the meditation, that its paragraphs copy, is
+    /// still owed. Held here, over the page that is made anew with each
+    /// mystery.
+    @State private var showsCopyTip = OneTimeTip.copyParagraph.isOwed()
+
     /// Moves the page with the voice (`ScrollFollow.reading`) and gives
     /// way to a finger
     @State private var driver = ScrollDriver()
@@ -351,6 +356,18 @@ struct MeditationReaderView: View {
                         .scrollUnit(index)
                     }
                     MeditationLanguageNote(meditation: meditation)
+                    if showsCopyTip {
+                        OneTimeTipLine(.copyParagraph)
+                            // Seen once it stands in the lit part of the
+                            // page, clear of the fade over the foot
+                            // (`focusStops`), not when the page opens. The
+                            // page's end leaves it 90 above the foot.
+                            .onGeometryChange(for: Bool.self) { [footTop = footMetrics.top] line in
+                                footTop > 0 && line.frame(in: .global).maxY < footTop - 60
+                            } action: { isInView in
+                                if isInView { OneTimeTip.copyParagraph.markSeen() }
+                            }
+                    }
                 }
                 .padding(.horizontal, 26)
                 .padding(.top, pageTopInset)
@@ -384,6 +401,8 @@ struct MeditationReaderView: View {
             // reader made on the decade before
             .onChange(of: viewModel.currentMysteryIndex) {
                 reader.reset()
+                // Seen under the last meditation, it is not said again
+                showsCopyTip = OneTimeTip.copyParagraph.isOwed()
                 // The content is the driver's now, so its identity no
                 // longer changes with the decade: the page is set at its
                 // top by name

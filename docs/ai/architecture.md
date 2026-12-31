@@ -92,7 +92,8 @@ app/
 │   │                         # (+ LiturgicalMonthGrid, the month grid both
 │   │                         # calendars draw)
 │   ├── Onboarding/           # the first run, a road of slides chosen by one answer
-│   ├── WhatsNew/ FirstUseTour/ # the two first looks, once each
+│   ├── WhatsNew/ FirstUseTour/ # the two first looks, once each (+ WhatsNewPage,
+│   │                         # every version's notes, in Help & About)
 │   └── Launch/
 ├── Components/               # CustomTabBar, HeaderView, MysteryCard, QuoteSection,
 │                             # MeditationSetTile (+Row), StreakWidget,
@@ -100,6 +101,7 @@ app/
 │                             # LoadingPlate (+Card, +Lines: what stands while
 │                             # something is on its way),
 │                             # LogoMark (the arch and star, as paths),
+│                             # OneTimeTip (a word said once, on the spot),
 │                             # BookCover, QuotedPassageText, PrayerPainting(Stage)
 │                             # (the player's ground), OneRosaryViews (the
 │                             # simple Rosary's player), RosaryStrandView,

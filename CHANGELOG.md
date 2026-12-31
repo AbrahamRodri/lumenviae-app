@@ -60,6 +60,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 
 ### Changed
 
+- What's New as at most three paintings, each a few words, with every
+  version's kept in Help & About; and a word, once, under a meditation
+  that its paragraphs copy
 - Settings on one screen, behind one gear (#327)
 - The Prayer Record without its list of milestones ahead, and its page
   polished (#329)
