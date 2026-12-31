@@ -95,6 +95,7 @@ struct WhatsNewRelease: Identifiable {
                 ),
                 // Today's mysteries: each Rosary's page has Pray with Others in
                 // the menu of its share button
+                door: .page(.meditationSelection(category: ScheduleService.categoryForToday()))
             ),
             WhatsNewItem(
                 painting: "hour_morning",
