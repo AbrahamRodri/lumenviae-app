@@ -35,7 +35,8 @@ Rosary's and the Audio Rosary's are the same page)
     │
     ├── The painting dissolving into the page, Back over it
     ├── Kicker, name in Cinzel, and for a set one italic line, "From" its book
-    ├── The people glyph at the top right: pray it with others live
+    ├── The share glyph at the top right: the plain link to the share sheet,
+    │   or a menu of Share and Pray with Others (live) where it can be
     ├── Rows only, no heading and no choices — Mysteries (not for a
     │   set), Voice & speed (the prayers' speed; meditations stay at 1×);
     │   a set's page is one card of settings instead (Voice and speed,
