@@ -40,7 +40,8 @@ reminder's time, the app's language).
   comes back.
 - **Reminders** (`reminders`): the daily reminder with its time and sound,
   What Brings You to the Rosary (which words the reminders, and stands
-  whether they are on or off), the Angelus bell, and, only while the phone
+  whether they are on or off), Routine Reminders (the one switch over the
+  routine's own, `RoutineStore.remindersEnabled`), the Angelus bell, and, only while the phone
   refuses them, the row that opens the iPhone's Settings.
 - **Language** (`language`): the app's (the iPhone's own page for it; in
   Spanish the AI and beta notice always stands beneath) and the prayers'.

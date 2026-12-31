@@ -9,10 +9,11 @@
 //
 //  Layout: five tabs (Home, Prayers, Routine, Chant, Consecrate), and no
 //  raised button (Abraham, 24 Dec 2026: "a but 5"). Routine stands in the
-//  middle, where the Pray button's act went: what is next to pray is
-//  named in the pill above the bar (`RoutinePill`) on every other tab. A
-//  tab bar is for going somewhere, so the one act that begins a prayer
-//  left it. Chant stands where the Chapel stood while the Chapel is
+//  middle, where the Pray button's act went. A tab bar is for going
+//  somewhere, so the one act that begins a prayer left it. While a time
+//  of the routine is waiting the Routine tab wears a small gold dot
+//  (Abraham, 30 Dec 2026: "A and B: reminders and a dot"), in place of
+//  the card that stood above the bar. Chant stands where the Chapel stood while the Chapel is
 //  archived (`ArchivedPages.chapel`). Progress has no tab; it opens from
 //  Settings and Explore's search. Nor has the Journal.
 //
@@ -94,6 +95,9 @@ struct CustomTabBar: View {
 
     @Binding var selectedTab: AppTab
 
+    /// The tabs wearing a dot: something waits behind them
+    var dotted: Set<AppTab> = []
+
     /// Tabs shown in the bar
     private let visibleTabs: [AppTab] = AppTab.barTabs
 
@@ -126,14 +130,15 @@ struct CustomTabBar: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
     }
 
-    /// The tabs at their own widths, Routine on the bar's centre axis.
+    /// The tabs in five equal cells, so the icons are evenly spaced.
     /// Measured whole, a row too wide fails and the next step is tried.
     private func tabRow(_ label: TabBarItem.LabelStyle) -> some View {
-        CentredTabRow {
+        EvenTabRow {
             ForEach(visibleTabs, id: \.self) { tab in
                 TabBarItem(
                     tab: tab,
                     isSelected: selectedTab == tab,
+                    hasDot: dotted.contains(tab),
                     label: label
                 ) {
                     selectedTab = tab
@@ -176,75 +181,61 @@ struct CustomTabBar: View {
     }
 }
 
-// MARK: - CentredTabRow
+// MARK: - EvenTabRow
 
-/// The bar's row: the middle tab on the centre axis, the tabs either side
-/// of it spread evenly over their half. Content-sized, not equal cells:
-/// CONSECRATE is over twice HOME's width, so equal cells pool air around
-/// the short labels, and equal fifths once let the long label spill past
-/// the edge while the row still measured as fitting. Its width asked for
-/// is the widest half twice over, so a row that cannot keep the middle
-/// centred with every label whole does not fit, and the next step comes.
-nonisolated struct CentredTabRow: Layout {
+/// The bar's row: five equal cells, each tab centred in its own, so the
+/// icons stand the same distance apart and the same distance from either
+/// edge (Abraham, 30 Dec 2026: "the spacing between each of the sections
+/// is not even"). Before, each tab took its own width and the air was
+/// shared out, so HOME's icon stood near the edge and CONSECRATE's far
+/// from it. A label wider than its cell hangs over it evenly on both
+/// sides; the row fits only while every two neighbours keep
+/// `minimumGap` between them and an end label stays within `edgeSpill`
+/// of the bar's side padding, so a row that would touch or run off does
+/// not fit and the next label step comes.
+nonisolated struct EvenTabRow: Layout {
 
-    /// The least air between two tabs
+    /// The least air between two labels
     var minimumGap: CGFloat = 8
+    /// How far an end label may hang into the bar's side padding
+    var edgeSpill: CGFloat = 10
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         let height = sizes.map(\.height).max() ?? 0
-        let needed = neededWidth(sizes)
+        let needed = Self.neededWidth(sizes.map(\.width), minimumGap: minimumGap, edgeSpill: edgeSpill)
         return CGSize(width: max(needed, proposal.width ?? needed), height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        guard !sizes.isEmpty else { return }
-        let middle = sizes.count / 2
-        let middleWidth = sizes[middle].width
-        let half = (bounds.width - middleWidth) / 2
-
-        func place(_ index: Int, at x: CGFloat) {
-            subviews[index].place(
-                at: CGPoint(x: x, y: bounds.midY),
-                anchor: .leading,
-                proposal: ProposedViewSize(sizes[index]))
-        }
-
-        place(middle, at: bounds.midX - middleWidth / 2)
-
-        // Left half: from the leading edge to the middle tab, a gap after each
-        let left = Array(0..<middle)
-        if !left.isEmpty {
-            let used = left.map { sizes[$0].width }.reduce(0, +)
-            let gap = (half - used) / CGFloat(left.count)
-            var x = bounds.minX
-            for index in left {
-                place(index, at: x)
-                x += sizes[index].width + gap
-            }
-        }
-
-        // Right half: from the middle tab to the trailing edge, a gap before each
-        let right = Array((middle + 1)..<sizes.count)
-        if !right.isEmpty {
-            let used = right.map { sizes[$0].width }.reduce(0, +)
-            let gap = (half - used) / CGFloat(right.count)
-            var x = bounds.midX + middleWidth / 2
-            for index in right {
-                x += gap
-                place(index, at: x)
-                x += sizes[index].width
-            }
+        guard !subviews.isEmpty else { return }
+        let centres = Self.centres(count: subviews.count, in: bounds.width)
+        for (subview, centre) in zip(subviews, centres) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + centre, y: bounds.midY),
+                anchor: .center,
+                proposal: ProposedViewSize(subview.sizeThatFits(.unspecified)))
         }
     }
 
-    private func neededWidth(_ sizes: [CGSize]) -> CGFloat {
-        guard !sizes.isEmpty else { return 0 }
-        let middle = sizes.count / 2
-        let left = sizes[..<middle].map(\.width).reduce(0, +) + CGFloat(middle) * minimumGap
-        let right = sizes[(middle + 1)...].map(\.width).reduce(0, +) + CGFloat(sizes.count - middle - 1) * minimumGap
-        return sizes[middle].width + 2 * max(left, right)
+    /// Where each tab's centre stands in a row of this width: the middle
+    /// of its equal cell
+    static func centres(count: Int, in width: CGFloat) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        let cell = width / CGFloat(count)
+        return (0..<count).map { cell * (CGFloat($0) + 0.5) }
+    }
+
+    /// The narrowest row that keeps every label whole and apart
+    static func neededWidth(_ widths: [CGFloat], minimumGap: CGFloat, edgeSpill: CGFloat) -> CGFloat {
+        guard let first = widths.first, let last = widths.last else { return 0 }
+        // An end label may be wider than its cell by the spill on each side
+        var cell = max(first, last) - 2 * edgeSpill
+        // Two neighbours' halves and the gap fit between their centres
+        for (one, next) in zip(widths, widths.dropFirst()) {
+            cell = max(cell, (one + next) / 2 + minimumGap)
+        }
+        return max(cell, 0) * CGFloat(widths.count)
     }
 }
 
@@ -283,6 +274,9 @@ struct TabBarItem: View {
 
     let tab: AppTab
     let isSelected: Bool
+    /// Something waits behind the tab: a small gold dot at the icon's
+    /// shoulder, the sign every phone uses for it
+    var hasDot = false
     var label: LabelStyle = .regular
     let action: () -> Void
 
@@ -314,6 +308,15 @@ struct TabBarItem: View {
                         .scaleEffect(isSelected ? 1 : 0.85)
                 }
                 .foregroundColor(foregroundColor)
+                .overlay(alignment: .topTrailing) {
+                    Circle()
+                        .fill(AppColors.gold)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 5, y: -2)
+                        .opacity(hasDot ? 1 : 0)
+                        .scaleEffect(hasDot ? 1 : 0.3)
+                        .animation(Motion.settle, value: hasDot)
+                }
 
                 Text(tab.title)
                     .font(AppFonts.labelFont(label.size))
@@ -336,6 +339,7 @@ struct TabBarItem: View {
         }
         .buttonStyle(QuietGlyphButtonStyle())
         .accessibilityLabel(tab.title)
+        .accessibilityValue(hasDot ? Text("A time of prayer is waiting", comment: "VoiceOver, tab bar: said of the Routine tab while it wears its dot") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

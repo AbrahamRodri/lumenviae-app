@@ -407,6 +407,10 @@ final class PrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate
             AppLinkInbox.shared.receive(url)
         case angelusCategory:
             PrayerBookStore.shared.angelusRequested = true
+        // A time of the routine: the Routine tab, on that time
+        case RoutineReminder.category:
+            guard let id = content.userInfo[RoutineReminder.timeKey] as? String else { return }
+            RoutineStore.shared.requested = id
         // A plain tap on the daily reminder opens the app where it was
         case DailyReminder.category where action == DailyReminder.prayNowAction:
             AppLinkInbox.shared.receive(DailyReminder.prayNowLink)

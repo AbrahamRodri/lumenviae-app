@@ -36,8 +36,7 @@ struct ChantPlayDisc: View {
 
 // MARK: - PlayDiscFace
 
-/// The play disc's face, without its tap: a chant's disc draws it, and so
-/// does the routine's pill, whose whole card is the tap (`FootCard`).
+/// The play disc's face, without its tap: a chant's disc draws it.
 /// The glyph and the spinner crossfade over one another rather than
 /// swapping under the thumb.
 struct PlayDiscFace: View {
