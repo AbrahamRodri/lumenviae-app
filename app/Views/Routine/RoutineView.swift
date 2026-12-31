@@ -118,6 +118,12 @@ struct RoutineView: View {
                 if let chosenID, prayed.contains(chosenID) { self.chosenID = nil }
             }
             .onChange(of: PrayerDay.today(now: facts.now)) { chosenID = nil }
+            // A reminder tapped opens its time, whatever the clock's own
+            .onChange(of: store.requested, initial: true) { _, requested in
+                guard let requested else { return }
+                store.requested = nil
+                chosenID = requested
+            }
         }
         .sheet(item: $addingTo) { time in
             RoutineAddSheet(timeID: time.id, store: store)
@@ -506,7 +512,7 @@ struct RoutineOpenTime: View {
                 .animation(Motion.crossfade, value: isLoading)
                 .disabled(isLoading)
                 .accessibilityLabel(isLoading
-                    ? String(localized: "Preparing prayer", comment: "VoiceOver: the pill above the tab bar while a Rosary is being fetched")
+                    ? String(localized: "Preparing prayer", comment: "VoiceOver: the play disc while a Rosary is being fetched")
                     : act)
                 .padding(.horizontal, 14)
                 .padding(.top, 16)

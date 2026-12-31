@@ -154,7 +154,7 @@
   Abraham, 1 Dec 2026: "just the latin for the divine office leave out
   the english". English names — Dawn Prayer, Evening Prayer, Bedtime
   Prayer — once stood over the Church's, and must not come back) — the pre-Vatican-II Breviarium Romanum (1960 rubrics,
-  the 1962 books), reached from the Hours of Prayer row of Today's Prayer,
+  the 1962 books), reached from the Hours of Prayer row of Home's Mass & Hours,
   Explore, the Chapel's Liturgy tile and the Pray tray. Served by our own API's `/office/*` endpoints
   (`GET /office/:date`, `/office/:date/:hour`, `/office/calendar/:year/:month`,
   `/office/versions`), which the Phoenix app assembles from the Divinum

@@ -5,7 +5,7 @@
 //  Created by Abraham Rodriguez on 2/10/26.
 //
 //  Home screen: header, day label, featured mystery card,
-//  Sacred Mysteries grid, Today's Prayer, the reading shelf, and the
+//  Sacred Mysteries grid, Mass & Hours, the reading shelf, and the
 //  daily quote as its colophon.
 //
 
@@ -18,6 +18,9 @@ struct HomeView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = HomeViewModel()
+
+    /// Today's celebration, for the Mass & Hours section
+    @State private var todayInChurch = TodayInChurch()
 
     /// Resume-card state while the interrupted session's set reloads
     @State private var isResuming = false
@@ -97,6 +100,14 @@ struct HomeView: View {
                     .padding(.top, 32)
                     .devotionalEntrance(delay: 0.16)
 
+                    // The day's Mass and Hours, between the mysteries and
+                    // the books: the two of the day's prayers that have
+                    // no tab of their own.
+                    TodaysPrayerSection(today: todayInChurch)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 44)
+                    .devotionalEntrance(delay: 0.22)
+
                     // The books, after the Church's own day and before
                     // the colophon: what is being read is a quieter
                     // thing than what is being prayed, and belongs
@@ -146,11 +157,24 @@ struct HomeView: View {
                 )
             }
         }
-        // The canonical hour turns eight times a day, and its own timer
-        // may have slept through a suspension
+        .task {
+            await todayInChurch.load()
+        }
+        // The feast is the one thing on this page that goes stale by the
+        // clock. Home does not rebuild on foreground, so it re-asks on
+        // the way back in; `load()` returns at once unless the day turned.
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            // The feast turns at midnight; the canonical hour turns
+            // eight times a day, and its own timer may have slept
+            // through a suspension.
             CanonicalClock.shared.refresh()
+            Task { await todayInChurch.load() }
+        }
+        // Left open past midnight, the page's date turns with the hour,
+        // and the feast must turn with it
+        .onChange(of: CanonicalClock.shared.hour) {
+            Task { await todayInChurch.load() }
         }
     }
 

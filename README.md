@@ -83,9 +83,8 @@ beside the raised Pray button.
 Home holds the day's mysteries; a **Rosary Mysteries** grid of the week's
 mysteries and the Seven Sorrows (the Joyful, Sorrowful and Glorious on the
 traditional schedule, with the Luminous after the Glorious on the modern one);
-and **Today's Prayer**: the Consecration to Mary and the hour's order from the
-Prayer Book, then the day's feast over **Today's Mass** and the **Hours of
-Prayer**. A Spiritual Reading shelf and a quote close the page. Settings and
+and **Mass & Hours**: **Today's Mass** over the day's feast, and the **Hours of
+Prayer** over the hour it is. A Spiritual Reading shelf and a quote close the page. Settings and
 About stand in the masthead; the search glass opens **Explore**, which browses
 Rosary Mysteries, Prayers, Chant, Today in the Church, Spiritual Reading and
 Learn More, and searches mysteries, library pages, short readings, prayers,

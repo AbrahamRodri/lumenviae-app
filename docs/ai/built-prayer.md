@@ -204,10 +204,16 @@
   `PrayerSessionMigrationTests` holds that, because `appApp` falls back to
   an empty store in memory and would hide a failure.
 
-  **Praying with others** (4.6). The share glyph on the Rosary's page and on
-  the finish page (not after a novena's day or a single decade) opens
-  `InviteSheet`: include the intention (off until turned on), a day and hour
-  (off), and the system share sheet. What is sent is a link
+  **Praying with others** (4.6). The share glyph on the finish page (not
+  after a novena's day or a single decade) opens `InviteSheet`: include the
+  intention (off until turned on), a day and hour (off), and the system
+  share sheet. The Rosary's own page has one share glyph at the top right
+  instead (Abraham, 30 Dec 2026: "they should just be combined together
+  ... share should just simply be like a regular share, not where like send
+  the invitation"): it hands the plain link, with no intention or hour,
+  straight to the system share sheet, or, where the Rosary can be prayed
+  together live, opens a menu of Share and Pray with Others
+  (`RosaryConfirmPage.shareControl`). What is sent is a link
   (`RosaryInvitation`): the mysteries and the form in its path, the
   intention and the hour in its fragment, which no server receives. There is
   no account, no list, nothing stored. A link opens `RosaryInvitationView`:
@@ -224,9 +230,10 @@
   follow, and each plays the same recordings itself: no sound, name or
   account crosses the network. The messages are a contract with the server
   and with every installed build, the API's `docs/PRAY_TOGETHER.md`.
-  - *The way in:* the people glyph at the top right of a Rosary's page
-    (Abraham: "a button like community looking at the top right"), or Pray
-    with Others in the player's ⋯ for a Rosary already begun. A set with no
+  - *The way in:* Pray with Others in the menu of the share glyph at the
+    top right of a Rosary's page (it had a people glyph of its own beside
+    the share glyph until 30 Dec 2026), or Pray with Others in the
+    player's ⋯ for a Rosary already begun. A set with no
     recording, a novena's day and a single decade have neither.
     `AppRouter.leadTogether` opens the session and pushes
     `.rosaryTogether`, `TogetherWaitingView`: the share sheet by itself, the

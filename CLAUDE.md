@@ -35,7 +35,8 @@ Rosary's and the Audio Rosary's are the same page)
     │
     ├── The painting dissolving into the page, Back over it
     ├── Kicker, name in Cinzel, and for a set one italic line, "From" its book
-    ├── The people glyph at the top right: pray it with others live
+    ├── The share glyph at the top right: the plain link to the share sheet,
+    │   or a menu of Share and Pray with Others (live) where it can be
     ├── Rows only, no heading and no choices — Mysteries (not for a
     │   set), Voice & speed (the prayers' speed; meditations stay at 1×);
     │   a set's page is one card of settings instead (Voice and speed,
@@ -79,7 +80,7 @@ there, not here: this file loads into every session, so keep it near 15 KB.
 | File | Read it when you touch |
 |---|---|
 | `docs/ai/rosary.md` | Which mysteries are today's, the 4 a.m. prayer day, mystery names, kinds of meditation set |
-| `docs/ai/tabs.md` | Home, the tab bar, the Routine tab and its pill, Explore, or how a page is reached |
+| `docs/ai/tabs.md` | Home, the tab bar, the Routine tab, its dot and reminders, Explore, or how a page is reached |
 | `docs/ai/chapel.md` | The Chapel (archived, but its code is kept) |
 | `docs/ai/settings.md` | Settings, About, feedback |
 | `docs/ai/watch.md` | The Apple Watch app (built, not shipped), and any file it shares with the phone |

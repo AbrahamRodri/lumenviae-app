@@ -69,6 +69,8 @@ struct appApp: App {
         UNUserNotificationCenter.current().delegate = PrayerNotificationRouter.shared
         DailyReminder.registerActions()
         PrayerBookStore.shared.refreshAngelusBell()
+        // The routine's reminders, laid again from what is kept
+        RoutineStore.shared.layReminders()
         // A Lock Screen Rosary left up by an app that was killed goes
         RosaryLiveActivity.shared.beginLaunch()
         // Once: the unlicensed chants earlier builds saved offline go,

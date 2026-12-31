@@ -118,8 +118,8 @@ extension ChapelPlacement {
     /// The live sections come first, in the order a day meets them: the
     /// acts, the record of them, the preparation under way, the book left
     /// open, the reader's own words, the chant. The Library's doors
-    /// follow, and Today in the Church stands last: Home's Today's
-    /// Prayer already carries the Mass and the Hours, so here they are
+    /// follow, and Today in the Church stands last: Home's Mass &
+    /// Hours already carries the Mass and the Hours, so here they are
     /// the page's last word rather than its middle.
     ///
     /// Only a fresh page takes this order; a stored one keeps its own.
