@@ -31,16 +31,16 @@ import Testing
         // HOME, PRAYERS, ROUTINE, CHANT, CONSECRATE, roughly
         let widths: [CGFloat] = [32, 56, 56, 40, 80]
         // CHANT and CONSECRATE: half of each and the gap between centres
-        #expect(EvenTabRow.neededWidth(widths, minimumGap: 8, edgeSpill: 10) == 68 * 5)
+        #expect(EvenTabRow.neededWidth(widths, minimumGap: 8, edgeSpill: 10) == CGFloat(68 * 5))
     }
 
     @Test func anEndLabelMayHangOverItsCellOnlyByTheSpill() {
         // A long last label beside a short one: the edge decides
         let widths: [CGFloat] = [30, 30, 30, 10, 100]
-        #expect(EvenTabRow.neededWidth(widths, minimumGap: 8, edgeSpill: 10) == 80 * 5)
+        #expect(EvenTabRow.neededWidth(widths, minimumGap: 8, edgeSpill: 10) == CGFloat(80 * 5))
     }
 
     @Test func equalLabelsNeedTheirWidthAndTheGap() {
-        #expect(EvenTabRow.neededWidth([50, 50, 50, 50, 50], minimumGap: 8, edgeSpill: 10) == 58 * 5)
+        #expect(EvenTabRow.neededWidth([50, 50, 50, 50, 50], minimumGap: 8, edgeSpill: 10) == CGFloat(58 * 5))
     }
 }
