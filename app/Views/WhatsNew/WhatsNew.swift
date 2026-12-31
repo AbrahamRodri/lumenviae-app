@@ -93,9 +93,8 @@ struct WhatsNewRelease: Identifiable {
                     localized: "One leads, the others follow live",
                     comment: "What's New sheet: the one short line under Pray with Others; 40 characters at most"
                 ),
-                // Today's mysteries: each Rosary's page has Pray with Others at its
-                // top right
-                door: .page(.meditationSelection(category: ScheduleService.categoryForToday()))
+                // Today's mysteries: each Rosary's page has Pray with Others in
+                // the menu of its share button
             ),
             WhatsNewItem(
                 painting: "hour_morning",

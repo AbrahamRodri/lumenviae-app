@@ -1298,20 +1298,32 @@ struct PrayerHeaderButton: View {
 
     var body: some View {
         Button(action: action) {
-            AppIcon(icon, size: size)
-                .foregroundColor(tint)
-                .padding(13)
-                .background(Color.black.opacity(0.3))
-                .clipShape(Circle())
-                // A faint rim, so the circle shows on a dark painting too
-                // (the novena's lost it)
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: AppLine.hairline))
-                // Keep the hit area at the 44pt minimum even for small glyphs
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Circle())
+            PrayerHeaderDisc(icon: icon, size: size, tint: tint)
         }
         .buttonStyle(GoldCTAButtonStyle())
         .accessibilityLabel(label)
+    }
+}
+
+/// `PrayerHeaderButton`'s glyph on its dark disc, for a header control
+/// that is a menu or a share link rather than a button
+struct PrayerHeaderDisc: View {
+    let icon: String
+    var size: CGFloat = 16
+    var tint: Color = .white
+
+    var body: some View {
+        AppIcon(icon, size: size)
+            .foregroundColor(tint)
+            .padding(13)
+            .background(Color.black.opacity(0.3))
+            .clipShape(Circle())
+            // A faint rim, so the circle shows on a dark painting too
+            // (the novena's lost it)
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: AppLine.hairline))
+            // Keep the hit area at the 44pt minimum even for small glyphs
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Circle())
     }
 }
 
