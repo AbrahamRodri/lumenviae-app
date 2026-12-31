@@ -392,6 +392,19 @@ struct ReminderSettingsPage: View {
                 }
             }
 
+            // The one switch over the routine's reminders; each time of
+            // day has its own in the routine's editor
+            SettingsGroup {
+                SettingsToggleRow(
+                    title: String(localized: "Routine Reminders", comment: "Settings, Reminders: the switch over every reminder the routine's times of day send"),
+                    isOn: Binding(
+                        get: { RoutineStore.shared.remindersEnabled },
+                        set: { RoutineStore.shared.remindersEnabled = $0 }
+                    )
+                )
+            }
+            SettingsNote(String(localized: "Choose which times of day remind you in Routine, under Edit.", comment: "Settings, Reminders: the line under Routine Reminders"))
+
             // The church bell at six, noon and six, opening the Angelus
             // when it is tapped: its own reminder, apart from the daily one
             SettingsGroup {

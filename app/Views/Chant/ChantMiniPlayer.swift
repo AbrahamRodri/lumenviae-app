@@ -81,7 +81,7 @@ struct ChantMiniPlayer: View {
                 .accessibilityLabel("Stop and close the player")
             }
         }
-        // The card the routine's pill shares (`FootCard`)
+        // The card above the tab bar (`FootCard`)
         .footCard(trailingPadding: close == nil ? 6 : 2) {
             ChantMiniProgress(player: player)
         }

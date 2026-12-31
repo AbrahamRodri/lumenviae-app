@@ -19,7 +19,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 
 - A Routine tab in place of the Pray button: the day's times of prayer as
   a stack of paintings, the present one open with its prayers and one act
-  to begin; what is next waits in a pill above the bar on every other tab
+  to begin; while a time waits, the Routine tab wears a small gold dot
+- A reminder for any time of day in your routine: turn on Remind Me in
+  a time's sheet, and tap the notification to open that time
 - Make the routine your own: EDIT opens a list to add and remove prayers,
   drag them between times, and set each time's name, hour and days
 - Share one line of a meditation or a prayer as a picture on its painting
@@ -64,6 +66,8 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 - A calmer Journal: its empty page, writing page, search and motion, and
   it asks before unsaved words are lost (#331)
 - My Intentions set one line each, under The Angelus (#324)
+- Home keeps Today's Mass and the Hours of Prayer, as Mass & Hours; the
+  Consecration and the hour's prayers have tabs of their own
 
 ### Fixed
 

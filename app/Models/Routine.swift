@@ -7,7 +7,7 @@
 //  "instead of the pray button i want to switch it to routine").
 //
 //  Pure rules only. What was prayed is handed in, so the same rules serve
-//  the Routine page, the pill above the tab bar and the tests. A prayer
+//  the Routine page, the Routine tab's dot and the tests. A prayer
 //  is kept by its act's raw value (`PrayerShortcut`), as the Pray button
 //  kept its tray, so a value this build does not know is dropped.
 //
@@ -47,6 +47,13 @@ nonisolated struct RoutineTime: Codable, Equatable, Identifiable, Sendable {
     /// Sunday); nil is every day, as every routine kept before the
     /// reader could choose
     var days: [Int]? = nil
+    /// Whether the phone reminds the reader at its hour; nil is no, as
+    /// every routine kept before a time could remind (off until the
+    /// reader turns it on: an update must not begin sending notifications
+    /// nobody asked for)
+    var remind: Bool? = nil
+
+    var sendsReminder: Bool { remind ?? false }
 
     /// Whether the time belongs to a day of the week
     func falls(on weekday: Int) -> Bool {
@@ -101,7 +108,7 @@ nonisolated struct Routine: Codable, Equatable, Sendable {
 // MARK: - RoutineDay
 
 /// Where a day of the routine stands at a moment: which time is open,
-/// and what the page and the pill say of it.
+/// and what the page says of it.
 nonisolated struct RoutineDay: Equatable, Sendable {
 
     /// What the open time is to the clock
@@ -143,7 +150,7 @@ nonisolated struct RoutineDay: Equatable, Sendable {
         // the first, which is then still to come. Of two times at that
         // hour, the first not prayed, in the order they were kept
         // A time with nothing in it yet is never the open one: it has
-        // nothing to begin, and would hold the day and the pill at a stand
+        // nothing to begin, and would hold the day at a stand
         let held = times.filter { !$0.items.isEmpty }
         let begun = held.last { $0.minutes <= minutes }?.minutes ?? held.first?.minutes
         let current = held.first { $0.minutes == begun && !prayed.contains($0.id) }
@@ -160,6 +167,55 @@ nonisolated struct RoutineDay: Equatable, Sendable {
             openID = nil
             moment = .now
         }
+    }
+}
+
+// MARK: - Reminders
+
+/// One notification the routine asks the phone for: a time of day at its
+/// hour, every day or on one day of the week.
+nonisolated struct RoutineReminderSlot: Equatable, Sendable {
+    let timeID: String
+    /// As the calendar numbers it (1 is Sunday); nil is every day
+    let weekday: Int?
+    let minutes: Int
+
+    /// The name its request stands under, so the next laying replaces it
+    var identifier: String {
+        "\(Routine.reminderPrefix)\(timeID).\(weekday ?? 0)"
+    }
+}
+
+extension Routine {
+
+    /// Every request of the routine's begins with this
+    nonisolated static let reminderPrefix = "lumenviae.routine."
+
+    /// The phone keeps 64 requests for an app, and the daily reminder,
+    /// the Angelus bell, the novenas and an invitation have theirs
+    nonisolated static let reminderLimit = 36
+
+    /// What the phone is asked for: each time that reminds and holds a
+    /// prayer, in the clock's order. A time kept every day is one
+    /// request; a time kept on some days is one for each. Past the limit
+    /// the later times go without, whole: never a time reminded on some
+    /// of its days only. The weekday is the calendar's: a time set
+    /// between midnight and four on chosen days rings on the calendar
+    /// day, a day after the prayer day the page shows it on.
+    func reminderSlots(limit: Int = Routine.reminderLimit) -> [RoutineReminderSlot] {
+        var slots: [RoutineReminderSlot] = []
+        for time in ordered where time.sendsReminder && !time.items.isEmpty {
+            let own: [RoutineReminderSlot]
+            if let days = time.days, Set(days).count < 7 {
+                own = Set(days).filter { (1...7).contains($0) }.sorted()
+                    .map { RoutineReminderSlot(timeID: time.id, weekday: $0, minutes: time.minutes) }
+            } else {
+                own = [RoutineReminderSlot(timeID: time.id, weekday: nil, minutes: time.minutes)]
+            }
+            guard slots.count + own.count <= limit else { break }
+            slots += own
+        }
+        return slots
     }
 }
 

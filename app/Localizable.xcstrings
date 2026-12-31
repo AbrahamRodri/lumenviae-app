@@ -122,6 +122,17 @@
         }
       }
     },
+    "A time of prayer is waiting" : {
+      "comment" : "VoiceOver, tab bar: said of the Routine tab while it wears its dot",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento de oración te espera"
+          }
+        }
+      }
+    },
     "About this day" : {
       "comment" : "The Mass: quiet act over the day's texts that opens a few words about the feast",
       "localizations" : {
@@ -261,6 +272,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige entre tus intenciones"
+          }
+        }
+      }
+    },
+    "Choose which times of day remind you in Routine, under Edit." : {
+      "comment" : "Settings, Reminders: the line under Routine Reminders",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué momentos del día te avisan en Rutina, en Editar."
           }
         }
       }
@@ -503,6 +525,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una lista privada de por quién y por qué rezas"
+          }
+        }
+      }
+    },
+    "Reminder on" : {
+      "comment" : "VoiceOver, Routine editor: said of a time of day whose reminder is on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio activado"
+          }
+        }
+      }
+    },
+    "Routine Reminders" : {
+      "comment" : "Settings, Reminders: the switch over every reminder the routine's times of day send",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios de la rutina"
+          }
+        }
+      }
+    },
+    "Routine reminders are turned off in Settings." : {
+      "comment" : "Routine editor, a time of day's sheet: the line under Remind Me while the one switch for all routine reminders is off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios de la rutina están desactivados en Configuración."
           }
         }
       }
@@ -14953,7 +15008,7 @@
       }
     },
     "Mass & Hours" : {
-      "comment" : "Explore page: heading of a section of the browse page\nThe Chapel: short name of a section at half width, where the full name does not fit (Streak for Prayer Streak, Mass & Hours for Today in the Church)",
+      "comment" : "Explore page: heading of a section of the browse page\nHome: heading of the section with Today's Mass and the Hours of Prayer\nThe Chapel: short name of a section at half width, where the full name does not fit (Streak for Prayer Streak, Mass & Hours for Today in the Church)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19234,7 +19289,7 @@
       }
     },
     "Preparing prayer" : {
-      "comment" : "VoiceOver: the pill above the tab bar while a Rosary is being fetched",
+      "comment" : "VoiceOver: the play disc while a Rosary is being fetched",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -26731,16 +26786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Misterios de hoy"
-          }
-        }
-      }
-    },
-    "Today's Prayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oración de hoy"
           }
         }
       }

@@ -35,7 +35,7 @@ page opens its own page rather than turning beneath them.
 
 | Tab | In the bar | Purpose |
 |-----|-----------|---------|
-| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, the reading shelf, quote |
+| Home | Yes | Search glass → Explore, today's mysteries, mystery grid, Mass & Hours, the reading shelf, quote |
 | Routine | Yes | The day's times of prayer and what is prayed at each (see The Routine below) |
 | Consecration | Yes | The 33-day preparation for Marian consecration |
 | Prayers | Yes | The Prayer Book: the order for this hour at its head, six shortcuts, My Prayers with My Intentions first, Everyday Prayers, prayers to Mary, every occasion and topic, and a search behind the head's glass (see The Prayer Book below) |
@@ -49,14 +49,16 @@ page opens its own page rather than turning beneath them.
 five tabs, Home, Prayers, Routine, Chant and Consecrate ("a but 5"),
 with no raised button. It keeps the old bar's shape, the page's foot
 under one gold hairline, not a floating capsule (Abraham, 24 Dec 2026:
-"i like the old nav not being a pill"). Routine stands on the bar's
-centre axis (`CentredTabRow`); the tabs either side spread evenly over
-their half, and a row that cannot keep it centred with every label
-whole steps the labels down (`ViewThatFits`). The Pray button's tray
+"i like the old nav not being a pill"). The tabs stand in five equal
+cells, each centred in its own (`EvenTabRow`), so the icons are the same
+distance apart and from either edge (Abraham, 30 Dec 2026: "the spacing
+between each of the sections is not even"); a label wider than its cell
+hangs over it, and a row whose labels would touch or run off the bar
+steps the labels down (`ViewThatFits`). The Pray button's tray
 and its editor (`PrayShortcutTray`, `PrayButtonEditorSheet`) are kept in
 the tree but nothing presents them; what follows about the tray describes
 them as they were. `ContentView.perform` still runs every act, now from
-the Routine page and the pill.
+the Routine page.
 
 ### The Routine
 
@@ -115,40 +117,55 @@ the Routine page and the pill.
   clock. A time's sheet sets its name (the four kinds, or the reader's
   own, 24 letters), its hour and its days of the week
   (`RoutineTime.days`, the calendar's numbers, nil for every day; the
-  last day cannot be turned off). `RoutineDay` and the pill show only
+  last day cannot be turned off). `RoutineDay` shows only
   the times of the prayer day's weekday (`RoutineClock.weekday`); a day
   with none says "Nothing in your routine today." The last time is never
   removed: a routine of no times reads as one never made, and the
   starter comes back. A routine still holds only the acts of
   `PrayerShortcut`; any prayer, a novena, a chant and a reading are not
   yet things it can hold.
-- **The pill** is `Views/Routine/RoutinePill.swift`, drawn by
-  `ContentView` in the chant player's place above the bar on every tab's
-  own page but Routine's: the time's glyph, NOW or NEXT or CONTINUE, the
-  prayer's name, and a play disc (an arrow for the Mass and the Hours, a
-  spinner while a Rosary's set is fetched). It is drawn on the chant
-  player's squared card (`Components/FootCard.swift`), laid out as the
-  chant player is: the time's sign in a square the painting's size, the
-  prayer's name over the kicker, and the chant player's disc; and it
-  stands where the chant player always stood (Abraham, 24 Dec 2026: "the
-  pills should be the same style", then "i like the square pill for all
-  and have it be where it was before any of the changes"), so neither
-  jumps when the other comes. A chant playing takes the
-  place; a keyboard, the tour, a pushed page and any prayer under way
-  (a Rosary prayed live with others and its wait among them,
-  `ContentView.routinePillStands`) hide it; on the
-  Consecration's own tab a next act that is the Consecration is not
-  drawn (it shows an arrow elsewhere); once the day is prayed there is
-  none, and no room is kept for it (the pill then draws a view of no size, so the height its host measures is zero). The Consecration tab, a sibling
-  stack, takes the same foot room inside its own stack
-  (`ConsecrationTabView.footRoom`). `RoutineView` and the pill take a
-  fixed moment and their stores for the snapshots (`RoutineSnapshotTests`).
-- **Home's Today's Prayer left** with it (the card's "Yes, Routine
-  replaces it"). `TodaysPrayerSection` is no longer drawn; its
-  `TodaysPrayerRow.consecration` still words the Consecration's tile.
+- **No pill above the bar.** The card that named the next prayer over
+  every other tab is gone (Abraham, 30 Dec 2026: "I don't like how the
+  routine currently pops up at the bottom", then on the card "A and B:
+  reminders and a dot"). The chant player alone stands there
+  (`Components/FootCard.swift`).
+- **The dot.** The Routine tab wears a small gold dot at its icon's
+  shoulder while a time is waiting: its hour has come and it holds a
+  prayer the app can see is not yet prayed (`RoutineFacts.isWaiting`; a
+  time of only the Mass or the Hours never waits, since nothing could
+  clear it). Not on the Routine tab itself
+  (`ContentView.routineDotShows`). `ContentView` redraws the bar each
+  minute for it.
+- **Reminders.** A time of day reminds only once the reader turns on
+  Remind Me in its sheet (`RoutineTime.remind`, nil and off for every
+  routine kept before; off from the first so an update sends nothing
+  nobody asked for). The phone is asked for notifications there, the
+  first time. `Services/RoutineReminder.swift` lays one repeating
+  request for a time kept every day, or one for each of its days
+  (`Routine.reminderSlots`, at most 36, whole times only), named
+  `lumenviae.routine.<time>.<weekday>`, whenever the routine changes
+  and at launch, never prompting. It names the time over its prayers
+  and comes whether or not the time was already prayed; with the app
+  open it shows no banner (the dot says it). Its weekday is the
+  calendar's. Laid again when the app comes forward
+  (`RoutineStore.refreshReminders`), so a change in the iPhone's
+  Settings is followed. Tapped
+  (`PrayerNotificationRouter`), it sets `RoutineStore.requested`:
+  `ContentView` turns to the Routine tab unless a prayer is under way,
+  and the page opens that time. Settings, Reminders has one switch over
+  them all (`RoutineStore.remindersEnabled`, on from the first). The
+  daily reminder and the Angelus bell are apart and unchanged.
+  `RoutineView` takes a fixed moment and its stores for the snapshots
+  (`RoutineSnapshotTests`).
+- **Home's Today's Prayer** left with it (the card's "Yes, Routine
+  replaces it"); its Mass and Hours came back as **Mass & Hours**, below.
+  `TodaysPrayerRow.consecration` still words the Consecration's tile:
+  BEGIN, BEGINS OCT 19 when chosen ahead, DAY 12 OF 33, THE DAY OF
+  CONSECRATION, READY TO CONSECRATE past its day (never late), and
+  CONSECRATED TODAY for the rest of the day it is made. No state may
+  shame the user: no "0 days", no "missed".
 - **Not built yet:** editing the routine (EDIT, adding a time or a
-  prayer from anywhere in the app, days of the week), a reminder for
-  each time, a novena joining its time, iCloud keeping, the widget, Siri
+  prayer from anywhere in the app, days of the week), a novena joining its time, iCloud keeping, the widget, Siri
   and the Watch.
 
 **An unfinished Rosary is taken up, never begun again over.** The Pray
@@ -178,53 +195,28 @@ to Settings — not the Chapel's day strip, which reads the
 liturgical day and carries only the journal's pencil, and not the Chapel's foot, which is the arrange
 control and the imprint, nothing else.
 
-**Today's Prayer** (`Components/TodaysPrayerSection.swift`) stands
-between the Rosary Mysteries grid and the reading shelf: a section
-heading in the home page's own voice ("Today's Prayer" in Cinzel 19,
-the date where the other sections keep their link), then four rows
-drawn as a list of routines (the "routine list" design, option B, Oct
-2026): the Consecration to Mary, **the hour's prayers** (the Prayer
-Book's order for the hour it is: Morning Prayers until eleven, the
-Angelus until eight, Night Prayers after), Today's Mass and the Hours
-of Prayer. The preparation and the hour's prayers stand first, as the
-user's own devotions; the Mass and the Office follow. It is named for
-the user's prayer and **not** "Today in the Church", because the
-consecration is a private devotion and not a liturgical observance;
-`TodayInChurch` (the observable) still supplies the day and is shared
-with the Chapel's day strip. Every row has the same parts, on the bare
-page with no card or fill: a 64pt painting cut square with a gold
-hairline edge, the name, a line saying what today holds (up to two
-lines, so the hour's sentence is read whole), and the row's live fact
-in small capitals beneath, then a chevron. What each
-says is `TodaysPrayerRow` (one builder per row, unit-tested): the
-consecration's painting is its period's own (`heroImageName`, the
-Coronation before it begins), its line the day's title, its fact DAY 12
-OF 33, THE DAY OF CONSECRATION, BEGIN, or BEGINS OCT 19 when chosen
-ahead; past its day with the act not made, READY TO CONSECRATE (never
-late), and once made, CONSECRATED TODAY with its seal for the rest of
-the day (the section keeps a record completed today as the row's); the
-hour's order hangs `PrayerBookPainting.hour`, its line
-`PrayerBook.daySummary`, its fact ON WAKING · AT NOON · AT 6 PM · AT
-BEDTIME (`PrayerBook.dayOrderMoment`) or PRAYED, the Angelus counted
-for its bell as on the Prayers page (`PrayerBook.isOfferedNow`: one said
-at noon leaves the evening's to pray); the Mass hangs the Mass
-at Bolsena, its line the feast's name (`TodayInChurch.title`; "Prayers
-and readings for today" until the propers arrive) and its fact the rank
-and colour beside a small silk (LESSER FEAST · WHITE); the Office hangs
-Millet's Angelus, its line the hour it is ("Terce") and its fact NOW · UNTIL NOON beside the lit dot
-(`CanonicalHour.clockWord`, which the Office's landing reads too). The two
-liturgy paintings are the Prayer Book's topics' (`PrayerBookPainting.
-topic(id:)`). The feast
-is named in the Mass row's line and not over the two rows. The fact
-stands where a routine app puts a duration: this app never estimates
-one. A gold seal rides on the painting's corner only where the app
-knows the prayer was prayed (today's day of the consecration, the
-hour's order prayed to its Amen); the Mass and the Office are never
-marked. VoiceOver hears each row as one sentence (`TodaysPrayerRow.
-spoken`: name, line, fact, "prayed today"). **No state in this section
-may shame the user**: no "0 days", no "missed", no empty track. True
-Devotion is reached from the reading shelf below, Explore and the
-Chapel's Library tile, not from here.
+**Mass & Hours** (`Components/TodaysPrayerSection.swift`) stands between
+the Rosary Mysteries grid and the reading shelf: the heading in Cinzel 19,
+the date where the other sections keep their link, then two rows, Today's
+Mass and the Hours of Prayer. It was Today's Prayer, four rows, until the
+Routine tab came and the section left Home (PR 325). Abraham missed it (28
+Dec 2026: "home screen lost the mass and hours and the other 2 section")
+and asked for it to be fitted to the app as it is now ("revise it to where
+it makes more sense for what we got now"). The Consecration and the hour's
+prayers have tabs of their own, so only the two without one are here. Each
+row is on the bare page, with no card or fill: a 64pt painting cut square
+with a gold hairline edge, the name, a line saying what today holds, and
+the live fact in small capitals beneath, then a chevron. What each says is
+`TodaysPrayerRow` (one builder per row, unit-tested): the Mass's line is
+the feast and its fact the rank and vestment, with a bar in the vestment's
+colour (LESSER FEAST · WHITE); until the propers arrive the line is
+"Prayers and readings for today" and the fact waits. The Hours' line is
+the hour it is and its fact when that ends, with the lit dot (NOW · UNTIL
+NOON); it turns by `CanonicalClock`. Neither is ever marked prayed: the
+app cannot see them prayed. VoiceOver hears each row as one sentence
+(`TodaysPrayerRow.spoken`). `TodayInChurch` supplies the day and is shared
+with the Chapel's day strip; Home asks it again as the canonical hour
+turns, so the feast changes with the date at midnight.
 
 The search glass (VoiceOver: "Explore", hinted "Search") pushes
 `AppRoute.explore` (`Views/Home/ExploreView.swift`), titled Explore in
