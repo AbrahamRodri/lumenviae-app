@@ -1546,15 +1546,15 @@
   },
   "saint_matthew_writing": {
     "status": "verified",
-    "commons_file": "File:Guido Reni 043.jpg",
-    "source_page": "https://commons.wikimedia.org/wiki/File:Guido_Reni_043.jpg",
-    "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Guido_Reni_043.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "licence": "Public domain",
-    "licence_url": "https://commons.wikimedia.org/wiki/Commons:Reuse_of_PD-Art_photographs",
-    "attribution": null,
-    "width": 2024,
-    "height": 2433,
-    "bytes": 426099,
+    "commons_file": "File:Reni - Saint Matthew, 1621.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg",
+    "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Reni_-_Saint_Matthew%2C_1621.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "Guido Reni, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg)",
+    "width": 2000,
+    "height": 2454,
+    "bytes": 333492,
     "crop": null
   }
 }

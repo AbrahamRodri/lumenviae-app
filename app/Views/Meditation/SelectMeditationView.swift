@@ -252,17 +252,13 @@ struct SelectMeditationView: View {
         HStack(alignment: .top, spacing: 16) {
             OtherWayTile(
                 painting: "saint_matthew_writing",
-                zoom: 1.76,
-                focal: UnitPoint(x: 0.92, y: 1),
+                zoom: 1.66,
+                focal: UnitPoint(x: 0.88, y: 1),
                 title: PrayerShortcut.scripturalRosary.actName,
                 detail: String(
                     localized: "A Bible verse for every Hail Mary",
                     comment: "Mysteries' page, Ways to pray: the line under The Scriptural Rosary"
-                ),
-                // Commons' only public-domain scan this large is paler
-                // and pinker than the painting; the veil brings it level
-                // with the folded hands
-                veil: 0.4
+                )
             ) {
                 openOnce(.scripturalRosary(category))
             }
@@ -807,10 +803,6 @@ private struct OtherWayTile: View {
     let focal: UnitPoint
     let title: String
     let detail: String
-    /// A flat veil of the ground over the painting, for a scan paler than
-    /// its neighbour, so the two tiles sit at one depth; the file itself
-    /// is never recoloured
-    var veil: Double = 0
     let action: () -> Void
 
     private let shape = RoundedRectangle(cornerRadius: 16)
@@ -849,7 +841,6 @@ private struct OtherWayTile: View {
                 )
         }
         .background(AppColors.cardBackground)
-        .overlay(AppColors.backgroundDeep.opacity(veil))
         .overlay(
             LinearGradient(
                 stops: [
