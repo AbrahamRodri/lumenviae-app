@@ -230,29 +230,11 @@ struct RoutineTests {
         #expect(facts.prayers(of: evening, in: .starter).first?.stoppedAt == nil)
     }
 
-    // MARK: - Where the pill stands
+    // MARK: - The Routine tab's dot
 
-    private func pillStands(over routes: [AppRoute?], tab: AppTab = .home) -> Bool {
-        ContentView.routinePillStands(
-            over: routes, pathIsEmpty: routes.isEmpty, tab: tab,
-            barShows: true, keyboardIsUp: false, tourRuns: false)
-    }
-
-    @Test func thePillStandsAtATabsOwnPageButNotOnRoutines() {
-        #expect(pillStands(over: []))
-        #expect(!pillStands(over: [], tab: .routine))
-    }
-
-    /// A Rosary prayed live with others, its wait included, is a prayer
-    /// under way: the pill never offers to begin another over it, as a
-    /// link and the Angelus bell never open over one
-    @Test func thePillNeverStandsOverALiveRosaryOrAnyPrayerUnderWay() {
-        let live = RosaryInvitation(category: .joyful, form: .aloud, live: TogetherCode.code(for: "a key"))
-        #expect(!ContentView.routinePillStands(
-            over: [.rosaryTogether(live)], pathIsEmpty: true, tab: .home,
-            barShows: true, keyboardIsUp: false, tourRuns: false))
-        #expect(!ContentView.routinePillStands(
-            over: [.completion], pathIsEmpty: true, tab: .home,
-            barShows: true, keyboardIsUp: false, tourRuns: false))
+    @Test func theDotShowsWhileATimeWaitsAndNotOnItsOwnTab() {
+        #expect(ContentView.routineDotShows(isWaiting: true, tab: .home))
+        #expect(!ContentView.routineDotShows(isWaiting: true, tab: .routine))
+        #expect(!ContentView.routineDotShows(isWaiting: false, tab: .home))
     }
 }
