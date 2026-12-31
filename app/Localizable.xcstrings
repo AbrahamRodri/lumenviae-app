@@ -507,28 +507,6 @@
         }
       }
     },
-    "One leads and the others follow live, each on their own iPhone, from a link" : {
-      "comment" : "What's New sheet: one plain line under Pray with Others, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una persona guía y los demás la siguen en vivo, cada uno en su iPhone, desde un enlace"
-          }
-        }
-      }
-    },
-    "One private list of whom and what you pray for" : {
-      "comment" : "What's New sheet: one plain line under My Intentions, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una lista privada de por quién y por qué rezas"
-          }
-        }
-      }
-    },
     "Reminder on" : {
       "comment" : "VoiceOver, Routine editor: said of a time of day whose reminder is on",
       "localizations" : {
@@ -558,28 +536,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los recordatorios de la rutina están desactivados en Configuración."
-          }
-        }
-      }
-    },
-    "The mystery and the beads while your iPhone is locked" : {
-      "comment" : "What's New sheet: one plain line under The Rosary on Your Lock Screen, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El misterio y las cuentas mientras tu iPhone está bloqueado"
-          }
-        }
-      }
-    },
-    "Your prayer record and journal on each of your iPhones, if you turn it on" : {
-      "comment" : "What's New sheet: one plain line under Keep in iCloud, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu registro de oración y tu diario en cada uno de tus iPhone, si lo activas"
           }
         }
       }
@@ -5954,17 +5910,6 @@
         }
       }
     },
-    "A short course for someone new to it, then a guided first Rosary, one prayer at a time" : {
-      "comment" : "What's New sheet: one plain line under How to Pray the Rosary, the beginner's course, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un curso breve para quien empieza y luego un primer Rosario guiado, una oración a la vez"
-          }
-        }
-      }
-    },
     "A short prayer to Mary at 6 AM, noon and 6 PM, recalling the angel's message to her." : {
       "comment" : "Chapel focus block: italic line for the Angelus",
       "localizations" : {
@@ -6358,17 +6303,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar al menú"
-          }
-        }
-      }
-    },
-    "Added since you last updated. Tap one to open it." : {
-      "comment" : "What's New sheet: line under the title; each row below is a new feature that opens when tapped",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novedades desde tu última actualización. Toca una para abrirla."
           }
         }
       }
@@ -14411,17 +14345,6 @@
         }
       }
     },
-    "Listen to every prayer of the Rosary, in the voice you choose, at the speed you set" : {
-      "comment" : "What's New sheet: one plain line under the Audio Rosary, every prayer said aloud, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escucha cada oración del Rosario, con la voz que elijas y a la velocidad que prefieras"
-          }
-        }
-      }
-    },
     "Listen to the meditation, then tap for the first Hail Mary" : {
       "comment" : "Meditation reader, bead row cue on the Our Father bead of a meditation with narration",
       "localizations" : {
@@ -14645,17 +14568,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lumen Viae"
-          }
-        }
-      }
-    },
-    "Lumen Viae %@" : {
-      "comment" : "What's New sheet: small kicker over the title, the app's name and the version just installed, like Lumen Viae 4.1",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lumen Viae %@"
           }
         }
       }
@@ -17016,17 +16928,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un recordatorio sencillo al día, a la hora que elijas"
-          }
-        }
-      }
-    },
-    "One screen that prays aloud and lights each line; tap a mystery to move, mute the voice to read along, or choose No Meditation" : {
-      "comment" : "What's New sheet: one plain line under A Simpler Rosary, saying what it is; No Meditation is the way to pray named on the mysteries' page",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una sola pantalla que reza en voz alta y resalta cada línea; toca un misterio para ir a él, silencia la voz para leer, o elige Sin meditación"
           }
         }
       }
@@ -23887,17 +23788,6 @@
         }
       }
     },
-    "The Church's common prayers, in the tab bar where the Journal was; the Journal now opens from Settings and after each Rosary" : {
-      "comment" : "What's New sheet: one plain line under Prayers, the Prayer Book tab, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las oraciones comunes de la Iglesia, en la barra de pestañas donde estaba el Diario; el Diario ahora se abre desde Configuración y después de cada Rosario"
-          }
-        }
-      }
-    },
     "The Church's month of beads" : {
       "comment" : "Daily prayer reminder notification in October, the month of the Rosary: its title, shown in bold. Warm and inviting, never scolding; under about 35 characters",
       "localizations" : {
@@ -23905,17 +23795,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El mes de las cuentas de la Iglesia"
-          }
-        }
-      }
-    },
-    "The Church's own songs in Gregorian chant, each with a recording and sheet music" : {
-      "comment" : "What's New sheet: one plain line under the Chant Library, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los cantos propios de la Iglesia en canto gregoriano, cada uno con su grabación y su partitura"
           }
         }
       }
@@ -28298,17 +28177,6 @@
         }
       }
     },
-    "With your iPhone in Spanish: the screens, the Rosary, the prayers, the meditations, the Consecration and the Divine Office. The voice that reads is still English" : {
-      "comment" : "What's New sheet: one plain line under Lumen Viae in Spanish (beta), saying what is in Spanish and what is not",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las pantallas, el Rosario, las oraciones, las meditaciones, la Consagración y el Oficio Divino. La voz que lee sigue en inglés"
-          }
-        }
-      }
-    },
     "Words" : {
       "comment" : "Prayer editor: the label over the field for the prayer's words",
       "localizations" : {
@@ -28421,17 +28289,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe lo que pides."
-          }
-        }
-      }
-    },
-    "Write your own prayers and gather them into playlists, each with a painting or a photo of your own" : {
-      "comment" : "What's New sheet: one plain line under My Prayers, the reader's own prayers and playlists, saying what it is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe tus propias oraciones y reúnelas en listas, cada una con una pintura o una foto tuya"
           }
         }
       }
@@ -31849,17 +31706,6 @@
         }
       }
     },
-    "The Rosary on Your Lock Screen" : {
-      "comment" : "What's New sheet: name of a 4.7 change, the Rosary said aloud shown on the Lock Screen",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Rosario en la pantalla bloqueada"
-          }
-        }
-      }
-    },
     "The Saint Michael Prayer after the Rosary." : {
       "comment" : "Settings, After the Rosary: the line under a prayer said after the Rosary",
       "localizations" : {
@@ -31878,6 +31724,149 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una persona, una necesidad, una acción de gracias. Es opcional, y solo tuya a menos que la compartas."
+          }
+        }
+      }
+    },
+    "One leads, the others follow live" : {
+      "comment" : "What's New sheet: the one short line under Pray with Others; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno guía y los demás lo siguen en vivo"
+          }
+        }
+      }
+    },
+    "Your day’s prayers in one place" : {
+      "comment" : "What's New sheet: the one short line under Your Routine, the tab with the day's times of prayer; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las oraciones de tu día en un solo lugar"
+          }
+        }
+      }
+    },
+    "Whom and what you pray for" : {
+      "comment" : "What's New sheet: the one short line under My Intentions; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por quién y por qué rezas"
+          }
+        }
+      }
+    },
+    "Quiet music beneath the prayers" : {
+      "comment" : "What's New sheet: the one short line under Music under the Rosary; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música suave bajo las oraciones"
+          }
+        }
+      }
+    },
+    "The Nativity App Icon" : {
+      "comment" : "What's New in Help & About: name of a 4.6 change, an app icon with the Nativity on it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ícono de la Natividad"
+          }
+        }
+      }
+    },
+    "A new icon, chosen in Settings" : {
+      "comment" : "What's New sheet: the one short line under The Nativity App Icon; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ícono nuevo, en Configuración"
+          }
+        }
+      }
+    },
+    "Every prayer aloud, on one screen" : {
+      "comment" : "What's New sheet: the one short line under A Simpler Rosary; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo en voz alta, en una sola pantalla"
+          }
+        }
+      }
+    },
+    "The screens, prayers and meditations" : {
+      "comment" : "What's New sheet: the one short line under Lumen Viae in Spanish (beta), what is in Spanish; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las pantallas, oraciones y meditaciones"
+          }
+        }
+      }
+    },
+    "Your own prayers, in playlists" : {
+      "comment" : "What's New sheet: the one short line under My Prayers; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propias oraciones, en listas"
+          }
+        }
+      }
+    },
+    "The Church’s common prayers" : {
+      "comment" : "What's New sheet: the one short line under Prayers, the Prayer Book tab; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las oraciones comunes de la Iglesia"
+          }
+        }
+      }
+    },
+    "Gregorian chant, with its score" : {
+      "comment" : "What's New sheet: the one short line under The Chant Library; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canto gregoriano, con su partitura"
+          }
+        }
+      }
+    },
+    "Every prayer said aloud" : {
+      "comment" : "What's New sheet: the one short line under The Audio Rosary; 40 characters at most",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada oración en voz alta"
+          }
+        }
+      }
+    },
+    "Hold a paragraph to copy it" : {
+      "comment" : "Shown once, under a meditation: a paragraph pressed and held can be copied",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionado un párrafo para copiarlo"
           }
         }
       }

@@ -3,8 +3,8 @@
 //  Lumen Viae
 //
 //  Help & About, behind Settings' last row (Abraham, 24 Dec 2026: "One
-//  gear"), and the pages it opens: Help, the Privacy Policy, and Sources
-//  & Credits. Feedback opens as a sheet (FeedbackView.swift).
+//  gear"), and the pages it opens: Help, What's New, the Privacy Policy,
+//  and Sources & Credits. Feedback opens as a sheet (FeedbackView.swift).
 //
 
 import SwiftUI
@@ -31,6 +31,10 @@ struct AboutView: View {
                 SettingsRule()
                 SettingsDoorRow(icon: "ph-envelope-simple", title: String(localized: "Send Feedback", comment: "About: a row's name, a heading, or the line under it")) {
                     showFeedback = true
+                }
+                SettingsRule()
+                SettingsDoorRow(icon: "ph-megaphone-simple", title: String(localized: "What's New", comment: "What's New sheet: its title")) {
+                    router.push(.settingsPage(.whatsNew))
                 }
             }
 

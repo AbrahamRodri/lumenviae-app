@@ -193,8 +193,16 @@ scene. The captures are kept in `<out>/raw/`.
   `WhatsNewRelease` in the app's code for a version that should show one.
   `asc bump` reminds you when the version changes.
 
-The two may say similar things, but they are written and shipped
-separately.
+Both are short, and written together from CHANGELOG.md when a version is
+ready (Abraham, 24 Dec 2026, on the old ones: "plain and super wordy"):
+
+1. Choose the three things a reader will notice most. They are the sheet's
+   cards: a name, a painting and a line of 40 characters at most
+   (`WhatsNewNotesTests` holds it to that).
+2. For the App Store, write one headline that names the first of them, then
+   at most four short lines, one thing to a line, the same names as in the
+   app. `asc whats-new` prints a note when the text runs longer.
+3. Everything else stays in CHANGELOG.md.
 
 ## What it uses
 

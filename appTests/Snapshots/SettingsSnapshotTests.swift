@@ -27,7 +27,7 @@ struct SettingsSnapshotTests {
         ScreenSnapshot.assertScreen(AccountView(), named: "settings")
     }
 
-    @Test(arguments: [SettingsDoor.appearance, .sound, .rosary, .language, .keeping, .privacy])
+    @Test(arguments: [SettingsDoor.appearance, .sound, .rosary, .language, .keeping, .whatsNew, .privacy])
     func page(_ door: SettingsDoor) {
         ScreenSnapshot.assertScreen(SettingsDoorPage(door: door), named: door.rawValue, testName: "page")
     }
