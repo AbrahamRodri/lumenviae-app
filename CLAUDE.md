@@ -22,9 +22,9 @@ Home Screen
             ▼
 The mysteries' page (SelectMeditationView) — one Rosary, three forms
     │
-    ├── OTHER WAYS TO PRAY: The Scriptural Rosary · No Meditation (the Audio
+    ├── Two painted tiles, no heading: Scriptural Rosary · No Meditation (the Audio
     │   Rosary), each opening its own page with these mysteries chosen
-    ├── MEDITATIONS ("a short reading on each mystery"): gallery of tiles
+    ├── MEDITATIONS: gallery of tiles
     │   (default) or ruled list (remembered), pinned sets on top, the
     │   funnel → "Kind of meditation" tray
     └── Tap a set

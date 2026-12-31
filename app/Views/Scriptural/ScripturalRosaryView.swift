@@ -8,7 +8,7 @@
 //  between (`SpokenForm.plain`; it was the Holy Rosary, and before that
 //  the Rosary Aloud).
 //
-//  Both are reached from a mysteries' page, WAYS TO PRAY, with
+//  Both are reached from a mysteries' page, its two painted tiles, with
 //  those mysteries already chosen, and both are set on the Rosary's own
 //  page (`RosaryConfirmPage`), as a meditation set is: the mysteries'
 //  painting dissolving into the page, the name with nothing under it

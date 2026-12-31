@@ -472,7 +472,7 @@ struct SourcesCreditsPage: View {
     ]
 
     /// Names that read the same in every language
-    static let licenceNames: Set<String> = ["CC0", "CC BY 4.0", "MIT", "SIL Open Font License 1.1"]
+    static let licenceNames: Set<String> = ["CC0", "CC BY 4.0", "CC BY-SA 4.0", "MIT", "SIL Open Font License 1.1"]
 
     static func licenceName(_ licence: String, bundle: Bundle = .main) -> String {
         guard let key = licenceKeys[licence] else { return licence }

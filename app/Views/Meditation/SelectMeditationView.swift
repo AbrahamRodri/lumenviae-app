@@ -5,11 +5,10 @@
 //  Created by Abraham Rodriguez on 2/10/26.
 //
 //  A set of mysteries' page, where the Rosary is chosen in one of its
-//  three forms: WAYS TO PRAY — the Scriptural Rosary, and the Rosary
-//  Said Aloud with no readings — then the shelf of MEDITATIONS, under a
-//  line saying what a meditation is.
+//  three forms: the Scriptural Rosary, and the Rosary said aloud with no
+//  meditation, as two painted close-ups, then the shelf of MEDITATIONS.
 //
-//  The two rows stand above the sets and open their own pages with these
+//  The two tiles stand above the sets and open their own pages with these
 //  mysteries chosen. They were doors of their own elsewhere — a quiet
 //  line on home, banners in Explore — and there looked like Rosaries
 //  apart from this one; here they read as what they are, other ways of
@@ -246,44 +245,44 @@ struct SelectMeditationView: View {
     // MARK: - Other Ways to Pray
 
     /// The Rosary's two other forms, for these mysteries: each opens its
-    /// own page with them chosen
+    /// own page with them chosen. Two close-ups of hands with the name
+    /// alone (Abraham, 30 Dec 2026, "a3"): an evangelist's pen on the page,
+    /// and hands folded in prayer. No heading: the pictures say it.
     private var otherWaysToPray: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ShelfHeading(title: String(
-                localized: "Other ways to pray",
-                comment: "Mysteries' page: heading over the Rosary's other two forms, the Scriptural Rosary and the Audio Rosary"
-            ))
+        HStack(alignment: .top, spacing: 16) {
+            OtherWayTile(
+                painting: "saint_matthew_writing",
+                zoom: 1.66,
+                focal: UnitPoint(x: 0.88, y: 1),
+                title: PrayerShortcut.scripturalRosary.actName,
+                detail: String(
+                    localized: "A Bible verse for every Hail Mary",
+                    comment: "Mysteries' page, Ways to pray: the line under The Scriptural Rosary"
+                )
+            ) {
+                openOnce(.scripturalRosary(category))
+            }
 
-            VStack(spacing: 0) {
-                OtherWayRow(
-                    icon: PrayerShortcut.scripturalRosary.icon,
-                    title: ScripturalRosaryViewModel.displayName(for: .scriptural),
-                    detail: String(
-                        localized: "A Bible verse for every Hail Mary",
-                        comment: "Mysteries' page, Ways to pray: the line under The Scriptural Rosary"
-                    )
-                ) {
-                    openOnce(.scripturalRosary(category))
-                }
-
-                // The Audio Rosary is no way of its own: it is the Rosary
-                // with no meditation. Abraham, 5 Nov 2026: "audio rosary
-                // should just be say no meditation on the select screen"
-                OtherWayRow(
-                    icon: PrayerShortcut.rosaryAloud.icon,
-                    title: String(
-                        localized: "No Meditation",
-                        comment: "Simple Rosary, the mysteries' page: the choice to pray the Rosary aloud with no meditation read between"
-                    ),
-                    detail: String(
-                        localized: "Every prayer said aloud, nothing read between",
-                        comment: "Simple Rosary, the mysteries' page: the line under No Meditation"
-                    )
-                ) {
-                    openOnce(.rosaryAloud(category))
-                }
+            // The Audio Rosary is no way of its own: it is the Rosary
+            // with no meditation. Abraham, 5 Nov 2026: "audio rosary
+            // should just be say no meditation on the select screen"
+            OtherWayTile(
+                painting: "mary_mater_dolorosa",
+                zoom: 1.51,
+                focal: UnitPoint(x: 0.45, y: 0.93),
+                title: String(
+                    localized: "No Meditation",
+                    comment: "Simple Rosary, the mysteries' page: the choice to pray the Rosary aloud with no meditation read between"
+                ),
+                detail: String(
+                    localized: "Every prayer said aloud, nothing read between",
+                    comment: "Simple Rosary, the mysteries' page: the line under No Meditation"
+                )
+            ) {
+                openOnce(.rosaryAloud(category))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Controls
@@ -346,13 +345,17 @@ struct SelectMeditationView: View {
             // their arriving moves nothing below them
             .frame(minHeight: 44)
 
-            // What a meditation is, said once on the page, and the
-            // mysteries with it: the shelf below is the third way to pray
-            Text(meditationsLead)
+            // Only when the one built-in set is all there is to show
+            if viewModel.showsOnlyBuiltIn {
+                Text(
+                    "More meditations come with a connection.",
+                    comment: "Mysteries' page with no signal and nothing downloaded: under MEDITATIONS, saying the one built-in set is not all there is"
+                )
                 .font(AppFonts.italicFont(13))
                 .foregroundColor(AppColors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
+            }
 
             if hasShelf, viewModel.isNarrowed {
                 Text(countLabel.uppercased())
@@ -372,27 +375,6 @@ struct SelectMeditationView: View {
     /// Whether there is a shelf to read: loaded, and not empty
     private var hasShelf: Bool {
         !viewModel.isLoading && viewModel.errorMessage == nil && !viewModel.meditationSets.isEmpty
-    }
-
-    /// The line under MEDITATIONS: what a meditation is, and what the
-    /// mysteries are, for someone who has never prayed with either
-    private var meditationsLead: String {
-        guard viewModel.showsOnlyBuiltIn else { return meditationsWhatLine }
-        return meditationsWhatLine + " " + String(
-            localized: "More meditations come with a connection.",
-            comment: "Mysteries' page with no signal and nothing downloaded: after the line under MEDITATIONS, saying the one built-in set is not all there is")
-    }
-
-    private var meditationsWhatLine: String {
-        category == .sevenSorrows
-            ? String(
-                localized: "Choose a meditation: a short reading for each of Mary's seven sorrows, to listen to or read in silence.",
-                comment: "Seven Sorrows page: the line under MEDITATIONS saying what a meditation is"
-            )
-            : String(
-                localized: "Choose a meditation: a short reading for each of the five mysteries, to listen to or read in silence.",
-                comment: "Mysteries' page: the line under MEDITATIONS saying what a meditation is"
-            )
     }
 
     /// How many meditations are showing — a set of five readings is
@@ -784,7 +766,7 @@ private struct ChromeToggle: View {
 // MARK: - Shelf Heading
 
 /// A part of the page named in gold capitals, run out on a rule to the
-/// right: WAYS TO PRAY, MEDITATIONS
+/// right: MEDITATIONS
 private struct ShelfHeading: View {
     let title: String
 
@@ -808,65 +790,70 @@ private struct ShelfHeading: View {
     }
 }
 
-// MARK: - Other Way Row
+// MARK: - Other Way Tile
 
-/// One of the Rosary's other forms as a ruled row: its glyph in a small
-/// round-headed window, its name, what it is, and a caret
-private struct OtherWayRow: View {
-    let icon: String
+/// One of the Rosary's other forms: a painting drawn close, on the hands,
+/// with the form's name over its dark foot. What the form is stays for
+/// VoiceOver, since the picture says it to the eye.
+private struct OtherWayTile: View {
+    let painting: String
+    /// How far into the painting the tile stands
+    let zoom: CGFloat
+    /// Which part of the painting it stands before
+    let focal: UnitPoint
     let title: String
     let detail: String
     let action: () -> Void
 
-    private let window = UnevenRoundedRectangle(
-        topLeadingRadius: 20,
-        bottomLeadingRadius: 3,
-        bottomTrailingRadius: 3,
-        topTrailingRadius: 20
-    )
+    private let shape = RoundedRectangle(cornerRadius: 16)
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                window
-                    .fill(AppColors.background.opacity(0.6))
-                    .overlay(window.strokeBorder(AppColors.gold.opacity(0.5), lineWidth: 0.8))
-                    .overlay(
-                        AppIcon(icon, size: 18)
-                            .foregroundColor(AppColors.gold)
-                    )
-                    .frame(width: 40, height: 50)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(AppFonts.titleFont(15))
-                        .foregroundColor(AppColors.cream)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text(detail)
-                        .font(AppFonts.italicFont(13))
-                        .foregroundColor(AppColors.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                AppIcon("ph-caret-right", size: 12)
-                    .foregroundColor(AppColors.gold.opacity(0.5))
-            }
-            .padding(.vertical, 7)
-            .frame(minHeight: 64)
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(AppColors.gold.opacity(0.2))
-                    .frame(height: AppLine.hairline)
-            }
-            .contentShape(Rectangle())
+            Text(title)
+                .font(AppFonts.headlineFont(14))
+                .foregroundColor(AppColors.cream)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .shadow(color: .black.opacity(0.55), radius: 4, y: 1)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 13)
+                // The hands keep the tile's upper part whatever the text size
+                .padding(.top, 116)
+                .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity, alignment: .bottom)
+                .background { closeUp }
+                .overlay(shape.strokeBorder(AppColors.gold.opacity(0.4), lineWidth: AppLine.hairline))
+                .contentShape(shape)
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title). \(detail)")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var closeUp: some View {
+        GeometryReader { geometry in
+            let size = CGSize(width: geometry.size.width * zoom, height: geometry.size.height * zoom)
+            ThumbnailImage(name: painting, focal: focal, size: size)
+                .frame(width: size.width, height: size.height)
+                .offset(
+                    x: (geometry.size.width - size.width) * focal.x,
+                    y: (geometry.size.height - size.height) * focal.y
+                )
+        }
+        .background(AppColors.cardBackground)
+        .overlay(
+            LinearGradient(
+                stops: [
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.5),
+                    .init(color: AppColors.backgroundDeep.opacity(0.95), location: 0.88)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .clipShape(shape)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

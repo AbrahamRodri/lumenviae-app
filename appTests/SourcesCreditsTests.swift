@@ -29,5 +29,6 @@ struct SourcesCreditsTests {
     @Test func publicDomainReadsInSpanish() {
         #expect(SourcesCreditsPage.licenceName("Public domain", bundle: spanish) == "Dominio público")
         #expect(SourcesCreditsPage.licenceName("CC0", bundle: spanish) == "CC0")
+        #expect(SourcesCreditsPage.licenceName("CC BY-SA 4.0", bundle: spanish) == "CC BY-SA 4.0")
     }
 }

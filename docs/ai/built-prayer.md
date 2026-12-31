@@ -479,9 +479,10 @@
   looked like a second Rosary beside the first. Now it stands where the
   Rosary is chosen.
 
-  **Doors:** THE SCRIPTURAL ROSARY ("A Bible verse for every Hail
-  Mary") under OTHER WAYS TO PRAY on every
-  mysteries' page, opening its own page with those mysteries chosen;
+  **Doors:** its tile at the head of every
+  mysteries' page (a pen on the page, Guido Reni's Saint Matthew drawn
+  close, beside No Meditation's folded hands: `OtherWayTile`), opening
+  its own page with those mysteries chosen;
   the `PrayerShortcut.scripturalRosary` act — Pray tray ("Joyful
   Mysteries · a verse for every bead"), quick tap, Daily Prayers, the
   Chapel's focus — which goes straight to the day's mysteries the way
