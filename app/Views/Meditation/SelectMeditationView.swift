@@ -252,8 +252,8 @@ struct SelectMeditationView: View {
         HStack(alignment: .top, spacing: 16) {
             OtherWayTile(
                 painting: "saint_matthew_writing",
-                zoom: 1.58,
-                focal: UnitPoint(x: 1, y: 1),
+                zoom: 1.76,
+                focal: UnitPoint(x: 0.92, y: 1),
                 title: PrayerShortcut.scripturalRosary.actName,
                 detail: String(
                     localized: "A Bible verse for every Hail Mary",

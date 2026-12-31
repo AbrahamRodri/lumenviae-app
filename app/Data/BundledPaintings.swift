@@ -85,6 +85,7 @@ nonisolated enum BundledPaintings {
         "saint_joseph_carpenter": "5b8ee836c9ae5771",
         "saint_jude": "35b7c63d5ad479ca",
         "saint_matthew_calling": "c12a3491b3113626",
+        "saint_matthew_writing": "071552c91ad5362f",
         "saint_michael": "b8823fc56b3e57cd",
         "saint_paul_conversion": "32242014132355e0",
         "saint_peter_tears": "210c9c7df85e8598",

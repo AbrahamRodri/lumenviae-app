@@ -2311,6 +2311,32 @@
     {
       "kind": "painting",
       "status": "verified",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Guido_Reni_043.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "commons_file": "File:Guido Reni 043.jpg",
+      "width": 2024,
+      "height": 2433,
+      "bytes": 426099,
+      "imageset": "saint_matthew_writing",
+      "slot": "The mysteries' page: the Scriptural Rosary's tile",
+      "features": [
+        "The mysteries' page"
+      ],
+      "work": "Saint Matthew and the Angel",
+      "creator": "Guido Reni (1575–1642)",
+      "date": "1630–40",
+      "collection": "Pinacoteca Vaticana, Vatican (MV.40395)",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Guido_Reni_043.jpg",
+      "commons_search": null,
+      "why": "The evangelist writing his Gospel as the angel tells it: a pen on the page of Scripture, which the tile draws close.",
+      "alternate": null,
+      "licence": "Public domain",
+      "licence_url": "https://commons.wikimedia.org/wiki/Commons:Reuse_of_PD-Art_photographs",
+      "attribution": null,
+      "crop": null
+    },
+    {
+      "kind": "painting",
+      "status": "verified",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/El_Greco_-_St._Jude_Thaddeus_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "commons_file": "File:El Greco - St. Jude Thaddeus - Google Art Project.jpg",
       "width": 4019,

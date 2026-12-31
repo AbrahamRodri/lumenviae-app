@@ -1543,5 +1543,18 @@
     "height": 3000,
     "bytes": 394233,
     "crop": null
+  },
+  "saint_matthew_writing": {
+    "status": "verified",
+    "commons_file": "File:Guido Reni 043.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Guido_Reni_043.jpg",
+    "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Guido_Reni_043.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "licence": "Public domain",
+    "licence_url": "https://commons.wikimedia.org/wiki/Commons:Reuse_of_PD-Art_photographs",
+    "attribution": null,
+    "width": 2024,
+    "height": 2433,
+    "bytes": 426099,
+    "crop": null
   }
 }
