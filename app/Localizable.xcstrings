@@ -15148,7 +15148,7 @@
       }
     },
     "More meditations come with a connection." : {
-      "comment" : "Mysteries' page with no signal and nothing downloaded: after the line under MEDITATIONS, saying the one built-in set is not all there is",
+      "comment" : "Mysteries' page with no signal and nothing downloaded: under MEDITATIONS, saying the one built-in set is not all there is",
       "localizations" : {
         "es" : {
           "stringUnit" : {

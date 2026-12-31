@@ -354,8 +354,8 @@ struct AppSearchBestCard: View {
             let today = ScheduleService.categoryForToday()
             AppSearchPicture.asset(today.cardImageName, focal: today.cardFocalPoint).view(size: size)
         // Anything else with no painting: the card's own ground, and the
-        // page's glyph in the outlined window the mysteries' page's Other
-        // ways to pray wears, never a black square (design, round 10)
+        // page's glyph in a round-headed outlined window, never a black square
+        // (design, round 10)
         case .reading, .page, .meditationSet:
             ZStack {
                 AppColors.cardBackground
@@ -372,7 +372,7 @@ struct AppSearchBestCard: View {
         }
     }
 
-    /// The window a glyph stands in: OtherWayRow's shape
+    /// The window a glyph stands in
     private static let glyphWindow = UnevenRoundedRectangle(
         topLeadingRadius: 20,
         bottomLeadingRadius: 3,

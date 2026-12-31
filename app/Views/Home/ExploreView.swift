@@ -584,7 +584,7 @@ struct ExploreView: View {
                          matchText: "rosary rosario holy rosary today's mysteries beads pray the rosary rezar") { openTodaysMysteries() },
             // The Rosary's two forms beside the meditation sets, found by
             // name and opening the day's mysteries' page, where they stand
-            // under WAYS TO PRAY with the sets beneath
+            // as two painted tiles over the sets
             LibraryEntry(id: "scripturalRosary", icon: PrayerShortcut.scripturalRosary.icon, title: String(localized: "The Scriptural Rosary", comment: "Explore page and search: the name of a door to a page of the app"),
                          matchText: "scriptural rosary verse every bead gospel douay rheims bible") { openTodaysMysteries() },
             LibraryEntry(id: "rosaryAloud", icon: PrayerShortcut.rosaryAloud.icon, title: String(localized: "No Meditation", comment: "Simple Rosary: the name of the Rosary with every prayer said aloud and no meditation read between, as the mysteries' page names the choice"),
