@@ -279,7 +279,10 @@ no connection for any of this.
   reaches it, another choice does not.
 - **Framing.** An assignment's own focal point is read for prayers,
   topics, orders, hours, antiphons, novenas and category cards. A chant and
-  a mystery are framed by the painting alone.
+  a mystery are framed by the painting alone. Home's arch reads the
+  category card's focal point (`MysteryCategory.heroFocalPoint`), except
+  the bundled Resurrection, framed from the top so Christ is not lost in
+  the arch's point (the website's `Categories.hero_focal_point/1`).
 - The unit tests read the app's own paintings and words alone.
 
 **On device:**
