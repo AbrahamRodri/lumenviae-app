@@ -52,7 +52,7 @@ struct WhatsNewRelease: Identifiable {
                     localized: "One leads and the others follow live, each on their own iPhone, from a link",
                     comment: "What's New sheet: one plain line under Pray with Others, saying what it is"
                 ),
-                // Today's mysteries: each Rosary's page has the button to pray it with others
+                // Today's mysteries: each Rosary's page has Pray with Others in its share menu
                 route: .meditationSelection(category: ScheduleService.categoryForToday())
             ),
             WhatsNewItem(

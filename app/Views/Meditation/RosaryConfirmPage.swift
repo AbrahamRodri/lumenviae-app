@@ -63,12 +63,15 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     /// What a friend's link asked, when one opened this page
     var invitation: RosaryInvitation? = nil
 
-    /// Asks others to pray this Rosary: the share glyph across from Back
-    var onInvite: (() -> Void)? = nil
+    /// The link to this Rosary, shared as it is through the system's share
+    /// sheet from the one share glyph across from Back (Abraham, 30 Dec
+    /// 2026: "share should just simply be like a regular share, not where
+    /// like send the invitation")
+    var share: RosaryInvitation? = nil
 
-    /// Opens this Rosary for others to join live: the people glyph at the
-    /// top right (Abraham, 24 Dec 2026: "a button like community looking
-    /// at the top right")
+    /// Opens this Rosary for others to join live. It sits in the share
+    /// glyph's menu beside Share, not on a glyph of its own (Abraham, 30
+    /// Dec 2026: "they should just be combined together")
     var onTogether: (() -> Void)? = nil
 
     /// A quiet link under PRAY (a set's "Read the first meditation")
@@ -327,6 +330,39 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
     // MARK: - Chrome
 
+    /// One glyph for sharing: the system's share sheet straight away, or,
+    /// where this Rosary can be prayed together live, a menu of Share and
+    /// Pray with Others
+    @ViewBuilder
+    private var shareControl: some View {
+        let shareLabel = String(
+            localized: "Share",
+            comment: "A Rosary's own page: the share glyph at the top right, and its menu's row that opens the system share sheet with the Rosary's link")
+        if let message = share?.message {
+            if let onTogether {
+                Menu {
+                    ShareLink(item: message) {
+                        Label(shareLabel, image: InviteButton.icon)
+                    }
+                    Button(action: onTogether) {
+                        Label(TogetherWords.title, image: TogetherWords.icon)
+                    }
+                } label: {
+                    PrayerHeaderDisc(icon: InviteButton.icon)
+                }
+                .accessibilityLabel(shareLabel)
+            } else {
+                ShareLink(item: message) {
+                    PrayerHeaderDisc(icon: InviteButton.icon)
+                }
+                .buttonStyle(GoldCTAButtonStyle())
+                .accessibilityLabel(shareLabel)
+            }
+        } else if let onTogether {
+            PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 10) {
             PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
@@ -334,12 +370,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                 comment: "A Rosary's own page: VoiceOver name of the back button"
             ), action: onBack)
             Spacer()
-            if let onInvite {
-                PrayerHeaderButton(icon: InviteButton.icon, size: 16, label: InviteButton.label, action: onInvite)
-            }
-            if let onTogether {
-                PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
-            }
+            shareControl
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
