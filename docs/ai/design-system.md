@@ -336,7 +336,10 @@ Five rules, learned the hard way:
   other way is pushed as before. Never on a page where a prayer is under
   way: pulling such a page down closes it. A page's painting takes
   `.paintingAnswersHand(height:)`: pulled down it grows from its foot,
-  scrolled it lags the words.
+  scrolled it lags the words. The card is clipped to a rounded rectangle
+  (`cornerRadius`, 16 by default) at rest as well as in the zoom; Home's
+  featured arch passes `cornerRadius: nil`, because the clip cut its halo
+  in a straight line level with the apex.
 - **A line shared as a picture** (`LineShareSheet`, `ShareLines`): one
   sentence on its painting, from the More menus of the Rosary's players and
   the pray-along page. A sentence too long is left out, never cut.

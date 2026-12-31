@@ -136,6 +136,11 @@ struct ArchHero<Content: View>: View {
     /// Asset name of the painting the arch frames
     let imageName: String
 
+    /// Where the painting's subject sits (`FocalFill`). The arch narrows
+    /// to a point, so a subject carried high wants its own framing here;
+    /// nil keeps the centred fill.
+    var focal: UnitPoint? = nil
+
     var height: CGFloat = 410
 
     /// Laid over the painting, inside the plate — so it dissolves with
@@ -190,17 +195,23 @@ struct ArchHero<Content: View>: View {
         arch
             .fill(AppColors.cardBackground)
             .frame(height: height)
-            .overlay(
-                CachedAssetImage(imageName)
-                    .aspectRatio(contentMode: .fill)
-                    .overlay(Rectangle().fill(tint))
-            )
+            .overlay(painting.overlay(Rectangle().fill(tint)))
             .clipShape(arch)
             .overlay(arch.strokeBorder(AppColors.gold.opacity(0.4), lineWidth: 1))
             .overlay(
                 arch.inset(by: 5)
                     .strokeBorder(AppColors.gold.opacity(0.15), lineWidth: AppLine.hairline)
             )
+    }
+
+    @ViewBuilder
+    private var painting: some View {
+        if let focal {
+            CachedAssetImage(imageName, focal: focal)
+        } else {
+            CachedAssetImage(imageName)
+                .aspectRatio(contentMode: .fill)
+        }
     }
 
     /// Whole through the arch's upper third, then an eased fade to
