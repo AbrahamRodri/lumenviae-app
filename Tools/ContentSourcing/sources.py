@@ -713,7 +713,7 @@ PAINTINGS += [
          features=["The mysteries' page"], work='Saint Matthew and the Angel', creator='Guido Reni (1575–1642)', date='1621',
          collection='Pinacoteca Vaticana, Vatican (MV.40395)', source_page=None, commons_search=None,
          commons_file='File:Reni - Saint Matthew, 1621.jpg',
-         credit='Photograph from WikiArt, shared on Wikimedia Commons by Maltaper under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0); resized',
+         credit='Photograph from WikiArt, shared on Wikimedia Commons by Maltaper (commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg) under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0); resized',
          why='The evangelist writing his Gospel as the angel tells it: a pen on the page of Scripture, which the tile draws close. The dark, warm scan; Commons\'s public-domain one (File:Guido Reni 043.jpg, the Yorck Project) is pale and pink.',
          alternate=None, **PD_ART),
     dict(imageset='saint_jude', slot='Prayers: Prayer to St Jude',
