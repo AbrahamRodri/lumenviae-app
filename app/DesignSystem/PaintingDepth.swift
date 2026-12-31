@@ -35,8 +35,12 @@ extension EnvironmentValues {
 
 extension View {
 
-    /// Marks a card as one a page may grow out of
-    func paintingDoor(_ door: String, cornerRadius: CGFloat = 16) -> some View {
+    /// Marks a card as one a page may grow out of. The source is clipped
+    /// to a rounded rectangle of `cornerRadius`, at rest as well as in the
+    /// zoom; nil leaves it unclipped, for a card whose light reaches past
+    /// its frame (Home's arch and its halo, which the clip cut off in a
+    /// straight line level with the apex).
+    func paintingDoor(_ door: String, cornerRadius: CGFloat? = 16) -> some View {
         modifier(PaintingDoorSource(door: door, cornerRadius: cornerRadius))
     }
 
@@ -57,13 +61,17 @@ extension View {
 
 private struct PaintingDoorSource: ViewModifier {
     let door: String
-    let cornerRadius: CGFloat
+    let cornerRadius: CGFloat?
     @Environment(\.paintingDoors) private var doors
 
     func body(content: Content) -> some View {
         if #available(iOS 18, *), let doors {
-            content.matchedTransitionSource(id: door, in: doors) { source in
-                source.clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            if let cornerRadius {
+                content.matchedTransitionSource(id: door, in: doors) { source in
+                    source.clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                }
+            } else {
+                content.matchedTransitionSource(id: door, in: doors)
             }
         } else {
             content
