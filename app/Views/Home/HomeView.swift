@@ -265,7 +265,8 @@ struct HomeView: View {
                 }
             }
         )
-        .paintingDoor(PaintingDoor.featured(viewModel.todaysCategory))
+        // Unclipped: the arch's halo reaches above its frame
+        .paintingDoor(PaintingDoor.featured(viewModel.todaysCategory), cornerRadius: nil)
         .firstUseTourStop(.today)
     }
 }
