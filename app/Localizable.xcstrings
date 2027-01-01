@@ -17386,17 +17386,6 @@
         }
       }
     },
-    "Opens the set being sung" : {
-      "comment" : "VoiceOver, the chant mini player while a set of chants is being sung: what a tap does",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre el conjunto que se está cantando"
-          }
-        }
-      }
-    },
     "Opens the sets of chants, yours among them" : {
       "localizations" : {
         "es" : {
