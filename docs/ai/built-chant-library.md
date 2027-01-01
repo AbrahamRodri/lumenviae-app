@@ -345,9 +345,12 @@
   big"; he chose design C, the row and the next): on an iPhone, turning
   the phone on its side over a chant's page shows the row being sung
   across the whole width (about twice its upright size), and under it the
-  next row fading toward the foot (`ChantScoreWindow.rowAndNext`, narrower
-  only where tall rows would not fit), so a singer reads across the
-  break; no English line. Back and back, the gold play and on
+  next row fading toward the foot (`ChantScoreWindow.rowAndNext`), so a
+  singer reads across the break; no English line. A part keeps one size
+  and one window for all its rows (`ChantScoreWindow.sidewaysShare`: two
+  usual rows, never less than the tallest), so as a row is sung the score
+  glides up to the next (`Motion.decadeTurn`), as upright, and never fades
+  (Abraham, 1 Jan 2027: "I want it to scroll"). Back and back, the gold play and on
   (`NowPlayingTransport`, `compact`) stand at rest; while the chant sings
   they leave three seconds after it begins or after a tap, and a tap
   anywhere brings them back (never under VoiceOver). The app stays upright, so the view is a

@@ -147,6 +147,26 @@ struct ChantScoreWindow: Equatable {
         return max(ends[last] - (row == 0 ? 0 : ends[row - 1]), 0.01)
     }
 
+    /// The share of a part's height the sideways window stands for, the
+    /// same for every row of the part so the score can glide through it:
+    /// two rows of the usual height, never less than the tallest row, so
+    /// the row being sung always shows whole. 1 for a part whose rows are
+    /// not known.
+    static func sidewaysShare(ends: [CGFloat]) -> CGFloat {
+        guard !ends.isEmpty else { return 1 }
+        var rows: [CGFloat] = []
+        var from: CGFloat = 0
+        for end in ends {
+            rows.append(max(end - from, 0))
+            from = end
+        }
+        guard rows.count > 1 else { return max(rows[0], 0.01) }
+        let pairs = (0..<(rows.count - 1)).map { rows[$0] + rows[$0 + 1] }
+        // Rows of words alone are short: measure by the tall pairs
+        let usual = pairs.sorted()[pairs.count * 3 / 4]
+        return min(max(usual, rows.max() ?? 0, 0.01), 1)
+    }
+
     /// The share of a part's height that row `system` takes, 1 for a part
     /// whose rows are not known
     static func rowShare(ends: [CGFloat], system: Int) -> CGFloat {
