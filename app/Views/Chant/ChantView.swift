@@ -34,6 +34,7 @@ struct ChantView: View {
     let chantID: String
 
     @Environment(AppRouter.self) private var router
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showsScore = false
     @State private var showsWords = false
@@ -119,6 +120,15 @@ struct ChantView: View {
                 .padding(.horizontal, 36)
             }
         }
+        // Pulled down by its painting, it folds into the mini player
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { pull in
+                    let down = pull.translation.height
+                    guard pull.startLocation.y < 340, down > 110, down > abs(pull.translation.width) * 2 else { return }
+                    foldAway()
+                }
+        )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -198,6 +208,17 @@ struct ChantView: View {
         #endif
     }
 
+    /// Back where the reader came from, folding into the mini player while
+    /// this is the chant it holds
+    private func foldAway() {
+        let player = ChantPlayer.shared
+        if player.isActive, player.shown.id == chantID, !reduceMotion {
+            router.chantRise.fold(cover: false) { router.pop() }
+        } else {
+            router.pop()
+        }
+    }
+
     // MARK: - Sideways
 
     /// The phone turned: on its side shows the score turned large, unless
@@ -243,7 +264,8 @@ struct ChantView: View {
             titleBlock(chant)
                 .padding(.horizontal, 28)
                 .padding(.top, titleTop)
-                .devotionalEntrance()
+                // Already in its place where the mini player grew into the page
+                .devotionalEntrance(plays: !router.chantRise.isArriving)
 
             Spacer(minLength: 14)
 
@@ -372,38 +394,8 @@ struct ChantView: View {
     // MARK: - Title
 
     private func titleBlock(_ chant: Chant) -> some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                Text(chant.latinTitle)
-                    .font(AppFonts.titleFont(28))
-                    .foregroundColor(AppColors.cream)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .shadow(color: .black.opacity(0.7), radius: 12)
-                    .accessibilityAddTraits(.isHeader)
-                if shelf.isFavorite(chant.id) {
-                    AppIcon("ph-heart-fill", size: 13)
-                        .foregroundColor(AppColors.gold.opacity(0.8))
-                        .shadow(color: .black.opacity(0.7), radius: 8)
-                        .accessibilityLabel("A favorite")
-                }
-            }
-
-            // The melody, where the chant has more than one: the one
-            // thing the Latin name does not say. Its English stands once,
-            // under the score.
-            if let setting = chant.distinctSetting {
-                Text(setting)
-                    .font(AppFonts.readingItalicFont(15))
-                    .foregroundColor(AppColors.cream.opacity(0.75))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .shadow(color: .black.opacity(0.6), radius: 10)
-            }
-        }
-        .frame(maxWidth: .infinity)
+        ChantPageTitle(title: chant.latinTitle, isFavorite: shelf.isFavorite(chant.id), setting: chant.distinctSetting)
+            .frame(maxWidth: .infinity)
     }
 
     // MARK: - Score
@@ -504,6 +496,50 @@ struct ChantHero: View {
             )
             .paintingAnswersHand(height: height)
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - ChantPageTitle
+
+/// A chant's Latin name over its painting: on its page, and on the mini
+/// player as it grows into the page (`ChantRiseFace`), so the two stand in
+/// one place
+struct ChantPageTitle: View {
+    let title: String
+    var isFavorite = false
+    /// The melody, where the chant has more than one: the one thing the
+    /// Latin name does not say. Its English stands once, under the score.
+    var setting: String?
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(AppFonts.titleFont(28))
+                    .foregroundColor(AppColors.cream)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(4)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: .black.opacity(0.7), radius: 12)
+                    .accessibilityAddTraits(.isHeader)
+                if isFavorite {
+                    AppIcon("ph-heart-fill", size: 13)
+                        .foregroundColor(AppColors.gold.opacity(0.8))
+                        .shadow(color: .black.opacity(0.7), radius: 8)
+                        .accessibilityLabel("A favorite")
+                }
+            }
+
+            if let setting {
+                Text(setting)
+                    .font(AppFonts.readingItalicFont(15))
+                    .foregroundColor(AppColors.cream.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: .black.opacity(0.6), radius: 10)
+            }
+        }
     }
 }
 

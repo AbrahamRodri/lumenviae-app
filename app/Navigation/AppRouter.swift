@@ -357,6 +357,9 @@ final class AppRouter {
     /// (`ChantSetPlayer`)
     var showsChantSetPlayer = false
 
+    /// The mini player growing into the page it opens, and folding back
+    let chantRise = ChantRise()
+
     // MARK: - Navigation State
 
     /// Any mutation (push, pop, system back-swipe) bumps `generation`:

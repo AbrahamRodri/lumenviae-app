@@ -71,6 +71,10 @@ struct ContentView: View {
             && !isConsecrationNavigating && !router.chapelArranging
     }
 
+    /// The bar leaves as the mini player rises over it, before the page it
+    /// opens has come
+    private var tabBarStands: Bool { shouldShowTabBar && !router.chantRise.isArriving }
+
     /// Whether a tab's own page stands with no prayer, reader or
     /// arranging over it, nor one about to open
     private var standsAtRest: Bool {
@@ -192,11 +196,11 @@ struct ContentView: View {
                     )
                 }
                     .ignoresSafeArea(.all, edges: .bottom)
-                    .opacity(shouldShowTabBar ? 1 : 0)
+                    .opacity(tabBarStands ? 1 : 0)
                     // Under Reduce Motion it fades where it stands
                     // rather than sliding below the glass
-                    .offset(y: shouldShowTabBar || reduceMotion ? 0 : 100)
-                    .animation(Motion.panel, value: shouldShowTabBar)
+                    .offset(y: tabBarStands || reduceMotion ? 0 : 100)
+                    .animation(Motion.panel, value: tabBarStands)
                     // Faded and slid away under a prayer, it was still in
                     // VoiceOver's reach off the foot of the glass
                     .accessibilityHidden(!shouldShowTabBar)
@@ -210,17 +214,10 @@ struct ContentView: View {
             // What the Chant Library is singing, over the whole app: above
             // the tab bar's surface where it stands, and at the foot of a
             // pushed page, so the chant goes on while the reader moves
-            // about. The tab bar's top 52 points are its fade.
-            VStack {
-                Spacer()
-                if showsChantPlayer {
-                    chantPlayer
-                        .padding(.bottom, footPillBottom)
-                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                }
-            }
-            .animation(reduceMotion ? Motion.crossfade : Motion.panel, value: showsChantPlayer)
-            .animation(Motion.panel, value: shouldShowTabBar)
+            // about. Pulled up, it grows from here into its page.
+            ChantFootStage(
+                stands: showsChantPlayer, bottom: footPillBottom, height: $chantPlayerHeight, open: openChantPlayer
+            )
             // Where the bar stands, keyboard or none
             .ignoresSafeArea(.keyboard)
 
@@ -373,9 +370,12 @@ struct ContentView: View {
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
         .fullScreenCover(isPresented: Bindable(router).showsChantSetPlayer) {
-            ChantSetPlayer { router.showsChantSetPlayer = false }
+            ChantSetPlayer { closeChantSetPlayer() }
+                .modifier(ChantCoverRises(rise: router.chantRise))
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
-                .presentationBackground(AppColors.background)
+                // Clear, so the mini player grown to the whole glass shows
+                // beneath until the player has come up over it
+                .presentationBackground(.clear)
         }
         .sheet(item: $whatsNewRelease, onDismiss: {
             guard let door = pendingWhatsNewDoor else { return }
@@ -857,27 +857,33 @@ struct ContentView: View {
         showsPlayer && !keyboardIsUp ? playerHeight + 8 : 0
     }
 
-    /// Where the chant player stands over the bar. The bar's top 52
-    /// points are its fade.
+    /// Where the chant player stands: close over the bar's hairline
+    /// (Abraham, 1 Jan 2027, sent a player that does), under the bar's top
+    /// 52 points, which are its fade; else at a pushed page's foot
     private var footPillBottom: CGFloat {
-        shouldShowTabBar ? max(0, tabBarHeight - 52) + 34 : 6
+        shouldShowTabBar ? max(0, tabBarHeight - 52) + 8 : 6
     }
 
-    private var chantPlayer: some View {
-        ChantMiniPlayer(
-            open: {
-                // A set has a player of its own, which goes on with it from
-                // chant to chant; a chant sung alone opens its page
-                if ChantPlayer.shared.queue != nil {
-                    router.showsChantSetPlayer = true
-                } else {
-                    router.push(.chant(id: ChantPlayer.shared.shown.id))
-                }
-            },
-            close: { ChantPlayer.shared.relinquish() }
-        )
-        .padding(.horizontal, FootCard.sideInset)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chantPlayerHeight = $0 }
+    /// Opens what is sounding, and says whether it came over the whole app.
+    /// A set has a player of its own, which goes on with it from chant to
+    /// chant; a chant sung alone opens its page.
+    private func openChantPlayer() -> Bool {
+        if ChantPlayer.shared.queue != nil {
+            router.showsChantSetPlayer = true
+            return true
+        }
+        router.push(.chant(id: ChantPlayer.shared.shown.id))
+        return false
+    }
+
+    /// Puts the set's player away: into the mini player while the set goes
+    /// on, or as any cover leaves once it is over
+    private func closeChantSetPlayer() {
+        if ChantPlayer.shared.queue != nil, showsChantPlayer, !reduceMotion {
+            router.chantRise.fold(cover: true) { router.showsChantSetPlayer = false }
+        } else {
+            router.showsChantSetPlayer = false
+        }
     }
 }
 

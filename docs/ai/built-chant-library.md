@@ -510,8 +510,23 @@
   read from `AppRouter.topRoute`): painting, chant, where it stands ("Hail, Holy
   Queen · 0:21 of 3:05", the time kept whole however long the English
   runs, "Adoration and Blessing · 2 of 4", "Silence · 9:12 left", "Next: Tantum
-  Ergo"), its pause, and a gold hairline of progress (its squared card is
-  `FootCard`); a tap opens the
+  Ergo"), its play and ✕ as bare glyphs, and a line of progress on its track inside
+  the card (`FootCard`), which stands 8 points over the bar's hairline. **It
+  opens under the hand** (`ChantRise.swift`; Abraham, 1 Jan 2027: "you should
+  be able to drag it to open"): pulled up, the card follows the finger and
+  grows into the page, its painting widening into `ChantHero` and the name
+  (`ChantPageTitle`) coming up in the page's own place; let go a quarter of
+  the way up, or flicked, it fills the glass, the page is put beneath it with
+  no animation and the card fades off it. A tap makes the same move. For a
+  set the page is `ChantSetPlayer`'s cover, held clear (`ChantCoverRises`,
+  clear presentation background) until it stands over the risen card.
+  `ChantRise.fold` is the way back: a pull down on the chant page's painting
+  or the set player's, or its caret. Pulled down at the foot, the card is put
+  away as by its ✕; in a set, pulled across it goes to the next chant or the
+  one before (VoiceOver has both as actions). What letting go means is pure
+  (`ChantRise.opens`, `putsAway`, `turns`; `ChantRiseTests`). `ChantFootStage`
+  holds the gesture and the card, so a drag never redraws `ContentView`. Under
+  Reduce Motion nothing grows: a tap or a pull up opens the page as usual. A tap opens the
   chant — waiting between chants, the next one, whose page's play goes
   on with the set rather than sing the last again. A chant that would
   not play is said there too, wherever it was started ("The chant

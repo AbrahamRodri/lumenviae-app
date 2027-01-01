@@ -41,6 +41,16 @@ enum Motion {
     /// behind it.
     static let panel = Animation.spring(response: 0.42, dampingFraction: 0.86)
 
+    /// The mini player growing into the page it opens, or folding back
+    /// (`ChantRise`): it lands without passing its mark, since past it is
+    /// past the top of the glass
+    static let rise = Animation.spring(response: 0.38, dampingFraction: 1)
+
+    /// The risen card giving way to the page's own words and controls, and
+    /// coming over them again before it folds
+    static let riseGives = Animation.easeOut(duration: 0.28)
+    static let foldCovers = Animation.easeOut(duration: 0.14)
+
     /// Something small settling into place after a press or a toggle.
     static let settle = Animation.spring(response: 0.32, dampingFraction: 0.8)
 
@@ -199,13 +209,15 @@ private struct DevotionalEntrance: ViewModifier {
 
     let delay: Double
     let drift: CGFloat
+    /// False draws the content in its place from the first frame
+    let plays: Bool
 
     @State private var appeared = false
 
     func body(content: Content) -> some View {
         content
-            .opacity(appeared ? 1 : 0)
-            .offset(y: appeared || reduceMotion ? 0 : drift)
+            .opacity(appeared || !plays ? 1 : 0)
+            .offset(y: appeared || !plays || reduceMotion ? 0 : drift)
             .onAppear {
                 withAnimation(.easeOut(duration: 0.7).delay(delay)) {
                     appeared = true
@@ -248,8 +260,8 @@ extension View {
 
     /// Fade-and-drift entrance for screen content. Stagger sections
     /// with increasing `delay` values (0, 0.08, 0.16...).
-    func devotionalEntrance(delay: Double = 0, drift: CGFloat = 14) -> some View {
-        modifier(DevotionalEntrance(delay: delay, drift: drift))
+    func devotionalEntrance(delay: Double = 0, drift: CGFloat = 14, plays: Bool = true) -> some View {
+        modifier(DevotionalEntrance(delay: delay, drift: drift, plays: plays))
     }
 
     /// A steady, layered halo glow — presence without motion.
