@@ -354,7 +354,9 @@ final class AppRouter {
     var isPreparingPrayer = false
 
     /// The player of the set of chants being sung, over the whole app
-    /// (`ChantSetPlayer`)
+    /// (`ChantSetPlayer`). Anywhere gone beneath it, by a link or a
+    /// notification, puts it away, or the page would open unseen; the set
+    /// sings on, at the foot of the app.
     var showsChantSetPlayer = false
 
     /// The mini player growing into the page it opens, and folding back
@@ -369,6 +371,7 @@ final class AppRouter {
     var path = NavigationPath() {
         didSet {
             generation &+= 1
+            if path != oldValue { showsChantSetPlayer = false }
             // Arrange mode borrows the tab bar's place, so it must never
             // outlive the page that owns it. `onDisappear` cannot be
             // trusted to end it — it doesn't fire when a root screen is
@@ -636,6 +639,7 @@ final class AppRouter {
             // a push does — and `switchTo` from the root never touches
             // `path`, so this is the only place that sees it.
             if oldValue != selectedTab { endChapelArranging() }
+            showsChantSetPlayer = false
         }
     }
 

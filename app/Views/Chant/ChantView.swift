@@ -793,7 +793,7 @@ struct NowPlayingTransport: View {
                 // The reader's turn is the chant going on: drawn as pause,
                 // and a tap holds it
                 ChantGoldPlayButton(
-                    isPlaying: player.holds(chant) && player.chantGoesOn,
+                    isPlaying: inSet ? player.isGoingOn : player.holds(chant) && player.chantGoesOn,
                     isLoading: player.current.id == chant.id && player.isLoading,
                     size: compact ? 52 : 68,
                     label: chant.spokenNameAndSetting

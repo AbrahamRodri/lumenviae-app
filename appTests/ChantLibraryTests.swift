@@ -263,6 +263,52 @@ struct ChantLibraryTests {
         #expect(queue.runs.map(\.first) == [0, 3, 4])
     }
 
+    /// The player hears of a set's change whichever page made it
+    @Test func aChangeToASetIsToldToWhoeverSingsIt() {
+        let defaults = UserDefaults(suiteName: "ChantLibraryTests.\(UUID().uuidString)")!
+        let shelf = ChantShelfStore(defaults: defaults)
+        let set = shelf.newSet(named: "Evening", with: "adoro_te")
+        _ = shelf.newSet(named: "Morning")
+        var heard: [(ChantSet, ChantSet)] = []
+        shelf.setChanged = { heard.append(($0, $1)) }
+        shelf.addChant("ave_verum", to: set.id)
+        #expect(heard.count == 1)
+        #expect(heard.first?.0.items.count == 1)
+        #expect(heard.first?.1.items.count == 2)
+    }
+
+    /// The set being sung, changed: it goes on from where it stood
+    @Test func aSetChangedWhileItIsSungKeepsItsPlace() {
+        let salve = ChantSet.Item(kind: .chant(id: "salve_regina_simple", times: 1))
+        let aves = ChantSet.Item(kind: .chant(id: "ave_maria", times: 3))
+        let gloria = ChantSet.Item(kind: .chant(id: "gloria_patri", times: 1))
+        let old = ChantSet(name: "Test", items: [salve, aves, gloria])
+        let second = ChantQueue.set(old).at(2)
+
+        // Moved to the head, on the same Ave Maria
+        var moved = old
+        moved.items = [aves, salve, gloria]
+        #expect(second.following(old, changedTo: moved).index == 1)
+        #expect(second.following(old, changedTo: moved).nextChant?.id == "ave_maria")
+
+        // Taken out while it sounds: it ends, then what followed it
+        var without = old
+        without.items = [salve, gloria]
+        let left = second.following(old, changedTo: without)
+        #expect(left.entry?.chant?.id == "ave_maria")
+        #expect(left.entries.count == 3)
+        #expect(left.nextChant?.id == "gloria_patri")
+        // And once it has gone by, the set is the reader's again
+        var renamed = without
+        renamed.name = "Evening"
+        #expect(left.at(2).following(without, changedTo: renamed).entries.count == 2)
+
+        // The last one taken out: nothing follows
+        var short = old
+        short.items = [salve]
+        #expect(!ChantQueue.set(old).at(4).following(old, changedTo: short).hasNext)
+    }
+
     @Test func aSetUnrollsItsRepeatsAndKeepsItsSilences() {
         let set = ChantSet(name: "Test", items: [
             ChantSet.Item(kind: .pause(note: "Kneel.", seconds: 0)),

@@ -340,10 +340,10 @@ struct ChantSetPage: View {
     }
 
     /// The set from one of its rows, in its player. The row already
-    /// sounding opens the player where it stands.
+    /// going on opens the player where it stands.
     private func play(_ content: Content, from row: Row) {
         guard let origin = row.origin, let first = content.queue.origins.firstIndex(of: origin) else { return }
-        if !(player.isSinging(content.queue) && player.queue?.origin == origin && !player.waitingForNext) {
+        if !(player.isSinging(content.queue) && player.queue?.origin == origin && player.isGoingOn) {
             player.play(content.queue, from: first)
         }
         router.showsChantSetPlayer = true

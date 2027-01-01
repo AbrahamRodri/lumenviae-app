@@ -29,11 +29,11 @@ struct ChantQueue: Equatable {
 
     /// "Benediction", "Thursday Holy Hour"
     let title: String
-    let entries: [Entry]
+    var entries: [Entry]
     /// For each entry, the step of the occasion or the item of the set it
     /// was unrolled from — so a page lights the row that is sounding
     /// without unrolling the set again itself
-    let origins: [Int]
+    var origins: [Int]
     /// What was unrolled: "occasion:benediction", "set:<id>"; nil for a
     /// list of chants
     let source: String?
@@ -161,7 +161,38 @@ struct ChantQueue: Equatable {
                 }
             }
         }
-        return ChantQueue(title: set.name, entries: entries, origins: origins, source: "set:\(set.id.uuidString)", parts: parts)
+        return ChantQueue(title: set.name, entries: entries, origins: origins, source: source(of: set), parts: parts)
+    }
+
+    static func source(of set: ChantSet) -> String { "set:\(set.id.uuidString)" }
+
+    /// The set as the reader has just changed it, standing where this one
+    /// does: on the same item, wherever it has gone. An item taken out
+    /// while it sounds stays until it ends, before what followed it.
+    func following(_ old: ChantSet, changedTo new: ChantSet) -> ChantQueue {
+        let changed = ChantQueue.set(new)
+        var queue = changed
+        /// Where the item an entry of this queue came from now begins
+        func place(of position: Int) -> Int? {
+            guard origins.indices.contains(position), old.items.indices.contains(origins[position]) else { return nil }
+            let id = old.items[origins[position]].id
+            return changed.origins.firstIndex { new.items[$0].id == id }
+        }
+        if let first = place(of: index) {
+            let origin = queue.origins[first]
+            let repeats = queue.origins.filter { $0 == origin }.count
+            let sung = index - (origins.firstIndex(of: origins[index]) ?? index)
+            queue.index = first + min(sung, repeats - 1)
+        } else if let entry {
+            let next = entries.indices.dropFirst(index + 1).lazy.compactMap(place(of:)).first
+            let stands = next ?? queue.entries.count
+            let part = next.map { queue.parts[$0] } ?? queue.parts.last ?? 0
+            queue.entries.insert(entry, at: stands)
+            queue.origins.insert(-1, at: stands)
+            queue.parts.insert(part, at: stands)
+            queue.index = stands
+        }
+        return queue
     }
 
     static func chants(_ chants: [Chant], title: String) -> ChantQueue {

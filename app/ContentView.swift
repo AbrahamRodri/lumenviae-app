@@ -802,7 +802,10 @@ struct ContentView: View {
     private func openPendingLink() {
         guard let url = AppLinkInbox.shared.take(),
               !(router.selectedTab == .consecration && isConsecrationNavigating),
-              !Self.isPresentingSheet else { return }
+              // The chant set's player holds no one's words: the link
+              // puts it away and opens
+              router.showsChantSetPlayer || !Self.isPresentingSheet else { return }
+        router.showsChantSetPlayer = false
         router.open(url)
     }
 
