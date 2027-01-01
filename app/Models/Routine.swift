@@ -162,7 +162,7 @@ nonisolated struct RoutineDay: Equatable, Sendable {
             openID = later.id
             moment = .next
         } else {
-            // Nothing ahead: a time left unprayed earlier stays a strip,
+            // Nothing ahead: a time left unprayed earlier stays a small tile,
             // unless all were prayed, and nothing is said of it either way
             openID = nil
             moment = .now
