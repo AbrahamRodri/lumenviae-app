@@ -9,9 +9,16 @@
 //  or the day: that is Home's and the Chapel's work. Typed into, it
 //  searches all of those and every meditation set.
 //
-//  The meditation index is fetched per category from the API the first
-//  time a word is typed, never on arrival: at rest this page lists no
-//  sets, so nothing here is waiting on a network. Offline it falls back
+//  The page holds still around the search (Jan 2027, "when I click it
+//  fades away but not in a polished way"): the bar and the field never
+//  move, a tap on the field leaves the directory standing, and the first
+//  letter turns it to the results through the page's ground, once. It
+//  once dissolved into a page of recent searches at the tap, and that
+//  into the results, while the bar slid away.
+//
+//  The meditation index is fetched per category from the API once the
+//  field is touched, never on arrival: at rest this page lists no sets,
+//  so nothing here is waiting on a network. Offline it falls back
 //  to whatever has been downloaded, and while the fetch is in flight it
 //  says so rather than reporting that nothing matched.
 //
@@ -47,8 +54,11 @@ struct ExploreView: View {
     /// back from a result must not bring the keyboard up over the list
     @State private var didFocusOnArrival = false
 
-    /// The one kind shown, chosen on the chips; nil for All
-    @State private var filter: AppSearch.Kind?
+    /// The kinds whose "See all" was tapped, listed whole until the words
+    /// change
+    @State private var expanded: Set<AppSearch.Kind> = []
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The reader's recent searches (`SearchRecents`), newest first
     @State private var recents = SearchRecents.load()
@@ -88,133 +98,82 @@ struct ExploreView: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// The reader is searching: the field is being typed in or holds
-    /// words. From Explore the page then becomes the search, as it is
-    /// when opened from a page's glass: the bar goes, CANCEL stands
-    /// beside the field, and the browse page gives way.
-    private var isSearching: Bool {
-        fieldFocused || !trimmedQuery.isEmpty
-    }
+    private var isSearching: Bool { !trimmedQuery.isEmpty }
 
-    /// The scroll's top, where new words and a chosen chip put the page
+    /// The results' top, where new words put them
     private static let topID = "search.top"
 
     var body: some View {
         ZStack {
             AppColors.appGradient.ignoresSafeArea()
 
-            Group {
-                VStack(spacing: 0) {
-                    searchHeader
+            VStack(spacing: 0) {
+                searchField
 
-                    // The kinds found stand under the field, out of the
-                    // scroll, so they are there to choose wherever the
-                    // page is read
-                    if !trimmedQuery.isEmpty, !results.isEmpty {
-                        AppSearchChips(results: results, selected: filter) { kind in
-                            filter = kind
-                        }
-                        .padding(.top, 8)
-                        .transition(.opacity)
-                    }
+                // The page under the search stays where it was while the
+                // results stand over it, so clearing the words brings it
+                // back at the place the reader left. One goes before the
+                // other comes, as a tab turns: crossfaded, its pictures
+                // showed through the results.
+                ZStack(alignment: .top) {
+                    resting
+                        .opacity(isSearching ? 0 : 1)
+                        .animation(turn(arriving: !isSearching), value: isSearching)
+                        .allowsHitTesting(!isSearching)
+                        .accessibilityHidden(isSearching)
 
-                    ScrollViewReader { proxy in
-                        ScrollView(showsIndicators: false) {
-                            VStack(spacing: 0) {
-                                Color.clear.frame(height: 0).id(Self.topID)
-                                // Browsing and searching share one slot, so typing
-                                // the first letter crossfades the shelf into
-                                // results. Each keystroke after that redraws the
-                                // results at once: they once faded at every
-                                // letter, and the list swam while it was typed.
-                                ZStack(alignment: .top) {
-                                    if !trimmedQuery.isEmpty {
-                                        resultsContent(results)
-                                            .transition(.opacity)
-                                    } else if origin == .everywhere && !fieldFocused {
-                                        VStack(alignment: .leading, spacing: 28) {
-                                            browseContent
-                                        }
-                                        .transition(.opacity)
-                                    } else {
-                                        AppSearchStart(
-                                            origin: origin,
-                                            recents: recents,
-                                            choose: { words in
-                                                query = words
-                                                fieldFocused = false
-                                                keepRecent(words)
-                                            },
-                                            clearRecents: {
-                                                recents = []
-                                                SearchRecents.save([])
-                                            }
-                                        )
-                                        .transition(.opacity)
-                                    }
-                                }
-                                .animation(Motion.crossfade, value: trimmedQuery.isEmpty)
-                                .animation(Motion.crossfade, value: fieldFocused)
-                                .animation(Motion.crossfade, value: isLoadingSets)
-                                .padding(.horizontal, 20)
-                                // Results start close under the chips, so more
-                                // of them stand over the keyboard
-                                .padding(.top, trimmedQuery.isEmpty ? 20 : 12)
-                                .padding(.bottom, 40)
-                            }
-                        }
-                        .scrollDismissesKeyboard(.interactively)
-                        .onChange(of: trimmedQuery) { _, _ in proxy.scrollTo(Self.topID, anchor: .top) }
-                        .onChange(of: filter) { _, _ in
-                            proxy.go(to: Self.topID)
-                        }
-                    }
-                    // The pictures dissolve as they pass under the field,
-                    // as the Prayers page's do under its head, rather than
-                    // cut off hard against it. At rest the page's own top
-                    // padding and the 4 here keep its first line clear of
-                    // the band.
-                    // While searching the band is shallower, so it never
-                    // dims the card's edge or the first heading
-                    .topChromeFade(height: trimmedQuery.isEmpty ? 24 : 10, inset: 4)
+                    found
+                        .opacity(isSearching ? 1 : 0)
+                        .offset(y: isSearching || reduceMotion ? 0 : 6)
+                        .animation(turn(arriving: isSearching), value: isSearching)
+                        .allowsHitTesting(isSearching)
+                        .accessibilityHidden(!isSearching)
                 }
-                .animation(Motion.crossfade, value: results.isEmpty)
             }
         }
         .navigationBarBackButtonHidden(true)
-        // From Home the page keeps the system bar, its gold Back and its
-        // name, like every other destination. Opened from a page's glass
-        // it is that page's search: the field and CANCEL are the head,
-        // and CANCEL is the way back.
-        .toolbar(origin == .everywhere && !isSearching ? .visible : .hidden, for: .navigationBar)
-        .animation(Motion.ease(0.3), value: isSearching)
         .toolbar {
-            if origin == .everywhere {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    GoldBackButton()
-                }
-                // The page's name, the one the home masthead's glass and the
-                // first-use tour call it by
-                ToolbarItem(placement: .principal) {
-                    Text("Explore")
-                        .font(AppFonts.headlineFont(17))
-                        .foregroundColor(AppColors.cream)
-                        .accessibilityAddTraits(.isHeader)
-                }
+            ToolbarItem(placement: .navigationBarLeading) {
+                GoldBackButton()
+            }
+            // The page's name, the one the home masthead's glass and the
+            // first-use tour call it by
+            ToolbarItem(placement: .principal) {
+                Text(origin == .everywhere ? "Explore" : "Search")
+                    .font(AppFonts.headlineFont(17))
+                    .foregroundColor(AppColors.cream)
+                    .accessibilityAddTraits(.isHeader)
             }
         }
         // The index is worth fetching only once there is something to
-        // match it against — at rest this page lists no sets.
-        .onChange(of: trimmedQuery) { _, needle in
-            search()
-            guard !needle.isEmpty else { return }
+        // match it against, and the keyboard rising says there will be
+        .onChange(of: fieldFocused) { _, focused in
+            if focused { Task { await loadSets() } }
+        }
+        .onChange(of: trimmedQuery) { _, words in
+            // Cleared, the list keeps what it held while it fades
+            guard !words.isEmpty else {
+                // Before the start page comes back, never as it goes: a
+                // row added then moved the others under the finger
+                recents = SearchRecents.load()
+                return
+            }
+            results = search()
+            expanded = []
             Task { await loadSets() }
         }
-        // The sets arriving add their section where the reader is: put
-        // back at the top, a reader already scrolling was thrown up there
-        .onChange(of: sets) { _, _ in search(keepingPlace: true) }
+        // The sets arriving follow what is already listed: in their own
+        // places they moved the rows under a finger
+        .onChange(of: sets) { _, _ in
+            guard isSearching else { return }
+            // A kind listed whole for being the only one stays whole
+            if let only = results.onlyKind { expanded.insert(only) }
+            results = search().settled(over: results)
+        }
         .onAppear {
-            // A page's glass was a request to search: the keyboard rises
+            // A page's glass was a request to search: the keyboard rises.
+            // From Home deliberately not: Explore is a place first and a
+            // search second.
             if origin != .everywhere, !didFocusOnArrival {
                 didFocusOnArrival = true
                 fieldFocused = true
@@ -254,76 +213,139 @@ struct ExploreView: View {
         }
     }
 
-    // MARK: - Resting and results
+    // MARK: - Resting and found
 
-    // MARK: - Search header
+    /// What leaves goes quickly, and what comes waits until it has gone
+    /// (`pageFadeGap`, a little longer than `pageFadeOut`), so the two
+    /// pages never show through each other
+    private func turn(arriving: Bool) -> Animation {
+        arriving ? Motion.pageFadeIn.delay(Self.fadeGap) : Motion.pageFadeOut
+    }
 
-    /// The field in the chant search's gold outline, brightening while
-    /// it is being typed in. Opened from a page's glass, CANCEL stands
-    /// beside it and is the way back.
-    private var searchHeader: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 10) {
-                AppIcon("ph-magnifying-glass", size: 15)
-                    .foregroundColor(AppColors.gold.opacity(0.75))
+    private static let fadeGap: Double = {
+        let gap = Motion.pageFadeGap.components
+        return Double(gap.seconds) + Double(gap.attoseconds) / 1e18
+    }()
 
-                TextField(
-                    "",
-                    text: $query,
-                    prompt: Text(origin.prompt)
-                        .font(AppFonts.readingFont(16))
-                        .foregroundColor(AppColors.textSecondary)
-                )
-                .font(AppFonts.readingFont(17))
-                .foregroundColor(AppColors.cream)
-                .tint(AppColors.gold)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .focused($fieldFocused)
-                .onSubmit { keepRecent(trimmedQuery) }
-                .accessibilityLabel("Search")
-
-                if !query.isEmpty {
-                    Button(action: { query = "" }) {
-                        AppIcon("ph-x-circle", size: 15)
-                            .foregroundColor(AppColors.textSecondary)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+    /// Before a word is typed: the directory from Home, which a tap on the
+    /// field leaves as it is, or from a page's glass, the recent searches
+    /// and a few to try
+    private var resting: some View {
+        ScrollView(showsIndicators: false) {
+            Group {
+                if origin == .everywhere {
+                    VStack(alignment: .leading, spacing: 28) {
+                        browseContent
                     }
-                    .buttonStyle(QuietGlyphButtonStyle())
-                    // The glyph keeps its place; only the target grows
-                    .padding(.trailing, -7)
-                    .accessibilityLabel("Clear the search")
+                } else {
+                    AppSearchStart(
+                        origin: origin,
+                        recents: recents,
+                        choose: { words in
+                            query = words
+                            fieldFocused = false
+                            keepRecent(words)
+                        },
+                        clearRecents: {
+                            recents = []
+                            SearchRecents.save([])
+                        }
+                    )
                 }
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 48)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(AppColors.gold.opacity(fieldFocused ? 0.7 : 0.35), lineWidth: 1)
-            )
-            .animation(Motion.crossfade, value: fieldFocused)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 40)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        // The pictures dissolve as they pass under the field, as the
+        // Prayers page's do under its head, rather than cut off hard
+        // against it
+        .topChromeFade(height: 24, inset: 4)
+    }
 
-            if origin != .everywhere || isSearching {
-                Button {
-                    cancel()
-                } label: {
-                    Text("CANCEL")
-                        .font(AppFonts.labelFont(10))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold)
-                        .frame(minHeight: 44)
+    /// What the words found. It changes in place at each letter, with no
+    /// fade. Cleared, it keeps what it last held while it goes.
+    private var found: some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 0).id(Self.topID)
+                    Group {
+                        if results.isEmpty {
+                            nothingFound
+                        } else {
+                            AppSearchResultsView(
+                                results: results,
+                                expanded: $expanded,
+                                openPage: openPage,
+                                opened: { keepRecent(trimmedQuery) }
+                            )
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 40)
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            // Shallower than the page's, so it never dims the first heading
+            .topChromeFade(height: 10, inset: 4)
+            // Cleared, it goes from where it stands
+            .onChange(of: trimmedQuery) { _, words in
+                if !words.isEmpty { proxy.scrollTo(Self.topID, anchor: .top) }
+            }
+        }
+    }
+
+    // MARK: - The field
+
+    /// The field, in a gold outline that brightens while it is typed in.
+    /// Its × clears the words and brings the page under them back.
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            AppIcon("ph-magnifying-glass", size: 15)
+                .foregroundColor(AppColors.gold.opacity(0.75))
+
+            TextField(
+                "",
+                text: $query,
+                prompt: Text(origin.prompt)
+                    .font(AppFonts.readingFont(16))
+                    .foregroundColor(AppColors.textSecondary)
+            )
+            .font(AppFonts.readingFont(17))
+            .foregroundColor(AppColors.cream)
+            .tint(AppColors.gold)
+            .submitLabel(.search)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .focused($fieldFocused)
+            .onSubmit { keepRecent(trimmedQuery) }
+            .accessibilityLabel("Search")
+
+            if !query.isEmpty {
+                Button(action: { query = "" }) {
+                    AppIcon("ph-x-circle", size: 15)
+                        .foregroundColor(AppColors.textSecondary)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietGlyphButtonStyle())
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+                // The glyph keeps its place; only the target grows
+                .padding(.trailing, -7)
+                .accessibilityLabel("Clear the search")
             }
         }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.gold.opacity(fieldFocused ? 0.7 : 0.35), lineWidth: 1)
+        )
+        .animation(Motion.crossfade, value: fieldFocused)
         .padding(.horizontal, 20)
         .padding(.top, 6)
-        // From Home deliberately not auto-focused: Explore is a place
-        // first and a search second — the keyboard rises only when asked.
     }
 
     // MARK: - Browse
@@ -420,48 +442,19 @@ struct ExploreView: View {
 
     // MARK: - Search results
 
-    /// Searches again for the words as they stand. New words put the
-    /// page back at its top, the card's chip lit: kept where it was, a
-    /// longer word left the list part-way down under another kind's chip.
-    /// Searched again in place (`keepingPlace`, the sets arriving), the
-    /// page stays where it was unless the section it stood on is gone.
-    private func search(keepingPlace: Bool = false) {
-        results = AppSearch.results(for: trimmedQuery, from: origin, sets: sets, pages: searchPages)
-        // New words show every kind again; the sets arriving keep the
-        // kind chosen while it still found something
-        if !keepingPlace || !(filter.map { results.kinds.contains($0) } ?? true) {
-            filter = nil
-        }
-    }
-
-    /// CANCEL: from a page's glass, back to that page; on Explore, the
-    /// words cleared and the browse page again
-    private func cancel() {
-        fieldFocused = false
-        if origin != .everywhere {
-            router.pop()
-        } else {
-            // At once: crossfaded, the results showed through between the
-            // browse page's cards for a moment
-            var instant = Transaction()
-            instant.disablesAnimations = true
-            withTransaction(instant) {
-                query = ""
-                filter = nil
-            }
-        }
+    private func search() -> AppSearch.Results {
+        AppSearch.results(for: trimmedQuery, from: origin, sets: sets, pages: searchPages)
     }
 
     /// The words kept as a recent search: they led somewhere
     private func keepRecent(_ words: String) {
-        recents = SearchRecents.adding(words, to: recents)
-        SearchRecents.save(recents)
+        SearchRecents.save(SearchRecents.adding(words, to: SearchRecents.load()))
     }
 
     /// The app's doors, as the search knows them: by name and words
     private var searchPages: [AppSearch.Page] {
         libraryEntries.map {
-            AppSearch.Page(id: $0.id, title: $0.title, matchText: $0.matchText, icon: $0.icon)
+            AppSearch.Page(id: $0.id, title: $0.title, matchText: $0.matchText)
         }
     }
 
@@ -469,72 +462,51 @@ struct ExploreView: View {
         libraryEntries.first { $0.id == id }?.action()
     }
 
-    @ViewBuilder
-    private func resultsContent(_ results: AppSearch.Results) -> some View {
-        ZStack(alignment: .top) {
-            if results.isEmpty {
-                if isLoadingSets {
-                    // The set index can be seconds away on a cold server.
-                    // Saying nothing matched before it lands is a confident
-                    // wrong answer, so the page waits visibly instead.
-                    VStack(spacing: 10) {
-                        ProgressView()
-                            .tint(AppColors.gold)
-
-                        Text("Searching the meditations…")
-                            .font(AppFonts.italicFont(13))
-                            .foregroundColor(AppColors.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 60)
-                    .transition(.opacity)
-                } else {
-                    VStack(spacing: 8) {
-                        Text("Nothing found")
-                            .font(AppFonts.headlineFont(16))
-                            .foregroundColor(AppColors.cream)
-
-                        Text(setsUnavailable
-                             ? "Couldn't load the meditations. Check your connection. Prayers, chants, mysteries and books can still be searched."
-                             : "Try a mystery, a prayer, a chant or a saint's name.")
-                            .font(AppFonts.italicFont(13))
-                            .foregroundColor(AppColors.textSecondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
-
-                        // The index is asked for once; if it never came, the
-                        // reader asks again when they have signal rather
-                        // than the page retrying on every keystroke.
-                        if setsUnavailable {
-                            QuietGoldButton(
-                                title: String(
-                                    localized: "Try again",
-                                    comment: "Explore search: button asking again for the meditations after they could not be loaded"
-                                ),
-                                leadingIcon: "ph-arrow-counter-clockwise",
-                                leadingIconSize: 10,
-                                size: 10
-                            ) {
-                                retrySets()
-                            }
-                            .padding(.top, 6)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 60)
-                    .transition(.opacity)
-                }
+    /// One place for both answers, so a word with no match does not swap
+    /// one layout for another while the meditations are on their way
+    private var nothingFound: some View {
+        VStack(spacing: 8) {
+            // The set index can be seconds away on a cold server. Saying
+            // nothing matched before it lands is a confident wrong
+            // answer, so the page says it is still looking.
+            if isLoadingSets {
+                Text("Searching the meditations…")
+                    .font(AppFonts.italicFont(13))
+                    .foregroundColor(AppColors.textSecondary)
             } else {
-                AppSearchResultsView(
-                    results: results,
-                    filter: filter,
-                    openPage: openPage,
-                    showAll: { kind in filter = kind },
-                    opened: { keepRecent(trimmedQuery) }
-                )
-                .transition(.opacity)
+                Text("Nothing found")
+                    .font(AppFonts.headlineFont(16))
+                    .foregroundColor(AppColors.cream)
+
+                Text(setsUnavailable
+                     ? "Couldn't load the meditations. Check your connection. Prayers, chants, mysteries and books can still be searched."
+                     : "Try a mystery, a prayer, a chant or a saint's name.")
+                    .font(AppFonts.italicFont(13))
+                    .foregroundColor(AppColors.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+
+                // The index is asked for once; if it never came, the
+                // reader asks again when they have signal rather than the
+                // page retrying on every keystroke.
+                if setsUnavailable {
+                    QuietGoldButton(
+                        title: String(
+                            localized: "Try again",
+                            comment: "Explore search: button asking again for the meditations after they could not be loaded"
+                        ),
+                        leadingIcon: "ph-arrow-counter-clockwise",
+                        leadingIconSize: 10,
+                        size: 10
+                    ) {
+                        retrySets()
+                    }
+                    .padding(.top, 6)
+                }
             }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 60)
     }
 
     // MARK: - Library entries
@@ -966,11 +938,11 @@ struct ExploreView: View {
 
     // MARK: - Data
 
-    /// Every category's summaries, fetched concurrently on the first
-    /// typed word. A category that fails falls back to whatever has been
-    /// downloaded for offline reading — the same store the meditation
-    /// picker reads — so a chapel with no signal can still find a set it
-    /// already holds.
+    /// Every category's summaries, fetched concurrently once the field is
+    /// touched, so they are usually here before the first word is done. A
+    /// category that fails falls back to whatever has been downloaded for
+    /// offline reading, the same store the meditation picker reads, so a
+    /// chapel with no signal can still find a set it already holds.
     private func loadSets() async {
         guard !didRequestSets, !isLoadingSets else { return }
         didRequestSets = true

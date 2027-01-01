@@ -301,9 +301,8 @@
   what is sung (`ChantSearch.chants(singingPrayerMatching:)`,
   `ChantSearch.chants(withWordsMatching:)`, in
   `Views/Chant/ChantSearch.swift`, over every chant's names and lines
-  folded once), each row the library's own with its
-  play disc and length; a chant found only in its words is never the
-  top card. The library's own search page (`ChantSearchView`: Try,
+  folded once), each in the search's one row; a chant found only in its words
+  stands after every name that answers. The library's own search page (`ChantSearchView`: Try,
   Refine, the scopes All · Names · Words · Prayers and the filters) and
   the Tonight card at the top of the page were taken out at the CEO's
   word (Oct 2026).
