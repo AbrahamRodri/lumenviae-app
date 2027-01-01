@@ -507,6 +507,24 @@
         }
       }
     },
+    "mysteriesPage.tab.scriptural" : {
+      "comment" : "Mysteries' page: the tab of the Scriptural Rosary, one short word beside Meditations and No Meditation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scriptural"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bíblico"
+          }
+        }
+      }
+    },
     "Reminder on" : {
       "comment" : "VoiceOver, Routine editor: said of a time of day whose reminder is on",
       "localizations" : {

@@ -479,10 +479,9 @@
   looked like a second Rosary beside the first. Now it stands where the
   Rosary is chosen.
 
-  **Doors:** its tile at the head of every
-  mysteries' page (a pen on the page, Guido Reni's Saint Matthew drawn
-  close, beside No Meditation's folded hands: `OtherWayTile`), opening
-  its own page with those mysteries chosen;
+  **Doors:** its tab on every mysteries' page (`RosaryWayTabs`, beside
+  Meditations and No Meditation), which shows the settings and PRAY in
+  place and begins it with no page between;
   the `PrayerShortcut.scripturalRosary` act — Pray tray ("Joyful
   Mysteries · a verse for every bead"), quick tap, Daily Prayers, the
   Chapel's focus — which goes straight to the day's mysteries the way
@@ -510,7 +509,9 @@
   which is what `PrayerSession.meditationType` records); it also counts
   as the day's Rosary, since it is one.
 
-  **`ScripturalRosaryView`** is the Rosary's own page
+  **`ScripturalRosaryView`** opens only from a friend's link now
+  (`RosaryInvitationView`): the routes `.scripturalRosary` and
+  `.rosaryAloud` open the mysteries' page on their tab. It is the Rosary's own page
   (`RosaryConfirmPage`) for the Scriptural Rosary and the Audio
   Rosary: A VERSE FOR EVERY BEAD / LISTEN AND PRAY ALONG over the
   name and one

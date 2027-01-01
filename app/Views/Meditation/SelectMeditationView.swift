@@ -5,16 +5,16 @@
 //  Created by Abraham Rodriguez on 2/10/26.
 //
 //  A set of mysteries' page, where the Rosary is chosen in one of its
-//  three forms: the Scriptural Rosary, and the Rosary said aloud with no
-//  meditation, as two painted close-ups, then the shelf of MEDITATIONS.
+//  three forms (Abraham, 1 Jan 2027, design G): the mysteries' painting
+//  opens the page, and under its name three tabs, Meditations, Scriptural
+//  and No Meditation (`RosaryWayTabs`), change the page in place.
 //
-//  The two tiles stand above the sets and open their own pages with these
-//  mysteries chosen. They were doors of their own elsewhere — a quiet
-//  line on home, banners in Explore — and there looked like Rosaries
-//  apart from this one; here they read as what they are, other ways of
-//  praying the mysteries at the top of the page.
+//  Meditations is the shelf of sets. The other two have nothing to choose
+//  from, so they show the settings and PRAY, and begin from here with no
+//  page between. Scrolled, the painting goes up and the name and the tabs
+//  stay at the head.
 //
-//  Kinds of meditation sit behind a filter button beside the shelf's
+//  Kinds of meditation sit behind a filter button on the shelf's first
 //  heading — most visits don't narrow by kind, and an always-visible chip
 //  row was competing with the sets themselves. The shelf reads two ways:
 //  a gallery of half-width tiles, or a plain ruled list. Pinned sets stay
@@ -52,103 +52,315 @@ struct SelectMeditationView: View {
     @AppStorage("meditationPicker.viewMode")
     private var viewMode: MeditationPickerViewMode = .gallery
 
+    /// Which of the three ways the page shows
+    @State private var way: RosaryWay
+
+    /// What a Rosary begun from here is prayed for, if anything is written
+    @State private var intention: String?
+
+    /// When a sideways swipe last moved: the card under the finger hears
+    /// the lift as a tap, and must not open
+    @State private var lastSwipe = Date.distantPast
+
+    /// Whether the name and tabs have scrolled up under the head of the
+    /// glass, where a copy of them stands in
+    @State private var headIsPinned = false
+
+    /// The head's own height and the foot's, so the settings stand evenly
+    /// between the tabs and PRAY
+    @State private var headHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
+
     private let columns = [
         GridItem(.flexible(), spacing: 16),
         GridItem(.flexible(), spacing: 16)
     ]
 
-    init(category: MysteryCategory) {
+    init(category: MysteryCategory, way: RosaryWay = .meditations) {
         self._viewModel = State(initialValue: MeditationSelectionViewModel(category: category))
+        self._way = State(initialValue: way)
     }
 
     /// Preview/testing entry point with a pre-configured view model
-    init(viewModel: MeditationSelectionViewModel) {
+    init(viewModel: MeditationSelectionViewModel, way: RosaryWay = .meditations) {
         self._viewModel = State(initialValue: viewModel)
+        self._way = State(initialValue: way)
     }
 
     private var category: MysteryCategory { viewModel.category }
 
     var body: some View {
-        ZStack {
-            // The theme's own gradient, as everywhere else. Fading the
-            // top into the category's color washed the header into an
-            // olive band — the Joyful and Luminous golds in particular
-            // sit right on top of the gold type they carry.
-            AppColors.appGradient
-                .ignoresSafeArea()
+        GeometryReader { glass in
+            let paintingHeight = Self.paintingHeight(
+                glass: glass.size.height + glass.safeAreaInsets.top + glass.safeAreaInsets.bottom)
 
-            VStack(spacing: 0) {
-                MeditationHeaderView(
-                    category: category,
-                    onBack: { router.pop() }
-                )
+            ZStack(alignment: .top) {
+                AppColors.appGradient
+                    .ignoresSafeArea()
 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        // The header names the screen; a second line
-                        // saying "select a meditation set" over a shelf of
-                        // meditation sets says nothing twice.
-                        Color.clear.frame(height: 26)
+                ScrollViewReader { scroller in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            head(paintingHeight: paintingHeight, pinAt: glass.safeAreaInsets.top + Self.pinnedTitleHeight) { way in
+                                choose(way, scroller: scroller)
+                            }
+                            .id(Self.headID)
 
-                        // Bundled whole, so they stand whatever the
-                        // server does
-                        otherWaysToPray
-                            .devotionalEntrance()
-
-                        meditationsHeading
-                            .padding(.top, 26)
-                            .padding(.bottom, 14)
-
-                        // One slot for the empty cards and what replaces
-                        // them, so the shelf arriving is a crossfade over
-                        // cards already standing in its shape rather than
-                        // a cut beneath a spinner
-                        ZStack(alignment: .top) {
-                            if viewModel.isLoading {
-                                shelfLoading
-                                    .transition(.opacity)
-                            } else if let error = viewModel.errorMessage {
-                                errorState(error)
-                                    .transition(.opacity)
-                            } else if viewModel.meditationSets.isEmpty {
-                                emptyCatalogState
+                            if way == .meditations {
+                                meditations
+                                    .padding(.horizontal, 20)
+                                    .padding(.top, 14)
+                                    .padding(.bottom, 90)
                                     .transition(.opacity)
                             } else {
-                                // No drift: the cards were already
-                                // standing where the sets arrive
-                                shelf
+                                settings(room: glass.size.height + glass.safeAreaInsets.top - headHeight - footHeight)
+                                    .padding(.bottom, footHeight)
                                     .transition(.opacity)
                             }
                         }
-                        .animation(Motion.crossfade, value: viewModel.isLoading)
-                        .animation(Motion.crossfade, value: viewModel.errorMessage)
+                        .frame(maxWidth: .infinity)
+                        // The painting rides with the page, behind the
+                        // name, so scrolling carries it away
+                        .background(alignment: .top) { plate(height: paintingHeight) }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 140)
-                }
-                // The shelf dissolves rather than stopping — raised and
-                // lengthened at the foot so the last row softens well
-                // before the tab bar instead of meeting it at an edge.
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .black, location: 0.07),
-                            .init(color: .black, location: 0.84),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
+                    // The painting begins at the very top of the glass
+                    .ignoresSafeArea(edges: .top)
+                    // The shelf dissolves at the foot rather than stopping
+                    .mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .black, location: 0),
+                                .init(color: .black, location: way == .meditations ? 0.88 : 1),
+                                .init(color: way == .meditations ? .clear : .black, location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea()
                     )
-                )
+                    .simultaneousGesture(waySwipe(width: glass.size.width, scroller: scroller))
 
-                Spacer()
+                    if way != .meditations {
+                        prayFoot
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .transition(.opacity)
+                    }
+
+                    pinnedHead { way in choose(way, scroller: scroller) }
+                        .opacity(headIsPinned ? 1 : 0)
+                        .animation(Motion.chrome, value: headIsPinned)
+                        .allowsHitTesting(headIsPinned)
+                        .accessibilityHidden(!headIsPinned)
+                }
+
+                chrome
             }
         }
         .navigationBarHidden(true)
         .onAppear { isOpeningSet = false }
         .task {
             await viewModel.loadMeditationSets()
+        }
+    }
+
+    // MARK: - Head
+
+    private static let headID = "head"
+
+    /// The name's line in the pinned head, level with Back
+    private static let pinnedTitleHeight: CGFloat = 60
+
+    /// The painting, down to the tabs' rule: a little over half the glass,
+    /// so the settings and PRAY fill what is under it
+    private static func paintingHeight(glass: CGFloat) -> CGFloat {
+        min(max(glass * 0.52, 300), 480)
+    }
+
+    private func head(
+        paintingHeight: CGFloat, pinAt: CGFloat, onChoose: @escaping (RosaryWay) -> Void
+    ) -> some View {
+        VStack(spacing: 8) {
+            Text(category.devotionTitle)
+                .font(AppFonts.headlineFont(27))
+                .foregroundColor(AppColors.cream)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .shadow(color: .black.opacity(0.6), radius: 8, y: 1)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 24)
+
+            RosaryWayTabs(way: way, onChoose: onChoose)
+                .padding(.horizontal, 20)
+                .onGeometryChange(for: Bool.self) { proxy in
+                    proxy.frame(in: .global).minY < pinAt
+                } action: { headIsPinned = $0 }
+        }
+        .devotionalEntrance()
+        // The tabs' rule stands where the painting ends; a long name at a
+        // large size grows upward into it
+        .frame(maxWidth: .infinity, minHeight: paintingHeight, alignment: .bottom)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
+        .accessibilityHidden(headIsPinned)
+    }
+
+    /// The name and the tabs at the head of the glass once the page has
+    /// scrolled past its own
+    private func pinnedHead(onChoose: @escaping (RosaryWay) -> Void) -> some View {
+        VStack(spacing: 0) {
+            Text(category.devotionTitle)
+                .font(AppFonts.headlineFont(18))
+                .foregroundColor(AppColors.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 64)
+                .frame(height: Self.pinnedTitleHeight)
+                .frame(maxWidth: .infinity)
+
+            RosaryWayTabs(way: way, onChoose: onChoose)
+                .padding(.horizontal, 20)
+        }
+        .background(AppColors.backgroundDeep.ignoresSafeArea(edges: .top))
+    }
+
+    private func plate(height: CGFloat) -> some View {
+        let painting = category.pagePainting
+        return CachedAssetImage(painting.name, focal: painting.focal)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.45), location: 0),
+                        .init(color: .black.opacity(0.08), location: 0.3),
+                        .init(color: .black.opacity(0.08), location: 0.5),
+                        .init(color: AppColors.background.opacity(0.8), location: 0.9)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .paintingAnswersHand(height: height)
+            .accessibilityHidden(true)
+    }
+
+    /// Back, and for a way that begins from here, its link and praying it
+    /// with others
+    private var chrome: some View {
+        HStack(spacing: 10) {
+            PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
+                localized: "Back",
+                comment: "A Rosary's own page: VoiceOver name of the back button"
+            ), action: { router.pop() })
+            Spacer()
+            if let form = way.form {
+                let linked: RosaryInvitation.Form = form == .plain ? .aloud : .scriptural
+                RosaryShareControl(share: RosaryInvitation(category: category, form: linked)) {
+                    router.leadTogether(category: category, form: linked, intention: intention)
+                }
+                .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .animation(Motion.crossfade, value: way)
+    }
+
+    private func choose(_ next: RosaryWay, scroller: ScrollViewProxy) {
+        guard next != way else { return }
+        withAnimation(Motion.crossfade) {
+            way = next
+            // Each way is read from its top
+            if headIsPinned { scroller.scrollTo(Self.headID, anchor: .top) }
+        }
+    }
+
+    /// A sideways swipe turns to the next way. It leaves the system's own
+    /// swipe back from the left edge alone.
+    private func waySwipe(width: CGFloat, scroller: ScrollViewProxy) -> some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onChanged { drag in
+                if abs(drag.translation.width) > abs(drag.translation.height) { lastSwipe = Date() }
+            }
+            .onEnded { drag in
+                let across = drag.translation.width
+                guard drag.startLocation.x > 32,
+                    abs(across) > 60, abs(across) > 2 * abs(drag.translation.height),
+                    let next = way.neighbour(across < 0 ? 1 : -1)
+                else { return }
+                choose(next, scroller: scroller)
+            }
+    }
+
+    // MARK: - The Settings
+
+    /// The Scriptural Rosary and No Meditation: what is set, and nothing
+    /// over it, evenly between the tabs and PRAY. The same card as a
+    /// meditation set's own page.
+    private func settings(room: CGFloat) -> some View {
+        SetSettingsCard(category: category, offline: nil, rowHeight: 64, intention: $intention, onOffline: {})
+            .padding(.horizontal, 24)
+            .padding(.vertical, 24)
+            .frame(maxWidth: .infinity, minHeight: max(0, room))
+    }
+
+    /// PRAY, fixed at the foot, and nothing beneath it
+    private var prayFoot: some View {
+        GoldCTAButton(title: String(
+            localized: "Pray",
+            comment: "A Rosary's own page: the gold button that begins the Rosary"
+        ), glyph: .play) {
+            guard !isOpeningSet, let form = way.form else { return }
+            isOpeningSet = true
+            router.push(.scripturalRosaryPrayer(
+                ScripturalRosaryLaunch(category: category, form: form, intention: intention)))
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
+        // Solid under the button, for a page that scrolls at a large size
+        .background(AppColors.backgroundDeep.ignoresSafeArea(edges: .bottom))
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footHeight = $0 }
+    }
+
+    // MARK: - The Meditations
+
+    private var meditations: some View {
+        VStack(spacing: 0) {
+            // One slot for the empty cards and what replaces them, so the
+            // shelf arriving is a crossfade over cards already standing in
+            // its shape rather than a cut beneath a spinner
+            ZStack(alignment: .top) {
+                if viewModel.isLoading {
+                    shelfLoading
+                        .transition(.opacity)
+                } else if let error = viewModel.errorMessage {
+                    errorState(error)
+                        .transition(.opacity)
+                } else if viewModel.meditationSets.isEmpty {
+                    emptyCatalogState
+                        .transition(.opacity)
+                } else {
+                    // No drift: the cards were already standing where the
+                    // sets arrive
+                    shelf
+                        .transition(.opacity)
+                }
+            }
+            .animation(Motion.crossfade, value: viewModel.isLoading)
+            .animation(Motion.crossfade, value: viewModel.errorMessage)
         }
     }
 
@@ -202,13 +414,9 @@ struct SelectMeditationView: View {
         }
     }
 
-    /// A section heading's rules with a faint bar where its name will be
+    /// The first heading's line with a faint bar where its name will be
     private var loadingSectionHeading: some View {
         HStack(spacing: 12) {
-            Rectangle()
-                .fill(AppColors.gold.opacity(0.4))
-                .frame(height: 1)
-                .frame(maxWidth: 40)
             LoadingCard(height: 10, cornerRadius: 5)
                 .frame(width: 96)
             Rectangle()
@@ -216,11 +424,13 @@ struct SelectMeditationView: View {
                 .frame(height: 1)
                 .frame(maxWidth: .infinity)
         }
-        .frame(height: 16)
+        .frame(height: 44)
     }
 
     private var shelf: some View {
-        VStack(spacing: 30) {
+        VStack(spacing: viewMode == .gallery ? 14 : 8) {
+            firstHeading
+
             // The tray unfolds from just under the funnel: it settles a
             // few points down into place as it fades in, and the shelf
             // below makes room on the same spring, so it is seen to come
@@ -242,114 +452,80 @@ struct SelectMeditationView: View {
         .animation(Motion.crossfade, value: viewMode)
     }
 
-    // MARK: - Other Ways to Pray
-
-    /// The Rosary's two other forms, for these mysteries: each opens its
-    /// own page with them chosen. Two close-ups of hands with the name
-    /// alone (Abraham, 30 Dec 2026, "a3"): an evangelist's pen on the page,
-    /// and hands folded in prayer. No heading: the pictures say it.
-    private var otherWaysToPray: some View {
-        HStack(alignment: .top, spacing: 16) {
-            OtherWayTile(
-                painting: "saint_matthew_writing",
-                zoom: 1.66,
-                focal: UnitPoint(x: 0.88, y: 1),
-                title: PrayerShortcut.scripturalRosary.actName,
-                detail: String(
-                    localized: "A Bible verse for every Hail Mary",
-                    comment: "Mysteries' page, Ways to pray: the line under The Scriptural Rosary"
-                )
-            ) {
-                openOnce(.scripturalRosary(category))
-            }
-
-            // The Audio Rosary is no way of its own: it is the Rosary
-            // with no meditation. Abraham, 5 Nov 2026: "audio rosary
-            // should just be say no meditation on the select screen"
-            OtherWayTile(
-                painting: "mary_mater_dolorosa",
-                zoom: 1.51,
-                focal: UnitPoint(x: 0.45, y: 0.93),
-                title: String(
-                    localized: "No Meditation",
-                    comment: "Simple Rosary, the mysteries' page: the choice to pray the Rosary aloud with no meditation read between"
-                ),
-                detail: String(
-                    localized: "Every prayer said aloud, nothing read between",
-                    comment: "Simple Rosary, the mysteries' page: the line under No Meditation"
-                )
-            ) {
-                openOnce(.rosaryAloud(category))
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
     // MARK: - Controls
 
-    /// MEDITATIONS, and how the shelf is read beside it: the kinds, then
-    /// gallery or list. Under it, only while something is narrowing, how
-    /// many sets are showing of how many — that is how the user knows a
-    /// filter is on.
-    private var meditationsHeading: some View {
+    /// The name over the shelf's first group, whose line carries the
+    /// controls: the pinned sets', else the first section's, else (no
+    /// labels, or a filter on) the meditations as a whole
+    private var firstTitle: String {
+        if !viewModel.pinnedSets.isEmpty { return Self.pinnedTitle }
+        if let title = viewModel.sections.first?.title { return MeditationLabel.displayName(title) }
+        return RosaryWay.meditations.title
+    }
+
+    private static var pinnedTitle: String {
+        String(
+            localized: "Pinned",
+            comment: "Mysteries' page: heading over the meditation sets the reader pinned to the top"
+        )
+    }
+
+    /// The first group's name, and how the shelf is read beside it: the
+    /// kinds, then gallery or list. Under it, only while something is
+    /// narrowing, how many sets are showing of how many: that is how the
+    /// reader knows a filter is on.
+    private var firstHeading: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                ShelfHeading(title: String(
-                    localized: "Meditations",
-                    comment: "Mysteries' page: heading over the shelf of meditation sets"
-                ))
+                ShelfHeading(title: firstTitle)
 
-                if hasShelf {
-                    if viewModel.hasLabels {
-                        ChromeToggle(
-                            icon: "ph-funnel",
-                            label: String(
-                                localized: "Filter by kind",
-                                comment: "Mysteries' page: VoiceOver name of the funnel button that opens the kinds of meditation"
-                            ),
-                            isOn: isFilterOpen || !viewModel.selectedLabels.isEmpty,
-                            badge: viewModel.selectedLabels.count,
-                            action: { isFilterOpen.toggle() }
-                        )
-
-                        // A hairline between the funnel and the layout
-                        // pair — they do different jobs.
-                        Rectangle()
-                            .fill(AppColors.gold.opacity(0.15))
-                            .frame(width: 1, height: 26)
-                            .padding(.horizontal, 3)
-                    }
-
+                if viewModel.hasLabels {
                     ChromeToggle(
-                        icon: "ph-cards",
+                        icon: "ph-funnel",
                         label: String(
-                            localized: "Gallery",
-                            comment: "Mysteries' page: VoiceOver name of the button that shows the sets as a gallery of tiles"
+                            localized: "Filter by kind",
+                            comment: "Mysteries' page: VoiceOver name of the funnel button that opens the kinds of meditation"
                         ),
-                        isOn: viewMode == .gallery,
-                        action: { viewMode = .gallery }
+                        isOn: isFilterOpen || !viewModel.selectedLabels.isEmpty,
+                        badge: viewModel.selectedLabels.count,
+                        action: { isFilterOpen.toggle() }
                     )
 
-                    ChromeToggle(
-                        icon: "ph-list",
-                        label: String(
-                            localized: "List",
-                            comment: "Mysteries' page: VoiceOver name of the button that shows the sets as a list"
-                        ),
-                        isOn: viewMode == .list,
-                        action: { viewMode = .list }
-                    )
+                    // A hairline between the funnel and the layout
+                    // pair — they do different jobs.
+                    Rectangle()
+                        .fill(AppColors.gold.opacity(0.15))
+                        .frame(width: 1, height: 26)
+                        .padding(.horizontal, 3)
                 }
+
+                ChromeToggle(
+                    icon: "ph-cards",
+                    label: String(
+                        localized: "Gallery",
+                        comment: "Mysteries' page: VoiceOver name of the button that shows the sets as a gallery of tiles"
+                    ),
+                    isOn: viewMode == .gallery,
+                    action: { viewMode = .gallery }
+                )
+
+                ChromeToggle(
+                    icon: "ph-list",
+                    label: String(
+                        localized: "List",
+                        comment: "Mysteries' page: VoiceOver name of the button that shows the sets as a list"
+                    ),
+                    isOn: viewMode == .list,
+                    action: { viewMode = .list }
+                )
             }
-            // The toggles' height kept while they wait for the shelf, so
-            // their arriving moves nothing below them
             .frame(minHeight: 44)
 
             // Only when the one built-in set is all there is to show
             if viewModel.showsOnlyBuiltIn {
                 Text(
                     "More meditations come with a connection.",
-                    comment: "Mysteries' page with no signal and nothing downloaded: under MEDITATIONS, saying the one built-in set is not all there is"
+                    comment: "Mysteries' page with no signal and nothing downloaded: under the first heading, saying the one built-in set is not all there is"
                 )
                 .font(AppFonts.italicFont(13))
                 .foregroundColor(AppColors.textSecondary)
@@ -357,7 +533,7 @@ struct SelectMeditationView: View {
                 .padding(.top, 2)
             }
 
-            if hasShelf, viewModel.isNarrowed {
+            if viewModel.isNarrowed {
                 Text(countLabel.uppercased())
                     .font(AppFonts.labelFont(10))
                     .tracking(2)
@@ -368,13 +544,7 @@ struct SelectMeditationView: View {
                     .transition(.opacity)
             }
         }
-        .animation(Motion.crossfade, value: hasShelf)
         .animation(Motion.crossfade, value: viewModel.isNarrowed)
-    }
-
-    /// Whether there is a shelf to read: loaded, and not empty
-    private var hasShelf: Bool {
-        !viewModel.isLoading && viewModel.errorMessage == nil && !viewModel.meditationSets.isEmpty
     }
 
     /// How many meditations are showing — a set of five readings is
@@ -449,15 +619,13 @@ struct SelectMeditationView: View {
     private var results: some View {
         VStack(spacing: 34) {
             if !viewModel.pinnedSets.isEmpty {
-                group(title: String(
-                    localized: "Pinned",
-                    comment: "Mysteries' page: heading over the meditation sets the reader pinned to the top"
-                ), sets: viewModel.pinnedSets)
+                // Named on the first line, beside the controls
+                group(title: nil, sets: viewModel.pinnedSets)
             }
 
             ForEach(viewModel.sections) { section in
                 group(
-                    title: section.title.map { MeditationLabel.displayName($0) },
+                    title: isFirst(section) ? nil : section.title.map { MeditationLabel.displayName($0) },
                     sets: section.sets,
                     // A headless remainder under the pinned group still
                     // needs a rule between them in the list
@@ -469,6 +637,11 @@ struct SelectMeditationView: View {
                 emptyState
             }
         }
+    }
+
+    /// Whether this section leads the shelf, its name on the first line
+    private func isFirst(_ section: MeditationSelectionViewModel.Section) -> Bool {
+        viewModel.pinnedSets.isEmpty && section.id == viewModel.sections.first?.id
     }
 
     @ViewBuilder
@@ -581,16 +754,9 @@ struct SelectMeditationView: View {
 
     /// Opens a set's detail once per visit to the shelf
     private func open(_ meditationSet: MeditationSetSummary, from door: String? = nil) {
-        guard !isOpeningSet else { return }
+        guard !isOpeningSet, Date().timeIntervalSince(lastSwipe) > 0.3 else { return }
         isOpeningSet = true
         router.navigateToMeditationSetDetail(meditationSet, from: door)
-    }
-
-    /// Opens one of the Rosary's other forms, once per visit to the page
-    private func openOnce(_ route: AppRoute) {
-        guard !isOpeningSet else { return }
-        isOpeningSet = true
-        router.push(route)
     }
 
     private func errorState(_ error: String) -> some View {
@@ -778,7 +944,9 @@ private struct ShelfHeading: View {
                 .font(AppFonts.labelFont(13))
                 .tracking(3)
                 .foregroundColor(AppColors.gold)
-                .fixedSize()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
                 .accessibilityAddTraits(.isHeader)
 
             Rectangle()
@@ -787,73 +955,6 @@ private struct ShelfHeading: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
         }
-    }
-}
-
-// MARK: - Other Way Tile
-
-/// One of the Rosary's other forms: a painting drawn close, on the hands,
-/// with the form's name over its dark foot. What the form is stays for
-/// VoiceOver, since the picture says it to the eye.
-private struct OtherWayTile: View {
-    let painting: String
-    /// How far into the painting the tile stands
-    let zoom: CGFloat
-    /// Which part of the painting it stands before
-    let focal: UnitPoint
-    let title: String
-    let detail: String
-    let action: () -> Void
-
-    private let shape = RoundedRectangle(cornerRadius: 16)
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(AppFonts.headlineFont(14))
-                .foregroundColor(AppColors.cream)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .shadow(color: .black.opacity(0.55), radius: 4, y: 1)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 13)
-                // The hands keep the tile's upper part whatever the text size
-                .padding(.top, 116)
-                .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity, alignment: .bottom)
-                .background { closeUp }
-                .overlay(shape.strokeBorder(AppColors.gold.opacity(0.4), lineWidth: AppLine.hairline))
-                .contentShape(shape)
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(detail)")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private var closeUp: some View {
-        GeometryReader { geometry in
-            let size = CGSize(width: geometry.size.width * zoom, height: geometry.size.height * zoom)
-            ThumbnailImage(name: painting, focal: focal, size: size)
-                .frame(width: size.width, height: size.height)
-                .offset(
-                    x: (geometry.size.width - size.width) * focal.x,
-                    y: (geometry.size.height - size.height) * focal.y
-                )
-        }
-        .background(AppColors.cardBackground)
-        .overlay(
-            LinearGradient(
-                stops: [
-                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.5),
-                    .init(color: AppColors.backgroundDeep.opacity(0.95), location: 0.88)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
-        .clipShape(shape)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
@@ -883,71 +984,6 @@ private struct SectionHeading: View {
                 .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Meditation Header View
-
-/// A working header for a chooser, not a hero for a landing page: the
-/// way back and what you are choosing within.
-///
-/// The old one centred a 30pt all-gold title under a day label and an
-/// ornament, taking a third of the screen before the first set — a
-/// title card in front of a list. This is a nav bar: the back control
-/// and the title on one line, the context beneath it, a hairline, and
-/// then the sets. How many there are is said once, by the controls row
-/// over the shelf, where it also reports what a filter left.
-struct MeditationHeaderView: View {
-
-    let category: MysteryCategory
-
-    var onBack: () -> Void = {}
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Button(action: onBack) {
-                    AppIcon("ph-caret-left", size: 18)
-                        .foregroundColor(AppColors.gold)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Back")
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(category.devotionTitle)
-                        .font(AppFonts.headlineFont(22))
-                        .foregroundColor(AppColors.cream)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-
-                    Text(category.daysPrayed)
-                        .font(AppFonts.labelFont(9))
-                        .tracking(2)
-                        .foregroundColor(AppColors.gold.opacity(0.85))
-                        // Two lines where one will not hold it: the
-                        // chaplet's days were cut off at "SE…" on a
-                        // narrow phone
-                        .lineLimit(2)
-                        .lineSpacing(3)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 8)
-
-                // No trailing glyph: the category's own icon is a star,
-                // which in a list of pins reads as a control you can
-                // press rather than a label.
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
-
-            Rectangle()
-                .fill(AppColors.gold.opacity(0.2))
-                .frame(height: AppLine.hairline)
-        }
     }
 }
 

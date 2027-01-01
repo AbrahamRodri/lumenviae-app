@@ -73,7 +73,7 @@ app/
 │   ├── Me/                   # What outlived the retired Me page: MeCustomizeSheet's
 │   │                         # RuleEditorSheet + editor furniture,
 │   │                         # PrayButtonEditorSheet, PrayShortcutTray
-│   ├── Meditation/           # SelectMeditationView (the mysteries' page), MeditationSetDetailView,
+│   ├── Meditation/           # SelectMeditationView (the mysteries' page; its tabs in MysteriesPageParts), MeditationSetDetailView,
 │   │                         # RosaryConfirmPage (the Rosary's own page:
 │   │                         # its rows), BeginnerRosaryView (the beginner's path)
 │   ├── Consecration/         # 33-day preparation (own NavigationStack)

@@ -202,6 +202,17 @@ enum MysteryCategory: String, Codable, CaseIterable, Hashable {
         return card.focal
     }
 
+    /// The painting at the head of the mysteries' page, which stands tall
+    /// and dissolves at its foot: the card's, except the Joyful, whose
+    /// Nativity is dark where the name and the tabs stand. A painting the
+    /// console hangs in the card's place heads the page too.
+    var pagePainting: (name: String, focal: UnitPoint) {
+        if self == .joyful, card.name == ownCardImageName {
+            return ("joyful_nativity", UnitPoint(x: 0.5, y: 0.72))
+        }
+        return (card.name, heroFocalPoint)
+    }
+
     private var card: PaintingLibrary.Placed {
         PaintingLibrary.current.placed(
             "category:\(rawValue)", own: .init(name: ownCardImageName, focal: ownCardFocalPoint, caption: ""))

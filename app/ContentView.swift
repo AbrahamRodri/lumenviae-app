@@ -713,10 +713,10 @@ struct ContentView: View {
             LibraryChapterReaderView(bookID: bookID, chapterIndex: chapterIndex)
 
         case .scripturalRosary(let category):
-            ScripturalRosaryView(category: category)
+            SelectMeditationView(category: category, way: .scriptural)
 
         case .rosaryAloud(let category):
-            ScripturalRosaryView(category: category, form: .plain)
+            SelectMeditationView(category: category, way: .noMeditation)
 
         case .beginnerRosary(let category):
             BeginnerRosaryView(category: category)

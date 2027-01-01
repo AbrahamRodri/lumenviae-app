@@ -22,11 +22,14 @@ Home Screen
             ▼
 The mysteries' page (SelectMeditationView) — one Rosary, three forms
     │
-    ├── Two painted tiles, no heading: Scriptural Rosary · No Meditation (the Audio
-    │   Rosary), each opening its own page with these mysteries chosen
-    ├── MEDITATIONS: gallery of tiles
-    │   (default) or ruled list (remembered), pinned sets on top, the
-    │   funnel → "Kind of meditation" tray
+    ├── The mysteries' painting over the page's top half, the name on it, and
+    │   three tabs beneath: Meditations · Scriptural · No Meditation (the
+    │   Audio Rosary). The page changes in place; scrolled, the name and tabs
+    │   stay at the head
+    ├── Scriptural and No Meditation: the settings card and PRAY, nothing else
+    ├── Meditations: gallery of tiles (default) or ruled list (remembered),
+    │   pinned sets on top; the funnel → "Kind of meditation" tray and the
+    │   gallery/list switch stand on the first heading's line
     └── Tap a set
         │
         ▼

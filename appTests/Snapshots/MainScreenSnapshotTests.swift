@@ -60,6 +60,19 @@ struct MainScreenSnapshotTests {
         ScreenSnapshot.assertScreen(view, named: "mysteries-page")
     }
 
+    /// The Scriptural tab: the settings and PRAY under the painting
+    @Test func mysteriesPageScriptural() {
+        let view = SelectMeditationView(
+            viewModel: MeditationSelectionViewModel(
+                category: .joyful,
+                favorites: FavoritesService(previewFavorites: []),
+                preloadedSets: Fixtures.joyfulSets
+            ),
+            way: .scriptural
+        )
+        ScreenSnapshot.assertScreen(view, named: "mysteries-page-scriptural")
+    }
+
     @Test func setPage() {
         let view = MeditationSetDetailView(
             viewModel: MeditationSetDetailViewModel(

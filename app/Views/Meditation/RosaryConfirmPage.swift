@@ -330,39 +330,6 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
     // MARK: - Chrome
 
-    /// One glyph for sharing: the system's share sheet straight away, or,
-    /// where this Rosary can be prayed together live, a menu of Share and
-    /// Pray with Others
-    @ViewBuilder
-    private var shareControl: some View {
-        let shareLabel = String(
-            localized: "Share",
-            comment: "A Rosary's own page: the share glyph at the top right, and its menu's row that opens the system share sheet with the Rosary's link")
-        if let message = share?.message {
-            if let onTogether {
-                Menu {
-                    ShareLink(item: message) {
-                        Label(shareLabel, image: InviteButton.icon)
-                    }
-                    Button(action: onTogether) {
-                        Label(TogetherWords.title, image: TogetherWords.icon)
-                    }
-                } label: {
-                    PrayerHeaderDisc(icon: InviteButton.icon)
-                }
-                .accessibilityLabel(shareLabel)
-            } else {
-                ShareLink(item: message) {
-                    PrayerHeaderDisc(icon: InviteButton.icon)
-                }
-                .buttonStyle(GoldCTAButtonStyle())
-                .accessibilityLabel(shareLabel)
-            }
-        } else if let onTogether {
-            PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
-        }
-    }
-
     private var header: some View {
         HStack(spacing: 10) {
             PrayerHeaderButton(icon: "ph-caret-left", size: 16, label: String(
@@ -370,7 +337,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                 comment: "A Rosary's own page: VoiceOver name of the back button"
             ), action: onBack)
             Spacer()
-            shareControl
+            RosaryShareControl(share: share, onTogether: onTogether)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -425,6 +392,45 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     }
 }
 
+// MARK: - RosaryShareControl
+
+/// One glyph for sharing a Rosary: the system's share sheet straight away,
+/// or, where it can be prayed together live, a menu of Share and Pray with
+/// Others
+struct RosaryShareControl: View {
+    let share: RosaryInvitation?
+    var onTogether: (() -> Void)?
+
+    var body: some View {
+        let shareLabel = String(
+            localized: "Share",
+            comment: "A Rosary's own page: the share glyph at the top right, and its menu's row that opens the system share sheet with the Rosary's link")
+        if let message = share?.message {
+            if let onTogether {
+                Menu {
+                    ShareLink(item: message) {
+                        Label(shareLabel, image: InviteButton.icon)
+                    }
+                    Button(action: onTogether) {
+                        Label(TogetherWords.title, image: TogetherWords.icon)
+                    }
+                } label: {
+                    PrayerHeaderDisc(icon: InviteButton.icon)
+                }
+                .accessibilityLabel(shareLabel)
+            } else {
+                ShareLink(item: message) {
+                    PrayerHeaderDisc(icon: InviteButton.icon)
+                }
+                .buttonStyle(GoldCTAButtonStyle())
+                .accessibilityLabel(shareLabel)
+            }
+        } else if let onTogether {
+            PrayerHeaderButton(icon: TogetherWords.icon, size: 18, label: TogetherWords.title, action: onTogether)
+        }
+    }
+}
+
 // MARK: - SetSettingsCard
 
 /// A meditation set's settings before it is prayed, as one card of rows
@@ -438,6 +444,9 @@ struct SetSettingsCard: View {
     /// Where the set stands on the device; nil until the set has loaded,
     /// when what it weighs offline is not yet known
     let offline: OfflineContentService.SetOfflineState?
+    /// The least a row stands: taller where the card has the page's foot
+    /// to itself
+    var rowHeight: CGFloat = 56
     /// What this Rosary is prayed for, if the reader writes it
     @Binding var intention: String?
     let onOffline: () -> Void
@@ -600,7 +609,7 @@ struct SetSettingsCard: View {
             trailing()
         }
         .padding(.horizontal, 18)
-        .frame(minHeight: 56)
+        .frame(minHeight: rowHeight)
         .contentShape(Rectangle())
     }
 }

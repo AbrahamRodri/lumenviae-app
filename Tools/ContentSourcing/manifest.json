@@ -2311,33 +2311,6 @@
     {
       "kind": "painting",
       "status": "verified",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Reni_-_Saint_Matthew%2C_1621.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "commons_file": "File:Reni - Saint Matthew, 1621.jpg",
-      "width": 2000,
-      "height": 2454,
-      "bytes": 333492,
-      "imageset": "saint_matthew_writing",
-      "slot": "The mysteries' page: the Scriptural Rosary's tile",
-      "features": [
-        "The mysteries' page"
-      ],
-      "work": "Saint Matthew and the Angel",
-      "creator": "Guido Reni (1575–1642)",
-      "date": "1621",
-      "collection": "Pinacoteca Vaticana, Vatican (MV.40395)",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg",
-      "commons_search": null,
-      "credit": "Photograph from WikiArt, shared on Wikimedia Commons by Maltaper (commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg) under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0); resized",
-      "why": "The evangelist writing his Gospel as the angel tells it: a pen on the page of Scripture, which the tile draws close. The dark, warm scan; Commons's public-domain one (File:Guido Reni 043.jpg, the Yorck Project) is pale and pink.",
-      "alternate": null,
-      "licence": "CC BY-SA 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "attribution": "Guido Reni, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Reni_-_Saint_Matthew,_1621.jpg)",
-      "crop": null
-    },
-    {
-      "kind": "painting",
-      "status": "verified",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/El_Greco_-_St._Jude_Thaddeus_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "commons_file": "File:El Greco - St. Jude Thaddeus - Google Art Project.jpg",
       "width": 4019,

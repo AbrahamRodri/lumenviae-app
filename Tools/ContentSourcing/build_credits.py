@@ -42,10 +42,7 @@ def paintings():
         if p.get("alias_of") or not (ASSETS / f"{name}.imageset").exists():
             continue
         got = fetched.get(name, {})
-        # A shared-alike or attributed file says whose photograph it is, its
-        # licence and what was changed, as the licence asks
-        collection = ". ".join(x for x in [p.get("collection"), p.get("credit")] if x)
-        rows.append((name, p["work"], p["creator"], p.get("date"), collection, got.get("licence") or p["licence"]))
+        rows.append((name, p["work"], p["creator"], p.get("date"), p.get("collection"), got.get("licence") or p["licence"]))
     # The mysteries' paintings first, in the order the Rosary prays them
     order = ["joyful_annunciation", "joyful_visitation", "joyful_nativity", "joyful_presentation", "joyful_finding",
              "sorrowful_agony", "sorrowful_scourging", "sorrowful_crowning", "sorrowful_carrying", "sorrowful_crucifixion",
