@@ -86,7 +86,15 @@ struct RoutineView: View {
                         hero(open, day: day, facts: facts)
                             .padding(.top, 20)
                             .id(open.id)
-                            .transition(.opacity)
+                            // The time tapped rises into the large tile's
+                            // place as the one it leaves fades; with Reduce
+                            // Motion, a crossfade only
+                            .transition(reduceMotion
+                                ? .opacity
+                                : .asymmetric(
+                                    insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)),
+                                    removal: .opacity
+                                ))
                     }
 
                     if !rest.isEmpty {
@@ -186,7 +194,17 @@ struct RoutineView: View {
     // MARK: - A time of day
 
     /// Three to a row, as many rows as the day's other times need
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    private static let columns = columns(3)
+
+    /// Four times stand two by two rather than three and one left alone
+    /// (a day prayed, or five times with one open)
+    private static func columns(for count: Int) -> [GridItem] {
+        columns(count == 4 ? 2 : 3)
+    }
+
+    private static func columns(_ count: Int) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
+    }
 
     /// The time standing open, large
     private func hero(_ time: RoutineTime, day: RoutineDay, facts: RoutineFacts) -> some View {
@@ -204,7 +222,7 @@ struct RoutineView: View {
 
     /// The day's other times, small, in the clock's order
     private func tiles(_ times: [RoutineTime], day: RoutineDay, facts: RoutineFacts) -> some View {
-        LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 10) {
+        LazyVGrid(columns: Self.columns(for: times.count), alignment: .leading, spacing: 10) {
             ForEach(times) { time in
                 // The time whose hour has come keeps saying so when the
                 // reader has opened another by hand
@@ -334,6 +352,7 @@ struct RoutineHero: View {
                     .contentTransition(.opacity)
             }
             .foregroundColor(AppColors.gold)
+            .shadow(color: AppColors.backgroundDeep.opacity(0.7), radius: 4)
 
             Text(time.title)
                 .font(AppFonts.headlineFont(28))
@@ -399,7 +418,13 @@ struct RoutineHero: View {
                                     .foregroundColor(AppColors.gold)
                             }
 
-                            Spacer(minLength: 0)
+                            Spacer(minLength: 8)
+
+                            // Each is its own door: the row's way on,
+                            // as the app's other rows show it
+                            AppIcon("ph-caret-right", size: 11)
+                                .foregroundColor(AppColors.cream.opacity(0.45))
+                                .accessibilityHidden(true)
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -425,9 +450,13 @@ struct RoutineHero: View {
 
             LinearGradient(
                 stops: [
-                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.3),
-                    .init(color: AppColors.backgroundDeep.opacity(0.7), location: 0.58),
-                    .init(color: AppColors.backgroundDeep.opacity(0.96), location: 0.8),
+                    // Clear over the painting's upper part, then dark
+                    // enough by the kicker that gold reads over a bright
+                    // sky or field
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.22),
+                    .init(color: AppColors.backgroundDeep.opacity(0.5), location: 0.42),
+                    .init(color: AppColors.backgroundDeep.opacity(0.85), location: 0.62),
+                    .init(color: AppColors.backgroundDeep.opacity(0.97), location: 0.82),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -453,6 +482,8 @@ struct RoutineTimeTile: View {
     var action: (() -> Void)?
 
     private static let height: CGFloat = 190
+    /// Two lines of the prayers' italic
+    @ScaledMetric(relativeTo: .footnote) private var prayersHeight: CGFloat = 38
 
     var body: some View {
         if let action {
@@ -473,8 +504,8 @@ struct RoutineTimeTile: View {
                 AppIcon(time.glyph, size: 13)
 
                 Text(isPrayed ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed") : clock)
-                    .font(AppFonts.labelFont(9))
-                    .tracking(1.4)
+                    .font(AppFonts.labelFont(10))
+                    .tracking(1.2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .contentTransition(.opacity)
@@ -490,12 +521,20 @@ struct RoutineTimeTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
-            Text(prayers.map(\.title).joined(separator: " · "))
-                .font(AppFonts.italicFont(13.5))
-                .foregroundColor(AppColors.cream.opacity(0.75))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .padding(.top, 2)
+            // A prayer to a line, two at most, in a place of two lines'
+            // height so every tile's name stands on the same line
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(prayers.prefix(2)) { prayer in
+                    Text(prayer.title)
+                        .font(AppFonts.italicFont(13.5))
+                        .foregroundColor(AppColors.cream.opacity(0.75))
+                        // A lone prayer may take both lines
+                        .lineLimit(prayers.count == 1 ? 2 : 1)
+                        .minimumScaleFactor(0.85)
+                }
+            }
+            .frame(height: prayersHeight, alignment: .topLeading)
+            .padding(.top, 2)
         }
         .padding(10)
         .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .topLeading)
@@ -517,8 +556,9 @@ struct RoutineTimeTile: View {
 
             LinearGradient(
                 stops: [
-                    .init(color: AppColors.backgroundDeep.opacity(0.45), location: 0),
-                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.28),
+                    // Dark enough at the top for the hour over a bright sky
+                    .init(color: AppColors.backgroundDeep.opacity(0.65), location: 0),
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.3),
                     .init(color: AppColors.backgroundDeep.opacity(0.1), location: 0.45),
                     .init(color: AppColors.backgroundDeep.opacity(0.94), location: 0.88),
                 ],

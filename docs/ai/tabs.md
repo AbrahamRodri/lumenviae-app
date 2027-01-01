@@ -92,10 +92,13 @@ the Routine page.
   name, its prayers (one line for one prayer; several are each a door
   of their own) and the one gold act on the painting (BEGIN, BEGIN
   EARLY, CONTINUE), which opens the first prayer not known prayed. The
-  day's other times are `RoutineTimeTile`s three to a row beneath, in
-  the clock's order: painting, sign, PRAYED or the hour, name, prayers;
-  a prayed one is stilled. A tile tapped opens in the large tile's
-  place; the time whose hour has come then says NOW in gold on its
+  day's other times are `RoutineTimeTile`s three to a row beneath (four
+  stand two by two), in the clock's order: painting, sign, PRAYED or the
+  hour, name, then its prayers a line each in a two-line place, so every
+  tile's name stands level; a prayed one is stilled. Several prayers in
+  the large tile are 44pt rows, each with a caret. A tile tapped rises
+  into the large tile's place (`Motion.panel`; a crossfade under Reduce
+  Motion); the time whose hour has come then says NOW in gold on its
   tile. No week is drawn, nothing stands in a box inside a box, and a
   prayer is added in the editor, not from the page. The time opened by
   hand lets go when the clock's open time moves on, when it is prayed and when the
