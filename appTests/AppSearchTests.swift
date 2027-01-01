@@ -284,12 +284,14 @@ struct AppSearchTests {
     }
 
     @Test func anOrdersTwinPrayerIsNotListedAgain() {
-        // "angelus" found the Angelus as an order of prayer and as a prayer
-        let results = AppSearch.results(for: "angelus", from: .prayers)
+        // "angelus" found the Angelus as an order of prayer and as a prayer.
+        // A day outside Eastertide, when the order is the Queen of Heaven
+        let day = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 15))!
+        let results = AppSearch.results(for: "angelus", from: .prayers, on: day)
         let named = results.hits.filter {
-            $0.kind == .prayers && SearchText.fold($0.names(on: results.date).first ?? "") == "angelus"
+            $0.kind == .prayers && SearchText.fold($0.names(on: results.date).first ?? "") == "the angelus"
         }
-        #expect(named.count <= 1, "listed: \(named.map(\.id))")
+        #expect(named.count == 1, "listed: \(named.map(\.id))")
     }
 
     @Test func oneLetterFindsOnlyWordsBeginningWithIt() {
@@ -323,6 +325,15 @@ struct AppSearchTests {
             #expect(results.sections.flatMap(\.hits).count == results.hits.count)
             #expect(Set(results.sections.map(\.kind)).count == results.sections.count)
         }
+    }
+
+    @Test func aKindFoundAloneStaysWholeWhenTheSetsArrive() {
+        let prayers = PrayerBook.search("mary").prefix(6).map { AppSearch.Hit.prayer($0) }
+        let alone = AppSearch.Results(hits: prayers)
+        #expect(alone.onlyKind == .prayers)
+        let withAPage = AppSearch.Results(hits: prayers + [.page(AppSearch.Page(id: "missal", title: "Mary", matchText: ""))])
+        #expect(withAPage.onlyKind == nil)
+        #expect(AppSearch.Results.empty.onlyKind == nil)
     }
 
     // MARK: - The rows
@@ -360,10 +371,10 @@ struct AppSearchTests {
     }
 
     @Test func everySuggestionFindsSomething() {
-        for origin in [AppSearch.Origin.everywhere, .prayers, .chant] {
+        for origin in [AppSearch.Origin.prayers, .chant] {
+            #expect(!origin.suggestions.isEmpty)
             for words in origin.suggestions {
-                let pages = [AppSearch.Page(id: AppSearch.Page.rosaryID, title: "Pray the Rosary", matchText: "rosary rosario")]
-                #expect(!AppSearch.results(for: words, from: origin, pages: pages).isEmpty, "\(words) found nothing")
+                #expect(!AppSearch.results(for: words, from: origin).isEmpty, "\(words) found nothing")
             }
         }
     }

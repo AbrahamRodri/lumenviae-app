@@ -47,7 +47,7 @@ struct AppSearchResultsView: View {
                     .padding(.top, section.id == sections.first?.id ? 0 : 26)
                     .padding(.bottom, 2)
 
-                let shown = visible(section, isOnly: sections.count == 1)
+                let shown = visible(section, isOnly: results.onlyKind != nil)
                 ForEach(shown) { hit in
                     row(hit)
                 }
@@ -417,14 +417,9 @@ extension AppSearch.Origin {
     /// with no signal
     var suggestions: [String] {
         switch self {
+        // Explore opens on its shelves, with nothing to suggest
         case .everywhere:
-            return [
-                String(localized: "search.suggestion.rosary", defaultValue: "Rosary", comment: "Search, a suggestion to try: finds Pray the Rosary"),
-                String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),
-                String(localized: "search.suggestion.memorare", defaultValue: "Memorare", comment: "Search, a suggestion to try: finds the Memorare"),
-                String(localized: "search.suggestion.salve_regina", defaultValue: "Salve Regina", comment: "Search, a suggestion to try: finds the chant and the prayer; keep the Latin"),
-                String(localized: "search.suggestion.novena", defaultValue: "Novena", comment: "Search, a suggestion to try: finds every novena"),
-            ]
+            return []
         case .prayers:
             return [
                 String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),

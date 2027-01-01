@@ -181,6 +181,9 @@ enum AppSearch {
             return kinds.map { Section(kind: $0, hits: byKind[$0] ?? []) }
         }
 
+        /// The kind found when there is no other, which is listed whole
+        var onlyKind: Kind? { kinds.count == 1 ? kinds.first : nil }
+
         func count(of kind: Kind) -> Int {
             hits.filter { $0.kind == kind }.count
         }

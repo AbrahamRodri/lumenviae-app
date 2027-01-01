@@ -230,8 +230,7 @@ the Rosary Aloud once had banners of their own beneath the five, as
 though they were other devotions; typed search still finds both, and
 opens the day's mysteries' page, as it finds Pray the Rosary, which
 wins a tie so "rosary" and "rosario" name the Rosary itself first;
-the three hang today's mysteries' painting on the search's card, and
-any other door with no painting stands its glyph in an outlined window), and a quiet "New to the Rosary? · How to
+the three hang today's mysteries' painting on the search's rows), and a quiet "New to the Rosary? · How to
 Pray" door under that (How to Pray was the fourth item of the index at
 the foot of the page, where a newcomer never reached it); then
 Prayers (the occasion orders as paintings with their names alone,
@@ -310,7 +309,7 @@ listed twice; two melodies of a chant both are. A section lists three, then
 See all N, which lists the rest where it stands; the only kind found is
 listed whole. The sets are fetched when the field is touched, and those that
 come after the list is up follow what is there (`Results.settled(over:)`)
-rather than move the rows. VoiceOver hears the kinds and counts once the
+rather than move the rows, a kind that stood alone staying whole. VoiceOver hears the kinds and counts once the
 reader pauses. A best-match card with PRAY or a play disc, and chips to
 choose a kind, stood over the sections until Jan 2027, and the sections drew
 their rows in five shapes.

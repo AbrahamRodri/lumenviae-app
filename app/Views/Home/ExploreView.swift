@@ -129,10 +129,6 @@ struct ExploreView: View {
                         .allowsHitTesting(isSearching)
                         .accessibilityHidden(!isSearching)
                 }
-                // The pictures dissolve as they pass under the field,
-                // as the Prayers page's do under its head, rather than
-                // cut off hard against it
-                .topChromeFade(height: 14, inset: 4)
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -156,7 +152,12 @@ struct ExploreView: View {
         }
         .onChange(of: trimmedQuery) { _, words in
             // Cleared, the list keeps what it held while it fades
-            guard !words.isEmpty else { return }
+            guard !words.isEmpty else {
+                // Before the start page comes back, never as it goes: a
+                // row added then moved the others under the finger
+                recents = SearchRecents.load()
+                return
+            }
             results = search()
             expanded = []
             Task { await loadSets() }
@@ -165,6 +166,8 @@ struct ExploreView: View {
         // places they moved the rows under a finger
         .onChange(of: sets) { _, _ in
             guard isSearching else { return }
+            // A kind listed whole for being the only one stays whole
+            if let only = results.onlyKind { expanded.insert(only) }
             results = search().settled(over: results)
         }
         .onAppear {
@@ -255,6 +258,10 @@ struct ExploreView: View {
             .padding(.bottom, 40)
         }
         .scrollDismissesKeyboard(.interactively)
+        // The pictures dissolve as they pass under the field, as the
+        // Prayers page's do under its head, rather than cut off hard
+        // against it
+        .topChromeFade(height: 24, inset: 4)
     }
 
     /// What the words found. It changes in place at each letter, with no
@@ -282,6 +289,8 @@ struct ExploreView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            // Shallower than the page's, so it never dims the first heading
+            .topChromeFade(height: 10, inset: 4)
             // Cleared, it goes from where it stands
             .onChange(of: trimmedQuery) { _, words in
                 if !words.isEmpty { proxy.scrollTo(Self.topID, anchor: .top) }
@@ -439,8 +448,7 @@ struct ExploreView: View {
 
     /// The words kept as a recent search: they led somewhere
     private func keepRecent(_ words: String) {
-        recents = SearchRecents.adding(words, to: recents)
-        SearchRecents.save(recents)
+        SearchRecents.save(SearchRecents.adding(words, to: SearchRecents.load()))
     }
 
     /// The app's doors, as the search knows them: by name and words
@@ -931,10 +939,10 @@ struct ExploreView: View {
     // MARK: - Data
 
     /// Every category's summaries, fetched concurrently once the field is
-    /// touched, so they are usually here before the first word is done. A category that fails falls back to whatever has been
-    /// downloaded for offline reading — the same store the meditation
-    /// picker reads — so a chapel with no signal can still find a set it
-    /// already holds.
+    /// touched, so they are usually here before the first word is done. A
+    /// category that fails falls back to whatever has been downloaded for
+    /// offline reading, the same store the meditation picker reads, so a
+    /// chapel with no signal can still find a set it already holds.
     private func loadSets() async {
         guard !didRequestSets, !isLoadingSets else { return }
         didRequestSets = true
