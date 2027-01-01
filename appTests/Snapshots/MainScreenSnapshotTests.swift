@@ -80,21 +80,20 @@ struct MainScreenSnapshotTests {
 
     // MARK: - The one search
 
-    /// What "salve" finds, drawn as the search page draws it under its
-    /// field: the chips, the best match and the sections. The page itself
-    /// fetches the meditation sets, so it is drawn from its parts.
+    /// What "salve" finds, drawn as Explore draws it under its field. The
+    /// page itself fetches the meditation sets, so it is drawn from its
+    /// parts.
     private func appSearch(_ query: String, from origin: AppSearch.Origin) -> some View {
-        let results = AppSearch.results(for: query, from: origin)
-        return ZStack(alignment: .top) {
+        ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
-            VStack(spacing: 0) {
-                AppSearchChips(results: results, selected: nil) { _ in }
-                    .padding(.top, 12)
-                ScrollView {
-                    AppSearchResultsView(results: results, openPage: { _ in })
-                        .padding(.horizontal, 20)
-                        .padding(.top, 20)
-                }
+            ScrollView {
+                AppSearchResultsView(
+                    results: AppSearch.results(for: query, from: origin),
+                    expanded: .constant([]),
+                    openPage: { _ in }
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
             }
         }
     }
