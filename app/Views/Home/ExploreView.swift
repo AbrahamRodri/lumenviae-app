@@ -212,10 +212,17 @@ struct ExploreView: View {
 
     // MARK: - Resting and found
 
-    /// What leaves goes quickly, and what comes waits for it
+    /// What leaves goes quickly, and what comes waits until it has gone
+    /// (`pageFadeGap`, a little longer than `pageFadeOut`), so the two
+    /// pages never show through each other
     private func turn(arriving: Bool) -> Animation {
-        arriving ? Motion.pageFadeIn.delay(0.1) : Motion.pageFadeOut
+        arriving ? Motion.pageFadeIn.delay(Self.fadeGap) : Motion.pageFadeOut
     }
+
+    private static let fadeGap: Double = {
+        let gap = Motion.pageFadeGap.components
+        return Double(gap.seconds) + Double(gap.attoseconds) / 1e18
+    }()
 
     /// Before a word is typed: the directory from Home, which a tap on the
     /// field leaves as it is, or from a page's glass, the recent searches
