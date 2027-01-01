@@ -69,8 +69,8 @@
   a Prayer Book page, Saved full and empty, an order's page, the
   pray-along page in silence, an order part-way through, a prayer
   opened alone and the Angelus, on a book store of its own, a chant's
-  page (top, foot, learning, not found), the one search's results for
-  "salve" opened from Prayers and from Chant, Your Chants with its
+  page (top, foot, learning, not found), Explore at rest, the one search's
+  results for "salve" opened from Prayers and from Chant, Your Chants with its
   shelves full, empty and at its foot, the chant score sheet with and
   without its player, on a fixed day, and a sung set's page (an
   occasion at rest, sung and at `.xLarge`, the reader's own set full and

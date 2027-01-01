@@ -190,7 +190,7 @@
   what was behind it. Lists name a prayer as people say it
   (`BookPrayer.listTitle`: Hail Mary, Memorare, Litany of Loreto, St
   Michael); its own page keeps its full title.
-  **The book's search** (now the one search's Prayers section): a topic
+  **The book's search** (now part of the one search): a topic
   the words name
   (`PrayerBook.topics(matching:)`: every word searched must begin a word
   of the topic's names, the small words — "the", "prayers", "to" —

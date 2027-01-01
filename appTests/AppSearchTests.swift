@@ -2,9 +2,9 @@
 //  AppSearchTests.swift
 //  Lumen Viae Tests
 //
-//  The one search: the kind it was opened from leads, the best match
-//  stands once above its section, the chips are the sections found, and
-//  the bundled kinds are found with no network.
+//  The one search: one list, the closest name first, the kind it was
+//  opened from before its equals, and the bundled kinds found with no
+//  network.
 //
 
 import Foundation
@@ -17,17 +17,17 @@ struct AppSearchTests {
 
     // MARK: - Order
 
-    @Test func sectionsFollowExploreWhenNoKindLeads() {
-        #expect(AppSearch.sectionOrder(for: .everywhere) == AppSearch.Kind.allCases)
+    @Test func kindsKeepTheirOrderWhenNoneLeads() {
+        #expect(AppSearch.kindOrder(for: .everywhere) == AppSearch.Kind.allCases)
     }
 
     @Test func theOriginsKindLeadsAndTheRestKeepTheirOrder() {
-        let fromPrayers = AppSearch.sectionOrder(for: .prayers)
+        let fromPrayers = AppSearch.kindOrder(for: .prayers)
         #expect(fromPrayers.first == .prayers)
         let rest = AppSearch.Kind.allCases.filter { $0 != .prayers && $0 != .chants }
         #expect(Array(fromPrayers.dropFirst(2)) == rest)
 
-        let fromChant = AppSearch.sectionOrder(for: .chant)
+        let fromChant = AppSearch.kindOrder(for: .chant)
         #expect(fromChant.first == .chants)
         #expect(Set(fromChant) == Set(AppSearch.Kind.allCases))
     }
@@ -49,111 +49,87 @@ struct AppSearchTests {
 
     // MARK: - From Prayers and from Chant
 
-    @Test func fromPrayersAPrayerIsTheBestMatchAndPrayersLead() {
+    @Test func fromPrayersAPrayerLeads() {
         let results = AppSearch.results(for: "queen", from: .prayers)
-        #expect(results.best?.kind == .prayers)
-        #expect(results.kinds.first == .prayers)
+        #expect(results.hits.first?.kind == .prayers)
         #expect(results.kinds.contains(.chants))
     }
 
-    @Test func fromChantAChantIsTheBestMatchAndChantsLead() {
-        let results = AppSearch.results(for: "queen", from: .chant)
-        #expect(results.best?.kind == .chants)
-        #expect(results.kinds.first == .chants)
+    @Test func fromChantAChantLeads() {
+        let results = AppSearch.results(for: "salve", from: .chant)
+        #expect(results.hits.first?.kind == .chants)
         #expect(results.kinds.contains(.prayers))
     }
 
     @Test func theSameWordsFindTheSameThingsFromEitherPage() {
         let fromPrayers = AppSearch.results(for: "salve", from: .prayers)
         let fromChant = AppSearch.results(for: "salve", from: .chant)
-        let ids = { (r: AppSearch.Results) in
-            Set(r.sections.flatMap { $0.hits.map(\.id) } + [r.best?.id].compactMap { $0 })
-        }
-        #expect(ids(fromPrayers) == ids(fromChant))
+        #expect(Set(fromPrayers.hits.map(\.id)) == Set(fromChant.hits.map(\.id)))
     }
 
-    @Test func theBestMatchStandsOnceAndIsCounted() {
+    @Test func everythingFoundStandsOnceAndIsCounted() {
         let results = AppSearch.results(for: "queen", from: .chant)
-        guard let best = results.best else {
-            Issue.record("queen found no best match")
-            return
+        #expect(!results.isEmpty)
+        #expect(Set(results.hits.map(\.id)).count == results.hits.count)
+        #expect(results.kinds.map(results.count(of:)).reduce(0, +) == results.hits.count)
+    }
+
+    @Test func theListRunsFromTheClosestNameToTheLeastClose() {
+        for origin in [AppSearch.Origin.everywhere, .prayers, .chant] {
+            let results = AppSearch.results(for: "mary", from: origin)
+            let closeness = results.hits.map { AppSearch.closenessOfBest($0, to: "mary", on: results.date) }
+            #expect(closeness == closeness.sorted(by: >))
         }
-        let listed = results.sections.flatMap { $0.hits.map(\.id) }
-        #expect(!listed.contains(best.id))
-        let inSection = results.sections.first { $0.kind == best.kind }?.hits.count ?? 0
-        #expect(results.count(of: best.kind) == inSection + 1)
     }
 
     // MARK: - From anywhere
 
-    @Test func fromAnywhereTheClosestNameIsTheBest() {
+    @Test func fromAnywhereTheClosestNameIsFirst() {
         // "Memorare" is a prayer's name and a chant's: both exact, so the
-        // kind that stands first in Explore's order, Prayers, wins the tie
+        // kind that stands first, Prayers, wins the tie
         let results = AppSearch.results(for: "memorare", from: .everywhere)
-        #expect(results.best?.kind == .prayers)
-        #expect(results.kinds.first == .prayers)
+        #expect(results.hits.first?.kind == .prayers)
     }
 
     @Test func fromPrayersTheAngelusIsAPrayerNotAChant() {
-        // The Daily Prayers topic answers "angelus" by its other words and
-        // stands first among the prayers; the card must still be the
-        // Angelus prayer or its order, never the Angelus chant
+        // The Daily Prayers topic answers "angelus" by its other words: the
+        // first must still be the Angelus itself, never that topic or the
+        // Angelus chant
         for word in ["angelus", "night prayers", "morning prayers"] {
-            let results = AppSearch.results(for: word, from: .prayers)
-            #expect(results.best?.kind == .prayers, "\(word) gave \(results.best?.id ?? "no card")")
-            if case .topic = results.best { Issue.record("\(word): a topic found by its other words took the card") }
+            let first = AppSearch.results(for: word, from: .prayers).hits.first
+            #expect(first?.kind == .prayers, "\(word) gave \(first?.id ?? "nothing")")
+            if case .topic = first { Issue.record("\(word): a topic found by its other words stands first") }
         }
     }
 
-    @Test func aWordEveryNovenaSharesGivesNoCard() {
-        // "novena" is a word inside all ten novenas' names: none is the
-        // one meant, so the list stands alone, every novena in it
+    @Test func novenaListsEveryNovena() {
         for origin in [AppSearch.Origin.prayers, .everywhere] {
-            let results = AppSearch.results(for: "novena", from: origin)
-            #expect(results.best == nil, "gave \(results.best?.id ?? "")")
-            let ids = results.sections.flatMap(\.hits).map(\.id)
+            let ids = AppSearch.results(for: "novena", from: origin).hits.map(\.id)
             #expect(ids.contains("prayer:st_jude_novena"))
             #expect(ids.contains("prayer:holy_spirit_novena"))
         }
-        // A saint's name that only one novena carries still finds its card
+        // A saint's name only one novena carries puts it first
         let jude = AppSearch.results(for: "novena to st jude", from: .prayers)
-        #expect(jude.best?.id == "prayer:st_jude_novena")
-    }
-
-    @Test func aWordThatIsNoKindOfPrayerKeepsTheFirstOfATie() {
-        // "hail" begins the Hail Mary and Hail, Holy Queen, "mary" is a word
-        // of many names: each keeps its card, as before
-        for word in ["hail", "mary", "salve"] {
-            #expect(AppSearch.results(for: word, from: .prayers).best != nil, "\(word) lost its card")
-        }
-    }
-
-    @Test func theKindWordsAreReadInBothLanguages() {
-        // In Spanish every novena's name begins "Novena", every litany's "Letanía"
-        for word in ["Novena", "novenas", "Letanía", "letanias", "Litany", "Coronilla", "Oración"] {
-            #expect(AppSearch.kindWords.contains(SearchText.fold(word)), "\(word)")
-        }
-        let litanies = AppSearch.results(for: "litany", from: .prayers)
-        #expect(litanies.best == nil || litanies.best?.names(on: litanies.date).contains { SearchText.fold($0) == "litany" } == true)
+        #expect(jude.hits.first?.id == "prayer:st_jude_novena")
     }
 
     @Test func inEastertideTheAngelusIsFoundAndNamedAsQueenOfHeaven() {
         let calendar = Calendar(identifier: .gregorian)
         let easterSeason = calendar.date(from: DateComponents(year: 2027, month: 4, day: 10, hour: 12))!
         let results = AppSearch.results(for: "queen of heaven", from: .prayers, on: easterSeason)
-        #expect(results.best?.id == "order:\(PrayerBook.angelusOrderID)")
-        #expect(results.best?.names(on: results.date).first == "Queen of Heaven")
+        #expect(results.hits.first?.id == "order:\(PrayerBook.angelusOrderID)")
+        #expect(results.hits.first?.names(on: results.date).first == "Queen of Heaven")
 
         // Out of the season the Angelus keeps its own name
         let october = calendar.date(from: DateComponents(year: 2026, month: 10, day: 12, hour: 12))!
         let ordinary = AppSearch.results(for: "queen of heaven", from: .prayers, on: october)
-        #expect(ordinary.best?.id != "order:\(PrayerBook.angelusOrderID)")
+        #expect(ordinary.hits.first?.id != "order:\(PrayerBook.angelusOrderID)")
     }
 
     @Test func heavensOlderSpellingFindsTheQueenOfHeaven() {
         // "Regina Coeli" is how many still spell it
         let results = AppSearch.results(for: "regina coeli", from: .chant)
-        let ids = ([results.best].compactMap { $0 } + results.sections.flatMap(\.hits)).map(\.id)
+        let ids = results.hits.map(\.id)
         #expect(ids.contains("chant:regina_caeli_simple"))
         #expect(ids.contains("prayer:regina_caeli"))
     }
@@ -161,11 +137,9 @@ struct AppSearchTests {
     @Test func aChantIsFoundByItsSungWords() {
         // A line of the Salve Regina that no title holds
         let results = AppSearch.results(for: "spes nostra", from: .chant)
-        let chants = ([results.best].compactMap { $0 } + results.sections.flatMap(\.hits))
+        let chants = results.hits
             .filter { $0.kind == .chants }
         #expect(chants.contains { $0.id.hasPrefix("chant:salve_regina") })
-        // Found only in its words, it is no card
-        if case .chant = results.best { Issue.record("a chant found in its words took the card") }
     }
 
     @Test func aChantIsFoundByThePrayerItSingsAndListedOnce() {
@@ -178,19 +152,8 @@ struct AppSearchTests {
     }
 
     @Test func fromEitherPageTheOtherPagesKindComesSecond() {
-        #expect(Array(AppSearch.sectionOrder(for: .prayers).prefix(2)) == [.prayers, .chants])
-        #expect(Array(AppSearch.sectionOrder(for: .chant).prefix(2)) == [.chants, .prayers])
-    }
-
-    @Test func theCardsKindLeadsTheChips() {
-        let page = AppSearch.Page(id: "office", title: "Hours of Prayer", matchText: "office")
-        let chant = ChantCatalog.all.first { $0.latinTitle == "Salve Regina" }!
-        // From Home the pages section stands before the chants, but the
-        // chant is the card, so its chip comes first
-        let results = AppSearch.shape(
-            [.pages: [.page(page)], .chants: [.chant(chant)]], needle: "salve", origin: .everywhere)
-        #expect(results.best?.kind == .chants)
-        #expect(results.kinds == [.chants, .pages])
+        #expect(Array(AppSearch.kindOrder(for: .prayers).prefix(2)) == [.prayers, .chants])
+        #expect(Array(AppSearch.kindOrder(for: .chant).prefix(2)) == [.chants, .prayers])
     }
 
     // MARK: - Readings and meditation sets
@@ -223,7 +186,7 @@ struct AppSearchTests {
         let hidden = try #require(LibraryReadings.shelves.first { ArchivedPages.hides(shelf: $0) })
         let reading = try #require(hidden.entries.first)
         let results = AppSearch.results(for: reading.title, from: .everywhere)
-        let found = [results.best].compactMap { $0 } + results.sections.flatMap(\.hits)
+        let found = results.hits
         #expect(!found.contains { $0.id == "reading:\(reading.id)" })
     }
 
@@ -241,7 +204,7 @@ struct AppSearchTests {
 
     @Test func aMysteryIsFoundByItsOwnName() {
         let results = AppSearch.results(for: "coronation", from: .everywhere)
-        let all = [results.best].compactMap { $0 } + results.sections.flatMap(\.hits)
+        let all = results.hits
         #expect(
             all.contains {
                 if case .mystery(let m) = $0 { return m.name.contains("Coronation") }
@@ -251,26 +214,25 @@ struct AppSearchTests {
 
     @Test func aDevotionIsFoundByItsTitle() {
         let results = AppSearch.results(for: "sorrowful", from: .everywhere)
-        let all = [results.best].compactMap { $0 } + results.sections.flatMap(\.hits)
+        let all = results.hits
         #expect(all.contains { $0.id == "mysteries:sorrowful" })
     }
 
     // MARK: - Shaping hits of one's own
 
-    @Test func aLeadingKindWithNothingFoundGivesWayToTheClosestElsewhere() {
+    @Test func aLeadingKindWithNothingFoundGivesWay() {
         let chant = ChantCatalog.all.first { $0.latinTitle == "Salve Regina" }!
         let results = AppSearch.shape([.chants: [.chant(chant)]], needle: "salve", origin: .prayers)
-        #expect(results.best?.id == "chant:\(chant.id)")
-        #expect(results.sections.isEmpty)
+        #expect(results.hits.map(\.id) == ["chant:\(chant.id)"])
         #expect(results.kinds == [.chants])
         #expect(results.count(of: .chants) == 1)
     }
 
-    @Test func aHitFoundOnlyInItsWordsIsNeverTheCard() {
-        let page = AppSearch.Page(id: "missal", title: "Today's Mass", matchText: "missal propers")
-        let results = AppSearch.shape([.pages: [.page(page)]], needle: "propers", origin: .everywhere)
-        #expect(results.best == nil)
-        #expect(results.sections.map(\.kind) == [.pages])
+    @Test func aHitFoundOnlyInItsWordsStandsAfterANameThatAnswers() {
+        let words = AppSearch.Page(id: "missal", title: "Today's Mass", matchText: "missal propers")
+        let named = AppSearch.Page(id: "named", title: "The Propers", matchText: "")
+        let results = AppSearch.shape([.pages: [.page(words), .page(named)]], needle: "propers", origin: .everywhere)
+        #expect(results.hits.map(\.id) == ["page:named", "page:missal"])
     }
 
     @Test func pagesAreFoundByTitleOrWords() {
@@ -279,30 +241,29 @@ struct AppSearchTests {
             AppSearch.Page(id: "office", title: "Hours of Prayer", matchText: "divine office breviary"),
         ]
         let results = AppSearch.results(for: "breviary", from: .everywhere, pages: pages)
-        let found = [results.best].compactMap { $0 } + results.sections.flatMap(\.hits)
+        let found = results.hits
         #expect(found.map(\.id).contains("page:office"))
         #expect(!found.map(\.id).contains("page:missal"))
     }
 
     /// "rosary" names the Scriptural Rosary as well as Pray the Rosary,
-    /// and the card once named the Scriptural Rosary as the best match:
-    /// the Rosary itself wins the tie, wherever it stands in the list
-    @Test func theRosaryItselfIsTheBestMatchForRosary() {
+    /// and a search once named the Scriptural Rosary first: the Rosary
+    /// itself wins the tie, wherever it stands among the pages
+    @Test func theRosaryItselfIsFirstForRosary() {
         let pages = [
             AppSearch.Page(id: "scripturalRosary", title: "The Scriptural Rosary", matchText: "scriptural rosary"),
             AppSearch.Page(id: "rosaryAloud", title: "No Meditation", matchText: "audio rosary holy rosary"),
             AppSearch.Page(id: AppSearch.Page.rosaryID, title: "Pray the Rosary", matchText: "rosary rosario"),
         ]
         let english = AppSearch.results(for: "rosary", from: .everywhere, pages: pages)
-        #expect(english.best?.id == "page:\(AppSearch.Page.rosaryID)")
-        #expect(english.sections.first { $0.kind == .pages }?.hits.first?.id == "page:scripturalRosary")
+        #expect(english.hits.first?.id == "page:\(AppSearch.Page.rosaryID)")
 
         let spanish = [
             AppSearch.Page(id: "scripturalRosary", title: "El Rosario de las Escrituras", matchText: "scriptural rosary"),
             AppSearch.Page(id: AppSearch.Page.rosaryID, title: "Rezar el Rosario", matchText: "rosary rosario"),
         ]
         let rosario = AppSearch.results(for: "rosario", from: .everywhere, pages: spanish)
-        #expect(rosario.best?.id == "page:\(AppSearch.Page.rosaryID)")
+        #expect(rosario.hits.first?.id == "page:\(AppSearch.Page.rosaryID)")
     }
 
     @Test func theRosarysWaysAreTheRosaryWays() {
@@ -315,83 +276,57 @@ struct AppSearchTests {
     // MARK: - Ranking (Dec 2026)
 
     @Test func novenaListsTheNovenasBeforeAPageFoundByItsOtherWords() {
-        // A page called Prayers answers "novena" only by its other words:
-        // it once stood above every novena, because Pages come before
-        // Prayers on Explore
+        // A page called Prayers answers "novena" only by its other words
         let pages = [AppSearch.Page(id: "prayerBook", title: "Prayers", matchText: "prayer book novena litany")]
         let results = AppSearch.results(for: "novena", from: .everywhere, pages: pages)
-        let kinds = results.sections.map(\.kind)
-        #expect(kinds.first == .prayers, "gave \(kinds)")
-        #expect(kinds.contains(.pages))
+        #expect(results.hits.first?.kind == .prayers)
+        #expect(results.kinds.contains(.pages))
     }
 
-    @Test func withinAKindTheClosestNamesStandFirst() {
-        // The Daily Prayers topic answers "angelus" by its other words: it
-        // once stood above the Angelus itself
+    @Test func anOrdersTwinPrayerIsNotListedAgain() {
+        // "angelus" found the Angelus as an order of prayer and as a prayer
         let results = AppSearch.results(for: "angelus", from: .prayers)
-        let prayers = results.sections.first { $0.kind == .prayers }?.hits ?? []
-        if let topic = prayers.firstIndex(where: { if case .topic = $0 { return true }; return false }) {
-            let named = prayers.firstIndex { AppSearch.closenessOfBest($0, to: "angelus", on: results.date) > .none }
-            if let named { #expect(named < topic) }
+        let named = results.hits.filter {
+            $0.kind == .prayers && SearchText.fold($0.names(on: results.date).first ?? "") == "angelus"
         }
-    }
-
-    @Test func theCardsTwinIsNotListedAgain() {
-        // "angelus" put the Angelus on the card as an order of prayer and
-        // listed the Angelus prayer two rows down
-        let results = AppSearch.results(for: "angelus", from: .prayers)
-        guard let best = results.best else { return }
-        let name = SearchText.fold(best.names(on: results.date).first ?? "")
-        let twins = results.sections.flatMap(\.hits).filter {
-            $0.kind == best.kind && SearchText.fold($0.names(on: results.date).first ?? "") == name
-        }
-        #expect(twins.isEmpty, "listed again: \(twins.map(\.id))")
+        #expect(named.count <= 1, "listed: \(named.map(\.id))")
     }
 
     @Test func oneLetterFindsOnlyWordsBeginningWithIt() {
         let one = AppSearch.results(for: "m", from: .everywhere)
-        let all = [one.best].compactMap { $0 } + one.sections.flatMap(\.hits)
+        let all = one.hits
         #expect(!all.isEmpty)
         for hit in all {
             #expect(AppSearch.closenessOfBest(hit, to: "m", on: one.date) >= .wordStart, "\(hit.id)")
         }
-        // One letter means no one thing: no card
-        #expect(one.best == nil)
     }
 
-    @Test func bothMelodiesOfAChantStandThoughOneIsTheCard() {
-        // The simple Salve Regina on the card once took the solemn one,
-        // which shares its name, out of the list
+    @Test func bothMelodiesOfAChantStand() {
         let results = AppSearch.results(for: "salve", from: .chant)
-        let chants = ([results.best].compactMap { $0 } + results.sections.flatMap(\.hits)).filter { $0.kind == .chants }
-        #expect(chants.filter { $0.id.hasPrefix("chant:salve_regina") }.count >= 2)
+        #expect(results.hits.filter { $0.id.hasPrefix("chant:salve_regina") }.count >= 2)
     }
 
-    // MARK: - Recent searches
-
-    @Test func aRecentSearchLeadsAndIsKeptOnce() {
-        var recents = SearchRecents.adding("salve", to: [])
-        recents = SearchRecents.adding("memorare", to: recents)
-        recents = SearchRecents.adding("  Salve ", to: recents)
-        #expect(recents == ["Salve", "memorare"])
-        #expect(SearchRecents.adding("   ", to: recents) == recents)
+    @Test func setsArrivingLateFollowWhatIsAlreadyListed() {
+        let page = AppSearch.Hit.page(AppSearch.Page(id: "p", title: "A page", matchText: ""))
+        let chant = AppSearch.Hit.chant(ChantCatalog.all.first { $0.latinTitle == "Salve Regina" }!)
+        let shown = AppSearch.Results(hits: [chant])
+        let all = AppSearch.Results(hits: [page, chant])
+        #expect(all.settled(over: shown).hits.map(\.id) == [chant.id, page.id])
+        // Nothing listed yet: the found order stands
+        #expect(all.settled(over: .empty).hits.map(\.id) == [page.id, chant.id])
     }
 
-    @Test func recentSearchesKeepOnlyTheLatest() {
-        var recents: [String] = []
-        for word in ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"] {
-            recents = SearchRecents.adding(word, to: recents)
-        }
-        #expect(recents.count == SearchRecents.limit)
-        #expect(recents.first == "a8")
-        #expect(!recents.contains("a1"))
-    }
+    // MARK: - The rows
 
-    @Test func everySuggestionFindsSomething() {
-        for origin in [AppSearch.Origin.everywhere, .prayers, .chant] {
-            for words in origin.suggestions {
-                let pages = [AppSearch.Page(id: AppSearch.Page.rosaryID, title: "Pray the Rosary", matchText: "rosary rosario")]
-                #expect(!AppSearch.results(for: words, from: origin, pages: pages).isEmpty, "\(words) found nothing")
+    @Test func everyRowSaysWhatItIsAndHangsAPaintingTheAppHas() {
+        let pages = ["missal", "office", "prayerBook", "chantLibrary", "spiritualReading", "trueDevotion",
+                     "devotionSummary", "scripture", "carloAcutis", "prayerRecord", "journal", "unknown"]
+            .map { AppSearch.Page(id: $0, title: "mary \($0)", matchText: "") }
+        for word in ["mary", "salve", "rosary", "sorrowful", "mass"] {
+            let results = AppSearch.results(for: word, from: .everywhere, pages: pages)
+            for hit in results.hits {
+                #expect(!AppSearchResultsView.line(of: hit).isEmpty, "\(hit.id)")
+                #expect(PaintingSource.exists(AppSearchPicture(of: hit, on: results.date).name), "\(hit.id)")
             }
         }
     }
