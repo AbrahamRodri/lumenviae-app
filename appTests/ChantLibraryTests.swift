@@ -263,6 +263,20 @@ struct ChantLibraryTests {
         #expect(queue.runs.map(\.first) == [0, 3, 4])
     }
 
+    /// The player hears of a set's change whichever page made it
+    @Test func aChangeToASetIsToldToWhoeverSingsIt() {
+        let defaults = UserDefaults(suiteName: "ChantLibraryTests.\(UUID().uuidString)")!
+        let shelf = ChantShelfStore(defaults: defaults)
+        let set = shelf.newSet(named: "Evening", with: "adoro_te")
+        _ = shelf.newSet(named: "Morning")
+        var heard: [(ChantSet, ChantSet)] = []
+        shelf.setChanged = { heard.append(($0, $1)) }
+        shelf.addChant("ave_verum", to: set.id)
+        #expect(heard.count == 1)
+        #expect(heard.first?.0.items.count == 1)
+        #expect(heard.first?.1.items.count == 2)
+    }
+
     /// The set being sung, changed: it goes on from where it stood
     @Test func aSetChangedWhileItIsSungKeepsItsPlace() {
         let salve = ChantSet.Item(kind: .chant(id: "salve_regina_simple", times: 1))

@@ -315,8 +315,18 @@ final class ChantShelfStore {
     // MARK: - Sets
 
     private(set) var sets: [ChantSet] {
-        didSet { writeList(sets, key: Key.sets) }
+        didSet {
+            writeList(sets, key: Key.sets)
+            guard let setChanged else { return }
+            for old in oldValue {
+                if let new = set(old.id), new != old { setChanged(old, new) }
+            }
+        }
     }
+
+    /// Told of each set that changes, as it was and as it is: the player
+    /// singing one goes on with it as it now stands
+    @ObservationIgnored var setChanged: ((ChantSet, ChantSet) -> Void)?
 
     func set(_ id: UUID) -> ChantSet? {
         sets.first { $0.id == id }

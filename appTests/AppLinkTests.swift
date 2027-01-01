@@ -187,6 +187,23 @@ struct AppLinkTests {
         #expect(!router.routes.contains(.chant(id: "no_such_chant")))
     }
 
+    /// The chant set's player stands over the whole app: a page opened or
+    /// a tab turned to beneath it would never be seen
+    @Test func goingAnywherePutsTheChantSetsPlayerAway() {
+        let router = AppRouter()
+        router.showsChantSetPlayer = true
+        router.push(.chantSets)
+        #expect(!router.showsChantSetPlayer)
+
+        router.showsChantSetPlayer = true
+        router.pop()
+        #expect(!router.showsChantSetPlayer)
+
+        router.showsChantSetPlayer = true
+        router.switchTo(.prayers)
+        #expect(!router.showsChantSetPlayer)
+    }
+
     /// A link that launches the app is held until the home page opens it,
     /// and is given once
     @Test func theInboxHoldsALinkUntilTaken() throws {

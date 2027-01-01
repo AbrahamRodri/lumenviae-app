@@ -121,7 +121,7 @@ struct ChantSetPlayer: View {
             if let queue {
                 ChantSetListSheet(queue: queue.at(shownIndex(queue)), goingOn: player.isGoingOn) { run in
                     showsList = false
-                    if run.first != queue.run?.first || player.waitingForNext {
+                    if run.first != queue.run?.first || !player.isGoingOn {
                         player.jumpInQueue(to: run.first)
                     }
                 }

@@ -230,7 +230,8 @@
   silence of the reader's shows its words and the time left. The list
   glyph opens the whole set (`ChantSetListSheet`, one line for a chant's
   repeats, `ChantQueue.runs`), a tap going there. It is put away by its
-  caret or a pull down, and by itself when the queue is gone. Turned on
+  caret or a pull down, by itself when the queue is gone, and by
+  anywhere gone beneath it (a link, the Angelus, a reminder). Turned on
   its side it shows the score large, as the chant's page does. **The occasions**
   (`ChantLibraryData.occasions`): Adoration and Blessing (Benediction), A
   Visit to Jesus in Church, a Sung Rosary, Before Bed, Before Work or
