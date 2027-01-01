@@ -88,12 +88,7 @@ struct RoutineView: View {
                             // The time tapped rises into the large tile's
                             // place as the one it leaves fades; with Reduce
                             // Motion, a crossfade only
-                            .transition(reduceMotion
-                                ? .opacity
-                                : .asymmetric(
-                                    insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)),
-                                    removal: .opacity
-                                ))
+                            .transition(Self.trade(rising: !reduceMotion))
                             .id(open.id)
                     }
 
@@ -146,6 +141,18 @@ struct RoutineView: View {
                 .presentationBackground(AppColors.backgroundDeep)
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
+    }
+
+    /// One time giving its place to another: the one leaving is gone
+    /// quickly, so the two sets of words never stand over each other, and
+    /// the one coming in rises (or only fades, under Reduce Motion and in
+    /// the small tiles)
+    private static func trade(rising: Bool) -> AnyTransition {
+        .asymmetric(
+            insertion: (rising ? AnyTransition.opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)) : AnyTransition.opacity)
+                .animation((rising ? Motion.panel : Motion.crossfade).delay(0.12)),
+            removal: .opacity.animation(Motion.pageFadeOut)
+        )
     }
 
     /// The time standing open: the one tapped, else the clock's
@@ -240,6 +247,7 @@ struct RoutineView: View {
                     // waits as it is, and EDIT fills it
                     action: prayers.isEmpty ? nil : { chosenID = time.id }
                 )
+                .transition(Self.trade(rising: false))
             }
         }
     }
