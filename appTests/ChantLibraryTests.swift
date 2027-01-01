@@ -224,6 +224,45 @@ struct ChantLibraryTests {
         #expect(queue.source == "occasion:sung_rosary")
     }
 
+    /// The Rosary stands in parts, each decade one of them, and is listed
+    /// with a decade's ten Ave Marias on one line
+    @Test func theRosarysPartsAreItsDecades() throws {
+        let queue = ChantQueue.occasion(ChantOccasion.occasion("sung_rosary")!)
+        #expect(queue.partCount == 8)
+        #expect(queue.parts.count == queue.entries.count)
+        let tens = queue.runs.filter { $0.count == 10 }
+        #expect(tens.map(\.part) == [2, 3, 4, 5, 6])
+        #expect(queue.runs.reduce(0) { $0 + $1.count } == queue.entries.count)
+
+        // The third Ave Maria of the second decade
+        let second = try #require(tens.dropFirst().first)
+        let there = queue.at(second.first + 2)
+        #expect(there.part == 3)
+        #expect(there.run == second)
+    }
+
+    @Test func aListOfChantsIsAPartAChant() {
+        let chants = Array(ChantCatalog.all.prefix(3))
+        let queue = ChantQueue.chants(chants, title: "Three")
+        #expect(queue.partCount == 3)
+        #expect(queue.at(2).part == 2)
+        #expect(queue.runs.count == 3)
+    }
+
+    /// One chant put in a set twice over is two lines of it
+    @Test func aSetsItemsAreItsParts() {
+        let set = ChantSet(name: "Test", items: [
+            ChantSet.Item(kind: .pause(note: "Kneel.", seconds: 0)),
+            ChantSet.Item(kind: .chant(id: "ave_maria", times: 3)),
+            ChantSet.Item(kind: .chant(id: "ave_maria", times: 1)),
+            ChantSet.Item(kind: .pause(note: "", seconds: 60))
+        ])
+        let queue = ChantQueue.set(set)
+        #expect(queue.parts == [0, 0, 0, 1, 2])
+        #expect(queue.runs.map(\.count) == [3, 1, 1])
+        #expect(queue.runs.map(\.first) == [0, 3, 4])
+    }
+
     @Test func aSetUnrollsItsRepeatsAndKeepsItsSilences() {
         let set = ChantSet(name: "Test", items: [
             ChantSet.Item(kind: .pause(note: "Kneel.", seconds: 0)),
@@ -464,7 +503,7 @@ struct ChantLibraryTests {
         shelf.addPause(note: "Silent prayer", seconds: 600, to: set.id)
         shelf.addChant("tantum_ergo", to: set.id)
         let tantum = shelf.set(set.id)!.items[2].id
-        shelf.moveItem(tantum, by: -1, in: set.id)
+        shelf.moveItem(tantum, before: shelf.set(set.id)!.items[1].id, in: set.id)
         #expect(shelf.set(set.id)!.items[1].chant?.id == "tantum_ergo")
         shelf.toggleFavorite("adoro_te")
 

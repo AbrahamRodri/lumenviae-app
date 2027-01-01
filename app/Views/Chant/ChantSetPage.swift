@@ -2,12 +2,18 @@
 //  ChantSetPage.swift
 //  Lumen Viae
 //
-//  One sung set on a page of its own, drawn as the library's shelves are
-//  (the "simplify the sung set page" design, option A, Oct 2026): its
-//  painting run up under the bar and dissolving into the page, the name,
-//  one line and "7 chants · 53 min" centred on its foot, one outlined
-//  PLAY ALL, and then its chants in the order they are sung, the notes in
-//  red over the chants they lead to.
+//  One sung set on a page of its own, which works as a playlist does (Jan
+//  2027, Abraham: sets of chants are "not intuitive. It just doesn't feel
+//  like standard"): its painting run up under the bar and dissolving into
+//  the page, the name and "7 chants · 53 min" centred on its foot, one gold
+//  PLAY, and its chants in the order they are sung. PLAY begins the set, and
+//  a tap on a chant begins it from there; both open its player
+//  (`ChantSetPlayer`), which goes on from chant to chant.
+//
+//  An occasion's directions ("The priest offers incense.") are not shown:
+//  "i dont want to include the parts like 'the priest offers incense'"
+//  (Abraham, 1 Jan 2027). They stay in the library's data. A pause the
+//  reader put in a set of their own is, in the red its words are set in.
 //
 //  Every set opens here, whatever it is: an occasion of the library's
 //  (`ChantLibraryData.occasions`: A Sung Rosary, Adoration and Blessing,
@@ -17,16 +23,10 @@
 //  What is used less stands out of the way. An occasion's bookmark, which
 //  keeps it as a set of the reader's own, and the ··· stand in the bar; the
 //  ··· holds Pause Between Chants and, for the reader's own set, Share,
-//  Rename and Delete. A row's own acts (Play from Here, and in the
-//  reader's set Move Up, Move Down and Remove) are on a hold and among its
-//  VoiceOver actions. The reader's set ends on two quiet words that add a
-//  chant or a pause.
-//
-//  The page once stacked nine pieces at one weight before the first
-//  chant: a side painting under a SUNG SET / YOUR SET kicker, PLAY ALL
-//  beside the bookmark or share and ···, a settings row for Pause between
-//  chants, and a ··· on every row. The kicker went because the bar's own
-//  controls already say which kind of set it is.
+//  Rename and Delete. A hold on an occasion's chant opens its own page. The
+//  reader's set is changed as a playlist of My Prayers is: a hold on a row
+//  moves it, a swipe takes it out or opens its chant, and the last row adds
+//  chants or a pause. VoiceOver has the same acts on each row.
 //
 
 import SwiftUI
@@ -86,24 +86,9 @@ struct ChantSetPage: View {
             if let content {
                 ChantSetPainting(name: content.painting, scroll: scroll)
 
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        head(content)
-                            .padding(.top, ChantSetPainting.reach - 62)
-
-                        order(content)
-                            .padding(.top, 26)
-
-                        if case .own(let id) = subject, let set = shelf.set(id) {
-                            addButtons(set)
-                                .padding(.top, 26)
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 48)
-                }
-                .modifier(ChantSavedScrollReading(scroll: scroll))
-                .topChromeFade()
+                list(content)
+                    .modifier(ChantSavedScrollReading(scroll: scroll))
+                    .topChromeFade()
             } else {
                 // A set deleted, or an id no build knows: the page says so
                 // rather than stand empty
@@ -174,7 +159,6 @@ struct ChantSetPage: View {
     /// A set as the page lays it out, whichever kind it is
     struct Content {
         let title: String
-        let note: String?
         let painting: String
         let chantCount: Int
         let duration: TimeInterval
@@ -182,22 +166,27 @@ struct ChantSetPage: View {
         let rows: [Row]
     }
 
-    /// One line of the order: a chant, or a note in red between chants
+    /// One line of the order: a chant, a pause of the reader's own, or how
+    /// many times the chants under it come round
     struct Row: Identifiable {
         enum Kind {
             case chant(Chant, times: Int)
-            /// A note in red; `seconds` is the silence it keeps, if any
-            case rubric(String, seconds: Int?)
+            /// The pause's words, and the silence it keeps; none, for a
+            /// note alone
+            case pause(String, seconds: Int)
+            case rounds(Int)
         }
 
         let id: String
         let kind: Kind
         /// The step of the occasion or the item of the set it stands for,
-        /// as the queue numbers them; nil for an occasion's notes, which
-        /// are read and never sounded
+        /// as the queue numbers them; nil for a row that never sounds
         let origin: Int?
         /// The reader's own item, for its move and remove
         let itemID: UUID?
+        /// Set apart from the row above: the chants that come round
+        /// together (the Rosary's decade), and what follows them
+        var opensPart = false
     }
 
     private var content: Content? {
@@ -212,22 +201,27 @@ struct ChantSetPage: View {
     static func content(of occasion: ChantOccasion) -> Content {
         let numbers = stepNumbers(of: occasion)
         var rows: [Row] = []
+        var afterRounds = false
         for (blockIndex, block) in occasion.blocks.enumerated() {
-            if let rubric = block.rubric {
-                rows.append(
-                    Row(id: "rubric-\(blockIndex)", kind: .rubric(ChantLibraryData.displayWording(of: rubric), seconds: nil), origin: nil, itemID: nil))
+            let steps = block.steps.enumerated().compactMap { stepIndex, step in
+                step.chant.resolve().map { (number: numbers[blockIndex][stepIndex], chant: $0, times: step.times) }
             }
-            for (stepIndex, step) in block.steps.enumerated() {
-                guard let chant = step.chant.resolve() else { continue }
-                let number = numbers[blockIndex][stepIndex]
+            guard !steps.isEmpty else { continue }
+            if block.rounds > 1 {
                 rows.append(
-                    Row(id: "step-\(number)", kind: .chant(chant, times: step.times), origin: number, itemID: nil))
+                    Row(id: "rounds-\(blockIndex)", kind: .rounds(block.rounds), origin: nil, itemID: nil, opensPart: !rows.isEmpty))
             }
+            for (place, step) in steps.enumerated() {
+                rows.append(
+                    Row(
+                        id: "step-\(step.number)", kind: .chant(step.chant, times: step.times), origin: step.number,
+                        itemID: nil, opensPart: afterRounds && block.rounds <= 1 && place == 0))
+            }
+            afterRounds = block.rounds > 1
         }
         let unrolled = occasion.unrolled()
         return Content(
             title: ChantLibraryData.displayWording(of: occasion.title),
-            note: occasion.note,
             painting: occasion.painting,
             chantCount: unrolled.distinct.count,
             duration: unrolled.duration,
@@ -237,7 +231,9 @@ struct ChantSetPage: View {
     }
 
     static func content(of set: ChantSet) -> Content {
+        let shown = Set(set.shownItems.map(\.id))
         let rows: [Row] = set.items.enumerated().compactMap { index, item in
+            guard shown.contains(item.id) else { return nil }
             switch item.kind {
             case .chant(let id, let times):
                 guard let chant = ChantCatalog.chant(id) else { return nil }
@@ -245,15 +241,15 @@ struct ChantSetPage: View {
             case .pause(let note, let seconds):
                 return Row(
                     id: item.id.uuidString,
-                    kind: .rubric(note.isEmpty ? String(localized: "Silence", comment: "A sung set: a pause of the reader's own that has no note, only silence") : ChantLibraryData.displayWording(of: note), seconds: seconds),
-                    origin: index,
+                    kind: .pause(pauseWords(note), seconds: seconds),
+                    // A note with no silence is read, never sounded
+                    origin: seconds > 0 ? index : nil,
                     itemID: item.id
                 )
             }
         }
         return Content(
             title: ChantLibraryData.displayWording(of: set.name),
-            note: nil,
             painting: set.items.lazy.compactMap(\.chant).first.map { ChantCatalog.painting(for: $0) }
                 ?? ChantSet.emptyPainting,
             chantCount: set.chantCount,
@@ -287,8 +283,8 @@ struct ChantSetPage: View {
 
     // MARK: - The head
 
-    /// The name, its line and its length centred on the painting's foot,
-    /// then PLAY ALL while there is a chant to play
+    /// The name and its length centred on the painting's foot, then PLAY
+    /// while there is a chant to play
     private func head(_ content: Content) -> some View {
         VStack(spacing: 6) {
             Text(content.title)
@@ -298,70 +294,59 @@ struct ChantSetPage: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(spacing: 6) {
-                if let note = content.note {
-                    Text(note)
-                        .font(AppFonts.readingItalicFont(15))
-                        .foregroundColor(AppColors.cream.opacity(0.8))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(
-                    content.chantCount == 0
-                        ? String(localized: "Nothing in it yet", comment: "A sung set's page: under its name, the set holds no chant")
-                        : ChantSetCard.summary(count: content.chantCount, duration: content.duration)
-                )
-                .font(AppFonts.readingFont(13.5))
-                .foregroundColor(AppColors.textSecondary)
-                .monospacedDigit()
-            }
-            .accessibilityElement(children: .combine)
+            Text(
+                content.chantCount == 0
+                    ? String(localized: "Nothing in it yet", comment: "A sung set's page: under its name, the set holds no chant")
+                    : ChantSetCard.summary(count: content.chantCount, duration: content.duration)
+            )
+            .font(AppFonts.readingFont(13.5))
+            .foregroundColor(AppColors.textSecondary)
+            .monospacedDigit()
 
             if content.chantCount > 0 {
-                playAll(content)
-                    .padding(.top, 10)
+                play(content)
+                    .padding(.top, 12)
             }
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity)
     }
 
-    /// PLAY ALL, outlined: the library's pages keep no filled gold act. It
-    /// pauses and takes up the set once the set is under way.
-    private func playAll(_ content: Content) -> some View {
+    /// PLAY, the page's one gold act: begins the set and opens its player.
+    /// Once the set is under way it pauses it and takes it up.
+    private func play(_ content: Content) -> some View {
         let queue = content.queue
         let singing = drawnSounding.map { $0.origin != nil } ?? player.isSinging(queue)
         let going = singing && sounding(content).goingOn
-        let waiting = drawnSounding == nil && player.waitingForNext
+        let waiting = singing && drawnSounding == nil && player.waitingForNext
         let word =
             !singing
-            ? String(localized: "Play all", comment: "A sung set's page: the button that plays the whole set, in capitals")
+            ? String(localized: "Play", comment: "A sung set's page: the button that plays the whole set, in capitals")
             : waiting
                 ? String(localized: "Play next", comment: "A sung set's page: the button, while the set waits between chants for a tap")
                 : going
                     ? String(localized: "Pause", comment: "A sung set's page: the button that pauses the set being sung")
                     : String(localized: "Resume", comment: "A sung set's page: the button that takes up the paused set")
-        return Button {
-            if singing { player.pauseOrResume() } else { player.play(queue) }
-        } label: {
-            HStack(spacing: 8) {
-                AppIcon(going ? "ph-pause-fill" : "ph-play-fill", size: 12)
-                Text(word.uppercased())
-                    .font(AppFonts.labelFont(11))
-                    .tracking(2.2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .contentTransition(.opacity)
+        return GoldCTAButton(title: word, glyph: going ? .none : .play) {
+            if singing {
+                player.pauseOrResume()
+            } else {
+                player.play(queue)
+                router.showsChantSetPlayer = true
             }
-            .foregroundColor(AppColors.gold)
-            .padding(.horizontal, 26)
-            .frame(minHeight: 46)
-            .overlay(Capsule().strokeBorder(AppColors.gold.opacity(0.55), lineWidth: AppLine.hairline))
-            .contentShape(Capsule())
         }
-        .buttonStyle(SacredCardButtonStyle())
-        .animation(Motion.crossfade, value: word)
+        .frame(maxWidth: waiting ? 320 : 210)
         .accessibilityLabel(singing ? Text(word) : Text("Play all of \(content.title)"))
+    }
+
+    /// The set from one of its rows, in its player. The row already
+    /// sounding opens the player where it stands.
+    private func play(_ content: Content, from row: Row) {
+        guard let origin = row.origin, let first = content.queue.origins.firstIndex(of: origin) else { return }
+        if !(player.isSinging(content.queue) && player.queue?.origin == origin && !player.waitingForNext) {
+            player.play(content.queue, from: first)
+        }
+        router.showsChantSetPlayer = true
     }
 
     // MARK: - The bar
@@ -475,12 +460,18 @@ struct ChantSetPage: View {
 
     // MARK: - The order
 
-    private func order(_ content: Content) -> some View {
+    /// The page's rows, in a list for its hold to move and its swipe
+    private func list(_ content: Content) -> some View {
         let sounding = sounding(content)
         let numbers = Self.chantNumbers(of: content.rows)
-        let own = Self.isOwn(subject)
-        let items = ownSet?.items ?? []
-        return VStack(alignment: .leading, spacing: 0) {
+        let own = ownSet
+        return List {
+            head(content)
+                .padding(.top, ChantSetPainting.reach - 62)
+                .padding(.bottom, 20)
+                .plainSetRow()
+                .moveDisabled(true)
+
             if content.rows.isEmpty {
                 Text(
                     "Add chants in the order you will sing them, and pauses between them for silence or a note in red."
@@ -490,59 +481,138 @@ struct ChantSetPage: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
+                .padding(.bottom, 14)
                 .frame(maxWidth: .infinity)
-                .padding(.top, -4)
+                .plainSetRow()
             }
+
             ForEach(Array(content.rows.enumerated()), id: \.element.id) { position, row in
                 let lit = row.origin != nil && row.origin == sounding.origin
-                // The reader's rows move among the set's items, as the
-                // store counts them
-                let place = items.firstIndex { $0.id == row.itemID } ?? position
                 let actions = Self.rowActions(
-                    for: row, own: own, position: place, count: own ? items.count : content.rows.count)
-                switch row.kind {
-                case .rubric(let text, let seconds):
-                    rubricRow(text, seconds: seconds, lit: lit)
-                        .modifier(ChantSetRowActs(actions: actions) { perform($0, row: row, content: content) })
-                case .chant(let chant, let times):
-                    chantRow(
-                        chant, times: times, number: own ? nil : numbers[row.id], lit: lit,
-                        goingOn: sounding.goingOn
-                    )
-                    .modifier(ChantSetRowActs(actions: actions) { perform($0, row: row, content: content) })
+                    for: row, own: own != nil, position: position, count: content.rows.count)
+                line(row, number: own == nil ? numbers[row.id] : nil, lit: lit, goingOn: sounding.goingOn, content: content)
+                    .padding(.top, row.opensPart ? 24 : 0)
+                    .modifier(ChantSetRowActs(actions: actions, onHold: own == nil) { perform($0, row: row, content: content) })
+                    .plainSetRow()
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        if own != nil {
+                            Button(role: .destructive) {
+                                perform(.remove, row: row, content: content)
+                            } label: {
+                                Text("Remove", comment: "Menu item on a row of the reader's own sung set: take it out of the set")
+                            }
+                            if actions.contains(.openChant) {
+                                Button { perform(.openChant, row: row, content: content) } label: {
+                                    Text("Open", comment: "A sung set of the reader's own, swiping a chant: opens the chant's own page")
+                                }
+                            }
+                        }
+                    }
+            }
+            .onMove(perform: own == nil ? nil : { from, to in move(content.rows, from: from, to: to) })
+
+            if let own {
+                addRow(own)
+                    .plainSetRow()
+                    .moveDisabled(true)
+                if content.rows.count > 1 {
+                    Text("Hold a row to move it. Swipe to take it out.")
+                        .font(AppFonts.readingItalicFont(13))
+                        .foregroundColor(AppColors.textSecondary)
+                        .padding(.top, 10)
+                        .plainSetRow()
+                        .moveDisabled(true)
                 }
             }
+
+            Color.clear
+                .frame(height: 40)
+                .plainSetRow()
+                .moveDisabled(true)
+                .accessibilityHidden(true)
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
+    }
+
+    @ViewBuilder
+    private func line(_ row: Row, number: Int?, lit: Bool, goingOn: Bool, content: Content) -> some View {
+        switch row.kind {
+        case .chant(let chant, let times):
+            chantRow(chant, times: times, number: number, lit: lit, goingOn: goingOn) { play(content, from: row) }
+        case .pause(let words, let seconds):
+            pauseRow(words, seconds: seconds, lit: lit) { play(content, from: row) }
+        case .rounds(let times):
+            Text("Sung \(times) times", comment: "A sung set's page: over chants that are sung round several times together, like the Rosary's decade, 5 times")
+                .font(AppFonts.readingItalicFont(14))
+                .foregroundColor(AppColors.textSecondary)
+                .padding(.bottom, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    /// A note in red over the chants it leads to; the reader's own pauses
-    /// say the silence they keep, or that they are a note alone
-    private func rubricRow(_ text: String, seconds: Int?, lit: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            ChantRubricText(text: text, size: 15)
-            Spacer(minLength: 8)
-            if let seconds {
-                Text(
-                    seconds > 0
-                        ? ChantPlayer.clock(TimeInterval(seconds))
-                        : String(localized: "NOTE", comment: "A sung set: beside a pause of the reader's that is a red note with no silence, in capitals")
-                )
-                    .font(AppFonts.labelFont(9))
-                    .tracking(1)
-                    .foregroundColor(lit ? Rubric.text : AppColors.textSecondary)
-                    .monospacedDigit()
+    /// A drag's end: the row goes before the one it was let go over. The
+    /// directions a kept set carries unshown stay where they stand.
+    private func move(_ rows: [Row], from: IndexSet, to: Int) {
+        guard case .own(let setID) = subject, let first = from.first, let itemID = rows[first].itemID else { return }
+        shelf.moveItem(itemID, before: rows.indices.contains(to) ? rows[to].itemID : nil, in: setID)
+    }
+
+    /// A pause of the reader's own, its words in red, with the silence it
+    /// keeps; a tap sings the set from it
+    private func pauseRow(_ words: String, seconds: Int, lit: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                AppIcon(seconds > 0 ? "ph-pause-fill" : "ph-note-pencil", size: 16)
+                    .foregroundColor(Rubric.text)
+                    .frame(width: 46, height: 46)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
+                    )
+                ChantRubricText(text: words, size: 16.5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if seconds > 0 {
+                    Text(ChantPlayer.clock(TimeInterval(seconds)))
+                        .font(AppFonts.readingFont(13.5))
+                        .foregroundColor(lit ? Rubric.text : AppColors.textSecondary)
+                        .monospacedDigit()
+                }
+                handle
             }
+            .padding(.vertical, 9)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
         }
-        .padding(.top, 18)
-        .padding(.bottom, 6)
+        .buttonStyle(.plain)
+        .allowsHitTesting(seconds > 0)
+        .overlay(alignment: .bottom) { rule }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.spokenPause(text, seconds: seconds))
+        .accessibilityLabel(Self.spokenPause(words, seconds: seconds))
+        .accessibilityAddTraits(seconds > 0 ? .isButton : [])
+    }
+
+    /// The mark that says a row of the reader's own set moves
+    private var handle: some View {
+        AppIcon("ph-dots-six-vertical", size: 16)
+            .foregroundColor(AppColors.textSecondary.opacity(0.55))
+            .accessibilityHidden(true)
+    }
+
+    private var rule: some View {
+        Rectangle()
+            .fill(AppColors.gold.opacity(0.12))
+            .frame(height: AppLine.hairline)
     }
 
     /// A chant in the order: numbered in an occasion, whose chants mostly
     /// share its painting, and hung with its own painting in the reader's
-    /// set. A tap opens it.
-    private func chantRow(_ chant: Chant, times: Int, number: Int?, lit: Bool, goingOn: Bool) -> some View {
+    /// set. A tap sings the set from it.
+    private func chantRow(
+        _ chant: Chant, times: Int, number: Int?, lit: Bool, goingOn: Bool, action: @escaping () -> Void
+    ) -> some View {
         let duration = chant.duration * Double(max(1, times))
         let spoken = lit
             ? String(
@@ -550,9 +620,7 @@ struct ChantSetPage: View {
                 comment: "VoiceOver: a chant in a sung set, the one sounding; first its name and length"
             )
             : chant.spokenEntry(times: times, duration: duration)
-        return Button {
-            router.push(ChantTap.route(to: chant))
-        } label: {
+        return Button(action: action) {
             HStack(spacing: 12) {
                 if let number {
                     Text("\(number)")
@@ -563,22 +631,14 @@ struct ChantSetPage: View {
                 } else {
                     ChantThumbnail(name: ChantCatalog.painting(for: chant), size: 46, radius: 8)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(
-                        "\(Text(chant.latinTitle).foregroundColor(lit ? AppColors.goldLight : AppColors.cream))\(Text(times > 1 ? "  ×\(times)" : "").foregroundColor(AppColors.gold))"
-                    )
-                        .font(AppFonts.readingFont(16.5))
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .animation(Motion.crossfade, value: lit)
-                    if let second = chant.secondTitle {
-                        Text(second)
-                            .font(AppFonts.readingItalicFont(13.5))
-                            .foregroundColor(AppColors.textSecondary)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                Text(
+                    "\(Text(chant.latinTitle).foregroundColor(lit ? AppColors.goldLight : AppColors.cream))\(Text(verbatim: times > 1 ? "  ×\(times)" : "").foregroundColor(AppColors.gold))"
+                )
+                .font(AppFonts.readingFont(17))
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .animation(Motion.crossfade, value: lit)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if lit && goingOn {
                     ChantSoundingBars()
@@ -588,67 +648,45 @@ struct ChantSetPage: View {
                         .foregroundColor(AppColors.textSecondary)
                         .monospacedDigit()
                 }
+                if number == nil { handle }
             }
-            .padding(.vertical, number == nil ? 9 : 11)
+            .padding(.vertical, 9)
             .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(AppColors.gold.opacity(0.12))
-                .frame(height: AppLine.hairline)
-        }
+        .overlay(alignment: .bottom) { rule }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(number.map { Text("\($0). \(spoken)") } ?? Text(spoken))
-        .accessibilityHint("Opens the chant")
+        .accessibilityHint("Plays the set from here")
         .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - A row's acts
 
-    /// What a hold on a row offers, and what VoiceOver offers among its
-    /// actions: the same acts, in the same order
+    /// What a hold on an occasion's chant offers, and what VoiceOver
+    /// offers among every row's actions
     enum RowAction: Equatable {
-        case playFromHere
+        case openChant
         case moveUp
         case moveDown
         case remove
 
         var title: String {
             switch self {
-            case .playFromHere: return String(localized: "Play from Here", comment: "Menu item on a chant in a sung set: play the set from this chant on")
-            case .moveUp:       return String(localized: "Move Up", comment: "Menu item on a row of the reader's own sung set: move it one place up")
-            case .moveDown:     return String(localized: "Move Down", comment: "Menu item on a row of the reader's own sung set: move it one place down")
-            case .remove:       return String(localized: "Remove", comment: "Menu item on a row of the reader's own sung set: take it out of the set")
-            }
-        }
-
-        var spokenTitle: String {
-            switch self {
-            case .playFromHere: return String(localized: "Play from here", comment: "VoiceOver action on a chant in a sung set: play the set from this chant on")
+            case .openChant:    return String(localized: "Open the Chant", comment: "Menu item on a chant in a sung set: opens the chant's own page")
             case .moveUp:       return String(localized: "Move up", comment: "VoiceOver action on a row of the reader's own sung set: move it one place up")
             case .moveDown:     return String(localized: "Move down", comment: "VoiceOver action on a row of the reader's own sung set: move it one place down")
             case .remove:       return String(localized: "Remove", comment: "VoiceOver action on a row of the reader's own sung set: take it out of the set")
             }
         }
-
-        var systemImage: String {
-            switch self {
-            case .playFromHere: return "play"
-            case .moveUp:       return "arrow.up"
-            case .moveDown:     return "arrow.down"
-            case .remove:       return "minus.circle"
-            }
-        }
     }
 
-    /// A chant can be sung from; in the reader's own set every row can be
-    /// moved, but never past either end, and removed. An occasion's notes
-    /// have none.
+    /// A chant has a page to open; in the reader's own set every row can be
+    /// moved, but never past either end, and removed
     static func rowActions(for row: Row, own: Bool, position: Int, count: Int) -> [RowAction] {
         var actions: [RowAction] = []
-        if case .chant = row.kind, row.origin != nil { actions.append(.playFromHere) }
+        if case .chant = row.kind { actions.append(.openChant) }
         if own, row.itemID != nil {
             if position > 0 { actions.append(.moveUp) }
             if position < count - 1 { actions.append(.moveDown) }
@@ -658,17 +696,16 @@ struct ChantSetPage: View {
     }
 
     private func perform(_ action: RowAction, row: Row, content: Content) {
+        if action == .openChant {
+            if case .chant(let chant, _) = row.kind { router.push(ChantTap.route(to: chant)) }
+            return
+        }
+        guard case .own(let setID) = subject, let itemID = row.itemID,
+              let place = content.rows.firstIndex(where: { $0.id == row.id }) else { return }
         switch action {
-        case .playFromHere:
-            guard let origin = row.origin else { return }
-            player.play(content.queue, from: content.queue.origins.firstIndex(of: origin) ?? 0)
-        case .moveUp, .moveDown, .remove:
-            guard case .own(let setID) = subject, let itemID = row.itemID else { return }
-            switch action {
-            case .moveUp: shelf.moveItem(itemID, by: -1, in: setID)
-            case .moveDown: shelf.moveItem(itemID, by: 1, in: setID)
-            default: shelf.removeItem(itemID, from: setID)
-            }
+        case .moveUp: move(content.rows, from: IndexSet(integer: place), to: max(0, place - 1))
+        case .moveDown: move(content.rows, from: IndexSet(integer: place), to: place + 2)
+        default: shelf.removeItem(itemID, from: setID)
         }
     }
 
@@ -681,9 +718,15 @@ struct ChantSetPage: View {
         return numbers
     }
 
+    /// A pause's words as shown, "Silence" for one that has none
+    static func pauseWords(_ note: String) -> String {
+        note.isEmpty
+            ? String(localized: "Silence", comment: "A sung set: a pause of the reader's own that has no note, only silence")
+            : ChantLibraryData.displayWording(of: note)
+    }
+
     /// "Silent prayer, 10 minutes of silence", or "Kneel., a note"
-    static func spokenPause(_ text: String, seconds: Int?) -> String {
-        guard let seconds else { return text }
+    static func spokenPause(_ text: String, seconds: Int) -> String {
         guard seconds > 0 else {
             return String(
                 localized: "\(text), a note",
@@ -703,46 +746,38 @@ struct ChantSetPage: View {
         return shelf.set(id)
     }
 
-    private static func isOwn(_ subject: ChantSetSubject) -> Bool {
-        if case .own = subject { return true }
-        return false
-    }
-
     // MARK: - Adding
 
-    /// Two quiet words under the reader's own set: a chant in gold, a
-    /// pause in the red its notes are set in
-    private func addButtons(_ set: ChantSet) -> some View {
-        HStack(spacing: 22) {
-            addButton(String(localized: "Add a chant", comment: "Under the reader's own sung set: button that adds a chant, in capitals"), color: AppColors.gold) { addingChant = set }
-            addButton(String(localized: "Add a pause", comment: "Under the reader's own sung set: button that adds a red note or a silence, in capitals"), color: Rubric.text) { addingPause = set }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func addButton(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                AppIcon("ph-plus", size: 11)
-                Text(title.uppercased())
-                    .font(AppFonts.labelFont(10.5))
-                    .tracking(2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+    /// The last row of the reader's own set: chants, or a pause
+    private func addRow(_ set: ChantSet) -> some View {
+        Menu {
+            Button("Add Chants") { addingChant = set }
+            Button("Add a Pause") { addingPause = set }
+        } label: {
+            HStack(spacing: 12) {
+                AppIcon("ph-plus", size: 15)
+                    .frame(width: 46, height: 46)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(
+                                AppColors.gold.opacity(0.45),
+                                style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    )
+                Text("Add chants or a pause")
+                    .font(AppFonts.readingFont(17))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundColor(color)
-            .frame(minHeight: 44)
+            .foregroundColor(AppColors.gold)
+            .padding(.vertical, 9)
             .contentShape(Rectangle())
         }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityLabel(title)
     }
 
     /// The set as plain words, to send to a prayer group
     static func shareText(_ set: ChantSet) -> String {
         var lines = [ChantLibraryData.displayWording(of: set.name), ""]
         var number = 1
-        for item in set.items {
+        for item in set.shownItems {
             switch item.kind {
             case .chant(let id, let times):
                 guard let chant = ChantCatalog.chant(id) else { continue }
@@ -753,7 +788,7 @@ struct ChantSetPage: View {
                 number += 1
             case .pause(let note, let seconds):
                 let silence = seconds > 0 ? " (\(ChantPlayer.clock(TimeInterval(seconds))))" : ""
-                let words = note.isEmpty ? String(localized: "Silence", comment: "A sung set: a pause of the reader's own that has no note, only silence") : ChantLibraryData.displayWording(of: note)
+                let words = pauseWords(note)
                 lines.append("    \(words)\(silence)")
             }
         }
@@ -770,32 +805,39 @@ struct ChantSetPage: View {
 
 // MARK: - A row's acts, on a hold and to VoiceOver
 
-/// The row's acts as its context menu and as its VoiceOver actions; a row
-/// with none carries neither
+/// The row's acts among its VoiceOver actions, and where a hold is not for
+/// moving the row, in its context menu. A row with none carries neither.
 private struct ChantSetRowActs: ViewModifier {
     let actions: [ChantSetPage.RowAction]
+    let onHold: Bool
     let perform: (ChantSetPage.RowAction) -> Void
 
     func body(content: Content) -> some View {
         if actions.isEmpty {
             content
+        } else if onHold {
+            content
+                .contextMenu { buttons }
+                .accessibilityActions { buttons }
         } else {
             content
-                .contextMenu {
-                    ForEach(actions, id: \.self) { action in
-                        Button(role: action == .remove ? .destructive : nil) {
-                            perform(action)
-                        } label: {
-                            Label(action.title, systemImage: action.systemImage)
-                        }
-                    }
-                }
-                .accessibilityActions {
-                    ForEach(actions, id: \.self) { action in
-                        Button(action.spokenTitle) { perform(action) }
-                    }
-                }
+                .accessibilityActions { buttons }
         }
+    }
+
+    private var buttons: some View {
+        ForEach(actions, id: \.self) { action in
+            Button(action.title) { perform(action) }
+        }
+    }
+}
+
+private extension View {
+    /// A row of the page, on its own ground with nothing of the list's
+    func plainSetRow() -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }
 
@@ -829,7 +871,7 @@ private struct ChantSetPainting: View {
     let name: String
     let scroll: ChantSavedScroll
 
-    /// How far the painting reaches below the bar: the name, PLAY ALL and
+    /// How far the painting reaches below the bar: the name, PLAY and
     /// the first chant still fit on the first screen
     static let reach: CGFloat = 200
 

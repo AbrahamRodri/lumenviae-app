@@ -353,6 +353,10 @@ final class AppRouter {
     /// `ContentView` sets it, the Routine page's gold act waits on it
     var isPreparingPrayer = false
 
+    /// The player of the set of chants being sung, over the whole app
+    /// (`ChantSetPlayer`)
+    var showsChantSetPlayer = false
+
     // MARK: - Navigation State
 
     /// Any mutation (push, pop, system back-swipe) bumps `generation`:

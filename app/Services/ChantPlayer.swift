@@ -217,6 +217,10 @@ final class ChantPlayer {
             let wasPlaying = isPlaying
             claim?.togglePlayback()
             if !wasPlaying { countIfNew() }
+        } else if queue != nil {
+            // A chant of the set that would not play, asked for again: the
+            // set is kept
+            playEntry()
         } else {
             play(current)
         }
@@ -524,6 +528,28 @@ final class ChantPlayer {
     func previousInQueue() {
         guard var queue, queue.hasPrevious else { return }
         queue.index -= 1
+        self.queue = queue
+        waitingForNext = false
+        playEntry()
+    }
+
+    /// Back, as a music player's button goes back: to the top of the chant
+    /// sounding once it is under way, or from its first seconds to what
+    /// came before it. Waiting between two chants, the one just sung again.
+    func stepBackInQueue() {
+        guard let queue else { return }
+        if waitingForNext || currentTime > 3 || !queue.hasPrevious {
+            waitingForNext = false
+            playEntry()
+        } else {
+            previousInQueue()
+        }
+    }
+
+    /// Goes to an entry of the set being sung, chosen from its list
+    func jumpInQueue(to index: Int) {
+        guard var queue, queue.entries.indices.contains(index) else { return }
+        queue.index = index
         self.queue = queue
         waitingForNext = false
         playEntry()

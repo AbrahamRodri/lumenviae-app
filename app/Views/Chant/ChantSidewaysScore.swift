@@ -60,15 +60,18 @@ enum ChantSideways: Equatable {
 struct ChantSidewaysScore: View {
     let chant: Chant
     let side: ChantSideways
+    /// Turned from a set's player, whose back and on go by the chant
+    let inSet: Bool
     let close: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var arrived = false
     private var player = ChantPlayer.shared
 
-    init(chant: Chant, side: ChantSideways, close: @escaping () -> Void) {
+    init(chant: Chant, side: ChantSideways, inSet: Bool = false, close: @escaping () -> Void) {
         self.chant = chant
         self.side = side
+        self.inSet = inSet
         self.close = close
     }
 
@@ -130,7 +133,7 @@ struct ChantSidewaysScore: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(QuietGlyphButtonStyle())
-                    .accessibilityLabel("Back to the chant's page")
+                    .accessibilityLabel(inSet ? Text("Back to the set") : Text("Back to the chant's page"))
                     Spacer()
                 }
                 .padding(.top, Self.endInset - 8)
@@ -144,7 +147,7 @@ struct ChantSidewaysScore: View {
 
                 Spacer(minLength: 8)
 
-                NowPlayingTransport(chant: chant, compact: true)
+                NowPlayingTransport(chant: chant, compact: true, inSet: inSet)
                     .padding(.bottom, Self.endInset)
                     .opacity(shown ? 1 : 0)
                     .allowsHitTesting(shown)

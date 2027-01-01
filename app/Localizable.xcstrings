@@ -144,6 +144,17 @@
         }
       }
     },
+    "Add a Pause" : {
+      "comment" : "Under a sung set of the reader's own, the menu's item that adds a pause",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar una pausa"
+          }
+        }
+      }
+    },
     "ADD A PRAYER" : {
       "comment" : "Routine editor: the row under a time of day's prayers that adds another; small capitals",
       "localizations" : {
@@ -162,6 +173,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AGREGAR UN MOMENTO DEL DÍA"
+          }
+        }
+      }
+    },
+    "Add Chants" : {
+      "comment" : "Under a sung set of the reader's own, the menu's item that adds chants",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar cantos"
+          }
+        }
+      }
+    },
+    "Add chants or a pause" : {
+      "comment" : "The last row of a sung set of the reader's own: opens a menu of the two",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar cantos o una pausa"
           }
         }
       }
@@ -232,6 +265,17 @@
         }
       }
     },
+    "Back to the set" : {
+      "comment" : "The score turned sideways over a set's player, VoiceOver: the Back button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la serie"
+          }
+        }
+      }
+    },
     "BEGIN EARLY" : {
       "comment" : "Routine tab: the gold button over a time of day that begins later today",
       "localizations" : {
@@ -261,6 +305,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia su nombre, su hora y sus días"
+          }
+        }
+      }
+    },
+    "Chants in this set" : {
+      "comment" : "Chant set player, VoiceOver: the button that opens the list of the set's chants",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantos de esta serie"
           }
         }
       }
@@ -485,6 +540,17 @@
         }
       }
     },
+    "Hold a row to move it. Swipe to take it out." : {
+      "comment" : "Under a sung set of the reader's own",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionada una fila para moverla. Deslízala para quitarla."
+          }
+        }
+      }
+    },
     "Hour" : {
       "comment" : "Routine editor, a time of day's sheet: heading over the hour it begins",
       "localizations" : {
@@ -503,6 +569,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo se reza el Rosario?"
+          }
+        }
+      }
+    },
+    "Next chant" : {
+      "comment" : "Chant set player, VoiceOver: on to the next chant of the set",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canto siguiente"
+          }
+        }
+      }
+    },
+    "Open the Chant" : {
+      "comment" : "Menu item on a chant in a sung set: opens the chant's own page",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el canto"
+          }
+        }
+      }
+    },
+    "Plays the set from here" : {
+      "comment" : "VoiceOver hint: a chant in a sung set; a tap plays the set from it on",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduce la serie desde aquí"
+          }
+        }
+      }
+    },
+    "Previous chant" : {
+      "comment" : "Chant set player, VoiceOver: back to the start of this chant, or to the one before",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canto anterior"
           }
         }
       }
@@ -986,6 +1096,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde el %@"
+          }
+        }
+      }
+    },
+    "Sung %lld times" : {
+      "comment" : "A sung set's page: over chants that are sung round several times together, like the Rosary's decade, 5 times",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se canta %lld veces"
           }
         }
       }
@@ -6174,28 +6295,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar oraciones"
-          }
-        }
-      }
-    },
-    "Add a chant" : {
-      "comment" : "Under the reader's own sung set: button that adds a chant, in capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar un canto"
-          }
-        }
-      }
-    },
-    "Add a pause" : {
-      "comment" : "Under the reader's own sung set: button that adds a red note or a silence, in capitals",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar una pausa"
           }
         }
       }
@@ -15200,28 +15299,6 @@
         }
       }
     },
-    "Move Down" : {
-      "comment" : "Menu item on a row of the reader's own sung set: move it one place down",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bajar"
-          }
-        }
-      }
-    },
-    "Move Up" : {
-      "comment" : "Menu item on a row of the reader's own sung set: move it one place up",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subir"
-          }
-        }
-      }
-    },
     "Move down" : {
       "comment" : "VoiceOver action on a row of the reader's own sung set: move it one place down",
       "localizations" : {
@@ -18125,28 +18202,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproducir todo: %@"
-          }
-        }
-      }
-    },
-    "Play from Here" : {
-      "comment" : "Menu item on a chant in a sung set: play the set from this chant on",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir desde aquí"
-          }
-        }
-      }
-    },
-    "Play from here" : {
-      "comment" : "VoiceOver action on a chant in a sung set: play the set from this chant on",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir desde aquí"
           }
         }
       }

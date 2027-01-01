@@ -68,7 +68,7 @@ app/
 │   │                         # machinery), ChapelTiles, ChapelPrayerBookTile
 │   ├── Chant/                # ChantLibraryView, ChantView (a chant's page),
 │   │                         # ChantScoreSheet, ChantComponents, and by role:
-│   │                         # ChantScore, ChantPlayControls, ChantMiniPlayer,
+│   │                         # ChantScore, ChantPlayControls, ChantMiniPlayer, ChantSetPlayer,
 │   │                         # ChantRows, ChantPaintings
 │   ├── Me/                   # What outlived the retired Me page: MeCustomizeSheet's
 │   │                         # RuleEditorSheet + editor furniture,
