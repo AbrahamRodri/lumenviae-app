@@ -76,6 +76,20 @@ struct ChantSetPlayer: View {
                 }
                 .ignoresSafeArea(edges: .top)
 
+                // The set's name and dashes read over the brightest painting
+                LinearGradient(
+                    stops: [
+                        .init(color: AppColors.background.opacity(0.85), location: 0),
+                        .init(color: AppColors.background.opacity(0.6), location: 0.6),
+                        .init(color: AppColors.background.opacity(0), location: 1)
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 170)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+
                 VStack(spacing: 0) {
                     head(shown)
                     Spacer(minLength: 0)
@@ -198,7 +212,9 @@ struct ChantSetPlayer: View {
     // MARK: - The page
 
     private func page(_ queue: ChantQueue, size: CGSize) -> some View {
-        let titleTop = ChantView.titleTop(pageHeight: size.height)
+        // Lower than on the chant's own page, whose tools stand under the
+        // controls: the painting takes the room they leave
+        let titleTop = min(300, max(96, size.height - 520))
         // A silence hangs under the painting of the chant it leads to
         let chant = queue.entry?.chant ?? queue.nextChant ?? player.current
         return VStack(spacing: 0) {

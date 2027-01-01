@@ -98,6 +98,10 @@ struct ChantSetPage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // A set changed while it is sung goes on as it now stands
+        .onChange(of: ownSet) { old, new in
+            if let old, let new { player.follow(old, changedTo: new) }
+        }
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)

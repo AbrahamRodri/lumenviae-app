@@ -224,7 +224,9 @@
   "3 of 10" where a chant is sung several times over; then the scrubber,
   the gold play, which holds and takes up the set, and back and on by the
   chant (`ChantPlayer.stepBackInQueue` goes to the chant's top first, past
-  its first three seconds). A chant's end fades in the next one's page; a
+  its first three seconds). A set changed while it is sung goes on
+  as it now stands (`ChantQueue.following`): an item taken out while it
+  sounds stays until it ends. A chant's end fades in the next one's page; a
   silence of the reader's shows its words and the time left. The list
   glyph opens the whole set (`ChantSetListSheet`, one line for a chant's
   repeats, `ChantQueue.runs`), a tap going there. It is put away by its
