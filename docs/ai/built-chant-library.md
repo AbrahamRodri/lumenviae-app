@@ -189,36 +189,55 @@
   out, though the home's Sets of chants shelf shows them),
   then the dashed Make your own set, named first and opening on its page.
 
-  **A set's page** (`ChantSetPage`, the "simplify the sung set page"
-  design, option A, Oct 2026) is one component for every set, drawn as a
-  shelf page is: the set's painting (an occasion's own, else the first
-  chant's) run up under the bar and dissolving into the page, rising with
-  the scroll; on its foot the name, the occasion's line and "7 chants · 53
-  min" ("Nothing in it yet" while it holds no chant), centred; an outlined
-  PLAY ALL, which is the set's own Pause and Resume once it is under way
-  (through `ChantPlayer.pauseOrResume`), and not drawn at all for a set
-  with no chant; then the order, what happens between chants in red
-  (`ChantRubricText`) over the chants it leads to, an occasion's chants
-  numbered (they mostly share its painting) and the reader's hung with
-  their paintings, the one sounding lit with `ChantSoundingBars`. A row
-  opens its chant (`ChantTap`). What is used less stands out of the way:
-  an occasion's bookmark and the ··· stand in the bar, and the ···
-  (`ChantSetPage.MoreItem`) holds Pause Between Chants, the one
-  library-wide switch, with "The next chant waits until you tap" beneath
-  it, and for the reader's own set Share, Rename and Delete; saving an
-  occasion is the bookmark's alone. A hold on a row offers Play from Here
-  and, in the reader's own set, Move Up, Move Down and Remove
-  (`ChantSetPage.RowAction`), the same acts as its VoiceOver actions; the
-  reader's set ends on + ADD A CHANT in gold and + ADD A PAUSE in red, as
-  words. A new occasion needs only its data. The page once stacked nine
-  pieces at one weight before the first chant: a 136-point painting beside
-  a SUNG SET / YOUR SET kicker (gone, since the bookmark or the ··· with
-  Share and Rename already says which kind of set it is), PLAY ALL beside
-  the bookmark or share and ···, a settings row for Pause between chants
-  (`ChantPausesBetweenRow`, which nothing else drew, gone into the ···), a
-  ··· on every row and two capsules to add. Before that the set opened as
-  an order of service under the index of every other set, below the fold,
-  and the reader's own as a card under the Saved shelf. **The occasions**
+  **A set's page** (`ChantSetPage`) works as a playlist does (Jan 2027;
+  Abraham on sets of chants: "not intuitive. It just doesn't feel like
+  standard ... more like of a experience"). It is one component for every
+  set: the set's painting (an occasion's own, else the first chant's) run
+  up under the bar and dissolving into the page, rising with the scroll;
+  on its foot the name and "7 chants · 53 min" ("Nothing in it yet" while
+  it holds no chant), centred; one gold PLAY, which is the set's own Pause
+  and Resume once it is under way (`ChantPlayer.pauseOrResume`), and not
+  drawn for a set with no chant; then the chants, Latin and length, an
+  occasion's numbered and the reader's hung with their paintings, the one
+  sounding lit with `ChantSoundingBars`. PLAY begins the set, a tap on a
+  row begins it from there, and both open its player. An occasion's
+  directions ("The priest offers incense.") are shown nowhere ("i dont
+  want to include the parts like 'the priest offers incense'", 1 Jan
+  2027): they stay in the data, where a kept copy carries them as notes so
+  it is still known for the occasion's own, and `ChantSet.shownItems`
+  leaves them out of the page and of what is shared. The Rosary's decade
+  says "Sung 5 times" once over its chants. The reader's own pauses and
+  notes are shown, in red. The page is a `List`: the reader's own rows are
+  held to move and swiped to remove (or to open the chant), as a playlist
+  of My Prayers is, and the last row, Add chants or a pause, is a menu of
+  the two. A hold on an occasion's chant offers Open the Chant. VoiceOver
+  has all of a row's acts (`ChantSetPage.RowAction`). What is used less
+  stands out of the way: an occasion's bookmark and the ··· stand in the
+  bar, and the ··· (`ChantSetPage.MoreItem`) holds Pause Between Chants,
+  the one library-wide switch, and for the reader's own set Share, Rename
+  and Delete. A new occasion needs only its data. Before this a row opened
+  the chant's page silently, and play there put the set down.
+  **The set's player** (`ChantSetPlayer`, design A of four, "A player that
+  carries you through") is a full-screen cover over the whole app, opened
+  by `AppRouter.showsChantSetPlayer` from a set's page and from the mini
+  player whenever a queue is under way (a shelf's Play all too; a chant
+  sung alone still opens `ChantView`). The set's name stands over a dash
+  for each part (`ChantQueue.parts`: an occasion's blocks, each round one
+  of its own, so the Rosary's decades; a set's items; a count past twelve,
+  `ChantSetDashes`); under it the chant's painting, name, score following
+  the voice and English line, drawn by the chant page's own pieces, with
+  "3 of 10" where a chant is sung several times over; then the scrubber,
+  the gold play, which holds and takes up the set, and back and on by the
+  chant (`ChantPlayer.stepBackInQueue` goes to the chant's top first, past
+  its first three seconds). A set changed while it is sung goes on
+  as it now stands (`ChantQueue.following`): an item taken out while it
+  sounds stays until it ends. A chant's end fades in the next one's page; a
+  silence of the reader's shows its words and the time left. The list
+  glyph opens the whole set (`ChantSetListSheet`, one line for a chant's
+  repeats, `ChantQueue.runs`), a tap going there. It is put away by its
+  caret or a pull down, by itself when the queue is gone, and by
+  anywhere gone beneath it (a link, the Angelus, a reminder). Turned on
+  its side it shows the score large, as the chant's page does. **The occasions**
   (`ChantLibraryData.occasions`): Adoration and Blessing (Benediction), A
   Visit to Jesus in Church, a Sung Rosary, Before Bed, Before Work or
   Study, For Those Who Have Died — each a card on Sets of Chants opening its

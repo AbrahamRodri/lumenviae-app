@@ -87,6 +87,7 @@ final class ChantPlayer {
     private init() {
         let stored = ChantCatalog.chant(UserSettings.shared.chapelChantID)
         current = stored ?? ChantCatalog.antiphonOfTheSeason() ?? ChantCatalog.all.first ?? .unavailable
+        shelf.setChanged = { [weak self] old, new in self?.follow(old, changedTo: new) }
     }
 
     // MARK: - What is sounding
@@ -217,6 +218,10 @@ final class ChantPlayer {
             let wasPlaying = isPlaying
             claim?.togglePlayback()
             if !wasPlaying { countIfNew() }
+        } else if queue != nil {
+            // A chant of the set that would not play, asked for again: the
+            // set is kept
+            playEntry()
         } else {
             play(current)
         }
@@ -278,9 +283,10 @@ final class ChantPlayer {
         }
     }
 
-    /// The chant the mini player opens: the next, while a set waits for it
+    /// The chant the mini player shows: the next, while a set waits for it
+    /// or keeps a silence before it
     var shown: Chant {
-        if waitingForNext, let next = queue?.nextChant { return next }
+        if waitingForNext || silence != nil, let next = queue?.nextChant { return next }
         return current
     }
 
@@ -527,6 +533,37 @@ final class ChantPlayer {
         self.queue = queue
         waitingForNext = false
         playEntry()
+    }
+
+    /// Back, as a music player's button goes back: to the top of the chant
+    /// sounding once it is under way, or from its first seconds to what
+    /// came before it. Waiting between two chants, the one just sung again.
+    func stepBackInQueue() {
+        guard let queue else { return }
+        if waitingForNext || currentTime > 3 || !queue.hasPrevious {
+            waitingForNext = false
+            playEntry()
+        } else {
+            previousInQueue()
+        }
+    }
+
+    /// Goes to an entry of the set being sung, chosen from its list
+    func jumpInQueue(to index: Int) {
+        guard var queue, queue.entries.indices.contains(index) else { return }
+        queue.index = index
+        self.queue = queue
+        waitingForNext = false
+        playEntry()
+    }
+
+    /// The reader changed the set being sung, from any page: what follows is sung as it
+    /// now stands, and what sounds is left sounding
+    func follow(_ old: ChantSet, changedTo new: ChantSet) {
+        guard let queue, queue.source == ChantQueue.source(of: old) else { return }
+        self.queue = queue.following(old, changedTo: new)
+        // The Lock Screen's arrows were set for the set as it was
+        if let claim, claim.holdsItem { attachNavigation(to: claim) }
     }
 
     /// Puts the set down; the chant sounding, if any, sings on alone

@@ -315,8 +315,18 @@ final class ChantShelfStore {
     // MARK: - Sets
 
     private(set) var sets: [ChantSet] {
-        didSet { writeList(sets, key: Key.sets) }
+        didSet {
+            writeList(sets, key: Key.sets)
+            guard let setChanged else { return }
+            for old in oldValue {
+                if let new = set(old.id), new != old { setChanged(old, new) }
+            }
+        }
     }
+
+    /// Told of each set that changes, as it was and as it is: the player
+    /// singing one goes on with it as it now stands
+    @ObservationIgnored var setChanged: ((ChantSet, ChantSet) -> Void)?
 
     func set(_ id: UUID) -> ChantSet? {
         sets.first { $0.id == id }
@@ -514,13 +524,15 @@ final class ChantShelfStore {
         update(id) { $0.items.removeAll { $0.id == itemID } }
     }
 
-    /// Moves an item one place up (-1) or down (+1)
-    func moveItem(_ itemID: UUID, by offset: Int, in id: UUID) {
+    /// Moves an item to stand just before another, or last when `next` is
+    /// nil: where a drag in the set's page lets it go
+    func moveItem(_ itemID: UUID, before next: UUID?, in id: UUID) {
+        guard itemID != next else { return }
         update(id) { set in
             guard let index = set.items.firstIndex(where: { $0.id == itemID }) else { return }
-            let target = index + offset
-            guard set.items.indices.contains(target) else { return }
-            set.items.swapAt(index, target)
+            let item = set.items.remove(at: index)
+            let target = next.flatMap { next in set.items.firstIndex { $0.id == next } } ?? set.items.endIndex
+            set.items.insert(item, at: target)
         }
     }
 

@@ -29,15 +29,20 @@ struct ChantQueue: Equatable {
 
     /// "Benediction", "Thursday Holy Hour"
     let title: String
-    let entries: [Entry]
+    var entries: [Entry]
     /// For each entry, the step of the occasion or the item of the set it
     /// was unrolled from — so a page lights the row that is sounding
     /// without unrolling the set again itself
-    let origins: [Int]
+    var origins: [Int]
     /// What was unrolled: "occasion:benediction", "set:<id>"; nil for a
     /// list of chants
     let source: String?
     var index: Int = 0
+    /// For each entry, the part of the set it stands in, counted from
+    /// none: an occasion's blocks, each round of one a part of its own
+    /// (the five decades), or a set's items. Empty for a list of chants,
+    /// whose every chant is a part.
+    var parts: [Int] = []
 
     var entry: Entry? { entries.indices.contains(index) ? entries[index] : nil }
     var hasNext: Bool { index + 1 < entries.count }
@@ -61,50 +66,133 @@ struct ChantQueue: Equatable {
         )
     }
 
+    /// The part sounding now, and how many the set has
+    var part: Int { parts.indices.contains(index) ? parts[index] : index }
+    var partCount: Int { (parts.last ?? entries.count - 1) + 1 }
+
+    /// One line of the set as it is listed: a chant with its repeats
+    /// together (the decade's ten Ave Marias), or a silence
+    struct Run: Equatable, Identifiable {
+        /// Where it begins among the entries
+        let first: Int
+        var count: Int
+        let entry: Entry
+        let part: Int
+
+        var id: Int { first }
+    }
+
+    /// The set as a list, each chant once for each time it comes round
+    var runs: [Run] {
+        var runs: [Run] = []
+        for (position, entry) in entries.enumerated() {
+            let part = parts.indices.contains(position) ? parts[position] : position
+            if position > 0, let last = runs.last, last.part == part, origins.indices.contains(position),
+               origins[position] == origins[position - 1] {
+                runs[runs.count - 1].count += 1
+            } else {
+                runs.append(Run(first: position, count: 1, entry: entry, part: part))
+            }
+        }
+        return runs
+    }
+
+    /// The same set standing at another entry
+    func at(_ index: Int) -> ChantQueue {
+        var queue = self
+        queue.index = index
+        return queue
+    }
+
+    /// The line of the list sounding now
+    var run: Run? { runs.last { $0.first <= index } }
+
     /// The occasion unrolled, its steps numbered in the order they are
     /// written, each repeat and round of a step keeping its number
     static func occasion(_ occasion: ChantOccasion, on date: Date = Date()) -> ChantQueue {
         var entries: [Entry] = []
         var origins: [Int] = []
+        var parts: [Int] = []
+        var part = 0
         var number = 0
         for block in occasion.blocks {
             let first = number
             for _ in 0..<max(1, block.rounds) {
                 number = first
+                let begun = entries.count
                 for step in block.steps {
                     if let chant = step.chant.resolve(on: date) {
                         for _ in 0..<max(1, step.times) {
                             entries.append(.chant(chant))
                             origins.append(number)
+                            parts.append(part)
                         }
                     }
                     number += 1
                 }
+                // A round whose chants this build does not have is no part
+                if entries.count > begun { part += 1 }
             }
         }
-        return ChantQueue(title: occasion.title, entries: entries, origins: origins, source: "occasion:\(occasion.id)")
+        return ChantQueue(title: occasion.title, entries: entries, origins: origins, source: "occasion:\(occasion.id)", parts: parts)
     }
 
     static func set(_ set: ChantSet) -> ChantQueue {
         var entries: [Entry] = []
         var origins: [Int] = []
+        var parts: [Int] = []
         for (position, item) in set.items.enumerated() {
+            // The items that sound are the set's parts, in their order
+            let part = (parts.last ?? -1) + 1
             switch item.kind {
             case .chant(let id, let times):
                 guard let chant = ChantCatalog.chant(id) else { continue }
                 for _ in 0..<max(1, times) {
                     entries.append(.chant(chant))
                     origins.append(position)
+                    parts.append(part)
                 }
             case .pause(let note, let seconds):
                 // A note with no silence of its own is read, not waited on
                 if seconds > 0 {
                     entries.append(.silence(note: note, seconds: seconds))
                     origins.append(position)
+                    parts.append(part)
                 }
             }
         }
-        return ChantQueue(title: set.name, entries: entries, origins: origins, source: "set:\(set.id.uuidString)")
+        return ChantQueue(title: set.name, entries: entries, origins: origins, source: source(of: set), parts: parts)
+    }
+
+    static func source(of set: ChantSet) -> String { "set:\(set.id.uuidString)" }
+
+    /// The set as the reader has just changed it, standing where this one
+    /// does: on the same item, wherever it has gone. An item taken out
+    /// while it sounds stays until it ends, before what followed it.
+    func following(_ old: ChantSet, changedTo new: ChantSet) -> ChantQueue {
+        let changed = ChantQueue.set(new)
+        var queue = changed
+        /// Where the item an entry of this queue came from now begins
+        func place(of position: Int) -> Int? {
+            guard origins.indices.contains(position), old.items.indices.contains(origins[position]) else { return nil }
+            let id = old.items[origins[position]].id
+            return changed.origins.firstIndex { new.items[$0].id == id }
+        }
+        if let first = place(of: index) {
+            let origin = queue.origins[first]
+            let repeats = queue.origins.filter { $0 == origin }.count
+            let sung = index - (origins.firstIndex(of: origins[index]) ?? index)
+            queue.index = first + min(sung, repeats - 1)
+        } else if let entry {
+            let next = entries.indices.dropFirst(index + 1).lazy.compactMap(place(of:)).first
+            let stands = next ?? queue.entries.count
+            let part = next.map { queue.parts[$0] } ?? queue.parts.last ?? 0
+            queue.entries.insert(entry, at: stands)
+            queue.origins.insert(-1, at: stands)
+            queue.parts.insert(part, at: stands)
+            queue.index = stands
+        }
+        return queue
     }
 
     static func chants(_ chants: [Chant], title: String) -> ChantQueue {

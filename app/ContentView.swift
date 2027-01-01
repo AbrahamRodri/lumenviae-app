@@ -372,6 +372,11 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .keptChangesArrived)) { _ in
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
+        .fullScreenCover(isPresented: Bindable(router).showsChantSetPlayer) {
+            ChantSetPlayer { router.showsChantSetPlayer = false }
+                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
+                .presentationBackground(AppColors.background)
+        }
         .sheet(item: $whatsNewRelease, onDismiss: {
             guard let door = pendingWhatsNewDoor else { return }
             pendingWhatsNewDoor = nil
@@ -802,7 +807,10 @@ struct ContentView: View {
     private func openPendingLink() {
         guard let url = AppLinkInbox.shared.take(),
               !(router.selectedTab == .consecration && isConsecrationNavigating),
-              !Self.isPresentingSheet else { return }
+              // The chant set's player holds no one's words: the link
+              // puts it away and opens
+              router.showsChantSetPlayer || !Self.isPresentingSheet else { return }
+        router.showsChantSetPlayer = false
         router.open(url)
     }
 
@@ -865,7 +873,15 @@ struct ContentView: View {
 
     private var chantPlayer: some View {
         ChantMiniPlayer(
-            open: { router.push(.chant(id: ChantPlayer.shared.shown.id)) },
+            open: {
+                // A set has a player of its own, which goes on with it from
+                // chant to chant; a chant sung alone opens its page
+                if ChantPlayer.shared.queue != nil {
+                    router.showsChantSetPlayer = true
+                } else {
+                    router.push(.chant(id: ChantPlayer.shared.shown.id))
+                }
+            },
             close: { ChantPlayer.shared.relinquish() }
         )
         .padding(.horizontal, FootCard.sideInset)

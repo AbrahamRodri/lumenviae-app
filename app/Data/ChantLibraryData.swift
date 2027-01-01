@@ -749,6 +749,19 @@ extension ChantOccasion {
 }
 
 extension ChantSet {
+    /// The items a page lists. A set kept from an occasion carries the
+    /// occasion's directions as notes ("The priest offers incense."), which
+    /// is how it is known for the occasion's copy; they are not shown
+    /// (Abraham, 1 Jan 2027: "i dont want to include the parts like 'the
+    /// priest offers incense'"). The reader's own notes are.
+    var shownItems: [Item] {
+        let directions = Set(ChantLibraryData.occasions.flatMap { $0.blocks.compactMap(\.rubric) })
+        return items.filter { item in
+            guard case .pause(let note, 0) = item.kind else { return true }
+            return !directions.contains(ChantLibraryData.currentWording(of: note))
+        }
+    }
+
     /// The set's name as shown: a set kept from an occasion is shown in the
     /// reader's language; `name` stays as stored
     var shownName: String { ChantLibraryData.displayWording(of: name) }

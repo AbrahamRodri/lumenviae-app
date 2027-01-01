@@ -60,6 +60,9 @@ Screen and on Apple Watch, kept the same on every iPhone through iCloud.
 
 ### Changed
 
+- Play a set of chants as a playlist: one gold Play, a tap to sing from any
+  chant, and a player that goes on from chant to chant with the score
+  following; drag and swipe to change a set of your own
 - What's New as at most three paintings, each a few words, with every
   version's kept in Help & About; and a word, once, under a meditation
   that its paragraphs copy

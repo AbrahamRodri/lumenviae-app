@@ -3,7 +3,7 @@
 //  Lumen Viae
 //
 //  The controls a chant is played by: the dark play disc, the gold play
-//  button of a chant's page, the scrubber, and a set's Play all.
+//  button of a chant's page and a set's player, and the scrubber.
 //
 
 import SwiftUI
@@ -180,42 +180,5 @@ struct ChantGoldPlayButton: View {
         }
         .buttonStyle(GoldCTAButtonStyle())
         .accessibilityLabel(isLoading ? Text("Loading \(label)") : isPlaying ? Text("Pause \(label)") : Text("Play \(label)"))
-    }
-}
-
-// MARK: - ChantSetPlayButton
-
-/// A set's one gold act: Play all until the set is under way, then the
-/// set's own pause and resume. It once began the set again from its
-/// first chant at every tap.
-struct ChantSetPlayButton: View {
-    let queue: ChantQueue
-    let title: String
-
-    private var player = ChantPlayer.shared
-
-    init(queue: ChantQueue, title: String) {
-        self.queue = queue
-        self.title = title
-    }
-
-    var body: some View {
-        let singing = player.isSinging(queue)
-        // A chant on its way counts as going on, unless a pause was asked
-        // for while it arrived
-        let going = singing && player.isGoingOn
-        let word = !singing ? title
-            : player.waitingForNext
-                ? String(localized: "Play next", comment: "A sung set's play button while the set waits for a tap before its next chant")
-            : going
-                ? String(localized: "Pause", comment: "A sung set's play button while the set is being sung")
-                : String(localized: "Resume", comment: "A sung set's play button while the set is paused")
-        GoldCTAButton(title: word, glyph: going ? .none : .play) {
-            if singing {
-                player.pauseOrResume()
-            } else {
-                player.play(queue)
-            }
-        }
     }
 }

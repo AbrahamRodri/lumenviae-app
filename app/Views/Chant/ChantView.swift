@@ -479,7 +479,7 @@ struct BarControlGround<S: Shape>: ViewModifier {
 
 /// The chant's own painting, the one the library's rows show, run to the
 /// top of the glass and dissolving into the page beneath the title
-private struct ChantHero: View {
+struct ChantHero: View {
     let chant: Chant
     /// How tall the painting hangs, from the top of the glass
     let height: CGFloat
@@ -515,7 +515,7 @@ private struct ChantHero: View {
 /// score glides up to it. Nothing is lit or dimmed. A part whose rows
 /// are not known (a library from before they were served) shows its
 /// opening, its foot dissolving, as the page always did.
-private struct NowPlayingScore: View {
+struct NowPlayingScore: View {
     let chant: Chant
     let width: CGFloat
 
@@ -712,13 +712,17 @@ struct NowPlayingTransport: View {
     let chant: Chant
     /// Sideways, the score turned large: no scrubber, a smaller disc
     var compact = false
+    /// On a set's player: back and on go by the chant, and the gold play
+    /// holds and takes up the set
+    var inSet = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var player = ChantPlayer.shared
 
-    init(chant: Chant, compact: Bool = false) {
+    init(chant: Chant, compact: Bool = false, inSet: Bool = false) {
         self.chant = chant
         self.compact = compact
+        self.inSet = inSet
     }
 
     var body: some View {
@@ -749,18 +753,18 @@ struct NowPlayingTransport: View {
             }
 
             HStack(spacing: 34) {
-                stepButton(back: true, lines: lines, holds: holds)
+                if inSet { ChantSetStepButton(back: true) } else { stepButton(back: true, lines: lines, holds: holds) }
                 // The reader's turn is the chant going on: drawn as pause,
                 // and a tap holds it
                 ChantGoldPlayButton(
-                    isPlaying: player.holds(chant) && player.chantGoesOn,
+                    isPlaying: inSet ? player.isGoingOn : player.holds(chant) && player.chantGoesOn,
                     isLoading: player.current.id == chant.id && player.isLoading,
                     size: compact ? 52 : 68,
                     label: chant.spokenNameAndSetting
                 ) {
-                    player.toggle(chant)
+                    if inSet { player.pauseOrResume() } else { player.toggle(chant) }
                 }
-                stepButton(back: false, lines: lines, holds: holds)
+                if inSet { ChantSetStepButton(back: false) } else { stepButton(back: false, lines: lines, holds: holds) }
             }
 
             if let error = player.current.id == chant.id ? player.errorMessage : nil {
