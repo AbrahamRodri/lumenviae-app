@@ -48,11 +48,17 @@ struct ConsecrationDateSelectionView: View {
 
     /// The glass, measured: the painting is sized from it
     @State private var screenHeight: CGFloat = 0
-    /// The clock's height, which the painting runs up behind
+    /// The clock's height: the words are placed from the top of the glass
     @State private var safeTop: CGFloat = 0
-    /// Whether the painting has scrolled up behind the clock, so the dark
-    /// ground under it is needed (as on the day's page)
-    @State private var paintingGone = false
+    /// How far the page has scrolled, for the painting to rise with it
+    @State private var paintingScroll = ChantSavedScroll()
+
+    /// Where the words begin below the status bar: where the painting is
+    /// dissolving, as they began before it was hung as Prayers and Chant
+    /// hang theirs
+    private var wordsTop: CGFloat {
+        max(0, plateHeight - 88 - safeTop)
+    }
 
     /// The Coronation's height: 300 points on a tall phone, and less on a
     /// short one so the feasts keep room above the foot
@@ -76,6 +82,15 @@ struct ConsecrationDateSelectionView: View {
         let preparations = MarianFeastDay.upcomingPreparations()
         let selected = preparations.first { $0.id == selectedID } ?? preparations.first
 
+        ZStack(alignment: .top) {
+        // The Coronation of the Virgin (Velázquez): Mary crowned by the
+        // Trinity, the mystery this 33-day path ends on, hung behind the
+        // page as Prayers and Chant hang theirs, its foot behind the title
+        TabHeadPainting(
+            name: "glorious_coronation", scroll: paintingScroll,
+            height: wordsTop + 90, subjectDepth: max(40, (wordsTop - TabHeadPainting.inset) * 0.55)
+        )
+
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -95,31 +110,20 @@ struct ConsecrationDateSelectionView: View {
                 }
                 .padding(.horizontal, 20)
                 // The words begin where the painting is dissolving
-                .padding(.top, plateHeight - 88)
+                .padding(.top, wordsTop)
                 .padding(.bottom, 24)
-                // The painting rides with the page, behind the title
-                .background(alignment: .top) {
-                    plate
-                }
-                // Gone once the painting's solid part has passed the clock:
-                // the feasts must not run beneath the time and battery
-                .onGeometryChange(for: Bool.self) { [plateHeight, safeTop] page in
-                    page.frame(in: .global).minY + plateHeight * 0.6 < safeTop + 24
-                } action: { gone in
-                    paintingGone = gone
-                }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // The list dissolves into the foot rather than ending on an edge.
-            // Before `ignoresSafeArea`, so the mask grows with the list: after
-            // it, the painting was cut off beneath the clock
-            .mask(scrollFootFade)
-            .ignoresSafeArea(edges: .top)
+            // The list dissolves under the status bar, as Prayers' and
+            // Chant's do, and into the foot rather than ending on an edge
+            .mask(scrollFades)
+            .modifier(ChantSavedScrollReading(scroll: paintingScroll))
 
             if let selected {
                 foot(selected)
                     .devotionalEntrance(delay: 0.16)
             }
+        }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
@@ -127,9 +131,6 @@ struct ConsecrationDateSelectionView: View {
             screenHeight = height
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
-        .overlay(alignment: .top) {
-            ConsecrationClockGround(safeTop: safeTop, isShown: paintingGone)
-        }
         .sheet(isPresented: $showCustomStart) {
             customStartSheet
                 .dynamicTypeSize(...DynamicTypeSize.appMaximum)
@@ -137,41 +138,6 @@ struct ConsecrationDateSelectionView: View {
     }
 
     // MARK: - Header
-
-    /// The Coronation of the Virgin (Velázquez): Mary crowned by the
-    /// Trinity, the mystery this 33-day path ends on. No arch and no
-    /// frame: it dissolves into the page, as the waiting page's does.
-    private var plate: some View {
-        CachedAssetImage("glorious_coronation", focal: UnitPoint(x: 0.5, y: 0.22))
-            .frame(maxWidth: .infinity)
-            .frame(height: plateHeight)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.4), location: 0),
-                        .init(color: .black.opacity(0), location: 0.3),
-                        .init(color: AppColors.background.opacity(0.75), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .paintingAnswersHand(height: plateHeight)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
 
     private var header: some View {
         VStack(spacing: 12) {
@@ -377,8 +343,10 @@ struct ConsecrationDateSelectionView: View {
         .accessibilityHint("For praying along with a book or a group")
     }
 
-    private var scrollFootFade: some View {
+    private var scrollFades: some View {
         VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .frame(height: 32)
             Color.black
             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 36)
