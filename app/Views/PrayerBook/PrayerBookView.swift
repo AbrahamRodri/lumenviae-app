@@ -334,10 +334,6 @@ private struct PrayersToMaryShelf: View {
                     if let seasonal = PrayerBook.prayer(antiphon.prayerID) {
                         PrayersSquareCard(
                             title: seasonal.listTitle,
-                            note: String(
-                                localized: "This season",
-                                comment: "Prayers tab, Prayers to Mary: under the season's song to Mary, the one said now"
-                            ),
                             painting: .antiphon(antiphon)
                         ) {
                             router.push(.devotionPrayer(id: seasonal.id))
@@ -346,7 +342,6 @@ private struct PrayersToMaryShelf: View {
                     ForEach(known) { prayer in
                         PrayersSquareCard(
                             title: prayer.listTitle,
-                            note: PrayerBook.englishNames[prayer.id],
                             painting: .prayer(prayer.id)
                         ) {
                             router.push(.devotionPrayer(id: prayer.id))
@@ -391,7 +386,6 @@ private struct PrayersAllTopics: View {
                                 ForEach(part.chapters) { chapter in
                                     PrayersSquareCard(
                                         title: chapter.title,
-                                        note: PrayerBookView.prayerCount(chapter.prayerIDs.count),
                                         painting: .topic(chapter)
                                     ) {
                                         router.push(.prayerBookChapter(id: chapter.id))

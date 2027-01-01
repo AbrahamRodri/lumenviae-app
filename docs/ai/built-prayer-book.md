@@ -154,8 +154,10 @@
   shelf of square cards that scrolls sideways, the season's song to Mary
   first (`PrayerBook.antiphon(on:)`) then the Memorare and the Litany of
   Loreto, VIEW ALL to the Mary chapter; and **All Topics**, a shelf of
-  square painted cards for each of the book's five parts, each card the
-  topic's painting, name and count. A topic's page
+  square painted cards for each of the book's five parts. A square card
+  (`PrayersSquareCard`) is its painting and its name, nothing under it: no
+  count, no English name, no "This season" (Abraham, 1 Jan 2027: "the
+  prayers without the 13 prayers or subtitles under the cards"). A topic's page
   (`PrayerBookChapterView`, the "simplify the prayer topic" pick, option
   B, Painted Doors, Oct 2026) opens on its painting, 0.47 of the glass,
   with the topic's name and, where the name does not say what it holds
