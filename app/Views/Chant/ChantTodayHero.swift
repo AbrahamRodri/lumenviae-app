@@ -3,7 +3,7 @@
 //  Lumen Viae
 //
 //  Today's chant at the head of the Chant tab (`ChantOfTheDay`): its
-//  painting stands behind the page's head and fades into the page, and at
+//  painting stands behind the page's head (`TabHeadPainting`), and at
 //  its foot TODAY, the chant's Latin name with an outlined arrow beside
 //  it, and one line saying why today. The whole of it is one door to the
 //  chant's own page; nothing plays here (Abraham, 21 Dec 2026: "i should
@@ -12,81 +12,6 @@
 //
 
 import SwiftUI
-
-// MARK: - ChantTodayPainting
-
-/// The day's painting behind the Chant page's head: full width, run up
-/// under the status bar, held back and fading out toward the tiles, with
-/// the page's ground over its top so the head stays legible. Drawn behind
-/// the page's scroll view, as the Saved page's painting is, and risen with
-/// it (`ChantSavedScroll`), so it reaches under the status bar, which the
-/// scroll view's top fade would not let a painting inside it do.
-struct ChantTodayPainting: View {
-    let name: String
-    /// Where its subject stands; nil is the Chant Library's own for it
-    var focal: UnitPoint?
-    let scroll: ChantSavedScroll
-
-    /// The painting's height below the status bar
-    static let height: CGFloat = 360
-
-    /// How far the veil of the page's ground over the painting's top
-    /// reaches below the status bar
-    static let veil: CGFloat = 150
-
-    var body: some View {
-        // A band as tall as the painting below the status bar, whose
-        // painting runs on up under it: drawn as its background with the
-        // top safe area ignored, so its height never waits on a
-        // measurement
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.height)
-            .background(alignment: .bottom) {
-                painting
-                    .ignoresSafeArea(edges: .top)
-            }
-            .offset(y: -scroll.rise)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-
-    private var painting: some View {
-        ZStack(alignment: .top) {
-            CachedAssetImage(name, focal: focal ?? ChantThumbnail.focalPoint(for: name))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
-                .opacity(0.62)
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black.opacity(0.35), location: 0),
-                            .init(color: .black, location: 0.28),
-                            .init(color: .black.opacity(0.6), location: 0.62),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .id(name)
-                .transition(.opacity)
-
-            // The veil reaches its depth below the status bar, however
-            // tall the status bar is: what the painting runs up past the
-            // band is that height
-            GeometryReader { geometry in
-                LinearGradient(
-                    colors: [AppColors.background, AppColors.background.opacity(0)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: Self.veil + max(0, geometry.size.height - Self.height))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
 
 // MARK: - ChantTodayHero
 

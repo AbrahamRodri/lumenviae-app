@@ -84,29 +84,32 @@ struct PrayerBookView: View {
     private var page: some View {
         ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
-            ChantTodayPainting(
+            TabHeadPainting(
                 name: hourPainting.resolvedAsset, focal: hourPainting.focal, scroll: paintingScroll
             )
             .animation(Motion.crossfade, value: hourPainting.resolvedAsset)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
+                    // No entrance of their own: the page arrives whole with
+                    // the tab's fade, as the Chant page does (Abraham, 1 Jan
+                    // 2027: "the way that chant fades in the chants and title
+                    // do the same for prayers which is longer"). Drifting up
+                    // over a painting that stood still, they had also made
+                    // the painting look as if it slid.
                     head
                         .padding(.horizontal, 18)
                         .padding(.top, 4)
-                        .devotionalEntrance()
 
                     // Over the painting's foot, set as today's chant is
                     hourHero
                         .padding(.top, 150)
                         .padding(.leading, 24)
                         .padding(.trailing, 20)
-                        .devotionalEntrance(delay: 0.03)
 
                     home
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .padding(.top, 16)
-                    .devotionalEntrance(delay: 0.06)
                 }
                 // Clear of the tab bar and its fade at the root
                 .padding(.bottom, isTabRoot ? 130 : 56)
@@ -334,10 +337,6 @@ private struct PrayersToMaryShelf: View {
                     if let seasonal = PrayerBook.prayer(antiphon.prayerID) {
                         PrayersSquareCard(
                             title: seasonal.listTitle,
-                            note: String(
-                                localized: "This season",
-                                comment: "Prayers tab, Prayers to Mary: under the season's song to Mary, the one said now"
-                            ),
                             painting: .antiphon(antiphon)
                         ) {
                             router.push(.devotionPrayer(id: seasonal.id))
@@ -346,7 +345,6 @@ private struct PrayersToMaryShelf: View {
                     ForEach(known) { prayer in
                         PrayersSquareCard(
                             title: prayer.listTitle,
-                            note: PrayerBook.englishNames[prayer.id],
                             painting: .prayer(prayer.id)
                         ) {
                             router.push(.devotionPrayer(id: prayer.id))
@@ -391,7 +389,6 @@ private struct PrayersAllTopics: View {
                                 ForEach(part.chapters) { chapter in
                                     PrayersSquareCard(
                                         title: chapter.title,
-                                        note: PrayerBookView.prayerCount(chapter.prayerIDs.count),
                                         painting: .topic(chapter)
                                     ) {
                                         router.push(.prayerBookChapter(id: chapter.id))

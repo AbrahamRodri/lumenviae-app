@@ -40,9 +40,8 @@ struct ConsecrationDayOverviewView: View {
     /// any other a tap away on its road or its arrows.
     @State private var shownPhase: ConsecrationPhase?
     @State private var showRestartConfirm = false
-    /// Whether the day's painting has scrolled up behind the clock, so the
-    /// dark ground under it is needed (as a prayer topic's page has)
-    @State private var paintingGone = false
+    /// How far the page has scrolled, for the painting to rise with it
+    @State private var paintingScroll = ChantSavedScroll()
 
     /// The bilingual order the user chose for their profile, remembered
     /// so that stepping out to English and back to "Both" returns them
@@ -84,25 +83,19 @@ struct ConsecrationDayOverviewView: View {
     // MARK: - Body
 
     var body: some View {
-        GeometryReader { geo in
-        let safeTop = geo.safeAreaInsets.top
         ZStack(alignment: .top) {
             AppColors.appGradient
                 .ignoresSafeArea()
 
+            // The period's painting behind the page's head, as Prayers and
+            // Chant hang theirs
+            TabHeadPainting(name: heroImageName, scroll: paintingScroll)
+                .animation(Motion.crossfade, value: heroImageName)
+
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    let plateHeight = Self.plateHeight(screen: geo.size.height + safeTop)
-                    heroSection(plateHeight: plateHeight)
-                        .devotionalEntrance()
-                        // Gone once the painting's solid part has passed
-                        // the clock: the words under it must not run
-                        // beneath the time and battery on the bare page
-                        .onGeometryChange(for: Bool.self) { hero in
-                            hero.frame(in: .global).minY + plateHeight * 0.68 < safeTop + 24
-                        } action: { gone in
-                            paintingGone = gone
-                        }
+                    heroSection
+                        .devotionalEntrance(drift: 0)
 
                     // The day in the order it is prayed: the prayers,
                     // then the reading they ask light for, then the
@@ -132,11 +125,10 @@ struct ConsecrationDayOverviewView: View {
                     .devotionalEntrance(delay: 0.24)
                 }
             }
-            // The painting begins at the top of the glass, behind the clock
-            .ignoresSafeArea(edges: .top)
-
-            ConsecrationClockGround(safeTop: safeTop, isShown: paintingGone)
-        }
+            // The page dissolves under the status bar, as Prayers' and
+            // Chant's do; another day, pushed, under its Back
+            .topChromeFade(height: dayNumber == nil ? 32 : 48)
+            .modifier(ChantSavedScrollReading(scroll: paintingScroll))
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -154,69 +146,31 @@ struct ConsecrationDayOverviewView: View {
 
     // MARK: - Hero
 
-    /// How tall the painting stands: 400 points on a tall phone, less on a
-    /// short one so the act under it still shows above the tab bar
-    private static func plateHeight(screen: CGFloat) -> CGFloat {
-        min(400, max(260, screen * 0.46))
+    /// The period's painting
+    private var heroImageName: String {
+        phase?.heroImageName ?? MysteryCategory.luminous.cardImageName
     }
 
-    /// The phase's painting from the top of the glass, dissolving into
-    /// the page, and under it the day, its title and the one act.
+    /// The day, its title and the one act, over the painting's foot where
+    /// Prayers and Chant set their heroes.
     ///
     /// The words stood on the painting, inside the home screen's arch: a
     /// badge, a title, the period, the act, then the feast and its date,
     /// six lines over the figures ("how all the text stacked on each
-    /// other", Abraham, 16 Dec 2026). Nothing stands on the painting now,
-    /// the period is said by the journey card, and the feast's date is at
-    /// that card's foot.
-    private func heroSection(plateHeight: CGFloat) -> some View {
+    /// other", Abraham, 16 Dec 2026). The period is said by the journey
+    /// card, and the feast's date is at that card's foot.
+    private var heroSection: some View {
         VStack(spacing: 14) {
             heroContent
         }
         .padding(.horizontal, 28)
-        .padding(.top, plateHeight - 8)
+        .padding(.top, Self.heroTop)
         .frame(maxWidth: .infinity)
-        .background(alignment: .top) {
-            plate(height: plateHeight)
-        }
     }
 
-    private func plate(height: CGFloat) -> some View {
-        CachedAssetImage(
-            phase?.heroImageName ?? MysteryCategory.luminous.cardImageName,
-            focal: UnitPoint(x: 0.5, y: 0.2)
-        )
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.4), location: 0),
-                        .init(color: .black.opacity(0), location: 0.25),
-                        .init(color: AppColors.background.opacity(0.6), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.68),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            // Pulled down, the painting grows to meet the top of the glass
-            // rather than leaving a bare band and a hard edge above it
-            .paintingAnswersHand(height: height)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
+    /// Where the words begin below the status bar: where the Prayers and
+    /// Chant heroes' labels stand (their page's head, then 150 points)
+    static let heroTop: CGFloat = 206
 
     @ViewBuilder
     private var heroContent: some View {
