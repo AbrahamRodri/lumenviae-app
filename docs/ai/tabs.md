@@ -83,22 +83,28 @@ the Routine page.
   `PrayerBookStore.wasOffered`, the Consecration's day by its progress.
   The Mass and the Hours are never marked. A Consecration under way
   stands first in the day's first time of its own accord.
-- **The page** is `Views/Routine/RoutineView.swift`, design H ("h is
-  best"): the date and "Your Routine", the week with today ringed, then
-  each time as a painted strip (`RoutineStrip`: glyph, name, prayers in
-  one line, PRAYED or its hour). The open time is `RoutineOpenTime`: its
-  painting, the kicker (NOW, NEXT and the hour, or where a Rosary
-  stopped), its prayers as painted tiles in a row, and the one gold act
-  (BEGIN, BEGIN EARLY, CONTINUE), which opens the first prayer not known
-  prayed. A strip tapped opens in its place; the time whose hour has
-  come then says NOW in gold on its strip. The time opened by hand lets
-  go when the clock's open time moves on, when it is prayed and when the
+- **The page** is `Views/Routine/RoutineView.swift`: a painted tile
+  for each time of day (Abraham, 1 Jan 2027, of design H's stack of
+  strips, "I don't like them", then of the tiles drawn for him, "c3 is
+  best"). Under the date and "Your Routine", the open time is
+  `RoutineHero`, one large tile: its painting, the kicker with the
+  time's sign (NOW, NEXT and the hour, or where a Rosary stopped), its
+  name, its prayers (one line for one prayer; several are each a door
+  of their own) and the one gold act on the painting (BEGIN, BEGIN
+  EARLY, CONTINUE), which opens the first prayer not known prayed. The
+  day's other times are `RoutineTimeTile`s three to a row beneath, in
+  the clock's order: painting, sign, PRAYED or the hour, name, prayers;
+  a prayed one is stilled. A tile tapped opens in the large tile's
+  place; the time whose hour has come then says NOW in gold on its
+  tile. No week is drawn, nothing stands in a box inside a box, and a
+  prayer is added in the editor, not from the page. The time opened by
+  hand lets go when the clock's open time moves on, when it is prayed and when the
   prayer day turns. While a Rosary's set is fetched (`AppRouter.isPreparingPrayer`)
   the gold act holds a spinner and takes no tap. Scrolled, the page lays the
   Consecration's clock ground under the status bar. A debug build shows
   the page at another hour with
   `SIMCTL_CHILD_LUMEN_VIAE_ROUTINE_HOUR=19:30` (`RoutineClock.debugNow`). Once the day is prayed,
-  tomorrow's first time waits below, a plain strip, not a button. Never a duration, a tally or a
+  tomorrow's first time waits below, a tile that is not a button. Never a duration, a tally or a
   missed day.
 - **Editing** (Abraham, 24 Dec 2026, chose "B: Edit as a list"): EDIT at
   the head of the page opens `RoutineEditSheet`

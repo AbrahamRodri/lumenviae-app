@@ -2,12 +2,17 @@
 //  RoutineView.swift
 //  Lumen Viae
 //
-//  The Routine tab: the reader's day of prayer as a stack of paintings
-//  (Abraham's pick of 24 Dec 2026, design H: "h is best"). The week
-//  stands at the top. Each time of day is a painted strip with its
-//  glyph, its prayers in one line, and PRAYED or the hour it begins. The
-//  present time stands open: its painting, its prayers as painted tiles
-//  in a row, and the page's one gold act.
+//  The Routine tab: a painted tile for each time of the reader's day
+//  (Abraham, 1 Jan 2027, of the page built first, the stack of strips:
+//  "I want to redesign these. I don't like them", then of the tiles
+//  drawn for him, "c3 is best"). The time standing open is the large
+//  tile: its painting, NOW and its hour, its name, its prayers, and the
+//  page's one gold act on the painting. The day's other times are small
+//  tiles beneath, each its painting, its sign, PRAYED or its hour, its
+//  name and its prayers; a tap opens one in the large tile's place.
+//
+//  Nothing stands in a box inside a box, no week is drawn, and a prayer
+//  is added in the editor (EDIT), not from a tile on the page.
 //
 //  A plain list was tried first and turned down: "it needs alot more
 //  than just listing out everything it needs to be more interesting /
@@ -44,8 +49,6 @@ struct RoutineView: View {
 
     /// The routine's editor is open
     @State private var isEditing = false
-    /// The time a prayer is being added to, from its Add tile
-    @State private var addingTo: RoutineTime?
 
     /// A fixed moment for snapshots and previews; the clock otherwise
     private let fixedNow: Date?
@@ -76,21 +79,26 @@ struct RoutineView: View {
                     head(PrayerDay.today(now: facts.now))
                         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -4 } action: { isScrolled = $0 }
 
-                    RoutineWeek(today: PrayerDay.today(now: facts.now))
-                        .padding(.top, 18)
+                    let open = day.times.first { $0.id == openID(day) }
+                    let rest = day.times.filter { $0.id != open?.id }
 
-                    VStack(spacing: 8) {
-                        ForEach(day.times) { time in
-                            row(time, day: day, facts: facts)
-                        }
+                    if let open {
+                        hero(open, day: day, facts: facts)
+                            .padding(.top, 20)
+                            .id(open.id)
+                            .transition(.opacity)
                     }
-                    .padding(.top, 20)
+
+                    if !rest.isEmpty {
+                        tiles(rest, day: day, facts: facts)
+                            .padding(.top, open == nil ? 20 : 12)
+                    }
 
                     if day.times.isEmpty {
                         Text("Nothing in your routine today.", comment: "Routine tab: the line on a day of the week none of the routine's times of day is kept on")
                             .font(AppFonts.italicFont(16))
                             .foregroundColor(AppColors.textSecondary)
-                            .padding(.top, 4)
+                            .padding(.top, 20)
                     }
 
                     if day.isPrayed, let first = store.routine.ordered(on: RoutineClock.weekdayTomorrow(after: facts.now)).first {
@@ -124,11 +132,6 @@ struct RoutineView: View {
                 store.requested = nil
                 chosenID = requested
             }
-        }
-        .sheet(item: $addingTo) { time in
-            RoutineAddSheet(timeID: time.id, store: store)
-                .presentationBackground(AppColors.backgroundDeep)
-                .dynamicTypeSize(...DynamicTypeSize.appMaximum)
         }
         .sheet(isPresented: $isEditing) {
             RoutineEditSheet(store: store)
@@ -182,38 +185,42 @@ struct RoutineView: View {
 
     // MARK: - A time of day
 
-    @ViewBuilder
-    private func row(_ time: RoutineTime, day: RoutineDay, facts: RoutineFacts) -> some View {
-        let prayers = facts.prayers(of: time, in: store.routine)
-        let isPrayed = day.prayed.contains(time.id)
+    /// Three to a row, as many rows as the day's other times need
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
 
-        if time.id == openID(day) {
-            RoutineOpenTime(
-                time: time,
-                prayers: prayers,
-                next: facts.next(in: time, of: store.routine),
-                kicker: kicker(time, day: day, facts: facts, prayers: prayers),
-                act: act(time, day: day, prayers: prayers),
-                isLoading: router.isPreparingPrayer,
-                begin: { router.run($0) },
-                add: { addingTo = time }
-            )
-            .transition(.opacity)
-        } else {
-            RoutineStrip(
-                time: time,
-                prayers: prayers,
-                isPrayed: isPrayed,
+    /// The time standing open, large
+    private func hero(_ time: RoutineTime, day: RoutineDay, facts: RoutineFacts) -> some View {
+        let prayers = facts.prayers(of: time, in: store.routine)
+        return RoutineHero(
+            time: time,
+            prayers: prayers,
+            next: facts.next(in: time, of: store.routine),
+            kicker: kicker(time, day: day, facts: facts, prayers: prayers),
+            act: act(time, day: day, prayers: prayers),
+            isLoading: router.isPreparingPrayer,
+            begin: { router.run($0) }
+        )
+    }
+
+    /// The day's other times, small, in the clock's order
+    private func tiles(_ times: [RoutineTime], day: RoutineDay, facts: RoutineFacts) -> some View {
+        LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 10) {
+            ForEach(times) { time in
                 // The time whose hour has come keeps saying so when the
                 // reader has opened another by hand
-                clock: time.id == day.openID && day.moment == .now
-                    ? String(localized: "NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals")
-                    : RoutineClock.words(minutes: time.minutes, on: facts.now),
-                isNow: time.id == day.openID && day.moment == .now
-            ) {
-                chosenID = time.id
+                let isNow = time.id == day.openID && day.moment == .now
+                RoutineTimeTile(
+                    time: time,
+                    prayers: facts.prayers(of: time, in: store.routine),
+                    isPrayed: day.prayed.contains(time.id),
+                    clock: isNow
+                        ? String(localized: "NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals")
+                        : RoutineClock.words(minutes: time.minutes, on: facts.now),
+                    isNow: isNow
+                ) {
+                    chosenID = time.id
+                }
             }
-            .transition(.opacity)
         }
     }
 
@@ -261,14 +268,16 @@ struct RoutineView: View {
                 .tracking(2.2)
                 .foregroundColor(AppColors.textSecondary)
 
-            RoutineStrip(
-                time: first,
-                prayers: facts.prayers(of: first, in: store.routine),
-                isPrayed: false,
-                clock: RoutineClock.words(minutes: first.minutes, on: next),
-                isNow: false,
-                action: nil
-            )
+            LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 10) {
+                RoutineTimeTile(
+                    time: first,
+                    prayers: facts.prayers(of: first, in: store.routine),
+                    isPrayed: false,
+                    clock: RoutineClock.words(minutes: first.minutes, on: next),
+                    isNow: false,
+                    action: nil
+                )
+            }
         }
         .padding(.top, 22)
     }
@@ -291,173 +300,11 @@ extension RoutineTime {
     }
 }
 
-// MARK: - RoutineWeek
+// MARK: - RoutineHero
 
-/// The week, today ringed. It says which day this is and nothing else:
-/// no day is marked prayed or missed.
-struct RoutineWeek: View {
-
-    let today: Date
-
-    var body: some View {
-        let calendar = Calendar.current
-        let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-
-        HStack(spacing: 0) {
-            ForEach(0..<7, id: \.self) { offset in
-                let date = calendar.date(byAdding: .day, value: offset, to: start) ?? start
-                let isToday = calendar.isDate(date, inSameDayAs: today)
-
-                VStack(spacing: 5) {
-                    Text(date.formatted(.dateTime.weekday(.narrow)))
-                        .font(AppFonts.labelFont(9))
-                        .foregroundColor(isToday ? AppColors.gold : AppColors.textSecondary)
-
-                    Text(date.formatted(.dateTime.day()))
-                        .font(AppFonts.bodyFont(16))
-                        .foregroundColor(isToday ? AppColors.goldLight : AppColors.cream.opacity(0.8))
-                }
-                .frame(width: 36, height: 50)
-                .overlay {
-                    if isToday {
-                        Capsule().strokeBorder(AppColors.gold.opacity(0.8), lineWidth: 1)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(today.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-    }
-}
-
-// MARK: - RoutineStrip
-
-/// A time of day at rest: its painting behind its glyph, its name, its
-/// prayers in one line, and PRAYED or the hour it begins.
-struct RoutineStrip: View {
-
-    let time: RoutineTime
-    let prayers: [RoutinePrayer]
-    let isPrayed: Bool
-    let clock: String
-    /// Its hour has come: the clock's words stand in gold
-    var isNow = false
-    /// Opens it; nil for a strip that only waits (tomorrow's)
-    var action: (() -> Void)?
-
-    private static let height: CGFloat = 64
-
-    var body: some View {
-        if let action {
-            Button(action: action) { content }
-                .buttonStyle(SacredCardButtonStyle())
-                .accessibilityLabel(spoken)
-        } else {
-            // Tomorrow's only waits: a plain view, not a button dimmed
-            content
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken)
-        }
-    }
-
-    private var content: some View {
-            HStack(spacing: 12) {
-                RoutineGlyph(name: time.glyph, isLit: isPrayed)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(time.title)
-                        .font(AppFonts.headlineFont(15))
-                        .foregroundColor(AppColors.cream)
-                        .lineLimit(1)
-
-                    Text(prayers.map(\.title).joined(separator: " · "))
-                        .font(AppFonts.italicFont(14))
-                        .foregroundColor(AppColors.cream.opacity(0.72))
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(isPrayed ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed") : clock)
-                    .font(AppFonts.labelFont(10))
-                    .tracking(1.6)
-                    .foregroundColor(isPrayed || isNow ? AppColors.gold : AppColors.cream.opacity(0.85))
-                    .contentTransition(.opacity)
-            }
-            .padding(.horizontal, 14)
-            // Grows with the text: a fixed height clipped the name and
-            // its prayers at the larger Dynamic Type sizes
-            .padding(.vertical, 10)
-            .frame(minHeight: Self.height)
-            .background(ground)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(AppColors.gold.opacity(0.18), lineWidth: AppLine.hairline)
-            )
-            .contentShape(Rectangle())
-    }
-
-    /// The painting under a veil of the card's own ground, heavier on the
-    /// side the words stand on
-    private var ground: some View {
-        ZStack {
-            AppColors.cardBackground
-
-            if let first = prayers.first, !first.painting.isEmpty {
-                ThumbnailImage(name: first.painting, focal: first.focal, size: CGSize(width: 360, height: Self.height))
-                    .opacity(isPrayed ? 0.45 : 0.7)
-            }
-
-            LinearGradient(
-                colors: [AppColors.cardBackground.opacity(0.94), AppColors.cardBackground.opacity(0.35)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var spoken: String {
-        let names = prayers.map(\.title).joined(separator: ", ")
-        let state = isPrayed
-            ? String(localized: "prayed today", comment: "VoiceOver, end of a Today's Prayer row prayed today")
-            : clock
-        return [time.title, names, state].filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-}
-
-// MARK: - RoutineGlyph
-
-/// A time of day's sign in its ring: gold once the time is prayed
-struct RoutineGlyph: View {
-
-    let name: String
-    var isLit = false
-    var size: CGFloat = 30
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(isLit ? AppColors.gold : AppColors.backgroundDeep.opacity(0.55))
-
-            Circle()
-                .strokeBorder(AppColors.gold.opacity(isLit ? 0 : 0.7), lineWidth: 1)
-
-            AppIcon(name, size: size * 0.52)
-                .foregroundColor(isLit ? AppColors.backgroundDeep : AppColors.gold)
-        }
-        .frame(width: size, height: size)
-        .animation(Motion.settle, value: isLit)
-        .accessibilityHidden(true)
-    }
-}
-
-// MARK: - RoutineOpenTime
-
-/// The time of day standing open: its painting dissolving into the card,
-/// its prayers as painted tiles in a row, and the gold act.
-struct RoutineOpenTime: View {
+/// The time of day standing open: one painted tile, its words at the
+/// foot of the painting and the gold act under them.
+struct RoutineHero: View {
 
     let time: RoutineTime
     let prayers: [RoutinePrayer]
@@ -468,33 +315,36 @@ struct RoutineOpenTime: View {
     /// A Rosary's set is being fetched after a tap: the gold act waits
     var isLoading = false
     let begin: (PrayerShortcut) -> Void
-    /// Opens the sheet that adds a prayer to this time; nil draws no tile
-    var add: (() -> Void)?
 
-    private static let paintingHeight: CGFloat = 132
+    private static let height: CGFloat = 400
+    private static let corner: CGFloat = 18
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            headline
-                .padding(.horizontal, 14)
-                .padding(.top, Self.paintingHeight - 62)
+            Spacer(minLength: 0)
 
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach(prayers) { prayer in
-                        RoutineTile(prayer: prayer, isNext: prayer.id == next?.id) {
-                            begin(prayer.act)
-                        }
-                    }
+            HStack(spacing: 7) {
+                AppIcon(time.glyph, size: 14)
+                    .accessibilityHidden(true)
 
-                    if let add {
-                        RoutineAddTile(action: add)
-                    }
-                }
-                .padding(.horizontal, 14)
+                Text(kicker)
+                    .font(AppFonts.labelFont(10))
+                    .tracking(2.2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
             }
-            .scrollIndicators(.hidden)
-            .padding(.top, 12)
+            .foregroundColor(AppColors.gold)
+
+            Text(time.title)
+                .font(AppFonts.headlineFont(28))
+                .foregroundColor(AppColors.cream)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+
+            words
+                .padding(.top, 4)
 
             if let next {
                 // While a set is fetched the act holds still, its word
@@ -514,156 +364,178 @@ struct RoutineOpenTime: View {
                 .accessibilityLabel(isLoading
                     ? String(localized: "Preparing prayer", comment: "VoiceOver: the play disc while a Rosary is being fetched")
                     : act)
-                .padding(.horizontal, 14)
                 .padding(.top, 16)
             }
         }
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(alignment: .top) { painting }
-        .background(AppColors.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(AppColors.gold.opacity(0.3), lineWidth: AppLine.hairline)
-        )
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .bottomLeading)
+        .background { painting }
+        .clipShape(RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
     }
 
-    private var headline: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            RoutineGlyph(name: time.glyph, size: 36)
+    /// One prayer is a line of words. Several are each their own door,
+    /// so any of them can be begun, the next one in the page's cream.
+    @ViewBuilder
+    private var words: some View {
+        if prayers.count == 1, let only = prayers.first {
+            Text([only.title, only.fact].compactMap { $0 }.joined(separator: " · "))
+                .font(AppFonts.italicFont(16))
+                .foregroundColor(AppColors.cream.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(prayers) { prayer in
+                    Button {
+                        begin(prayer.act)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(prayer.title)
+                                .font(AppFonts.italicFont(16))
+                                .foregroundColor(AppColors.cream.opacity(prayer.id == next?.id ? 0.95 : 0.7))
+                                .lineLimit(1)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(kicker)
-                    .font(AppFonts.labelFont(10))
-                    .tracking(2)
-                    .foregroundColor(AppColors.gold)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(.opacity)
+                            if prayer.isPrayed == true {
+                                AppIcon("ph-check", size: 12)
+                                    .foregroundColor(AppColors.gold)
+                            }
 
-                Text(time.title)
-                    .font(AppFonts.headlineFont(22))
-                    .foregroundColor(AppColors.cream)
-                    .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(prayer.isPrayed == true
+                        ? Text(verbatim: "\(prayer.title), \(String(localized: "prayed today", comment: "VoiceOver, end of a Today's Prayer row prayed today"))")
+                        : Text(verbatim: prayer.title))
+                }
             }
         }
     }
 
-    /// The first prayer's painting, giving way to the card beneath the words
+    /// The next prayer's painting, whole at the top and giving way to
+    /// the page's dark where the words and the act stand
     private var painting: some View {
         ZStack {
-            if let first = (next ?? prayers.first), !first.painting.isEmpty {
-                ThumbnailImage(
-                    name: first.painting,
-                    focal: first.focal,
-                    size: CGSize(width: 360, height: Self.paintingHeight)
-                )
+            AppColors.cardBackground
+
+            if let shown = (next ?? prayers.first), !shown.painting.isEmpty {
+                ThumbnailImage(name: shown.painting, focal: shown.focal, size: CGSize(width: 360, height: Self.height))
             }
 
-            // Clear at the top, deep where the kicker and the name stand:
-            // over a bright painting (the Angelus's clouds) a straight
-            // ramp left them faint
             LinearGradient(
                 stops: [
-                    .init(color: AppColors.cardBackground.opacity(0.05), location: 0),
-                    .init(color: AppColors.cardBackground.opacity(0.35), location: 0.35),
-                    .init(color: AppColors.cardBackground.opacity(0.82), location: 0.7),
-                    .init(color: AppColors.cardBackground, location: 1),
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.3),
+                    .init(color: AppColors.backgroundDeep.opacity(0.7), location: 0.58),
+                    .init(color: AppColors.backgroundDeep.opacity(0.96), location: 0.8),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
         }
-        .frame(height: Self.paintingHeight)
         .accessibilityHidden(true)
     }
 }
 
-// MARK: - RoutineTile
+// MARK: - RoutineTimeTile
 
-/// One prayer of the open time: its painting, its name, and the small
-/// capitals that say where it stands
-struct RoutineTile: View {
+/// A time of day at rest: a small painted tile with its sign and PRAYED
+/// or its hour at the top, its name and its prayers at the foot.
+struct RoutineTimeTile: View {
 
-    let prayer: RoutinePrayer
-    let isNext: Bool
-    let action: () -> Void
+    let time: RoutineTime
+    let prayers: [RoutinePrayer]
+    let isPrayed: Bool
+    let clock: String
+    /// Its hour has come: its sign and hour stand in gold
+    var isNow = false
+    /// Opens it; nil for a tile that only waits (tomorrow's)
+    var action: (() -> Void)?
 
-    private static let size = CGSize(width: 98, height: 112)
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                ThumbnailImage(name: prayer.painting, focal: prayer.focal, size: Self.size)
-                    .frame(width: Self.size.width, height: Self.size.height)
-                    .opacity(prayer.isPrayed == true ? 0.55 : 1)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(
-                                AppColors.gold.opacity(isNext ? 0.9 : 0.25),
-                                lineWidth: isNext ? 1 : AppLine.hairline
-                            )
-                    )
-
-                Text(prayer.title)
-                    .font(AppFonts.bodyFont(14.5))
-                    .foregroundColor(AppColors.cream)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let line {
-                    Text(line)
-                        .font(AppFonts.labelFont(9))
-                        .tracking(1.4)
-                        .foregroundColor(AppColors.gold)
-                        .lineLimit(1)
-                }
-            }
-            .frame(width: Self.size.width, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityLabel([prayer.title, line?.lowercased()].compactMap { $0 }.joined(separator: ", "))
-    }
-
-    /// PRAYED once it is, else the prayer's own fact
-    private var line: String? {
-        prayer.isPrayed == true
-            ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed")
-            : prayer.fact
-    }
-}
-
-// MARK: - RoutineAddTile
-
-/// The empty tile after a time's prayers: adds another. Outlined and
-/// quiet, in a tile's own shape.
-struct RoutineAddTile: View {
-
-    let action: () -> Void
+    private static let height: CGFloat = 190
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(AppColors.textSecondary.opacity(0.35), lineWidth: AppLine.hairline)
-                    .frame(width: 98, height: 112)
-                    .overlay {
-                        AppIcon("ph-plus", size: 20)
-                            .foregroundColor(AppColors.textSecondary)
-                    }
-
-                Text("Add", comment: "Routine tab: under the empty tile after a time of day's prayers, which adds another prayer to it")
-                    .font(AppFonts.bodyFont(14.5))
-                    .foregroundColor(AppColors.textSecondary)
-            }
-            .frame(width: 98, alignment: .leading)
-            .contentShape(Rectangle())
+        if let action {
+            Button(action: action) { content }
+                .buttonStyle(SacredCardButtonStyle())
+                .accessibilityLabel(spoken)
+        } else {
+            // Tomorrow's only waits: a plain view, not a button dimmed
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
         }
-        .buttonStyle(SacredCardButtonStyle())
-        .accessibilityLabel(Text("Add a prayer", comment: "VoiceOver: the empty tile after a time of day's prayers on the Routine tab"))
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                AppIcon(time.glyph, size: 13)
+
+                Text(isPrayed ? String(localized: "PRAYED", comment: "Home, Today's Prayer: small capitals once the hour's prayers were prayed") : clock)
+                    .font(AppFonts.labelFont(9))
+                    .tracking(1.4)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .contentTransition(.opacity)
+            }
+            .foregroundColor(isNow ? AppColors.gold : AppColors.cream.opacity(0.9))
+            .shadow(color: AppColors.backgroundDeep.opacity(0.8), radius: 3)
+
+            Spacer(minLength: 8)
+
+            Text(time.title)
+                .font(AppFonts.headlineFont(14))
+                .foregroundColor(AppColors.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+
+            Text(prayers.map(\.title).joined(separator: " · "))
+                .font(AppFonts.italicFont(13.5))
+                .foregroundColor(AppColors.cream.opacity(0.75))
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .padding(.top, 2)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .topLeading)
+        .background { painting }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(Rectangle())
+    }
+
+    /// The first prayer's painting, stilled once the time is prayed
+    private var painting: some View {
+        ZStack {
+            AppColors.cardBackground
+
+            if let first = prayers.first, !first.painting.isEmpty {
+                ThumbnailImage(name: first.painting, focal: first.focal, size: CGSize(width: 130, height: Self.height))
+                    .saturation(isPrayed ? 0.5 : 1)
+                    .opacity(isPrayed ? 0.6 : 1)
+            }
+
+            LinearGradient(
+                stops: [
+                    .init(color: AppColors.backgroundDeep.opacity(0.45), location: 0),
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.28),
+                    .init(color: AppColors.backgroundDeep.opacity(0.1), location: 0.45),
+                    .init(color: AppColors.backgroundDeep.opacity(0.94), location: 0.88),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .animation(Motion.settle, value: isPrayed)
+        .accessibilityHidden(true)
+    }
+
+    private var spoken: String {
+        let names = prayers.map(\.title).joined(separator: ", ")
+        let state = isPrayed
+            ? String(localized: "prayed today", comment: "VoiceOver, end of a Today's Prayer row prayed today")
+            : clock
+        return [time.title, names, state].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
