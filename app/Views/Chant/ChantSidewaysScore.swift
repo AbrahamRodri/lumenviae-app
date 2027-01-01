@@ -9,6 +9,8 @@
 //  phone on its side on a chant's page shows the row being sung across the
 //  whole width, about twice its size upright, and under it the next row
 //  arriving, fading toward the foot, so a singer reads across the break.
+//  As a row is sung the score glides up to the next, as it does upright
+//  (Abraham, 1 Jan 2027: "I want it to scroll"), never a fade.
 //  Back, the gold play and on stand at the foot at rest; while it sings
 //  they leave after a moment, and a tap brings them back. Turning the
 //  phone upright again, or Back, returns to the page.
@@ -167,56 +169,54 @@ struct ChantSidewaysScore: View {
     }
 
     /// The row being sung and the next under it, as wide as the screen
-    /// lets them be, and narrower only where tall rows would not fit the
-    /// room. The next row fades toward the foot.
+    /// lets them be. The part keeps one size and one window for all its
+    /// rows, so as a row is sung the score glides up through the window,
+    /// as it does upright, rather than fading to the next. The next row
+    /// fades toward the foot; the rows after it are hidden.
     private func rows(width: CGFloat, room: CGFloat) -> some View {
         let place = chant.scorePlace(atLine: player.holds(chant) ? player.lineIndex : nil)
         let part = chant.score.indices.contains(place.part) ? chant.score[place.part] : chant.score.first
         let ends = part?.systemEnds ?? []
         let aspect = max(part?.aspectRatio ?? 1, 0.01)
-        let sungRow = min(max(place.system, 0), max(ends.count - 1, 0))
-        let count = ends.isEmpty ? 1 : min(2, ends.count - sungRow)
-        let share = ChantScoreWindow.rowsShare(ends: ends, system: place.system, count: count)
+        let share = ChantScoreWindow.sidewaysShare(ends: ends)
         let drawn = min(width, room * aspect / share)
         let partHeight = drawn / aspect
+        let shown = min(share * partHeight, room, partHeight)
         let found = ChantScoreWindow.rowAndNext(ends: ends, system: place.system, partHeight: partHeight)
-        let window = found?.window
-        let shown = min(window?.height ?? partHeight, room)
-        // Where the sung row ends, as a share of what shows: the fade
-        // begins there
-        let sungEnd: CGFloat = {
-            guard let found, found.rows > 1, shown > 0,
-                  let sung = ChantScoreWindow.row(ends: ends, system: place.system, partHeight: partHeight)
-            else { return 1 }
-            return min(max(sung.height / shown, 0), 1)
-        }()
+        let sung = ChantScoreWindow.row(ends: ends, system: place.system, partHeight: partHeight)
+        let top = found?.window.top ?? 0
+        // The sung row stands whole; the next, where there is one, fades
+        let sungHeight = min(sung?.height ?? shown, shown)
+        let nextHeight = found.map { $0.rows > 1 ? max(min($0.window.height, shown) - sungHeight, 0) : 0 } ?? 0
 
         return ZStack(alignment: .top) {
             if let part {
                 ChantScoreImage(part: part)
                     .frame(width: drawn, height: partHeight)
-                    .offset(y: -(window?.top ?? 0))
-                    .frame(width: drawn, height: shown, alignment: .top)
-                    .clipped()
-                    .mask {
-                        LinearGradient(
-                            stops: [
-                                .init(color: .black, location: 0),
-                                .init(color: .black, location: sungEnd),
-                                .init(color: .black.opacity(sungEnd < 1 ? 0.2 : 1), location: 1)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    }
-                    // The rows move up as one is sung, in place
-                    .id("\(part.file)#\(window == nil ? 0 : place.system)")
+                    .offset(y: -top)
+                    .id(part.file)
                     .transition(.opacity)
             }
         }
+        .frame(width: drawn, height: shown, alignment: .top)
+        .mask(alignment: .top) {
+            VStack(spacing: 0) {
+                Rectangle().frame(height: sungHeight)
+                LinearGradient(
+                    colors: [.black, .black.opacity(0.2)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: nextHeight)
+                Spacer(minLength: 0)
+            }
+            .frame(height: shown, alignment: .top)
+        }
+        .clipped()
         .frame(maxWidth: .infinity)
-        .frame(height: shown)
-        .animation(reduceMotion ? nil : Motion.crossfade, value: "\(place.part)#\(place.system)")
+        // The rows move up as one is sung: a glide, as upright
+        .animation(reduceMotion ? nil : Motion.decadeTurn, value: top)
+        .animation(reduceMotion ? nil : Motion.crossfade, value: part?.file)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("The sheet music, the line being sung and the next")
     }

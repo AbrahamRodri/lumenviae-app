@@ -463,7 +463,7 @@ follow begins.
 named place when a strip, a contents row or a bookmark is tapped: the
 Missal's and the Office's parts, the Chant Library's shelves and its
 browse sheet, a book's earlier chapters, a lesson's parts, a bookmark in
-the two book readers, Explore's results returning to the top. It takes
+the two book readers. It takes
 0.45 s on `Motion.travel`, rests the place at the top (`ScrollGoTo
 .section`; `.item` centres), and with Reduce Motion sets the page there.
 Where a page is moved by a `scrollPosition(id:)` binding, wrap the write

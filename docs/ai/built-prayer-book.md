@@ -260,7 +260,7 @@
   besides the words is in the pray-along's ··· menu (below). "Said in",
   the prayer's note (when it is said) and its source stay in the book
   and are not drawn anywhere. `SavedPrayerPainting.of` is the painting
-  a prayer hangs on its rows and the search's cards.
+  a prayer hangs on its rows and the search's.
 
   **Praying** is `PrayAlongView` (`.prayAlong(PrayAlongLaunch)`, a
   player: bar hidden, its own ×): one prayer at a time, aloud or in
