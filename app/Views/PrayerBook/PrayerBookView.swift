@@ -91,25 +91,25 @@ struct PrayerBookView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    // They fade in where they stand, as the Chant page's do:
-                    // drifting up over a painting that stands still, they
-                    // made it look as if the painting slid
+                    // No entrance of their own: the page arrives whole with
+                    // the tab's fade, as the Chant page does (Abraham, 1 Jan
+                    // 2027: "the way that chant fades in the chants and title
+                    // do the same for prayers which is longer"). Drifting up
+                    // over a painting that stood still, they had also made
+                    // the painting look as if it slid.
                     head
                         .padding(.horizontal, 18)
                         .padding(.top, 4)
-                        .devotionalEntrance(drift: 0)
 
                     // Over the painting's foot, set as today's chant is
                     hourHero
                         .padding(.top, 150)
                         .padding(.leading, 24)
                         .padding(.trailing, 20)
-                        .devotionalEntrance(delay: 0.03, drift: 0)
 
                     home
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .padding(.top, 16)
-                    .devotionalEntrance(delay: 0.06, drift: 0)
                 }
                 // Clear of the tab bar and its fade at the root
                 .padding(.bottom, isTabRoot ? 130 : 56)
