@@ -150,8 +150,6 @@ struct AppSearchResultsView: View {
         // The Latin name it goes by, else the topic it stands in
         case .prayer(let prayer):
             return prayer.secondTitle ?? PrayerBook.homeChapter(of: prayer.id)?.title
-        case .topic(let chapter):
-            return PrayerBookView.prayerCount(chapter.prayerIDs.count)
         case .order(let order):
             return order.occasion
         // The setting first: it tells the two Salve Reginas apart
@@ -163,7 +161,8 @@ struct AppSearchResultsView: View {
             return mystery.mysteryCategory?.devotionTitle
         case .reading(_, let reading):
             return reading.detail
-        case .page:
+        // A topic's count would say nothing of what it holds
+        case .topic, .page:
             return nil
         case .meditationSet(let summary):
             let category = MysteryCategory(rawValue: summary.category)?.devotionTitle ?? summary.category

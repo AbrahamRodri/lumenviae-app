@@ -286,8 +286,8 @@ struct MyPrayersShelf: View {
     private var intentionsNote: String {
         let count = IntentionStore.shared.open.count
         return count == 0
-            ? String(localized: "Whom you pray for", comment: "Prayers tab, My Prayers shelf: the note under My Intentions while the list is empty")
-            : String(localized: "\(count) to pray for", comment: "Prayers tab, My Prayers shelf: the note under My Intentions, how many people and needs are on the list")
+            ? String(localized: "Whom you pray for", comment: "Prayers tab, My Prayers shelf, VoiceOver: said after My Intentions while the list is empty")
+            : String(localized: "\(count) to pray for", comment: "Prayers tab, My Prayers shelf, VoiceOver: said after My Intentions, how many people and needs are on the list")
     }
 
     var body: some View {
@@ -302,7 +302,7 @@ struct MyPrayersShelf: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     MyPrayersCover(
-                        painting: .intentions, title: IntentionsView.title, note: intentionsNote
+                        painting: .intentions, title: IntentionsView.title, spokenNote: intentionsNote
                     ) {
                         router.push(.intentions)
                     }
@@ -312,7 +312,7 @@ struct MyPrayersShelf: View {
                         MyPrayersCover(
                             painting: MyPlaylistView.painting(of: playlist),
                             title: playlist.displayName,
-                            note: PrayerBookView.prayerCount(MyPrayersStore.shared.resolvedPrayers(of: playlist).count)
+                            spokenNote: PrayerBookView.prayerCount(MyPrayersStore.shared.resolvedPrayers(of: playlist).count)
                         ) {
                             router.push(.myPlaylist(id: playlist.id))
                         }
@@ -330,7 +330,7 @@ struct MyPrayersShelf: View {
                         MyPrayersCover(
                             painting: .prayer(prayer.prayerID),
                             title: prayer.bookPrayer.title,
-                            note: String(localized: "My own", comment: "Prayers tab, My Prayers shelf: the note under a prayer the reader wrote")
+                            spokenNote: String(localized: "My own", comment: "VoiceOver, Prayers tab, My Prayers shelf: said after the name of a prayer the reader wrote")
                         ) {
                             router.push(.devotionPrayer(id: prayer.prayerID))
                         }
@@ -375,11 +375,12 @@ struct MyPrayersShelf: View {
 // MARK: - A cover
 
 /// A playlist or a prayer of the reader's on the shelf: its painting
-/// square, its name, a note
+/// square and its name
 struct MyPrayersCover: View {
     let painting: PrayerBookPainting
     let title: String
-    let note: String
+    /// What VoiceOver adds to the name, as on `PrayersSquareCard`
+    let spokenNote: String
     let open: () -> Void
 
     static let side: CGFloat = 112
@@ -398,17 +399,13 @@ struct MyPrayersCover: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .padding(.top, 7)
-                Text(note)
-                    .font(AppFonts.readingItalicFont(13.5))
-                    .foregroundColor(AppColors.textSecondary)
-                    .lineLimit(1)
             }
             .frame(width: Self.side, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(note)")
+        .accessibilityLabel("\(title), \(spokenNote)")
         .accessibilityAddTraits(.isButton)
     }
 }

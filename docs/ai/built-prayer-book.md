@@ -155,7 +155,10 @@
   first (`PrayerBook.antiphon(on:)`) then the Memorare and the Litany of
   Loreto, VIEW ALL to the Mary chapter; and **All Topics**, a shelf of
   square painted cards for each of the book's five parts, each card the
-  topic's painting, name and count. A topic's page
+  topic's painting and name. No card on the tab has a line under its name
+  (Abraham, 1 Jan 2027: "the prayers without the 13 prayers or subtitles
+  under the cards"): the topic's count, a Marian prayer's English, a
+  playlist's count are VoiceOver's alone (`spokenNote`). A topic's page
   (`PrayerBookChapterView`, the "simplify the prayer topic" pick, option
   B, Painted Doors, Oct 2026) opens on its painting, 0.47 of the glass,
   with the topic's name and, where the name does not say what it holds
@@ -480,7 +483,7 @@
   (`MyPrayersShelf`; under the shortcuts once it holds anything, an
   intention included, after Prayers to Mary until then) sets My Intentions,
   the playlists, then the prayers the reader wrote, as square covers
-  (`MyPrayersCover`) in a row that scrolls, with a + second
+  (`MyPrayersCover`, the name alone) in a row that scrolls, with a + second
   (`MyPrayersNewCover`) whose small sheet asks one thing, A Playlist
   or A Prayer of My Own (`MyPrayersNewChoice`); held, a playlist's cover
   offers Pray and a prayer's Edit. VIEW ALL goes to `AppRoute.myPrayers`.

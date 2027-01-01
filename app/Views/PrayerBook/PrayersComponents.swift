@@ -253,11 +253,13 @@ struct PrayersPictureRow: View {
 
 // MARK: - A square card
 
-/// A prayer on a shelf that scrolls sideways: its painting cut square,
-/// its name and, where it has one, a line beneath
+/// A prayer on a shelf that scrolls sideways: its painting cut square
+/// and its name alone (Abraham, 1 Jan 2027: "without the 13 prayers or
+/// subtitles under the cards")
 struct PrayersSquareCard: View {
     let title: String
-    let note: String?
+    /// What VoiceOver adds to the name: a topic's count, a prayer's English
+    let spokenNote: String?
     let painting: PrayerBookPainting
     let action: () -> Void
 
@@ -277,20 +279,13 @@ struct PrayersSquareCard: View {
                     .foregroundColor(AppColors.cream)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
-                if let note {
-                    Text(note)
-                        .font(AppFonts.readingItalicFont(13))
-                        .foregroundColor(AppColors.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                }
             }
             .frame(width: Self.side, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([title, note].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([title, spokenNote].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
     }
 }
