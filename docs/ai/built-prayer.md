@@ -344,7 +344,14 @@
   onboarding's voice sample all set `allowsExternalPlayback = false`, so
   they go to the speaker as the app's own audio, mixed as on the phone.
   `AudioAirPlayTests` keeps that shape; only a real iPhone and speaker
-  can hear it.
+  can hear it. That was not enough (Abraham, 1 Jan 2027, build 284: on
+  first play one sound was heard, the music, and after a pause and a play
+  the other): an AirPlay speaker plays one of the app's players at a time.
+  So `BackgroundMusicPlayer` plays no music while the route has an
+  AirPlay output (`routeIsAirPlay`, checked in `follow`, `keepGoing` and
+  on every route change): choosing AirPlay partway stops it, and leaving
+  AirPlay brings it back if the Rosary still wants it
+  (`BackgroundMusicAirPlayTests`).
 - **Audio** — narration for meditations, and chant from the Chant
   Library (below).
 

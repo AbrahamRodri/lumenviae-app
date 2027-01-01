@@ -42,7 +42,16 @@ final class BackgroundMusicPlayer {
     /// even before it has music of its own to sound
     var isLoaded: Bool { loaded != .none }
 
-    init() {
+    /// Whether the sound goes to an AirPlay speaker now. An AirPlay
+    /// speaker plays one of the app's players at a time, not both: with
+    /// the music sounding, the prayers were not heard until a pause and a
+    /// play handed the speaker to them (Abraham, 1 Jan 2027, build 284).
+    /// So the music is not played on AirPlay at all, and the prayers
+    /// always are; it comes back on the phone or headphones.
+    private let onAirPlay: () -> Bool
+
+    init(onAirPlay: @escaping () -> Bool = BackgroundMusicPlayer.routeIsAirPlay) {
+        self.onAirPlay = onAirPlay
         // The media server reset takes every player with it: the next
         // prayer begins the music again on a new one
         NotificationCenter.default.addObserver(
@@ -51,6 +60,34 @@ final class BackgroundMusicPlayer {
             queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.discardPlayer() }
+        }
+        // AirPlay chosen or left partway: the music gives way, or comes
+        // back where the Rosary wants it
+        NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.routeChanged() }
+        }
+    }
+
+    /// Whether the app's sound goes to an AirPlay speaker
+    nonisolated static func routeIsAirPlay() -> Bool {
+        AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+    }
+
+    /// Whether music is playing or loaded to play, for the tests
+    var isSounding: Bool { player?.rate ?? 0 > 0 }
+
+    /// The route changed: onto AirPlay the music stops at once, so the
+    /// speaker is the prayers'; off it, music the Rosary still wants
+    /// comes back with the next prayer, or now if one is being said
+    func routeChanged() {
+        if onAirPlay() {
+            if loaded != .none { halt() }
+        } else if owner != nil, let cue, cue.audible, loaded == .none {
+            start(cue.track, volume: cue.volume, over: BackgroundMusic.fadeRise)
         }
     }
 
@@ -62,6 +99,12 @@ final class BackgroundMusicPlayer {
         if let current = self.owner, current != owner, !cue.audible { return }
         self.owner = owner
         self.cue = cue
+        // On AirPlay the speaker is the prayers': the cue is kept for
+        // when the sound comes back to the phone, and nothing is played
+        if cue.audible, onAirPlay() {
+            if loaded != .none { halt() }
+            return
+        }
         if cue.audible, loaded != cue.track {
             if loaded == .none {
                 start(cue.track, volume: cue.volume, over: cue.rise)
@@ -92,7 +135,7 @@ final class BackgroundMusicPlayer {
     /// the breath between two prayers, the session taken and given back),
     /// starts again. Nothing for a Rosary that is not the music's.
     func keepGoing(for owner: AnyHashable) {
-        guard self.owner == owner, let cue, cue.audible, fade == nil else { return }
+        guard self.owner == owner, let cue, cue.audible, fade == nil, !onAirPlay() else { return }
         guard let player, loaded == cue.track, player.currentItem != nil else {
             // A loop that cannot be played is not begun again on every prayer
             if looper?.status == .failed { return }
