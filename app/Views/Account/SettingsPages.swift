@@ -239,6 +239,10 @@ struct AppIconPickerRows: View {
 
 struct SoundSettingsPage: View {
     @Environment(UserSettings.self) private var userSettings
+    /// A TestFlight build: the ways of sharing an AirPlay speaker are
+    /// offered to be heard (`AirPlayMix`)
+    @State private var isTestFlight = false
+    @State private var airPlayMix = AirPlayMix.chosen
 
     private var catalog: NarrationVoiceCatalog { .shared }
 
@@ -267,6 +271,21 @@ struct SoundSettingsPage: View {
             }
             .sensoryFeedback(.selection, trigger: userSettings.backgroundMusic)
 
+            // TestFlight only, in English: which way the voice and the
+            // music share an AirPlay speaker, to be heard on a real one
+            if isTestFlight {
+                SettingsLabel("AirPlay test (TestFlight only)")
+                SettingsGroup {
+                    ForEach(AirPlayMix.allCases) { way in
+                        if way != AirPlayMix.allCases.first { SettingsRule() }
+                        SettingsChoiceRow(title: way.testTitle, isChosen: airPlayMix == way) {
+                            AirPlayMix.chosen = way
+                            airPlayMix = way
+                        }
+                    }
+                }
+            }
+
             // The Prayer Book's own: whether it speaks at all, as the
             // pray-along page's Silent | Audio sets it. Off until chosen
             SettingsLabel(String(localized: "Prayers Tab", comment: "Settings: a section heading"))
@@ -281,6 +300,7 @@ struct SoundSettingsPage: View {
             }
         }
         .task { await catalog.refresh() }
+        .task { isTestFlight = await AppBuild.storeEnvironment() == .sandbox }
     }
 }
 

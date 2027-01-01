@@ -347,11 +347,16 @@
   can hear it. That was not enough (Abraham, 1 Jan 2027, build 284: on
   first play one sound was heard, the music, and after a pause and a play
   the other): an AirPlay speaker plays one of the app's players at a time.
-  So `BackgroundMusicPlayer` plays no music while the route has an
-  AirPlay output (`routeIsAirPlay`, checked in `follow`, `keepGoing` and
-  on every route change): choosing AirPlay partway stops it, and leaving
-  AirPlay brings it back if the Rosary still wants it
-  (`BackgroundMusicAirPlayTests`).
+  He chose to keep both ("Try to keep both"), so `AirPlayMix` holds three
+  ways, offered on TestFlight builds only under Settings, Voice & Music
+  ("AirPlay test"), to be heard on a real speaker: A `mixedOnPhone`
+  (`AudioService.applyAirPlayMix` makes the session `.mixWithOthers` while
+  on AirPlay, so the phone mixes both; the Lock Screen's controls go
+  meanwhile), B `musicOwnPlayer` (`BackgroundMusicPlayer` moves the music
+  to an AVAudioPlayer while on AirPlay) and C `musicOff` (no music on
+  AirPlay; `AirPlayMix.standard`, what the App Store build does until
+  another is heard to work). Both follow every route change and a new
+  choice (`BackgroundMusicAirPlayTests`).
 - **Audio** — narration for meditations, and chant from the Chant
   Library (below).
 

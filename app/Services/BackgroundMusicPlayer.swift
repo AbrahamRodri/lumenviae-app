@@ -14,6 +14,11 @@
 //  none (and every test) never builds a player. It follows one Rosary at a
 //  time (`owner`), so a page closing late never silences the next one's.
 //
+//  On an AirPlay speaker it does what `AirPlayMix` says: nothing, the same
+//  player with the phone mixing it in (AudioService makes the session a
+//  mixing one), or an AVAudioPlayer of its own in place of the looping
+//  queue player. A speaker played one of the app's players at a time.
+//
 
 import AVFoundation
 import Foundation
@@ -23,8 +28,15 @@ final class BackgroundMusicPlayer {
 
     static let shared = BackgroundMusicPlayer()
 
-    private var player: AVQueuePlayer?
+    /// The looping player, on the phone, headphones and the car
+    private var queue: AVQueuePlayer?
     private var looper: AVPlayerLooper?
+    /// The player of another kind the music goes to on AirPlay with
+    /// `AirPlayMix.musicOwnPlayer`, looping the same file
+    private var own: AVAudioPlayer?
+    /// The loaded music is on `own`, not `queue`
+    private var usesOwn = false
+
     private var loaded: BackgroundMusic = .none
     private var fade: Task<Void, Never>?
 
@@ -42,16 +54,20 @@ final class BackgroundMusicPlayer {
     /// even before it has music of its own to sound
     var isLoaded: Bool { loaded != .none }
 
-    /// Whether the sound goes to an AirPlay speaker now. An AirPlay
-    /// speaker plays one of the app's players at a time, not both: with
-    /// the music sounding, the prayers were not heard until a pause and a
-    /// play handed the speaker to them (Abraham, 1 Jan 2027, build 284).
-    /// So the music is not played on AirPlay at all, and the prayers
-    /// always are; it comes back on the phone or headphones.
-    private let onAirPlay: () -> Bool
+    /// Whether the loaded music is on the player of its own (for the tests)
+    var isOnOwnPlayer: Bool { loaded != .none && usesOwn }
 
-    init(onAirPlay: @escaping () -> Bool = BackgroundMusicPlayer.routeIsAirPlay) {
+    /// Whether the sound goes to an AirPlay speaker now, and what is done
+    /// there (`AirPlayMix`); given by the tests
+    private let onAirPlay: () -> Bool
+    private let mix: () -> AirPlayMix
+
+    init(
+        onAirPlay: @escaping () -> Bool = AirPlayMix.routeIsAirPlay,
+        mix: @escaping () -> AirPlayMix = { AirPlayMix.chosen }
+    ) {
         self.onAirPlay = onAirPlay
+        self.mix = mix
         // The media server reset takes every player with it: the next
         // prayer begins the music again on a new one
         NotificationCenter.default.addObserver(
@@ -61,32 +77,31 @@ final class BackgroundMusicPlayer {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.discardPlayer() }
         }
-        // AirPlay chosen or left partway: the music gives way, or comes
-        // back where the Rosary wants it
-        NotificationCenter.default.addObserver(
-            forName: AVAudioSession.routeChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.routeChanged() }
+        // AirPlay chosen or left partway, or another way chosen for it:
+        // the music goes where the route wants it, or gives way
+        for name in [AVAudioSession.routeChangeNotification, AirPlayMix.changed] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.routeChanged() }
+            }
         }
     }
 
-    /// Whether the app's sound goes to an AirPlay speaker
-    nonisolated static func routeIsAirPlay() -> Bool {
-        AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
-    }
+    /// On AirPlay with no music there
+    private var silentHere: Bool { onAirPlay() && mix() == .musicOff }
 
-    /// Whether music is playing or loaded to play, for the tests
-    var isSounding: Bool { player?.rate ?? 0 > 0 }
+    /// On AirPlay with the music on a player of its own
+    private var wantsOwn: Bool { onAirPlay() && mix() == .musicOwnPlayer }
 
-    /// The route changed: onto AirPlay the music stops at once, so the
-    /// speaker is the prayers'; off it, music the Rosary still wants
-    /// comes back with the next prayer, or now if one is being said
+    /// The route changed, or the way AirPlay is shared: music on the
+    /// wrong kind of player for it is put down, and music the Rosary
+    /// still wants is begun again on the right one
     func routeChanged() {
-        if onAirPlay() {
+        if silentHere {
             if loaded != .none { halt() }
-        } else if owner != nil, let cue, cue.audible, loaded == .none {
+            return
+        }
+        if loaded != .none, usesOwn != wantsOwn { halt() }
+        if owner != nil, let cue, cue.audible, loaded == .none {
             start(cue.track, volume: cue.volume, over: BackgroundMusic.fadeRise)
         }
     }
@@ -99,12 +114,13 @@ final class BackgroundMusicPlayer {
         if let current = self.owner, current != owner, !cue.audible { return }
         self.owner = owner
         self.cue = cue
-        // On AirPlay the speaker is the prayers': the cue is kept for
-        // when the sound comes back to the phone, and nothing is played
-        if cue.audible, onAirPlay() {
+        // On AirPlay with no music there: the cue is kept for when the
+        // sound comes back to the phone, and nothing is played
+        if cue.audible, silentHere {
             if loaded != .none { halt() }
             return
         }
+        if cue.audible, loaded != .none, usesOwn != wantsOwn { halt() }
         if cue.audible, loaded != cue.track {
             if loaded == .none {
                 start(cue.track, volume: cue.volume, over: cue.rise)
@@ -115,18 +131,15 @@ final class BackgroundMusicPlayer {
                 }
             }
         } else if cue.audible {
-            guard let player else { return }
-            if player.rate == 0 {
-                activateSession()
-                player.play()
-            }
+            guard hasSound else { return }
+            if !isRunning { resume() }
             // Coming up from a pause at the pace the voice comes back at;
             // still in the stillness, at the slow rise's own pace
-            fadeTo(cue.volume, over: player.volume == 0 ? cue.rise : BackgroundMusic.fadeQuick)
+            fadeTo(cue.volume, over: volume == 0 ? cue.rise : BackgroundMusic.fadeQuick)
         } else if cue.finished {
             fadeTo(0, over: BackgroundMusic.fadeOut) { [weak self] in self?.halt() }
         } else {
-            fadeTo(0, over: BackgroundMusic.fadeQuick) { [weak self] in self?.player?.pause() }
+            fadeTo(0, over: BackgroundMusic.fadeQuick) { [weak self] in self?.pauseSound() }
         }
     }
 
@@ -135,17 +148,16 @@ final class BackgroundMusicPlayer {
     /// the breath between two prayers, the session taken and given back),
     /// starts again. Nothing for a Rosary that is not the music's.
     func keepGoing(for owner: AnyHashable) {
-        guard self.owner == owner, let cue, cue.audible, fade == nil, !onAirPlay() else { return }
-        guard let player, loaded == cue.track, player.currentItem != nil else {
+        guard self.owner == owner, let cue, cue.audible, fade == nil, !silentHere else { return }
+        guard loaded == cue.track, usesOwn == wantsOwn, hasItem else {
             // A loop that cannot be played is not begun again on every prayer
-            if looper?.status == .failed { return }
+            if !wantsOwn, looper?.status == .failed { return }
             start(cue.track, volume: cue.volume, over: BackgroundMusic.fadeRise)
             return
         }
-        guard player.rate == 0 else { return }
-        activateSession()
-        player.play()
-        if player.volume < cue.volume { fadeTo(cue.volume, over: BackgroundMusic.fadeRise) }
+        guard !isRunning else { return }
+        resume()
+        if volume < cue.volume { fadeTo(cue.volume, over: BackgroundMusic.fadeRise) }
     }
 
     /// The Rosary has closed: no music outlives it. Nothing when another
@@ -163,14 +175,42 @@ final class BackgroundMusicPlayer {
         self.owner = nil
     }
 
+    // MARK: - The player the music is on
+
+    private var hasSound: Bool { usesOwn ? own != nil : queue != nil }
+
+    private var hasItem: Bool { usesOwn ? own != nil : queue?.currentItem != nil }
+
+    private var isRunning: Bool { usesOwn ? own?.isPlaying == true : (queue?.rate ?? 0) > 0 }
+
+    private var volume: Float {
+        get { usesOwn ? own?.volume ?? 0 : queue?.volume ?? 0 }
+        set {
+            if usesOwn { own?.volume = newValue } else { queue?.volume = newValue }
+        }
+    }
+
+    private func resume() {
+        activateSession()
+        if usesOwn { own?.play() } else { queue?.play() }
+    }
+
+    private func pauseSound() {
+        own?.pause()
+        queue?.pause()
+    }
+
     /// Stops and unloads the music, whoever follows it
     private func halt() {
         fade?.cancel()
         fade = nil
-        player?.pause()
+        queue?.pause()
         looper?.disableLooping()
         looper = nil
-        player?.removeAllItems()
+        queue?.removeAllItems()
+        own?.stop()
+        own = nil
+        usesOwn = false
         loaded = .none
     }
 
@@ -178,7 +218,10 @@ final class BackgroundMusicPlayer {
         fade?.cancel()
         fade = nil
         looper = nil
-        player = nil
+        queue = nil
+        own?.stop()
+        own = nil
+        usesOwn = false
         loaded = .none
     }
 
@@ -187,18 +230,28 @@ final class BackgroundMusicPlayer {
               let url = Bundle.main.url(forResource: name, withExtension: "m4a")
         else { return }
         halt()
-        let queue = player ?? AVQueuePlayer()
-        // Never a Now Playing entry of its own: the Rosary's is the one shown
-        queue.allowsExternalPlayback = false
-        player = queue
-        looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(url: url))
-        queue.volume = 0
-        #if DEBUG
-            // Silent testing (`-LVMuteAudio YES`) hears no music either
-            if SilentTesting.isOn { queue.isMuted = true }
-        #endif
-        activateSession()
-        queue.play()
+        if wantsOwn {
+            guard let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+            sound.numberOfLoops = -1
+            sound.volume = 0
+            own = sound
+            usesOwn = true
+            activateSession()
+            sound.play()
+        } else {
+            let queue = self.queue ?? AVQueuePlayer()
+            // Never a Now Playing entry of its own: the Rosary's is the one shown
+            queue.allowsExternalPlayback = false
+            self.queue = queue
+            looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(url: url))
+            queue.volume = 0
+            #if DEBUG
+                // Silent testing (`-LVMuteAudio YES`) hears no music either
+                if SilentTesting.isOn { queue.isMuted = true }
+            #endif
+            activateSession()
+            queue.play()
+        }
         loaded = track
         fadeTo(volume, over: seconds)
     }
@@ -215,17 +268,22 @@ final class BackgroundMusicPlayer {
     private func fadeTo(_ target: Float, over seconds: TimeInterval, then: (@MainActor () -> Void)? = nil) {
         fade?.cancel()
         fade = nil
-        guard let player else {
+        guard hasSound else {
             then?()
             return
         }
-        let from = player.volume
+        #if DEBUG
+            // Silent testing: the player of its own has no mute, so it
+            // stays at no volume
+            let target: Float = usesOwn && SilentTesting.isOn ? 0 : target
+        #endif
+        let from = volume
         let steps = max(1, Int(seconds / 0.05))
         fade = Task { @MainActor [weak self] in
             for step in 1 ... steps {
                 try? await Task.sleep(for: .milliseconds(50))
                 if Task.isCancelled { return }
-                player.volume = from + (target - from) * Float(step) / Float(steps)
+                self?.volume = from + (target - from) * Float(step) / Float(steps)
             }
             self?.fade = nil
             then?()

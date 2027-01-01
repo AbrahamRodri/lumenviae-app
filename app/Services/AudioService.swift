@@ -245,12 +245,40 @@ final class AudioService {
     private func setupAudioSession() {
         #if os(iOS)
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+            sessionMixes = Self.sessionShouldMix()
+            try AVAudioSession.sharedInstance().setCategory(
+                .playback, mode: .spokenAudio, options: sessionMixes ? [.mixWithOthers] : [])
         } catch {
             #if DEBUG
             print("AudioService: Failed to set up audio session: \(error)")
             #endif
         }
+        #endif
+    }
+
+    /// The session mixes with others now (`AirPlayMix.mixedOnPhone` on an
+    /// AirPlay speaker): the phone mixes the voice and the music itself,
+    /// where a speaker played one of the app's players at a time
+    private var sessionMixes = false
+
+    /// Whether the session should mix with others: on AirPlay, where that
+    /// is the way chosen to share it
+    static func sessionShouldMix() -> Bool {
+        AirPlayMix.chosen == .mixedOnPhone && AirPlayMix.routeIsAirPlay()
+    }
+
+    /// Makes the session a mixing one on AirPlay, or a plain one off it,
+    /// when it is not so already: each change of category is a route
+    /// change of its own, so nothing is set twice
+    private func applyAirPlayMix() {
+        #if os(iOS)
+        let mixes = Self.sessionShouldMix()
+        guard mixes != sessionMixes else { return }
+        sessionMixes = mixes
+        try? AVAudioSession.sharedInstance().setCategory(
+            .playback, mode: .spokenAudio, options: mixes ? [.mixWithOthers] : [])
+        // The Lock Screen's controls, lost to a mixing session, come back
+        if !mixes { updateNowPlayingInfo() }
         #endif
     }
 
@@ -345,6 +373,14 @@ final class AudioService {
                   let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue),
                   reason == .oldDeviceUnavailable else { return }
             self.audioRouteLost()
+        }
+
+        // AirPlay chosen or left, or another way of sharing it chosen: the
+        // session mixes with others on AirPlay where that is the way
+        for name in [AVAudioSession.routeChangeNotification, AirPlayMix.changed] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.applyAirPlayMix()
+            }
         }
 
         // The audio server can be reset out from under us. Every player and
