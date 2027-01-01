@@ -36,21 +36,29 @@ struct FocalFill: View {
     /// Where in the canvas the subject sits, 0…1 on each axis
     let focal: UnitPoint
 
-    init(image: Image, intrinsicSize: CGSize, focal: UnitPoint = .center) {
+    /// Where down the frame the subject should land, 0…1, as near as the
+    /// painting allows with no edge showing; nil lands it as far down the
+    /// frame as it stands down the canvas. A tab's head sets it, so a face
+    /// near the top of a painting lands under the page's title, clear of it,
+    /// rather than behind it (`TabHeadPainting`).
+    var landing: CGFloat?
+
+    init(image: Image, intrinsicSize: CGSize, focal: UnitPoint = .center, landing: CGFloat? = nil) {
         self.image = image
         self.intrinsicSize = intrinsicSize
         self.focal = focal
+        self.landing = landing
     }
 
-    init(uiImage: UIImage, focal: UnitPoint = .center) {
-        self.init(image: Image(uiImage: uiImage), intrinsicSize: uiImage.size, focal: focal)
+    init(uiImage: UIImage, focal: UnitPoint = .center, landing: CGFloat? = nil) {
+        self.init(image: Image(uiImage: uiImage), intrinsicSize: uiImage.size, focal: focal, landing: landing)
     }
 
     var body: some View {
         GeometryReader { geometry in
             let frame = geometry.size
             let drawn = Self.drawnSize(filling: frame, intrinsic: intrinsicSize)
-            let offset = Self.offset(drawn: drawn, frame: frame, focal: focal)
+            let offset = Self.offset(drawn: drawn, frame: frame, focal: focal, landing: landing)
 
             image
                 .resizable()
@@ -77,11 +85,15 @@ struct FocalFill: View {
 
     /// How far the drawn painting's centre sits from the frame's centre so
     /// that fraction `f` of the canvas lands at fraction `f` of the frame
-    static func offset(drawn: CGSize, frame: CGSize, focal: UnitPoint) -> CGSize {
-        CGSize(
-            width: (0.5 - focal.x) * (drawn.width - frame.width),
-            height: (0.5 - focal.y) * (drawn.height - frame.height)
-        )
+    static func offset(drawn: CGSize, frame: CGSize, focal: UnitPoint, landing: CGFloat? = nil) -> CGSize {
+        let width = (0.5 - focal.x) * (drawn.width - frame.width)
+        guard let landing else {
+            return CGSize(width: width, height: (0.5 - focal.y) * (drawn.height - frame.height))
+        }
+        // The painting's top, so the subject lands `landing` down the
+        // frame, held where no edge of it comes inside
+        let top = min(0, max(frame.height - drawn.height, landing * frame.height - focal.y * drawn.height))
+        return CGSize(width: width, height: top + drawn.height / 2 - frame.height / 2)
     }
 }
 

@@ -61,10 +61,15 @@
   recordings" with the glass beside them, the Prayers page's head
   (`PageSearchHead`), set in the page under the bar, the glass opening
   the app's one search with chants leading. Behind the head stands
-  **today's chant** (`ChantTodayPainting`, `ChantTodayHero`, design C1
+  **today's chant** (`TabHeadPainting`, `ChantTodayHero`, design C1
   of the Dec 2026 round, Abraham's pick): the day's painting, full
-  width, run up under the status bar at 0.62 and fading out toward the
-  tiles, the page's ground over its top so the head reads; over its foot
+  width at 0.62, beginning under the title and dissolving in from its top
+  edge and out toward the tiles, its subject landed a fixed depth into it
+  from `TabHeadPainting.faces` (Prayers' hours and the Consecration's
+  periods too), so a face stands below the title and never behind it
+  (Abraham, 1 Jan 2027). It rises with the page one for one and never
+  eases, and the tab arrives with a fade alone, not the other tabs' rise,
+  so the painting never slides up as the tab is tapped. Over its foot
   TODAY, the chant's Latin name with an outlined arrow circle on its
   first line, and one italic line saying why today. The whole is one
   door to the chant's page; nothing plays there (Abraham, 21 Dec 2026:

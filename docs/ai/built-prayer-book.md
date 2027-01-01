@@ -128,7 +128,7 @@
   for the hour (`PrayerBook.dayOrder(at:)`), its painting behind the head
   and NOW (PRAYED once offered), its name with an outlined arrow and its
   line (`PrayerBook.daySummary(of:on:)`) over the painting's foot, drawn by
-  the Chant tab's own `ChantTodayPainting` and `TabHero` so the two tabs
+  `TabHeadPainting` and `TabHero`, as the Chant tab's, so the two tabs
   open alike. The whole of it opens the order's page; it took the place of
   a card lower down. The page has no filled gold act.
   The Angelus is offered for its bell, not its day

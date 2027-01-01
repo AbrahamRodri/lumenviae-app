@@ -26,8 +26,8 @@ struct ConsecrationScheduledView: View {
     /// The day the Spanish beta strip was last closed (`SpanishBeta`)
     @AppStorage(SpanishBeta.closedOnKey) private var spanishStripClosedOn = ""
 
-    /// The clock's height, which the scroll ignores, for the ··· button
-    @State private var topInset: CGFloat = 0
+    /// How far the page has scrolled, for the painting to rise with it
+    @State private var paintingScroll = ChantSavedScroll()
 
     /// The feast the 33 days end on: Consecration Day
     private var feast: MarianFeastDay? {
@@ -50,15 +50,20 @@ struct ConsecrationScheduledView: View {
     // MARK: - Body
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack(alignment: .top) {
             AppColors.appGradient
                 .ignoresSafeArea()
+
+            // The Coronation, the picture of Consecration Day itself: the
+            // page looks to where the road ends. Hung as Prayers and Chant
+            // hang theirs.
+            TabHeadPainting(name: ConsecrationPhase.consecrationDay.heroImageName, scroll: paintingScroll)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     titleBlock
-                        .padding(.top, 236)
-                        .devotionalEntrance()
+                        .padding(.top, ConsecrationDayOverviewView.heroTop)
+                        .devotionalEntrance(drift: 0)
 
                     road
                         .padding(.top, 34)
@@ -75,69 +80,24 @@ struct ConsecrationScheduledView: View {
                 }
                 .padding(.horizontal, 24)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // The painting rides with the page, behind the title
-                .background(alignment: .top) {
-                    plate
-                }
-                // The button rides with the painting and scrolls away with
-                // it: pinned, it stood over the road at the largest text
+                // The button scrolls away with the page: pinned, it stood
+                // over the road at the largest text
                 .overlay(alignment: .topTrailing) {
                     moreMenu
                         .padding(.trailing, 14)
-                        // Under the clock, and under the Spanish beta strip,
-                        // which the tab's own navigation stack does not count
-                        // in its safe area
-                        .padding(.top, topInset + 2 + (SpanishBeta.showsStrip(closedOn: spanishStripClosedOn) ? SpanishBetaStrip.height : 0))
+                        // Under the Spanish beta strip, which the tab's own
+                        // navigation stack does not count in its safe area
+                        .padding(.top, 2 + (SpanishBeta.showsStrip(closedOn: spanishStripClosedOn) ? SpanishBetaStrip.height : 0))
                 }
                 // Clear of the tab bar
                 .padding(.bottom, 120)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
-        }
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.safeAreaInsets.top
-        } action: { inset in
-            topInset = inset
+            .topChromeFade(height: 32)
+            .modifier(ChantSavedScrollReading(scroll: paintingScroll))
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
-    }
-
-    // MARK: - Painting
-
-    /// The Coronation, the picture of Consecration Day itself: the page
-    /// looks to where the road ends
-    private var plate: some View {
-        CachedAssetImage(ConsecrationPhase.consecrationDay.heroImageName, focal: UnitPoint(x: 0.5, y: 0.25))
-            .frame(maxWidth: .infinity)
-            .frame(height: 380)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.4), location: 0),
-                        .init(color: .black.opacity(0), location: 0.3),
-                        .init(color: AppColors.background.opacity(0.75), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.55),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .paintingAnswersHand(height: 380)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 
     // MARK: - More

@@ -84,29 +84,32 @@ struct PrayerBookView: View {
     private var page: some View {
         ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
-            ChantTodayPainting(
+            TabHeadPainting(
                 name: hourPainting.resolvedAsset, focal: hourPainting.focal, scroll: paintingScroll
             )
             .animation(Motion.crossfade, value: hourPainting.resolvedAsset)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
+                    // They fade in where they stand, as the Chant page's do:
+                    // drifting up over a painting that stands still, they
+                    // made it look as if the painting slid
                     head
                         .padding(.horizontal, 18)
                         .padding(.top, 4)
-                        .devotionalEntrance()
+                        .devotionalEntrance(drift: 0)
 
                     // Over the painting's foot, set as today's chant is
                     hourHero
                         .padding(.top, 150)
                         .padding(.leading, 24)
                         .padding(.trailing, 20)
-                        .devotionalEntrance(delay: 0.03)
+                        .devotionalEntrance(delay: 0.03, drift: 0)
 
                     home
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .padding(.top, 16)
-                    .devotionalEntrance(delay: 0.06)
+                    .devotionalEntrance(delay: 0.06, drift: 0)
                 }
                 // Clear of the tab bar and its fade at the root
                 .padding(.bottom, isTabRoot ? 130 : 56)

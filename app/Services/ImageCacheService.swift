@@ -107,16 +107,19 @@ final class ImageCacheService: @unchecked Sendable {
 struct CachedAssetImage: View {
     let name: String
     let focal: UnitPoint?
+    /// Where down the frame the focal point lands (`FocalFill.landing`)
+    var landing: CGFloat?
 
-    init(_ name: String, focal: UnitPoint? = nil) {
+    init(_ name: String, focal: UnitPoint? = nil, landing: CGFloat? = nil) {
         self.name = name
         self.focal = focal
+        self.landing = landing
     }
 
     var body: some View {
         if let uiImage = ImageCacheService.shared.image(named: name) {
             if let focal {
-                FocalFill(uiImage: uiImage, focal: focal)
+                FocalFill(uiImage: uiImage, focal: focal, landing: landing)
             } else {
                 Image(uiImage: uiImage)
                     .resizable()
