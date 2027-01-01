@@ -89,6 +89,8 @@ struct appApp: App {
         MyPrayersStore.shared.sweepUnusedPhotos()
         // The family's morning prayers, on the TestFlight build only, once
         FamilyPrayersSeed.seedIfDue()
+        // Whether this build may offer the ways of sharing an AirPlay speaker
+        Task { await AirPlayMix.settleBuild() }
         // iOS may have opened the app only to hand over a Rosary finished
         // on the watch
         WatchLink.shared.start()

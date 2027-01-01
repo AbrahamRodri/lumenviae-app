@@ -40,6 +40,11 @@ final class BackgroundMusicPlayer {
     private var loaded: BackgroundMusic = .none
     private var fade: Task<Void, Never>?
 
+    /// The music was put down for the route (no music on AirPlay, or the
+    /// other kind of player wanted), so a route change may bring it back.
+    /// Music put down for any other reason waits for the next prayer.
+    private var parkedByRoute = false
+
     /// The Rosary the music is following: the one that last told it what
     /// to do. A Rosary put down after another has taken the music up (a
     /// page closing late, behind the one opened over it) must not stop it.
@@ -97,11 +102,11 @@ final class BackgroundMusicPlayer {
     /// still wants is begun again on the right one
     func routeChanged() {
         if silentHere {
-            if loaded != .none { halt() }
+            park()
             return
         }
-        if loaded != .none, usesOwn != wantsOwn { halt() }
-        if owner != nil, let cue, cue.audible, loaded == .none {
+        if loaded != .none, usesOwn != wantsOwn { park() }
+        if parkedByRoute, owner != nil, let cue, cue.audible, loaded == .none {
             start(cue.track, volume: cue.volume, over: BackgroundMusic.fadeRise)
         }
     }
@@ -117,10 +122,10 @@ final class BackgroundMusicPlayer {
         // On AirPlay with no music there: the cue is kept for when the
         // sound comes back to the phone, and nothing is played
         if cue.audible, silentHere {
-            if loaded != .none { halt() }
+            park()
             return
         }
-        if cue.audible, loaded != .none, usesOwn != wantsOwn { halt() }
+        if cue.audible, loaded != .none, usesOwn != wantsOwn { park() }
         if cue.audible, loaded != cue.track {
             if loaded == .none {
                 start(cue.track, volume: cue.volume, over: cue.rise)
@@ -200,8 +205,17 @@ final class BackgroundMusicPlayer {
         queue?.pause()
     }
 
+    /// Puts the music down for the route, to be brought back by it. Kept
+    /// as put down by the route even when nothing was loaded yet (a Rosary
+    /// begun on AirPlay with no music there).
+    private func park() {
+        if loaded != .none { halt() }
+        parkedByRoute = true
+    }
+
     /// Stops and unloads the music, whoever follows it
     private func halt() {
+        parkedByRoute = false
         fade?.cancel()
         fade = nil
         queue?.pause()
@@ -215,6 +229,7 @@ final class BackgroundMusicPlayer {
     }
 
     private func discardPlayer() {
+        parkedByRoute = false
         fade?.cancel()
         fade = nil
         looper = nil

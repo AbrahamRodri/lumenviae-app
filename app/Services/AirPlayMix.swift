@@ -35,9 +35,27 @@ nonisolated enum AirPlayMix: String, CaseIterable, Identifiable, Sendable {
 
     static let defaultsKey = "airPlayMix.chosen"
 
+    /// Whether this is a TestFlight build, told once at launch
+    /// (`settleBuild`). Until then, and on the App Store build, the way is
+    /// always `standard`: a way chosen on TestFlight is never carried into
+    /// the App Store's build, which has no row to change it back.
+    nonisolated(unsafe) private(set) static var isTestFlight = false
+
+    /// Reads once at launch whether the build is TestFlight's, and forgets
+    /// a way chosen there when it is not
+    static func settleBuild() async {
+        let testFlight = await AppBuild.storeEnvironment() == .sandbox
+        await MainActor.run {
+            isTestFlight = testFlight
+            if !testFlight { UserDefaults.standard.removeObject(forKey: defaultsKey) }
+            NotificationCenter.default.post(name: changed, object: nil)
+        }
+    }
+
     static var chosen: AirPlayMix {
         get {
-            UserDefaults.standard.string(forKey: defaultsKey).flatMap(AirPlayMix.init(rawValue:)) ?? standard
+            guard isTestFlight else { return standard }
+            return UserDefaults.standard.string(forKey: defaultsKey).flatMap(AirPlayMix.init(rawValue:)) ?? standard
         }
         set {
             UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)

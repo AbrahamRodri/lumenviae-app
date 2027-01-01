@@ -273,9 +273,15 @@ final class AudioService {
     private func applyAirPlayMix() {
         #if os(iOS)
         let mixes = Self.sessionShouldMix()
-        guard mixes != sessionMixes else { return }
+        // Read from the session itself: another player of the app's (the
+        // onboarding's voice sample) may have set the category since
+        let session = AVAudioSession.sharedInstance()
+        guard mixes != session.categoryOptions.contains(.mixWithOthers) else {
+            sessionMixes = mixes
+            return
+        }
         sessionMixes = mixes
-        try? AVAudioSession.sharedInstance().setCategory(
+        try? session.setCategory(
             .playback, mode: .spokenAudio, options: mixes ? [.mixWithOthers] : [])
         // The Lock Screen's controls, lost to a mixing session, come back
         if !mixes { updateNowPlayingInfo() }
