@@ -38,7 +38,7 @@ struct RoutineView: View {
     private let mysteries: MysteryCategory?
     private var query = RoutineFactsQuery()
 
-    /// A strip the reader opened by hand, in place of the clock's own
+    /// A time the reader opened by hand, in place of the clock's own
     @State private var chosenID: String?
 
     /// The status bar's height, for the ground the clock stands on
@@ -85,7 +85,6 @@ struct RoutineView: View {
                     if let open {
                         hero(open, day: day, facts: facts)
                             .padding(.top, 20)
-                            .id(open.id)
                             // The time tapped rises into the large tile's
                             // place as the one it leaves fades; with Reduce
                             // Motion, a crossfade only
@@ -95,6 +94,7 @@ struct RoutineView: View {
                                     insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)),
                                     removal: .opacity
                                 ))
+                            .id(open.id)
                     }
 
                     if !rest.isEmpty {
@@ -227,17 +227,19 @@ struct RoutineView: View {
                 // The time whose hour has come keeps saying so when the
                 // reader has opened another by hand
                 let isNow = time.id == day.openID && day.moment == .now
+                let prayers = facts.prayers(of: time, in: store.routine)
                 RoutineTimeTile(
                     time: time,
-                    prayers: facts.prayers(of: time, in: store.routine),
+                    prayers: prayers,
                     isPrayed: day.prayed.contains(time.id),
                     clock: isNow
                         ? String(localized: "NOW", comment: "Prayers tab: small label over the prayers for this hour, at the head of the page; in capitals")
                         : RoutineClock.words(minutes: time.minutes, on: facts.now),
-                    isNow: isNow
-                ) {
-                    chosenID = time.id
-                }
+                    isNow: isNow,
+                    // A time holding nothing has nothing to open: it
+                    // waits as it is, and EDIT fills it
+                    action: prayers.isEmpty ? nil : { chosenID = time.id }
+                )
             }
         }
     }
@@ -359,6 +361,7 @@ struct RoutineHero: View {
                 .foregroundColor(AppColors.cream)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
+                .shadow(color: AppColors.backgroundDeep.opacity(0.7), radius: 4)
                 .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
 
@@ -397,10 +400,21 @@ struct RoutineHero: View {
     @ViewBuilder
     private var words: some View {
         if prayers.count == 1, let only = prayers.first {
-            Text([only.title, only.fact].compactMap { $0 }.joined(separator: " · "))
-                .font(AppFonts.italicFont(16))
-                .foregroundColor(AppColors.cream.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Text([only.title, only.fact].compactMap { $0 }.joined(separator: " · "))
+                    .font(AppFonts.italicFont(16))
+                    .foregroundColor(AppColors.cream.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if only.isPrayed == true {
+                    AppIcon("ph-check", size: 12)
+                        .foregroundColor(AppColors.gold)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(only.isPrayed == true
+                ? Text(verbatim: "\(only.title), \(String(localized: "prayed today", comment: "VoiceOver, end of a Today's Prayer row prayed today"))")
+                : Text(verbatim: only.title))
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(prayers) { prayer in
@@ -419,6 +433,16 @@ struct RoutineHero: View {
                             }
 
                             Spacer(minLength: 8)
+
+                            // What only this prayer knows (the
+                            // Consecration's day), small beside its way on
+                            if let fact = prayer.fact {
+                                Text(fact)
+                                    .font(AppFonts.labelFont(9))
+                                    .tracking(1.4)
+                                    .foregroundColor(AppColors.cream.opacity(0.6))
+                                    .lineLimit(1)
+                            }
 
                             // Each is its own door: the row's way on,
                             // as the app's other rows show it
@@ -448,15 +472,18 @@ struct RoutineHero: View {
                 ThumbnailImage(name: shown.painting, focal: shown.focal, size: CGSize(width: 360, height: Self.height))
             }
 
+            // Each prayer past the first lifts the words a row higher,
+            // and the dark rises with them
+            let lift = min(0.22, 0.11 * CGFloat(max(0, prayers.count - 1)))
             LinearGradient(
                 stops: [
                     // Clear over the painting's upper part, then dark
                     // enough by the kicker that gold reads over a bright
                     // sky or field
-                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.22),
-                    .init(color: AppColors.backgroundDeep.opacity(0.5), location: 0.42),
-                    .init(color: AppColors.backgroundDeep.opacity(0.85), location: 0.62),
-                    .init(color: AppColors.backgroundDeep.opacity(0.97), location: 0.82),
+                    .init(color: AppColors.backgroundDeep.opacity(0), location: 0.22 - lift),
+                    .init(color: AppColors.backgroundDeep.opacity(0.5), location: 0.42 - lift),
+                    .init(color: AppColors.backgroundDeep.opacity(0.85), location: 0.62 - lift),
+                    .init(color: AppColors.backgroundDeep.opacity(0.97), location: 0.82 - lift),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
