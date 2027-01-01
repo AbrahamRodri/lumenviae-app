@@ -14,7 +14,7 @@
   Sequences, the Mass for the Dead, General Hymns and Chants
   (alphabetical, as the book has them), the hymns to Our Lady (the four
   songs to Mary first; its id stays `ourLady`, the section alone: the
-  home's Songs to Mary shelf reads
+  home's Songs to Mary shelf and Explore's door read
   `ChantLibraryData.songsToMary`, through `ChantBrowseScope.songsToMary`
   for Explore's), Seasonal Hymns and Chants (Advent to the Ascension, a
   subheading per season), Gospel Canticles and Litany of Saints,
@@ -142,7 +142,8 @@
   (`.chantSaved(ChantSavedShelf)`, `ChantSavedPage`, below).
 
   **The shelf pages** (`ChantLibraryPages.swift`, the "Chant shelf pages"
-  design, option B, Oct 2026) are what the library's sections open. **All
+  design, option B, Oct 2026) are what Explore's Chant doors and the
+  library's sections open. **All
   Chants** is the book's twelve sections as painted cards, two by six,
   each its name and "8 chants" (no note), opening that section's own shelf
   (`.chantBrowse(.group(id))`), as the Prayers page lists its topics. A
@@ -295,13 +296,13 @@
   3:05".
 
   **Search** is the app's one search (see Explore), opened from the
-  head's glass with chants before their equals: chants are found by name
+  head's glass with chants leading: chants are found by name
   (`ChantCatalog.search`), then by the prayer they sing and a line of
   what is sung (`ChantSearch.chants(singingPrayerMatching:)`,
   `ChantSearch.chants(withWordsMatching:)`, in
   `Views/Chant/ChantSearch.swift`, over every chant's names and lines
-  folded once), each in the search's one row; a chant found only in
-  its words stands after every name that answers. The library's own search page (`ChantSearchView`: Try,
+  folded once), each in the search's one row; a chant found only in its words
+  stands after every name that answers. The library's own search page (`ChantSearchView`: Try,
   Refine, the scopes All · Names · Words · Prayers and the filters) and
   the Tonight card at the top of the page were taken out at the CEO's
   word (Oct 2026).
@@ -548,7 +549,7 @@
   consecration transport and the Lock Screen (its album line), and the
   library in one linked line (`libraryCredit`); the chant's own page
   carries no credit at its foot; the Chapel's
-  Chant tile carries neither. Each chant's own
+  Chant tile and Explore's Chant section carry neither. Each chant's own
   source page is its `sourceURL`. Nothing else may be added to the library
   without the same record: the three chants the app sang before (Sept
   2026) were files on S3 with no licence — the Magnificat a YouTube

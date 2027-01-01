@@ -4,13 +4,13 @@
 //
 //  The one search the app has. Explore's field, the Prayers page's glass
 //  and the Chant page's glass all open it; what differs is only where it
-//  was opened from (`AppSearch.Origin`), which decides the kind that
-//  stands first among names that answer equally.
+//  was opened from (`AppSearch.Origin`), which decides the kind whose
+//  section stands first.
 //
-//  The page it builds (Jan 2027, "so many different cards, and there's so
-//  many different variations") is one list: every hit the same row, the
-//  closest name first whatever its kind. It was a best-match card, chips
-//  and a section per kind until then.
+//  The page it builds is a section per kind, the page's own kind first and
+//  the rest by how closely their names answer the words, and within each
+//  the closest names first. Every hit is the same row (Jan 2027); a
+//  best-match card and chips stood over the sections until then.
 //
 //  Everything here is found on the device. Prayers, chants, mysteries
 //  and readings are bundled, so a search in a chapel with no signal
@@ -31,7 +31,7 @@ enum AppSearch {
         case prayers
         case chant
 
-        /// The kind that stands first among equals, if any
+        /// The kind whose section stands first, if any
         var leadingKind: Kind? {
             switch self {
             case .everywhere: return nil
@@ -53,15 +53,15 @@ enum AppSearch {
 
         var id: String { rawValue }
 
-        /// The kind's word, as VoiceOver counts what was found
+        /// The section's heading
         var title: String {
             switch self {
-            case .mysteries: return String(localized: "Rosary Mysteries", comment: "VoiceOver, search: a kind of result, said before how many were found")
-            case .pages: return String(localized: "Pages", comment: "VoiceOver, search: a kind of result, said before how many were found")
-            case .readings: return String(localized: "Readings", comment: "VoiceOver, search: a kind of result, said before how many were found")
-            case .prayers: return String(localized: "Prayers", comment: "VoiceOver, search: a kind of result, said before how many were found")
-            case .chants: return String(localized: "Chants", comment: "VoiceOver, search: a kind of result, said before how many were found")
-            case .meditations: return String(localized: "Meditations", comment: "VoiceOver, search: a kind of result, said before how many were found")
+            case .mysteries: return String(localized: "Rosary Mysteries", comment: "Search results: the heading of a section of results")
+            case .pages: return String(localized: "Pages", comment: "Search results: the heading of a section of results")
+            case .readings: return String(localized: "Readings", comment: "Search results: the heading of a section of results")
+            case .prayers: return String(localized: "Prayers", comment: "Search results: the heading of a section of results")
+            case .chants: return String(localized: "Chants", comment: "Search results: the heading of a section of results")
+            case .meditations: return String(localized: "Meditations", comment: "Search results: the heading of a section of results")
             }
         }
     }
@@ -145,6 +145,12 @@ enum AppSearch {
         }
     }
 
+    struct Section: Identifiable {
+        let kind: Kind
+        let hits: [Hit]
+        var id: Kind { kind }
+    }
+
     struct Results {
         /// Everything found, the closest name first
         let hits: [Hit]
@@ -157,10 +163,22 @@ enum AppSearch {
 
         var isEmpty: Bool { hits.isEmpty }
 
-        /// The kinds found, in the order the list meets them
+        /// The kind the search was opened from, whose section leads
+        var leadingKind: Kind? = nil
+
+        /// The kinds found: the leading one, then each as the list, closest
+        /// name first, comes to it
         var kinds: [Kind] {
             var seen = Set<Kind>()
-            return hits.map(\.kind).filter { seen.insert($0).inserted }
+            let met = hits.map(\.kind).filter { seen.insert($0).inserted }
+            guard let leadingKind, met.contains(leadingKind) else { return met }
+            return [leadingKind] + met.filter { $0 != leadingKind }
+        }
+
+        /// A section per kind
+        var sections: [Section] {
+            let byKind = Dictionary(grouping: hits, by: \.kind)
+            return kinds.map { Section(kind: $0, hits: byKind[$0] ?? []) }
         }
 
         func count(of kind: Kind) -> Int {
@@ -175,7 +193,7 @@ enum AppSearch {
             let found = Set(hits.map(\.id))
             let kept = shown.hits.filter { found.contains($0.id) }
             let keptIDs = Set(kept.map(\.id))
-            return Results(hits: kept + hits.filter { !keptIDs.contains($0.id) }, date: date)
+            return Results(hits: kept + hits.filter { !keptIDs.contains($0.id) }, date: date, leadingKind: leadingKind)
         }
     }
 
@@ -262,7 +280,7 @@ enum AppSearch {
                 return a.offset < b.offset
             }
             .map(\.hit)
-        return Results(hits: ranked, date: date)
+        return Results(hits: ranked, date: date, leadingKind: origin.leadingKind)
     }
 
     /// The hits without a prayer whose name an order of prayer found

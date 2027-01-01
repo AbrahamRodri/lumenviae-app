@@ -219,59 +219,101 @@ with the Chapel's day strip; Home asks it again as the canonical hour
 turns, so the feast changes with the date at midnight.
 
 The search glass (VoiceOver: "Explore", hinted "Search") pushes
-`AppRoute.explore` (`Views/Home/ExploreView.swift`). Explore is the
-app's one search and its directory on one page, and the same page
-wherever it is opened: the Prayers and Chant pages' glass pushes
+`AppRoute.explore` (`Views/Home/ExploreView.swift`), titled Explore in
+its bar: at rest it browses — one line saying what the page is
+("Everything in the app, and a search across it all.") over an epigraph
+(Mt 7:7), then ROSARY MYSTERIES, a line saying what the mysteries are
+("Scenes from the lives of Jesus and Mary, prayed with the Rosary.")
+over the five devotions as painted banners, each opening its mysteries'
+page, where the Rosary's three forms stand (the Scriptural Rosary and
+the Rosary Aloud once had banners of their own beneath the five, as
+though they were other devotions; typed search still finds both, and
+opens the day's mysteries' page, as it finds Pray the Rosary, which
+wins a tie so "rosary" and "rosario" name the Rosary itself first;
+the three hang today's mysteries' painting on the search's card, and
+any other door with no painting stands its glyph in an outlined window), and a quiet "New to the Rosary? · How to
+Pray" door under that (How to Pray was the fourth item of the index at
+the foot of the page, where a newcomer never reached it); then
+Prayers (the occasion orders as paintings with their names alone,
+most needed first, Before Mass leading), Chant (All 104 Chants, Songs
+to Mary, the Mass of the Angels and Sets of Chants, its link CHANT
+LIBRARY), Mass & Hours (Today's
+Mass | Hours of Prayer, each over its book's Church name, Daily Missal
+and Divine Office), Spiritual Reading (ALL BOOKS), and Learn More's
+ruled index — and typing searches mysteries, library doors, library readings,
+chants, the Prayer Book's orders and prayers, and meditation sets at once
+(a set by the label the shelf shows as well as the one the server
+stores, so "gospel" finds the Scriptural sets). **The two shelves take in what the reader uses**
+(`ExploreShelves`, `RecentShelf`): each thing prayed or sung lately
+takes one place, leading the shelf newest first under a small RECENT
+(the chant tiles' note reads Recent), and the least needed default
+gives way first, Before Mass last; the shelf never grows or repeats.
+The prayers are `PrayerBookStore.recent`, noted when the pray-along
+opens on an order or a single prayer (the day's three hours, and the
+Angelus or Queen of Heaven alone, are never kept); the chants, the two
+sung most recently (`ChantShelfStore.recent`), each with its setting
+where its titles do not say it. On the
+device only. The set index is fetched for search but deliberately
+never listed on the browse page, and the field is deliberately not
+auto-focused: the page is a place first, a search second. The real
+search field lives on Explore, not on home.
+
+**There is one search** (`Models/AppSearch.swift`, drawn by
+`Views/Home/AppSearchResultsView.swift`; the "one app search" design,
+option E, Oct 2026). Explore's field, the Prayers page's glass and the
+Chant page's glass all open it; the two pages push
 `.search(from: .prayers)` and `.search(from: .chant)`, which is
-`ExploreView(origin:)` with the keyboard up on arrival (not again on
-coming back from a result). From Home the keyboard waits to be asked.
-
-At rest it is eight painted tiles of one size (`ExploreTile`): Rosary
-Mysteries, Prayers, Chant, Litanies, The Mass, Hours of Prayer,
-Spiritual Reading and Consecration (its tab, turned to). One to a row
-under the accessibility sizes.
-
-Typed into, the tiles give way to **one list** (`AppSearchResultsView`),
-every hit the same `AppSearchRow`: a 48-point painting, its name, and a
-line that says what it is ("Prayer · Salve Regina", "Chant · Solemn
-melody", "Meditation · Joyful Mysteries"). Every hit has a painting
-(`AppSearchPicture`): a page of the app takes one of what it holds, a set
-its mysteries'. A chant's row has no play disc; its page plays it, and a
-hold opens the chant's menu.
-
-**The page holds still.** The bar, Back and the field never move, and the
-tiles become the list at once, with no fade; the rows' paintings do not
-fade in either. Abraham, 1 Jan 2027: "kind of confusing because we have so
-many different cards, and there's so many different variations", and "the
-way that it fades in and out with the searches". Before it: five
-differently drawn shelves at rest (some taking in what was prayed lately),
-a page of Recent and Try, then a best-match card, chips and a section per
-kind in five shapes of row, each crossfading into the next as the bar slid
-away. Don't bring back a second shape of row or a fade.
-
-It finds (`Models/AppSearch.swift`) Rosary mysteries (a devotion, or one
-mystery by its name), the app's doors, readings, prayers (a topic, an
-order of prayer, by its day's name too, then the prayers, from
-`PrayerBook.topics(matching:)`, `searchOrders` and `search`), chants (by
-name, then by the prayer they sing and their sung words) and the
-meditation sets (by name, author, source, and the label the shelf shows as
-well as the one the server stores). Everything but the sets is bundled, so
-it works offline, and every match is folded by the one fold,
-`SearchText.fold` (case, accents, æ and œ, and "coeli" read as "caeli").
-One letter finds only names with a word that begins with it. The chants'
-names and sung lines are folded once, not at each keystroke, and the page
-searches again only when the words or the sets change.
-
-The closest name stands first whatever its kind (`AppSearch.shape`): the
-name itself, then one that begins with the words, then a word in it that
-does, then the words anywhere in it, then a hit found only by its other
-words. Names that answer equally stand by kind, the kind of the page it was
-opened from first, and Pray the Rosary before its equals, so "rosary" finds
-it first. A prayer with the name of an order found beside it is not listed
-twice; two melodies of a chant both are. The set index is fetched when the
-field is touched, and sets that come after the list is up join its foot
-(`Results.settled(over:)`) rather than move the rows. VoiceOver hears the
-kinds and counts once the reader pauses.
+`ExploreView(origin:)` with the field focused on arrival (not again
+on coming back from a result). The bar, its
+gold Back and the field stay where they are in every state; from Home the
+keyboard waits to be asked. **The page holds still around the search**
+(Abraham, 1 Jan 2027: "when I click it fades away but not in a polished
+way"): a tap on Explore's field lights it and leaves the directory
+standing, and the first letter turns the directory to the results, one
+going (`Motion.pageFadeOut`) before the other comes (`pageFadeIn`, with a
+6pt rise, none under Reduce Motion). Each letter after that changes the
+list in place with no fade, the rows' paintings included. Clearing the
+words (the ×) turns it back to the directory where the reader left it, for
+it stays mounted under the results. Until then the tap dissolved the
+directory into the recent searches, that dissolved into the results, and
+the bar slid away. Opened from a page's glass, before a word is typed, it
+offers RECENT, the last six searches that led somewhere (a result opened,
+or the keyboard's Search; `SearchRecents`, on the device only, with Clear),
+and TRY, five searches for the page's kind (`AppSearch.Origin.suggestions`,
+each tested to find something). The field wears the gold outline the chant
+search had.
+It finds Rosary mysteries (a
+devotion, or one mystery by its name), the app's doors, readings,
+prayers (a topic, an order of prayer, by its day's name too, then the
+prayers, from `PrayerBook.topics(matching:)`, `searchOrders` and
+`search`), chants (by name, then by the prayer they sing and their sung
+words) and the meditation sets, everything but the sets bundled, so it
+works offline, and every match folded by the one fold, `SearchText.fold`
+(case, accents, æ and œ, and "coeli" read as "caeli", so Regina Coeli
+finds the Regina Cæli). One letter finds only names with a word that
+begins with it ("m" once listed some 150 things). The chants' names and
+sung lines, the largest part of what is searched, are folded once, not
+at each keystroke (the Prayer Book's index is prepared the same way);
+the page searches again only when the words or the meditation sets
+change, and redraws at once, without a fade at each letter. **Every hit
+is the same row** (`AppSearchRow`: a 48-point painting, its name, a quiet
+line, a caret), in a section per kind; Abraham, 1 Jan 2027: "so many
+different cards, and there's so many different variations", then "i like it
+grouped". Every hit has a painting (`AppSearchPicture`): a page of the app
+takes one of what it holds, a set its mysteries'. A chant's row has no play
+disc; its page plays it, and a hold opens the chant's menu. Within a kind
+the closest names stand first (`AppSearch.shape`), a hit found only by its
+words or other names last, and Pray the Rosary before its equals. The page's
+own kind is the first section, and the rest follow by how closely their best
+name answers. A prayer with the name of an order found beside it is not
+listed twice; two melodies of a chant both are. A section lists three, then
+See all N, which lists the rest where it stands; the only kind found is
+listed whole. The sets are fetched when the field is touched, and those that
+come after the list is up follow what is there (`Results.settled(over:)`)
+rather than move the rows. VoiceOver hears the kinds and counts once the
+reader pauses. A best-match card with PRAY or a play disc, and chips to
+choose a kind, stood over the sections until Jan 2027, and the sections drew
+their rows in five shapes.
 
 **Pages push, tasks sheet.** Content destinations — the Missal, the
 Office, True Devotion, Spiritual Reading (the shelf, its books, their

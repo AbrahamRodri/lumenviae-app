@@ -38,7 +38,8 @@
   scroll only when they must, on a small phone at the largest text size.
   The Journal page itself is pushed (`AppRoute.journal`, with the gold Back) from the
   Chapel's Journal tile and the Library tile's YOUR PAGES, and from
-  Explore's search, which finds it by name, as it does Progress. The page and every door to it say **Journal**
+  Explore's search, which finds it by name and does not list it in Learn
+  More, as Progress does. The page and every door to it say **Journal**
   and wear `ph-book-open` (the Chapel's tile included); the things written in it stay reflections.
   Before anything is written (`JournalEmptyPage`, 24 Dec 2026, "giving the
   prompts is nice its just crouded", "closer to old look") it is the open
@@ -138,7 +139,8 @@
   Carlo Acutis, In Scripture, the Marian Library and the Devotion in
   Summary are put away until they are polished. Their views, data and
   routes stay; every door asks `ArchivedPages.hides` and stands down:
-  Explore's search, the Chapel's Library tile (its doors as one ruled list when a
+  Explore's index and search (Learn More is left out while it would list
+  nothing), the Chapel's Library tile (its doors as one ruled list when a
   section would hold one row; its half keeps three rows), How to Pray's
   Going Deeper tiles, the readings on those pages' shelves, and any
   reading's door or way home into them, with `AppRouter.push` refusing

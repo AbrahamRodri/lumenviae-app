@@ -2,12 +2,15 @@
 //  AppSearchResultsView.swift
 //  Lumen Viae
 //
-//  What the one search found: one list, every hit the same row, whatever
-//  kind of thing it is. Its painting, its name, and a line that says what
-//  it is. The list changes in place as the words do and nothing in it
-//  fades. Until Jan 2027 it was a best-match card, chips, a section per
-//  kind and five shapes of row (Abraham: "kind of confusing because we
-//  have so many different cards").
+//  What the one search found: a section per kind, a few of each with See
+//  all, and every hit the same row, whatever kind of thing it is. Its
+//  painting, its name, and a quiet line. Until Jan 2027 a best-match card
+//  and chips stood over the sections, which drew their rows in five
+//  shapes (Abraham: "kind of confusing because we have so many different
+//  cards", then "i like it grouped but polish the current way"). The
+//  closest match is now the first row of the first section.
+//  Before a word is typed, a page's glass shows `AppSearchStart`: the
+//  recent searches and a few to try.
 //
 //  The finding and the order are `AppSearch`'s; this file only draws.
 //
@@ -19,21 +22,73 @@ import SwiftUI
 struct AppSearchResultsView: View {
     let results: AppSearch.Results
 
+    /// The kinds listed whole, their See all tapped
+    @Binding var expanded: Set<AppSearch.Kind>
+
     /// What a found door of the app opens, by its `AppSearch.Page` id
     let openPage: (String) -> Void
 
+    /// Told when a result is opened, so the words are kept as a recent
+    /// search
+    var opened: () -> Void = {}
+
     @Environment(AppRouter.self) private var router
 
+    /// How many of a kind stand under its heading: enough to see what each
+    /// found. "mary" once put 62 prayers behind the mysteries.
+    static let previewLimit = 3
+
     var body: some View {
+        let sections = results.sections
         // Lazy, since "mary" finds more than a hundred things
         LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(results.hits) { hit in
-                row(hit)
+            ForEach(sections) { section in
+                AppSearchSectionHeading(title: section.kind.title)
+                    .padding(.top, section.id == sections.first?.id ? 0 : 26)
+                    .padding(.bottom, 2)
+
+                let shown = visible(section, isOnly: sections.count == 1)
+                ForEach(shown) { hit in
+                    row(hit)
+                }
+
+                if shown.count < section.hits.count {
+                    seeAll(section)
+                }
             }
         }
         // A painting made small for its row arrives a moment after it and
         // would fade in, a flicker down the whole list at each letter
         .transaction { $0.animation = nil }
+    }
+
+    /// A few of a kind, or all of it: once asked for, when it is the only
+    /// kind found, or when See all would bring just one row more
+    private func visible(_ section: AppSearch.Section, isOnly: Bool) -> [AppSearch.Hit] {
+        if expanded.contains(section.kind) || isOnly
+            || section.hits.count <= Self.previewLimit + 1 {
+            return section.hits
+        }
+        return Array(section.hits.prefix(Self.previewLimit))
+    }
+
+    /// The row under a kind's few, which lists the rest where they stand
+    private func seeAll(_ section: AppSearch.Section) -> some View {
+        Button {
+            expanded.insert(section.kind)
+        } label: {
+            Text(
+                String(
+                    localized: "See all \(section.hits.count) \(section.kind.title.lowercased())",
+                    comment: "Search results: the link under a section's first few results that lists every one of that kind, like See all 62 prayers"
+                )
+            )
+            .font(AppFonts.readingFont(15))
+            .foregroundColor(AppColors.gold)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
     }
 
     @ViewBuilder
@@ -54,6 +109,7 @@ struct AppSearchResultsView: View {
     // MARK: Opening
 
     private func open(_ hit: AppSearch.Hit) {
+        opened()
         switch hit {
         case .prayer(let prayer): router.push(.devotionPrayer(id: prayer.id))
         case .chant(let chant): router.push(.chant(id: chant.id))
@@ -86,60 +142,49 @@ struct AppSearchResultsView: View {
         }
     }
 
-    /// What kind of thing it is, which the list has no headings to say,
-    /// then what tells it from its neighbours: a prayer's Latin name, a
-    /// chant's melody, a set's mysteries
-    static func line(of hit: AppSearch.Hit) -> String {
-        let parts: [String?]
+    /// What tells it from its neighbours, its heading having said what
+    /// kind of thing it is: a prayer's Latin name, a chant's melody, a
+    /// set's mysteries
+    static func line(of hit: AppSearch.Hit) -> String? {
         switch hit {
+        // The Latin name it goes by, else the topic it stands in
         case .prayer(let prayer):
-            parts = [
-                String(localized: "Prayer", comment: "Search results: what kind of thing a row is, under its name"),
-                prayer.secondTitle ?? PrayerBook.homeChapter(of: prayer.id)?.title,
-            ]
+            return prayer.secondTitle ?? PrayerBook.homeChapter(of: prayer.id)?.title
         case .topic(let chapter):
-            parts = [
-                String(localized: "Topic", comment: "Search results: what kind of thing a row is, under its name; a topic of prayers"),
-                PrayerBookView.prayerCount(chapter.prayerIDs.count),
-            ]
-        case .order:
-            parts = [String(localized: "Prayers said together", comment: "Search results: what kind of thing a row is, under its name")]
+            return PrayerBookView.prayerCount(chapter.prayerIDs.count)
+        case .order(let order):
+            return order.occasion
+        // The setting first: it tells the two Salve Reginas apart
         case .chant(let chant):
-            // The setting first: it tells the two Salve Reginas apart
-            parts = [
-                String(localized: "Chant", comment: "Search results: what kind of thing a row is, under its name"),
-                chant.settingMidLine ?? chant.secondTitle,
-            ]
+            return chant.distinctSetting ?? chant.secondTitle
         case .mysteries(let category):
-            parts = [category.subtitle]
+            return category.subtitle
         case .mystery(let mystery):
-            parts = [
-                mystery.mysteryCategory?.devotionTitle
-                    ?? String(localized: "Mystery", comment: "Search results: what kind of thing a row is, under its name")
-            ]
-        case .reading(let shelf, _):
-            parts = [shelf.title]
+            return mystery.mysteryCategory?.devotionTitle
+        case .reading(_, let reading):
+            return reading.detail
         case .page:
-            parts = [String(localized: "Page", comment: "Search results: what kind of thing a row is, under its name; a page of the app")]
+            return nil
         case .meditationSet(let summary):
+            let category = MysteryCategory(rawValue: summary.category)?.devotionTitle ?? summary.category
             // A set named for its author would read the same line twice
-            let author = summary.author.flatMap { $0.isEmpty || $0 == summary.name ? nil : $0 }
-            parts = [
-                String(localized: "Meditation", comment: "Search results: what kind of thing a row is, under its name"),
-                MysteryCategory(rawValue: summary.category)?.devotionTitle ?? summary.category,
-                author,
-            ]
+            if let author = summary.author, !author.isEmpty, author != summary.name {
+                return String(
+                    localized: "\(author) · \(category)",
+                    comment: "Search result for a meditation set: its author, then its mysteries, like Fulton Sheen · Joyful Mysteries"
+                )
+            }
+            return category
         }
-        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 }
 
 // MARK: - The row
 
-/// One thing found: its painting, its name, what it is, a caret
+/// One thing found: its painting, its name, a line, a caret
 struct AppSearchRow: View {
     let title: String
-    let line: String
+    let line: String?
     let picture: AppSearchPicture
     let action: () -> Void
 
@@ -169,10 +214,12 @@ struct AppSearchRow: View {
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(line)
-                        .font(AppFonts.readingItalicFont(13.5))
-                        .foregroundColor(AppColors.textSecondary)
-                        .lineLimit(1)
+                    if let line {
+                        Text(line)
+                            .font(AppFonts.readingItalicFont(13.5))
+                            .foregroundColor(AppColors.textSecondary)
+                            .lineLimit(1)
+                    }
                 }
 
                 Spacer(minLength: 8)
@@ -190,7 +237,7 @@ struct AppSearchRow: View {
         }
         .buttonStyle(SacredCardButtonStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([title, line].joined(separator: ", "))
+        .accessibilityLabel([title, line].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -254,6 +301,160 @@ struct AppSearchPicture {
         "prayerRecord": "feast_our_lady_of_the_rosary",
         "journal": "psalm_king_david",
     ]
+}
+
+// MARK: - Pieces
+
+/// A section's heading: its name in small gold capitals over a rule
+struct AppSearchSectionHeading: View {
+    let title: String
+    /// A small link at the trailing edge: its word, what VoiceOver says,
+    /// and what it does
+    var link: (title: String, spoken: String, action: () -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: link == nil ? 6 : 0) {
+            HStack(alignment: .center) {
+                Text(title.uppercased())
+                    .font(AppFonts.labelFont(10))
+                    .tracking(2.5)
+                    .foregroundColor(AppColors.gold.opacity(0.8))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if let link {
+                    Button(action: link.action) {
+                        Text(link.title.uppercased())
+                            .font(AppFonts.labelFont(9))
+                            .tracking(1.8)
+                            .foregroundColor(AppColors.gold)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(QuietGlyphButtonStyle())
+                    .accessibilityLabel(link.spoken)
+                }
+            }
+            Rectangle()
+                .fill(AppColors.gold.opacity(0.18))
+                .frame(height: AppLine.hairline)
+        }
+    }
+}
+
+// MARK: - Before a word is typed
+
+/// What the search shows before a word is typed: the reader's recent
+/// searches, then a few to try, each a tap from being searched. Opened
+/// from a page's glass it once showed one line of text and nothing to
+/// tap.
+struct AppSearchStart: View {
+    let origin: AppSearch.Origin
+    let recents: [String]
+    let choose: (String) -> Void
+    let clearRecents: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            if !recents.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    AppSearchSectionHeading(
+                        title: String(localized: "Recent", comment: "Search, before a word is typed: heading over the reader's recent searches"),
+                        link: (
+                            String(localized: "Clear", comment: "Search, before a word is typed: the small link that forgets the recent searches"),
+                            String(localized: "Clear recent searches", comment: "VoiceOver, search: the button that forgets the recent searches"),
+                            clearRecents
+                        )
+                    )
+                    ForEach(recents, id: \.self) { words in
+                        wordsRow(words, icon: "ph-clock")
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                AppSearchSectionHeading(title: String(localized: "Try", comment: "Search, before a word is typed: heading over a few searches to try"))
+                ForEach(suggestions, id: \.self) { words in
+                    wordsRow(words, icon: "ph-magnifying-glass")
+                }
+            }
+        }
+    }
+
+    /// The suggestions not already standing under Recent
+    private var suggestions: [String] {
+        let recent = Set(recents.map(SearchText.fold))
+        return origin.suggestions.filter { !recent.contains(SearchText.fold($0)) }
+    }
+
+    private func wordsRow(_ words: String, icon: String) -> some View {
+        Button {
+            choose(words)
+        } label: {
+            HStack(spacing: 12) {
+                AppIcon(icon, size: 14)
+                    .foregroundColor(AppColors.gold.opacity(0.7))
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(words)
+                    .font(AppFonts.readingFont(17))
+                    .foregroundColor(AppColors.cream)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SacredCardButtonStyle())
+        .accessibilityHint(String(localized: "Searches for these words", comment: "VoiceOver hint, search: a recent search or a suggestion that searches when tapped"))
+    }
+}
+
+// MARK: - The field's words
+
+extension AppSearch.Origin {
+    /// A few searches to try before a word is typed, the page's own kind
+    /// first: each finds something the app holds, bundled, so they answer
+    /// with no signal
+    var suggestions: [String] {
+        switch self {
+        case .everywhere:
+            return [
+                String(localized: "search.suggestion.rosary", defaultValue: "Rosary", comment: "Search, a suggestion to try: finds Pray the Rosary"),
+                String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),
+                String(localized: "search.suggestion.memorare", defaultValue: "Memorare", comment: "Search, a suggestion to try: finds the Memorare"),
+                String(localized: "search.suggestion.salve_regina", defaultValue: "Salve Regina", comment: "Search, a suggestion to try: finds the chant and the prayer; keep the Latin"),
+                String(localized: "search.suggestion.novena", defaultValue: "Novena", comment: "Search, a suggestion to try: finds every novena"),
+            ]
+        case .prayers:
+            return [
+                String(localized: "search.suggestion.angelus", defaultValue: "Angelus", comment: "Search, a suggestion to try: finds the Angelus"),
+                String(localized: "search.suggestion.memorare", defaultValue: "Memorare", comment: "Search, a suggestion to try: finds the Memorare"),
+                String(localized: "search.suggestion.divine_mercy", defaultValue: "Divine Mercy", comment: "Search, a suggestion to try: finds the Divine Mercy prayers"),
+                String(localized: "search.suggestion.litany", defaultValue: "Litany", comment: "Search, a suggestion to try: finds every litany"),
+                String(localized: "search.suggestion.novena", defaultValue: "Novena", comment: "Search, a suggestion to try: finds every novena"),
+            ]
+        case .chant:
+            return [
+                String(localized: "search.suggestion.salve_regina", defaultValue: "Salve Regina", comment: "Search, a suggestion to try: finds the chant and the prayer; keep the Latin"),
+                String(localized: "search.suggestion.ave_maria", defaultValue: "Ave Maria", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.pange_lingua", defaultValue: "Pange Lingua", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.te_deum", defaultValue: "Te Deum", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+                String(localized: "search.suggestion.regina_caeli", defaultValue: "Regina Caeli", comment: "Search, a suggestion to try: finds the chant; keep the Latin"),
+            ]
+        }
+    }
+
+    /// What the empty field says: where the search starts
+    var prompt: String {
+        switch self {
+        case .everywhere:
+            return String(localized: "Search prayers, chant and more", comment: "Search field's placeholder, on Explore; keep it short")
+        case .prayers:
+            return String(localized: "Search, starting with prayers", comment: "Search field's placeholder, opened from the Prayers tab: prayers are listed first")
+        case .chant:
+            return String(localized: "Search, starting with chant", comment: "Search field's placeholder, opened from the Chant tab: chants are listed first")
+        }
+    }
 }
 
 // MARK: - A page's head with the glass

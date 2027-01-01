@@ -190,7 +190,7 @@
   what was behind it. Lists name a prayer as people say it
   (`BookPrayer.listTitle`: Hail Mary, Memorare, Litany of Loreto, St
   Michael); its own page keeps its full title.
-  **The book's search** (now part of the one search): a topic
+  **The book's search** (now the one search's Prayers section): a topic
   the words name
   (`PrayerBook.topics(matching:)`: every word searched must begin a word
   of the topic's names, the small words — "the", "prayers", "to" —
@@ -260,7 +260,7 @@
   besides the words is in the pray-along's ··· menu (below). "Said in",
   the prayer's note (when it is said) and its source stay in the book
   and are not drawn anywhere. `SavedPrayerPainting.of` is the painting
-  a prayer hangs on its rows and the search's cards.
+  a prayer hangs on its rows and the search's.
 
   **Praying** is `PrayAlongView` (`.prayAlong(PrayAlongLaunch)`, a
   player: bar hidden, its own ×): one prayer at a time, aloud or in

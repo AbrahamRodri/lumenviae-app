@@ -497,7 +497,8 @@ writes one row a frame (time, target, offset, speed, state) to
   its sides. Never write `lineWidth: 0.5` or `frame(height: 0.5)` for a
   rule or a border. A stroke that is part of a *drawing* rather than a
   rule — the tooled frame on a book's cloth (`BookCover`), the pendant
-  cross's metalwork (`PendantCrossView`) — is drawn at the weight the drawing needs (0.6–0.8).
+  cross's metalwork (`PendantCrossView`), the rim of Explore's small
+  arched paintings — is drawn at the weight the drawing needs (0.6–0.8).
 - **A pushed page's scroll runs to the screen's foot.** `topChromeFade`
   (`DesignSystem/SacredComponents.swift`) dissolves the scroll under the
   Back capsule with a mask, and the mask ignores the bottom safe area:

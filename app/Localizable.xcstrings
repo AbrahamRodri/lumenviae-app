@@ -3475,6 +3475,17 @@
         }
       }
     },
+    "%@. Recent" : {
+      "comment" : "VoiceOver, Explore's Chant section: a chant sung lately, marked Recent\nVoiceOver, Explore's Prayers shelf: a prayer or order prayed lately, marked Recent",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Reciente"
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
@@ -6531,6 +6542,17 @@
         }
       }
     },
+    "All %lld Chants" : {
+      "comment" : "Explore page, Chant section: tile opening every chant, with how many there are",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %lld cantos"
+          }
+        }
+      }
+    },
     "All %lld prayers" : {
       "comment" : "Add Prayers sheet: the note under an order of prayer, adding all its prayers at once",
       "localizations" : {
@@ -6623,6 +6645,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo rezado hoy"
+          }
+        }
+      }
+    },
+    "All prayers" : {
+      "comment" : "Explore page: small link beside a section heading; opens the Prayers tab",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las oraciones"
           }
         }
       }
@@ -8239,6 +8272,18 @@
         }
       }
     },
+    "Chant Library" : {
+      "comment" : "Explore page: small link beside a section heading; opens the Chant Library",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteca de canto gregoriano"
+          }
+        }
+      }
+    },
     "Chant position" : {
       "localizations" : {
         "es" : {
@@ -9476,6 +9521,17 @@
         }
       }
     },
+    "Daily Missal" : {
+      "comment" : "Explore page: the Church's name for the Mass's book, under The Mass",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misal diario"
+          }
+        }
+      }
+    },
     "Daily Mysteries" : {
       "comment" : "Settings: the choice of which set of mysteries each weekday brings",
       "localizations" : {
@@ -9925,6 +9981,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descartar el Rosario sin terminar"
+          }
+        }
+      }
+    },
+    "Divine Office" : {
+      "comment" : "Explore page: the Church's name for the Hours of Prayer, under that tile",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oficio Divino"
           }
         }
       }
@@ -13857,6 +13924,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aprende a rezarlo"
+          }
+        }
+      }
+    },
+    "Learn More" : {
+      "comment" : "Explore page: heading of a section of the browse page",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más información"
           }
         }
       }
@@ -19448,6 +19526,16 @@
         }
       }
     },
+    "RECENT" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECIENTE"
+          }
+        }
+      }
+    },
     "Recording: LibriVox volunteers. Public domain." : {
       "comment" : "Spiritual Reading, the credit at the foot of a book's page with a recording",
       "localizations" : {
@@ -19755,6 +19843,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reorganizar"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "comment" : "Explore page, Chant tile: note on a chant sung lately",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reciente"
+          }
+        }
+      }
+    },
+    "Recent · %@" : {
+      "comment" : "Explore page, Chant tile: note on a chant sung lately, with its setting, like Recent · simple melody",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reciente · %@"
           }
         }
       }
@@ -21019,6 +21129,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar oraciones, cantos y más"
+          }
+        }
+      }
+    },
+    "Search, starting with chant" : {
+      "comment" : "Search field's placeholder, opened from the Chant tab: chants are listed first",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar, empezando por el canto"
+          }
+        }
+      }
+    },
+    "Search, starting with prayers" : {
+      "comment" : "Search field's placeholder, opened from the Prayers tab: prayers are listed first",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar, empezando por las oraciones"
           }
         }
       }
@@ -29216,6 +29348,24 @@
         }
       }
     },
+    "explore.chantLink" : {
+      "comment" : "Explore page: small link beside the Chant heading, opening the Chant Library; keep it short",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Chant Library"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantos"
+          }
+        }
+      }
+    },
     "for its grace, then begin the decade" : {
       "comment" : "In Scripture, Before each decade, step III: the rest of the phrase after the verb Ask, lower case",
       "localizations" : {
@@ -30439,6 +30589,248 @@
     },
     "✦" : {},
     "❝" : {},
+    "See all %lld %@" : {
+      "comment" : "Search results: the link under a section's first few results that lists every one of that kind, like See all 62 prayers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver los %lld: %@"
+          }
+        }
+      }
+    },
+    "Clear recent searches" : {
+      "comment" : "VoiceOver, search: the button that forgets the recent searches",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar las búsquedas recientes"
+          }
+        }
+      }
+    },
+    "Try" : {
+      "comment" : "Search, before a word is typed: heading over a few searches to try",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba"
+          }
+        }
+      }
+    },
+    "Searches for these words" : {
+      "comment" : "VoiceOver hint, search: a recent search or a suggestion that searches when tapped",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca estas palabras"
+          }
+        }
+      }
+    },
+    "search.suggestion.rosary" : {
+      "comment" : "Search, a suggestion to try: finds Pray the Rosary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosary"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosario"
+          }
+        }
+      }
+    },
+    "search.suggestion.angelus" : {
+      "comment" : "Search, a suggestion to try: finds the Angelus",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angelus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ángelus"
+          }
+        }
+      }
+    },
+    "search.suggestion.memorare" : {
+      "comment" : "Search, a suggestion to try: finds the Memorare",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acordaos"
+          }
+        }
+      }
+    },
+    "search.suggestion.salve_regina" : {
+      "comment" : "Search, a suggestion to try: finds the chant and the prayer; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve Regina"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve Regina"
+          }
+        }
+      }
+    },
+    "search.suggestion.novena" : {
+      "comment" : "Search, a suggestion to try: finds every novena",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novena"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novena"
+          }
+        }
+      }
+    },
+    "search.suggestion.divine_mercy" : {
+      "comment" : "Search, a suggestion to try: finds the Divine Mercy prayers",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divine Mercy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divina Misericordia"
+          }
+        }
+      }
+    },
+    "search.suggestion.litany" : {
+      "comment" : "Search, a suggestion to try: finds every litany",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Litany"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letanía"
+          }
+        }
+      }
+    },
+    "search.suggestion.ave_maria" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ave Maria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ave Maria"
+          }
+        }
+      }
+    },
+    "search.suggestion.pange_lingua" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pange Lingua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pange Lingua"
+          }
+        }
+      }
+    },
+    "search.suggestion.te_deum" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te Deum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te Deum"
+          }
+        }
+      }
+    },
+    "search.suggestion.regina_caeli" : {
+      "comment" : "Search, a suggestion to try: finds the chant; keep the Latin",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regina Caeli"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regina Caeli"
+          }
+        }
+      }
+    },
     "A Playlist" : {
       "comment" : "My Prayers' +: the choice that makes a playlist",
       "localizations" : {

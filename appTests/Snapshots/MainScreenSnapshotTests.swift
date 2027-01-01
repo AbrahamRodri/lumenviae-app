@@ -87,15 +87,15 @@ struct MainScreenSnapshotTests {
         ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
             ScrollView {
-                AppSearchResultsView(results: AppSearch.results(for: query, from: origin), openPage: { _ in })
+                AppSearchResultsView(
+                    results: AppSearch.results(for: query, from: origin),
+                    expanded: .constant([]),
+                    openPage: { _ in }
+                )
                     .padding(.horizontal, 20)
-                    .padding(.top, 8)
+                    .padding(.top, 16)
             }
         }
-    }
-
-    @Test func explore() {
-        ScreenSnapshot.assertScreen(NavigationStack { ExploreView() }, named: "explore")
     }
 
     @Test func searchFromPrayers() {

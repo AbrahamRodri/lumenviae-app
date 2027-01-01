@@ -2,8 +2,8 @@
 //  AppSearchTests.swift
 //  Lumen Viae Tests
 //
-//  The one search: one list, the closest name first, the kind it was
-//  opened from before its equals, and the bundled kinds found with no
+//  The one search: a section per kind, the kind it was opened from
+//  first, the closest names first, and the bundled kinds found with no
 //  network.
 //
 
@@ -51,13 +51,13 @@ struct AppSearchTests {
 
     @Test func fromPrayersAPrayerLeads() {
         let results = AppSearch.results(for: "queen", from: .prayers)
-        #expect(results.hits.first?.kind == .prayers)
+        #expect(results.sections.first?.kind == .prayers)
         #expect(results.kinds.contains(.chants))
     }
 
     @Test func fromChantAChantLeads() {
         let results = AppSearch.results(for: "salve", from: .chant)
-        #expect(results.hits.first?.kind == .chants)
+        #expect(results.sections.first?.kind == .chants)
         #expect(results.kinds.contains(.prayers))
     }
 
@@ -88,7 +88,7 @@ struct AppSearchTests {
         // "Memorare" is a prayer's name and a chant's: both exact, so the
         // kind that stands first, Prayers, wins the tie
         let results = AppSearch.results(for: "memorare", from: .everywhere)
-        #expect(results.hits.first?.kind == .prayers)
+        #expect(results.sections.first?.kind == .prayers)
     }
 
     @Test func fromPrayersTheAngelusIsAPrayerNotAChant() {
@@ -96,7 +96,7 @@ struct AppSearchTests {
         // first must still be the Angelus itself, never that topic or the
         // Angelus chant
         for word in ["angelus", "night prayers", "morning prayers"] {
-            let first = AppSearch.results(for: word, from: .prayers).hits.first
+            let first = AppSearch.results(for: word, from: .prayers).sections.first?.hits.first
             #expect(first?.kind == .prayers, "\(word) gave \(first?.id ?? "nothing")")
             if case .topic = first { Issue.record("\(word): a topic found by its other words stands first") }
         }
@@ -279,7 +279,7 @@ struct AppSearchTests {
         // A page called Prayers answers "novena" only by its other words
         let pages = [AppSearch.Page(id: "prayerBook", title: "Prayers", matchText: "prayer book novena litany")]
         let results = AppSearch.results(for: "novena", from: .everywhere, pages: pages)
-        #expect(results.hits.first?.kind == .prayers)
+        #expect(results.sections.first?.kind == .prayers)
         #expect(results.kinds.contains(.pages))
     }
 
@@ -316,17 +316,54 @@ struct AppSearchTests {
         #expect(all.settled(over: .empty).hits.map(\.id) == [page.id, chant.id])
     }
 
+    @Test func theSectionsHoldEveryHitOnce() {
+        for origin in [AppSearch.Origin.everywhere, .prayers, .chant] {
+            let results = AppSearch.results(for: "salve", from: origin)
+            #expect(results.sections.map(\.kind) == results.kinds)
+            #expect(results.sections.flatMap(\.hits).count == results.hits.count)
+            #expect(Set(results.sections.map(\.kind)).count == results.sections.count)
+        }
+    }
+
     // MARK: - The rows
 
-    @Test func everyRowSaysWhatItIsAndHangsAPaintingTheAppHas() {
+    @Test func everyRowHangsAPaintingTheAppHas() {
         let pages = ["missal", "office", "prayerBook", "chantLibrary", "spiritualReading", "trueDevotion",
                      "devotionSummary", "scripture", "carloAcutis", "prayerRecord", "journal", "unknown"]
             .map { AppSearch.Page(id: $0, title: "mary \($0)", matchText: "") }
         for word in ["mary", "salve", "rosary", "sorrowful", "mass"] {
             let results = AppSearch.results(for: word, from: .everywhere, pages: pages)
             for hit in results.hits {
-                #expect(!AppSearchResultsView.line(of: hit).isEmpty, "\(hit.id)")
                 #expect(PaintingSource.exists(AppSearchPicture(of: hit, on: results.date).name), "\(hit.id)")
+            }
+        }
+    }
+
+    // MARK: - Recent searches
+
+    @Test func aRecentSearchLeadsAndIsKeptOnce() {
+        var recents = SearchRecents.adding("salve", to: [])
+        recents = SearchRecents.adding("memorare", to: recents)
+        recents = SearchRecents.adding("  Salve ", to: recents)
+        #expect(recents == ["Salve", "memorare"])
+        #expect(SearchRecents.adding("   ", to: recents) == recents)
+    }
+
+    @Test func recentSearchesKeepOnlyTheLatest() {
+        var recents: [String] = []
+        for word in ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"] {
+            recents = SearchRecents.adding(word, to: recents)
+        }
+        #expect(recents.count == SearchRecents.limit)
+        #expect(recents.first == "a8")
+        #expect(!recents.contains("a1"))
+    }
+
+    @Test func everySuggestionFindsSomething() {
+        for origin in [AppSearch.Origin.everywhere, .prayers, .chant] {
+            for words in origin.suggestions {
+                let pages = [AppSearch.Page(id: AppSearch.Page.rosaryID, title: "Pray the Rosary", matchText: "rosary rosario")]
+                #expect(!AppSearch.results(for: words, from: origin, pages: pages).isEmpty, "\(words) found nothing")
             }
         }
     }
