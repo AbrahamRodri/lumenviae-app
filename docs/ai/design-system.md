@@ -463,7 +463,7 @@ follow begins.
 named place when a strip, a contents row or a bookmark is tapped: the
 Missal's and the Office's parts, the Chant Library's shelves and its
 browse sheet, a book's earlier chapters, a lesson's parts, a bookmark in
-the two book readers, Explore's results returning to the top. It takes
+the two book readers. It takes
 0.45 s on `Motion.travel`, rests the place at the top (`ScrollGoTo
 .section`; `.item` centres), and with Reduce Motion sets the page there.
 Where a page is moved by a `scrollPosition(id:)` binding, wrap the write
@@ -497,8 +497,7 @@ writes one row a frame (time, target, offset, speed, state) to
   its sides. Never write `lineWidth: 0.5` or `frame(height: 0.5)` for a
   rule or a border. A stroke that is part of a *drawing* rather than a
   rule — the tooled frame on a book's cloth (`BookCover`), the pendant
-  cross's metalwork (`PendantCrossView`), the rim of Explore's small
-  arched paintings — is drawn at the weight the drawing needs (0.6–0.8).
+  cross's metalwork (`PendantCrossView`) — is drawn at the weight the drawing needs (0.6–0.8).
 - **A pushed page's scroll runs to the screen's foot.** `topChromeFade`
   (`DesignSystem/SacredComponents.swift`) dissolves the scroll under the
   Back capsule with a mask, and the mask ignores the bottom safe area:
