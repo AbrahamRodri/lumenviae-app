@@ -339,11 +339,14 @@ struct ChantSetPage: View {
         .accessibilityLabel(singing ? Text(word) : Text("Play all of \(content.title)"))
     }
 
-    /// The set from one of its rows, in its player. The row already
-    /// going on opens the player where it stands.
+    /// The set from one of its rows, in its player. The row the set
+    /// stands on is taken up where it is, not begun again: the Rosary's Ave
+    /// Maria is one row for all five decades.
     private func play(_ content: Content, from row: Row) {
         guard let origin = row.origin, let first = content.queue.origins.firstIndex(of: origin) else { return }
-        if !(player.isSinging(content.queue) && player.queue?.origin == origin && player.isGoingOn) {
+        if player.isSinging(content.queue), player.queue?.origin == origin {
+            if !player.isGoingOn { player.pauseOrResume() }
+        } else {
             player.play(content.queue, from: first)
         }
         router.showsChantSetPlayer = true

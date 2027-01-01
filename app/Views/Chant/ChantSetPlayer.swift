@@ -121,8 +121,11 @@ struct ChantSetPlayer: View {
             if let queue {
                 ChantSetListSheet(queue: queue.at(shownIndex(queue)), goingOn: player.isGoingOn) { run in
                     showsList = false
-                    if run.first != queue.run?.first || !player.isGoingOn {
+                    if run.first != queue.at(shownIndex(queue)).run?.first {
                         player.jumpInQueue(to: run.first)
+                    } else if !player.isGoingOn {
+                        // The one it stands on is taken up where it is
+                        player.pauseOrResume()
                     }
                 }
                 .presentationDetents([.medium, .large])
