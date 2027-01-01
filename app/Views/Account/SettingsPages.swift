@@ -239,8 +239,8 @@ struct AppIconPickerRows: View {
 
 struct SoundSettingsPage: View {
     @Environment(UserSettings.self) private var userSettings
-    /// A TestFlight build: the ways of sharing an AirPlay speaker are
-    /// offered to be heard (`AirPlayMix`)
+    /// A TestFlight build, as told at launch: the ways of sharing an
+    /// AirPlay speaker are offered to be heard (`AirPlayMix`)
     @State private var isTestFlight = false
     @State private var airPlayMix = AirPlayMix.chosen
 
@@ -300,7 +300,7 @@ struct SoundSettingsPage: View {
             }
         }
         .task { await catalog.refresh() }
-        .task { isTestFlight = await AppBuild.storeEnvironment() == .sandbox }
+        .onAppear { isTestFlight = AirPlayMix.isTestFlight }
     }
 }
 
