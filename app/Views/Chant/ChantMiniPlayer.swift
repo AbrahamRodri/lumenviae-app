@@ -85,7 +85,7 @@ struct ChantMiniPlayer: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Opens the chant")
+            .accessibilityHint(player.queue == nil ? Text("Opens the chant") : Text("Opens the set being sung"))
             .modifier(TurnsThroughSet(queue: player.queue, turn: turn))
 
             playButton

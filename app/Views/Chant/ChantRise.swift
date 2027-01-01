@@ -318,12 +318,8 @@ struct ChantFootStage: View {
 
     // MARK: What rises
 
-    /// The chant whose painting the page opens under: in a silence, the
-    /// one it leads to, as the set's player has it
-    private var risenChant: Chant {
-        guard let queue = player.queue, player.silence != nil else { return player.shown }
-        return queue.nextChant ?? player.current
-    }
+    /// The chant whose painting the page opens under
+    private var risenChant: Chant { player.shown }
 
     private var risenTitle: String {
         player.silence.map { ChantSetPage.pauseWords($0.note) } ?? risenChant.latinTitle
