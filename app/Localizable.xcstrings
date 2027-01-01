@@ -17656,16 +17656,6 @@
         }
       }
     },
-    "Page" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Página"
-          }
-        }
-      }
-    },
     "Pages" : {
       "comment" : "Search results: the heading of a section of results",
       "localizations" : {
