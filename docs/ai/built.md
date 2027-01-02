@@ -55,9 +55,10 @@
   away with its field.
 - **33-day Consecration** — feast-day selection, per-day scripture and reading,
   bilingual prayers, journal prompts, and a completion rite. The tab's day page
-  (`ConsecrationDayOverviewView`) opens on the period's painting from the
-  top of the glass, dissolving into the page, with nothing standing on it:
-  under it the day's badge, the day's title and the one gold act. It was
+  (`ConsecrationDayOverviewView`) opens on the period's painting behind
+  the page's head, hung as Prayers and Chant hang theirs (`TabHeadPainting`,
+  1 Jan 2027), and over its foot, where their heroes stand, the day's
+  badge, the day's title and the one gold act. It was
   the home screen's arch with six lines piled over the figures (the
   period's line and a ruled feast label and date among them), which
   Abraham asked to be rid of (16 and 17 Dec 2026: "how all the text
@@ -94,11 +95,12 @@
 
   **With no consecration under way the tab opens on the feast chooser**
   (`ConsecrationOnboardingView` is only its ground now): the Coronation
-  from the top of the glass dissolving into the page, 33 DAYS WITH MARY,
+  behind the page's head (`TabHeadPainting`, as Prayers and Chant hang
+  theirs, and the day page and the waiting page too: Abraham, 1 Jan 2027,
+  "like the prayers and chant page so its consistent"), 33 DAYS WITH MARY,
   "Consecration to Mary", "The 33 days end on a feast of Mary.", the
-  feasts and the foot, the tab bar standing. Scrolled, the feasts
-  dissolve under the clock (`ConsecrationClockGround`, the day page's
-  too); on an iPhone SE the spaces close up and the foot's arrow is left
+  feasts and the foot, the tab bar standing. Scrolled, the painting rises
+  with the feasts and both dissolve under the clock; on an iPhone SE the spaces close up and the foot's arrow is left
   out, so two feasts stand whole and the third peeks. It was an introduction of
   five pages under a bar of Back, progress capsules and Skip (a welcome
   in an arch, THE DEVOTION, a preview of Day 1, the path of the periods,

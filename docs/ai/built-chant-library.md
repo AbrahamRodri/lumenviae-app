@@ -61,10 +61,15 @@
   recordings" with the glass beside them, the Prayers page's head
   (`PageSearchHead`), set in the page under the bar, the glass opening
   the app's one search with chants leading. Behind the head stands
-  **today's chant** (`ChantTodayPainting`, `ChantTodayHero`, design C1
+  **today's chant** (`TabHeadPainting`, `ChantTodayHero`, design C1
   of the Dec 2026 round, Abraham's pick): the day's painting, full
-  width, run up under the status bar at 0.62 and fading out toward the
-  tiles, the page's ground over its top so the head reads; over its foot
+  width at 0.62, beginning under the title and dissolving in from its top
+  edge and out toward the tiles, its subject landed a fixed depth into it
+  from `TabHeadPainting.faces` (Prayers' hours and the Consecration's
+  periods too), so a face stands below the title and never behind it
+  (Abraham, 1 Jan 2027). It rises with the page one for one and never
+  eases, and the tab arrives with a fade alone, not the other tabs' rise,
+  so the painting never slides up as the tab is tapped. Over its foot
   TODAY, the chant's Latin name with an outlined arrow circle on its
   first line, and one italic line saying why today. The whole is one
   door to the chant's page; nothing plays there (Abraham, 21 Dec 2026:
@@ -320,9 +325,8 @@
   what is sung (`ChantSearch.chants(singingPrayerMatching:)`,
   `ChantSearch.chants(withWordsMatching:)`, in
   `Views/Chant/ChantSearch.swift`, over every chant's names and lines
-  folded once), each row the library's own with its
-  play disc and length; a chant found only in its words is never the
-  top card. The library's own search page (`ChantSearchView`: Try,
+  folded once), each in the search's one row; a chant found only in its words
+  stands after every name that answers. The library's own search page (`ChantSearchView`: Try,
   Refine, the scopes All · Names · Words · Prayers and the filters) and
   the Tonight card at the top of the page were taken out at the CEO's
   word (Oct 2026).
@@ -364,9 +368,12 @@
   big"; he chose design C, the row and the next): on an iPhone, turning
   the phone on its side over a chant's page shows the row being sung
   across the whole width (about twice its upright size), and under it the
-  next row fading toward the foot (`ChantScoreWindow.rowAndNext`, narrower
-  only where tall rows would not fit), so a singer reads across the
-  break; no English line. Back and back, the gold play and on
+  next row fading toward the foot (`ChantScoreWindow.rowAndNext`), so a
+  singer reads across the break; no English line. A part keeps one size
+  and one window for all its rows (`ChantScoreWindow.sidewaysShare`: two
+  usual rows, never less than the tallest), so as a row is sung the score
+  glides up to the next (`Motion.decadeTurn`), as upright, and never fades
+  (Abraham, 1 Jan 2027: "I want it to scroll"). Back and back, the gold play and on
   (`NowPlayingTransport`, `compact`) stand at rest; while the chant sings
   they leave three seconds after it begins or after a tap, and a tap
   anywhere brings them back (never under VoiceOver). The app stays upright, so the view is a
