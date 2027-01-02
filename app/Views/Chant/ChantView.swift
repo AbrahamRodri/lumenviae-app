@@ -89,6 +89,11 @@ struct ChantView: View {
                     // scroll, rather than lose a control
                     ViewThatFits(in: .vertical) {
                         page(chant, size: geo.size, fills: true)
+                            .contentShape(Rectangle())
+                            // Pulled down by its painting, it folds into
+                            // the mini player. Not where the page scrolls:
+                            // there the same pull goes back to its top.
+                            .simultaneousGesture(pullDown(from: Self.titleTop(pageHeight: geo.size.height) + Self.heroFoot))
                         ScrollView(showsIndicators: false) {
                             page(chant, size: geo.size, fills: false)
                         }
@@ -120,15 +125,6 @@ struct ChantView: View {
                 .padding(.horizontal, 36)
             }
         }
-        // Pulled down by its painting, it folds into the mini player
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 30)
-                .onEnded { pull in
-                    let down = pull.translation.height
-                    guard pull.startLocation.y < 340, down > 110, down > abs(pull.translation.width) * 2 else { return }
-                    foldAway()
-                }
-        )
         .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -208,14 +204,28 @@ struct ChantView: View {
         #endif
     }
 
+    /// A pull down begun on the painting, whose foot is `painting` points
+    /// from the top of the page
+    private func pullDown(from painting: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { pull in
+                let down = pull.translation.height
+                guard pull.startLocation.y < painting, down > 110, down > abs(pull.translation.width) * 2 else { return }
+                foldAway()
+            }
+    }
+
     /// Back where the reader came from, folding into the mini player while
     /// this is the chant it holds
     private func foldAway() {
         let player = ChantPlayer.shared
+        // Only this page: something else may have opened over it meanwhile
+        let page = AppRoute.chant(id: chantID)
+        let leave = { if router.topRoute == page { router.pop() } }
         if player.isActive, player.shown.id == chantID, !reduceMotion {
-            router.chantRise.fold(cover: false) { router.pop() }
+            router.chantRise.fold(cover: false, leave: leave)
         } else {
-            router.pop()
+            leave()
         }
     }
 

@@ -48,6 +48,11 @@ final class ChantRise {
     private(set) var coverShows = true
     /// Whether the card has a place at the foot to fold back to
     @ObservationIgnored var stands = false
+    /// Running from a cover being asked for until it stands over the card
+    @ObservationIgnored private var coverWatch: Task<Void, Never>?
+
+    /// Long enough for what was just set to have been drawn
+    private static let aFrame: Duration = .milliseconds(30)
 
     // MARK: Under the hand
 
@@ -68,8 +73,8 @@ final class ChantRise {
     /// Let go short of opening: back to the foot
     func settleBack() {
         guard phase == .underHand else { return }
-        phase = .moving
         withAnimation(Motion.rise, completionCriteria: .logicallyComplete) {
+            phase = .moving
             progress = 0
         } completion: {
             self.rest()
@@ -78,42 +83,76 @@ final class ChantRise {
 
     // MARK: Opening and folding
 
-    /// Fills the glass, then `open` puts the page in its place and says
-    /// whether it was a cover, over the whole app, rather than a page
-    func rise(open: @escaping () -> Bool) {
-        guard phase != .moving else { return }
-        phase = .moving
-        isArriving = true
+    /// What was put in the risen card's place
+    enum Opened {
+        /// A page, in the stack beneath the card
+        case page
+        /// A cover, over the whole app and the card with it
+        case cover
+        /// Nothing: the reader was taken elsewhere on the way up
+        case nothing
+    }
+
+    /// Fills the glass, then `open` puts the page in its place
+    func rise(open: @escaping () -> Opened) {
+        switch phase {
+        case .moving:
+            return
+        case .underHand:
+            fill(open)
+        case .rest:
+            quietly { phase = .moving }
+            Task {
+                // The card is drawn at the foot once before it moves: one
+                // first drawn risen has nowhere to rise from
+                try? await Task.sleep(for: Self.aFrame)
+                fill(open)
+            }
+        }
+    }
+
+    private func fill(_ open: @escaping () -> Opened) {
         withAnimation(Motion.rise, completionCriteria: .logicallyComplete) {
+            phase = .moving
+            isArriving = true
             progress = 1
         } completion: {
             self.arrive(open)
         }
     }
 
-    private func arrive(_ open: () -> Bool) {
-        var isCover = false
-        quietly { isCover = open() }
-        if isCover {
+    private func arrive(_ open: () -> Opened) {
+        var opened = Opened.nothing
+        quietly { opened = open() }
+        switch opened {
+        case .cover:
             coverShows = false
-            // A cover that could not be presented must not leave the risen
+            // One that could not be presented must not leave the risen
             // card standing over the app
-            Task {
+            coverWatch = Task {
                 try? await Task.sleep(for: .seconds(1))
-                if phase == .moving, !coverShows { rest() }
+                if !Task.isCancelled { coverLeft() }
             }
-        } else {
-            withAnimation(Motion.riseGives, completionCriteria: .logicallyComplete) {
-                faceOpacity = 0
-            } completion: {
-                self.rest()
-            }
+        case .page, .nothing:
+            giveWay()
+        }
+    }
+
+    /// The risen card fades off what is beneath it
+    private func giveWay() {
+        withAnimation(Motion.riseGives, completionCriteria: .logicallyComplete) {
+            faceOpacity = 0
+            if coverShows == false { coverShows = true }
+        } completion: {
+            self.rest()
         }
     }
 
     /// The set's player stands over the risen card: it comes up
     func coverAppeared() {
-        guard !coverShows, phase == .moving else { return }
+        guard let coverWatch else { return }
+        coverWatch.cancel()
+        self.coverWatch = nil
         withAnimation(Motion.riseGives, completionCriteria: .logicallyComplete) {
             coverShows = true
         } completion: {
@@ -121,18 +160,30 @@ final class ChantRise {
         }
     }
 
+    /// The set's player was put away. While it had yet to appear (a link
+    /// opened something else), the card gives way to what is there.
+    func coverLeft() {
+        guard let coverWatch else { return }
+        coverWatch.cancel()
+        self.coverWatch = nil
+        giveWay()
+    }
+
     /// Folds the page back into the card. `leave` takes the page away,
-    /// under the risen card and unseen.
+    /// under the risen card and unseen; while the card is still on its way
+    /// up it is simply taken away.
     func fold(cover: Bool, leave: @escaping () -> Void) {
-        guard phase == .rest else { return }
+        guard phase == .rest else {
+            leave()
+            return
+        }
         quietly {
             phase = .moving
             progress = 1
             faceOpacity = cover ? 1 : 0
         }
         Task {
-            // The risen card is drawn once before anything moves
-            try? await Task.sleep(for: .milliseconds(30))
+            try? await Task.sleep(for: Self.aFrame)
             withAnimation(Motion.foldCovers, completionCriteria: .logicallyComplete) {
                 if cover { coverShows = false } else { faceOpacity = 1 }
             } completion: {
@@ -209,8 +260,8 @@ struct ChantFootStage: View {
     /// Its foot, above the safe area's
     let bottom: CGFloat
     @Binding var height: CGFloat
-    /// Opens what is sounding; true where it came as a cover
-    let open: () -> Bool
+    /// Opens what is sounding
+    let open: () -> ChantRise.Opened
 
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -230,7 +281,7 @@ struct ChantFootStage: View {
 
     private var player = ChantPlayer.shared
 
-    init(stands: Bool, bottom: CGFloat, height: Binding<CGFloat>, open: @escaping () -> Bool) {
+    init(stands: Bool, bottom: CGFloat, height: Binding<CGFloat>, open: @escaping () -> ChantRise.Opened) {
         self.stands = stands
         self.bottom = bottom
         _height = height
@@ -264,8 +315,7 @@ struct ChantFootStage: View {
                         progress: rise.progress,
                         card: card,
                         glass: glass,
-                        // The page is laid out to the foot's safe area
-                        titleTop: ChantView.titleTop(pageHeight: geo.size.height + insets.top),
+                        titleTop: titleTop(pageHeight: geo.size.height + insets.top),
                         chant: risenChant,
                         title: risenTitle
                     )
@@ -320,6 +370,13 @@ struct ChantFootStage: View {
 
     /// The chant whose painting the page opens under
     private var risenChant: Chant { player.shown }
+
+    /// Where the page that opens begins its title: the chant's own, or the
+    /// set's player's (`ChantSetPlayer.page`), which has no tools to make
+    /// room for. Both are laid out to the foot's safe area.
+    private func titleTop(pageHeight: CGFloat) -> CGFloat {
+        player.queue == nil ? ChantView.titleTop(pageHeight: pageHeight) : min(300, max(96, pageHeight - 520))
+    }
 
     private var risenTitle: String {
         player.silence.map { ChantSetPage.pauseWords($0.note) } ?? risenChant.latinTitle
@@ -388,7 +445,17 @@ struct ChantFootStage: View {
     }
 
     private func opens() {
-        if reduceMotion { _ = open() } else { rise.rise(open: open) }
+        guard !reduceMotion else {
+            _ = open()
+            return
+        }
+        // A link or a notification may take the reader elsewhere while the
+        // card rises: it must not then open over what they were taken to
+        let asked = router.generation
+        let tab = router.selectedTab
+        rise.rise {
+            router.generation == asked && router.selectedTab == tab && player.isActive ? open() : .nothing
+        }
     }
 
     private func putAway() {

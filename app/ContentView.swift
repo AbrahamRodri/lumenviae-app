@@ -369,6 +369,9 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .keptChangesArrived)) { _ in
             WidgetSnapshotStore.shared.refresh(modelContext: modelContext)
         }
+        .onChange(of: router.showsChantSetPlayer) { _, shows in
+            if !shows { router.chantRise.coverLeft() }
+        }
         .fullScreenCover(isPresented: Bindable(router).showsChantSetPlayer) {
             ChantSetPlayer { closeChantSetPlayer() }
                 .modifier(ChantCoverRises(rise: router.chantRise))
@@ -872,16 +875,19 @@ struct ContentView: View {
         shouldShowTabBar ? max(0, tabBarHeight - 52) + 8 : 6
     }
 
-    /// Opens what is sounding, and says whether it came over the whole app.
+    /// Opens what is sounding, and says how it came.
     /// A set has a player of its own, which goes on with it from chant to
     /// chant; a chant sung alone opens its page.
-    private func openChantPlayer() -> Bool {
+    private func openChantPlayer() -> ChantRise.Opened {
         if ChantPlayer.shared.queue != nil {
             router.showsChantSetPlayer = true
-            return true
+            return .cover
         }
+        // The Consecration tab stands above this stack with one of its own:
+        // a page pushed beneath it went unseen and took the tab bar with it
+        if router.selectedTab == .consecration { router.switchTo(.chant) }
         router.push(.chant(id: ChantPlayer.shared.shown.id))
-        return false
+        return .page
     }
 
     /// Puts the set's player away: into the mini player while the set goes
