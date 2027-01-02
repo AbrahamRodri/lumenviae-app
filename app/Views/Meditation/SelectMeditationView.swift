@@ -91,8 +91,7 @@ struct SelectMeditationView: View {
 
     var body: some View {
         GeometryReader { glass in
-            let paintingHeight = Self.paintingHeight(
-                glass: glass.size.height + glass.safeAreaInsets.top + glass.safeAreaInsets.bottom)
+            let paintingHeight = RosaryPageMeasure.paintingHeight(glass)
 
             ZStack(alignment: .top) {
                 AppColors.appGradient
@@ -170,18 +169,12 @@ struct SelectMeditationView: View {
     /// The name's line in the pinned head, level with Back
     private static let pinnedTitleHeight: CGFloat = 60
 
-    /// The painting, down to the tabs' rule: a little over half the glass,
-    /// so the settings and PRAY fill what is under it
-    private static func paintingHeight(glass: CGFloat) -> CGFloat {
-        min(max(glass * 0.52, 300), 480)
-    }
-
     private func head(
         paintingHeight: CGFloat, pinAt: CGFloat, onChoose: @escaping (RosaryWay) -> Void
     ) -> some View {
         VStack(spacing: 8) {
             Text(category.devotionTitle)
-                .font(AppFonts.headlineFont(27))
+                .font(AppFonts.headlineFont(RosaryPageMeasure.nameSize))
                 .foregroundColor(AppColors.cream)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -225,35 +218,9 @@ struct SelectMeditationView: View {
 
     private func plate(height: CGFloat) -> some View {
         let painting = category.pagePainting
-        return CachedAssetImage(painting.name, focal: painting.focal)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.45), location: 0),
-                        .init(color: .black.opacity(0.08), location: 0.3),
-                        .init(color: .black.opacity(0.08), location: 0.5),
-                        .init(color: AppColors.background.opacity(0.8), location: 0.9)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .paintingAnswersHand(height: height)
-            .accessibilityHidden(true)
+        return RosaryPagePlate(height: height) {
+            CachedAssetImage(painting.name, focal: painting.focal)
+        }
     }
 
     /// Back, and for a way that begins from here, its link and praying it
@@ -307,13 +274,15 @@ struct SelectMeditationView: View {
     // MARK: - The Settings
 
     /// The Scriptural Rosary and No Meditation: what is set, and nothing
-    /// over it, evenly between the tabs and PRAY. The same card as a
-    /// meditation set's own page.
+    /// over it, the three rows spread evenly between the tabs and PRAY
     private func settings(room: CGFloat) -> some View {
-        SetSettingsCard(category: category, offline: nil, rowHeight: 64, intention: $intention, onOffline: {})
-            .padding(.horizontal, 24)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: max(0, room))
+        SetSettingsRows(
+            category: category, offline: nil,
+            rowHeight: min(max((room - 24) / 3, SetSettingsRows.leastRow), 84),
+            intention: $intention, onOffline: {}
+        )
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, minHeight: max(0, room))
     }
 
     /// PRAY, fixed at the foot, and nothing beneath it

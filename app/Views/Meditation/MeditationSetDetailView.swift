@@ -123,7 +123,7 @@ struct MeditationSetDetailView: View {
                 category: viewModel.category
             )
         } choices: {
-            SetSettingsCard(category: viewModel.category, offline: viewModel.offlineState, intention: $intention) {
+            SetSettingsRows(category: viewModel.category, offline: viewModel.offlineState, intention: $intention) {
                 Task { await viewModel.toggleOfflineCopy() }
             }
             .animation(Motion.crossfade, value: viewModel.offlineState == nil)
@@ -159,7 +159,7 @@ struct MeditationSetDetailView: View {
         }
     }
 
-    // MARK: - Under the card
+    // MARK: - Under the rows
 
     /// Only what the page must say about loading: a set that would not
     /// load, with Try again, or one that has nothing to open

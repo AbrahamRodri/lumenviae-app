@@ -80,6 +80,15 @@ struct ChantPageTests {
         #expect(ChantScoreWindow.rowAndNext(ends: [], system: 0, partHeight: 200) == nil)
     }
 
+    @Test func sidewaysKeepsOneWindowForThePart() {
+        // Rows 0.3, 0.3, 0.4: pairs 0.6 and 0.7, the usual pair the taller
+        #expect(abs(ChantScoreWindow.sidewaysShare(ends: [0.3, 0.6, 1]) - 0.7) < 0.001)
+        // A row taller than the usual pair still shows whole
+        #expect(abs(ChantScoreWindow.sidewaysShare(ends: [0.1, 0.2, 0.3, 0.4, 0.5, 1]) - 0.5) < 0.001)
+        #expect(abs(ChantScoreWindow.sidewaysShare(ends: [1]) - 1) < 0.001)
+        #expect(ChantScoreWindow.sidewaysShare(ends: []) == 1)
+    }
+
     @Test func thePhonesSideTurnsTheScore() {
         #expect(ChantSideways.from(.landscapeLeft, current: nil) == .left)
         #expect(ChantSideways.from(.landscapeRight, current: .left) == .right)

@@ -169,8 +169,10 @@
   source, the opening sentence of its description when it is short
   enough to stand there (`MeditationSetDetailViewModel.subtitle(from:)` —
   its own splitter, since the system's sentence tokenizer ends sentences
-  at "St." and "Fulton J."). Then one card of settings
-  (`SetSettingsCard`): Voice & speed, Show words and beads (the
+  at "St." and "Fulton J."). Then the settings as open
+  rows, no card (`SetSettingsRows`; Abraham, 1 Jan 2027, "Open rows"),
+  the same the mysteries' page shows on its Scriptural and No Meditation
+  tabs, under the same painting (`RosaryPagePlate`): Voice & speed, Show words and beads (the
   player's switch), and Save for offline as a switch ("Saving, 40
   percent" while it saves, the "Some of it didn't download" line and Try
   again under it on a failure; off removes the copy). The list of the
@@ -213,7 +215,7 @@
   the invitation"): it hands the plain link, with no intention or hour,
   straight to the system share sheet, or, where the Rosary can be prayed
   together live, opens a menu of Share and Pray with Others
-  (`RosaryConfirmPage.shareControl`). What is sent is a link
+  (`RosaryShareControl`). What is sent is a link
   (`RosaryInvitation`): the mysteries and the form in its path, the
   intention and the hour in its fragment, which no server receives. There is
   no account, no list, nothing stored. A link opens `RosaryInvitationView`:

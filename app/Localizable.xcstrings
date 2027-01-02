@@ -3043,7 +3043,7 @@
       }
     },
     "%@, %lld" : {
-      "comment" : "VoiceOver announcement, search: a kind of result and how many were found, like Prayers, 4\nVoiceOver, search: a chip with a kind of result and how many were found, like Prayers, 4",
+      "comment" : "VoiceOver announcement, search: a kind of result and how many were found, like Prayers, 4",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6828,16 +6828,6 @@
         }
       }
     },
-    "And %lld more. Add a word to narrow the search." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Y %lld más. Agrega una palabra para afinar la búsqueda."
-          }
-        }
-      }
-    },
     "And what it said to you…" : {
       "localizations" : {
         "es" : {
@@ -7837,17 +7827,6 @@
         }
       }
     },
-    "Best match: %@" : {
-      "comment" : "VoiceOver, search: the card above the results holding the closest match, then its name",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejor resultado: %@"
-          }
-        }
-      }
-    },
     "Black" : {
       "comment" : "The Mass and Home: a liturgical vestment colour, on its own",
       "localizations" : {
@@ -8019,16 +7998,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Según la tradición transmitida por santa Brígida de Suecia, Nuestra Señora promete siete gracias a quienes la honran cada día meditando sus dolores."
-          }
-        }
-      }
-    },
-    "CANCEL" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CANCELAR"
           }
         }
       }
@@ -8365,7 +8334,7 @@
       }
     },
     "Chants" : {
-      "comment" : "Search results: the heading of a section of results, and the word on its chip under the search field\nTitle of a chant shelf page whose section could not be found",
+      "comment" : "Search results: the heading of a section of results\nTitle of a chant shelf page whose section could not be found",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14971,7 +14940,7 @@
       }
     },
     "Meditation" : {
-      "comment" : "Lock Screen: the title shown when the recording playing has no title of its own\nSearch, the best match card: small capitals saying what kind of thing the match is\nStrand margin, said aloud: the bead is named for the meditation being read\nThe title shown for a meditation that has no title and no mystery",
+      "comment" : "Lock Screen: the title shown when the recording playing has no title of its own\nStrand margin, said aloud: the bead is named for the meditation being read\nThe title shown for a meditation that has no title and no mystery",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15004,7 +14973,7 @@
       }
     },
     "Meditations" : {
-      "comment" : "Mysteries' page: heading over the shelf of meditation sets\nSearch results: the heading of a section of results, and the word on its chip under the search field",
+      "comment" : "Mysteries' page: heading over the shelf of meditation sets\nSearch results: the heading of a section of results",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15372,23 +15341,12 @@
       }
     },
     "Mysteries" : {
-      "comment" : "A Rosary's own page: name of the row that opens the choice of mysteries\nSearch results: the chip under the search field for the Rosary Mysteries section, where the full heading is too long",
+      "comment" : "A Rosary's own page: name of the row that opens the choice of mysteries",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Misterios"
-          }
-        }
-      }
-    },
-    "Mystery" : {
-      "comment" : "Search, the best match card: small capitals saying what kind of thing the match is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misterio"
           }
         }
       }
@@ -17716,19 +17674,8 @@
         }
       }
     },
-    "Page" : {
-      "comment" : "Search, the best match card: small capitals saying what kind of thing the match is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Página"
-          }
-        }
-      }
-    },
     "Pages" : {
-      "comment" : "Search results: the heading of a section of results, and the word on its chip under the search field",
+      "comment" : "Search results: the heading of a section of results",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18839,7 +18786,7 @@
       }
     },
     "Prayer" : {
-      "comment" : "Chant library and search: one chant of this kind, for a small kicker like HYMN · 4:24\nSearch, the best match card: small capitals saying what kind of thing the match is\nRoutine tab: name of a time of day the reader made and did not name",
+      "comment" : "Chant library and search: one chant of this kind, for a small kicker like HYMN · 4:24\nRoutine tab: name of a time of day the reader made and did not name",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18948,7 +18895,7 @@
       }
     },
     "Prayers" : {
-      "comment" : "Explore page and search: the name of a door to a page of the app\nExplore page: heading of a section of the browse page\nFirst-use tour: small capitals naming the Prayers tab\nLock Screen, a prayer from the Prayers tab read aloud: the book's name as the album line\nPlaylist editor: the heading over the playlist's prayers, while it has none\nPray-along screen, head: names the Prayers tab's book when a single prayer is open; shown in capitals\nPray-along screen: the kicker when a prayer's own title cannot be found\nPrayers tab, the page's title at its head; shown in capitals\nSearch results: the heading of a section of results, and the word on its chip under the search field\nThe Chapel: name of a section (tile) of the page, on its title line, its folded row while arranging and its chip in the hidden-sections tray\nWhat's New sheet: name of a new feature, Prayers, the Prayer Book tab",
+      "comment" : "Explore page and search: the name of a door to a page of the app\nExplore page: heading of a section of the browse page\nFirst-use tour: small capitals naming the Prayers tab\nLock Screen, a prayer from the Prayers tab read aloud: the book's name as the album line\nPlaylist editor: the heading over the playlist's prayers, while it has none\nPray-along screen, head: names the Prayers tab's book when a single prayer is open; shown in capitals\nPray-along screen: the kicker when a prayer's own title cannot be found\nPrayers tab, the page's title at its head; shown in capitals\nSearch results: the heading of a section of results\nThe Chapel: name of a section (tile) of the page, on its title line, its folded row while arranging and its chip in the hidden-sections tray\nWhat's New sheet: name of a new feature, Prayers, the Prayer Book tab",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19064,17 +19011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oraciones de acción de gracias para los minutos después de recibir la Comunión."
-          }
-        }
-      }
-    },
-    "Prayers said together" : {
-      "comment" : "Search, the best match card: small capitals saying what kind of thing the match is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oraciones que se rezan seguidas"
           }
         }
       }
@@ -19876,7 +19812,7 @@
       }
     },
     "Readings" : {
-      "comment" : "Search results: the heading of a section of results, and the word on its chip under the search field",
+      "comment" : "Search results: the heading of a section of results",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20487,7 +20423,7 @@
       }
     },
     "Rosary Mysteries" : {
-      "comment" : "Explore page: heading of a section of the browse page\nSearch results: the heading of a section of results, and the word on its chip under the search field\nSearch, the best match card: small capitals saying what kind of thing the match is",
+      "comment" : "Explore page: heading of a section of the browse page\nSearch results: the heading of a section of results",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -26819,17 +26755,6 @@
         }
       }
     },
-    "Topic" : {
-      "comment" : "Search, the best match card: small capitals saying what kind of thing the match is",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tema"
-          }
-        }
-      }
-    },
     "Topic before, %@" : {
       "localizations" : {
         "es" : {
@@ -30638,28 +30563,6 @@
     },
     "✦" : {},
     "❝" : {},
-    "All results" : {
-      "comment" : "VoiceOver, search: the chip that shows every kind of result",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los resultados"
-          }
-        }
-      }
-    },
-    "Shows only these" : {
-      "comment" : "VoiceOver hint, search: a chip that shows one kind of result",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muestra solo estos"
-          }
-        }
-      }
-    },
     "See all %lld %@" : {
       "comment" : "Search results: the link under a section's first few results that lists every one of that kind, like See all 62 prayers",
       "localizations" : {
@@ -30700,24 +30603,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca estas palabras"
-          }
-        }
-      }
-    },
-    "search.suggestion.rosary" : {
-      "comment" : "Search, a suggestion to try: finds Pray the Rosary",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rosary"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rosario"
           }
         }
       }

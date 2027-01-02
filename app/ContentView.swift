@@ -569,10 +569,10 @@ struct ContentView: View {
                 .transition(tabTurn)
         case .prayers:
             PrayerBookView(isTabRoot: true)
-                .transition(tabTurn)
+                .transition(tabTurn(rises: false))
         case .chant:
             ChantLibraryView(isTabRoot: true)
-                .transition(tabTurn)
+                .transition(tabTurn(rises: false))
         case .routine:
             RoutineView()
                 .transition(tabTurn)
@@ -587,9 +587,14 @@ struct ContentView: View {
     /// cut is what iOS does itself and reads as a jolt on a page whose
     /// sections then drift in. This is the beat between: the whole turn
     /// is under a quarter of a second and nothing is ever seen twice.
-    /// Under Reduce Motion the arriving page only fades.
-    private var tabTurn: AnyTransition {
-        let rise: AnyTransition = reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6))
+    /// Under Reduce Motion the arriving page only fades, and so does a page
+    /// whose painting stands behind its head (Prayers, Chant): risen with the
+    /// page, the painting was seen to slide up as the tab was tapped
+    /// (Abraham, 1 Jan 2027: "they slide up like when you click on them").
+    private var tabTurn: AnyTransition { tabTurn(rises: true) }
+
+    private func tabTurn(rises: Bool) -> AnyTransition {
+        let rise: AnyTransition = reduceMotion || !rises ? .opacity : .opacity.combined(with: .offset(y: 6))
         return .asymmetric(
             insertion: rise.animation(.easeOut(duration: 0.18).delay(0.06)),
             removal: .opacity.animation(.easeIn(duration: 0.08))

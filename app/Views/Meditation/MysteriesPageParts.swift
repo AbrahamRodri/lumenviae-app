@@ -122,3 +122,57 @@ struct RosaryWayTabs: View {
         .accessibilityAddTraits(tab == way ? .isSelected : [])
     }
 }
+
+// MARK: - RosaryPagePlate
+
+/// The painting at the head of a Rosary's page, the mysteries' and each
+/// one's own alike (Abraham, 1 Jan 2027: "polish the meditation pages to be
+/// same style"): a little over half the glass, darkened at its head for
+/// Back and dissolving where the name stands, so no page shows its edge.
+struct RosaryPagePlate<Painting: View>: View {
+    let height: CGFloat
+    @ViewBuilder let painting: () -> Painting
+
+    var body: some View {
+        painting()
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipped()
+            .overlay(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.45), location: 0),
+                        .init(color: .black.opacity(0.08), location: 0.3),
+                        .init(color: .black.opacity(0.08), location: 0.5),
+                        .init(color: AppColors.background.opacity(0.8), location: 0.9)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .paintingAnswersHand(height: height)
+            .accessibilityHidden(true)
+    }
+}
+
+/// How tall a Rosary's page draws its painting
+enum RosaryPageMeasure {
+    static func paintingHeight(_ glass: GeometryProxy) -> CGFloat {
+        let whole = glass.size.height + glass.safeAreaInsets.top + glass.safeAreaInsets.bottom
+        return min(max(whole * 0.52, 300), 480)
+    }
+
+    /// The name's size on the painting
+    static let nameSize: CGFloat = 27
+}

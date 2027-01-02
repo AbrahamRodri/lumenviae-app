@@ -86,13 +86,6 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
 
     @Environment(UserSettings.self) private var userSettings
 
-    /// The painting's height, from the very top of the glass
-    private var paintingHeight: CGFloat { 360 }
-
-    /// Where the title block begins, from the top of the glass: over the
-    /// painting's foot, where it has begun to dissolve
-    private var titleTop: CGFloat { 212 }
-
     /// The room the scrolled content keeps clear of the fixed PRAY
     private static var footClearance: CGFloat { 132 }
 
@@ -102,16 +95,25 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
     @State private var headerGround: Double = 0
 
     var body: some View {
+        GeometryReader { glass in
+            page(paintingHeight: RosaryPageMeasure.paintingHeight(glass))
+        }
+    }
+
+    private func page(paintingHeight: CGFloat) -> some View {
         ZStack(alignment: .top) {
             AppColors.appGradient
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
+                    // On the painting's foot, its name level with the
+                    // mysteries' page's; a long one grows upward
                     titleBlock
-                        .padding(.top, titleTop)
                         .padding(.horizontal, 28)
+                        .padding(.bottom, 22)
                         .devotionalEntrance()
+                        .frame(minHeight: paintingHeight, alignment: .bottom)
 
                     if let prompt {
                         promptBlock(prompt)
@@ -128,7 +130,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                     }
 
                     choices()
-                        .padding(.top, 22)
+                        .padding(.top, 8)
                         .padding(.horizontal, 24)
                         .devotionalEntrance(delay: 0.08)
 
@@ -144,7 +146,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                 // The painting rides with the page, behind the title, so
                 // scrolling to the ledger carries it away
                 .background(alignment: .top) {
-                    paintingPlate
+                    RosaryPagePlate(height: paintingHeight, painting: painting)
                 }
                 .padding(.bottom, Self.footClearance + (footLink == nil ? 0 : 44))
                 .onGeometryChange(for: CGFloat.self) { proxy in
@@ -259,42 +261,6 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
         )
     }
 
-    // MARK: - Painting
-
-    /// Opaque over its first third, then dissolving to clear — a plate
-    /// never ends on an edge — under a scrim that darkens the head for
-    /// the Back button and settles into the page's own ground at the foot.
-    private var paintingPlate: some View {
-        painting()
-            .frame(maxWidth: .infinity)
-            .frame(height: paintingHeight)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(0.35), location: 0),
-                        .init(color: .black.opacity(0.1), location: 0.3),
-                        .init(color: AppColors.background.opacity(0.7), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.35),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .paintingAnswersHand(height: paintingHeight)
-            .accessibilityHidden(true)
-    }
-
     // MARK: - Title
 
     private var titleBlock: some View {
@@ -307,7 +273,7 @@ struct RosaryConfirmPage<Painting: View, Choices: View, Ledger: View>: View {
                 .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
 
             Text(title)
-                .font(AppFonts.titleFont(27))
+                .font(AppFonts.headlineFont(RosaryPageMeasure.nameSize))
                 .foregroundColor(AppColors.cream)
                 .multilineTextAlignment(.center)
                 .lineSpacing(5)
@@ -431,22 +397,24 @@ struct RosaryShareControl: View {
     }
 }
 
-// MARK: - SetSettingsCard
+// MARK: - SetSettingsRows
 
-/// A meditation set's settings before it is prayed, as one card of rows
-/// (Abraham's pick, design's set page B: "the main part of this page is
-/// ... to choose the settings before you pray"): Voice & speed, Show
-/// words and beads (the player's own setting), and Save for offline, a
-/// switch that shows how far a save has come and offers Try again when
-/// some of it did not come down. Switch rows carry no icon.
-struct SetSettingsCard: View {
+/// What is set before a Rosary is prayed, as open rows on the page with no
+/// card round them (Abraham, 1 Jan 2027, "2", "Open rows"): Voice & speed,
+/// Show words and beads (the player's own setting), Pray for, and for a
+/// meditation set Save for offline, a switch that shows how far a save has
+/// come and offers Try again when some of it did not come down. Switch rows
+/// carry no icon.
+struct SetSettingsRows: View {
+    /// The least a row stands
+    static let leastRow: CGFloat = 56
+
     let category: MysteryCategory?
     /// Where the set stands on the device; nil until the set has loaded,
     /// when what it weighs offline is not yet known
     let offline: OfflineContentService.SetOfflineState?
-    /// The least a row stands: taller where the card has the page's foot
-    /// to itself
-    var rowHeight: CGFloat = 56
+    /// How tall each row stands: a set's four and PRAY fit a phone whole
+    var rowHeight: CGFloat = 62
     /// What this Rosary is prayed for, if the reader writes it
     @Binding var intention: String?
     let onOffline: () -> Void
@@ -512,11 +480,6 @@ struct SetSettingsCard: View {
                 offlineRow(offline)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AppColors.cardBackground.opacity(0.6)))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(AppColors.gold.opacity(0.24), lineWidth: AppLine.hairline)
-        )
         .prayForSheet(isPresented: $showsPrayFor, intention: $intention)
         .sheet(isPresented: $showsVoice) {
             VoiceAndSpeedSheet(category: category)
@@ -575,8 +538,7 @@ struct SetSettingsCard: View {
                         horizontalPadding: 0,
                         action: onOffline)
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 8)
+                    .padding(.bottom, 8)
             }
         }
     }
@@ -596,7 +558,6 @@ struct SetSettingsCard: View {
 
     private var rule: some View {
         Rectangle().fill(AppColors.gold.opacity(0.14)).frame(height: AppLine.hairline)
-            .padding(.horizontal, 18)
     }
 
     private func row<Trailing: View>(_ name: String, @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -608,7 +569,6 @@ struct SetSettingsCard: View {
             Spacer(minLength: 12)
             trailing()
         }
-        .padding(.horizontal, 18)
         .frame(minHeight: rowHeight)
         .contentShape(Rectangle())
     }

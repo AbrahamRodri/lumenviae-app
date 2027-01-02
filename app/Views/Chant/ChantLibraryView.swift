@@ -80,7 +80,7 @@ struct ChantLibraryView: View {
         ZStack(alignment: .top) {
             AppColors.appGradient.ignoresSafeArea()
             if let today {
-                ChantTodayPainting(name: today.painting, scroll: paintingScroll)
+                TabHeadPainting(name: today.painting, scroll: paintingScroll)
                     .animation(Motion.crossfade, value: today.painting)
             }
             library
